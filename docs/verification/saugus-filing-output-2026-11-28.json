@@ -420,5 +420,40 @@
       "payment_operations": 0,
       "mail_operations": 0
     }
+  },
+  "extractor_successor_preflight": {
+    "observed_utc": "2026-11-29T07:12:26.228909+00:00",
+    "candidate": "c6ab0c8ab77fd9522bc8aec51af4ec5705208b02",
+    "signature_verified": true,
+    "remote_branch_matched_at_verification": true,
+    "candidate_guard_doctor_errors": 0,
+    "carbon_handoff_reported": {
+      "focused_tests_passed": 395,
+      "research_self_test": "passed",
+      "vision_self_test": "passed"
+    },
+    "independent_focused_cases_passed": 8,
+    "independent_focused_scope": "Prompt, null assessment reference, saved-source quote controls, three simulated owner checkout and backup paths, and two simulated non-owner/placard controls.",
+    "request": {
+      "model": "gemini-3.5-flash-lite",
+      "sha256": "649a145d234f0ef7f79b5d5270de9eec459e8e3c98755599097d0df74b89800e",
+      "bytes": 52266,
+      "complete_saved_source_texts": 2,
+      "max_completion_tokens": 16000
+    },
+    "previous_provider_reply_replayed_offline": {
+      "prior_candidate": "4080dadf6d81ee7bb658b8bd8d1ec996228d261b",
+      "identical_guarded_status_reason_and_citations": 14,
+      "confirmed": 6,
+      "unknown": 8,
+      "owner_released": false,
+      "nonowner_stop": "S3 REQUIREMENT_UNFULFILLABLE"
+    },
+    "new_provider_calls": 0,
+    "prior_component_estimated_cents": 2,
+    "prior_component_invoiced_cents": null,
+    "prior_component_max_reserved_cents": 50,
+    "remaining_aggregate_cents_holding_prior_maximum": 52,
+    "next_check": "One text-only Saugus extraction needs fresh owner approval for this candidate and request digest."
   }
 }
