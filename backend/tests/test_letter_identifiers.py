@@ -196,6 +196,9 @@ def test_plain_primary_appeal_letter_requires_the_frozen_printed_letter() -> Non
     packet = build_packet("I contest this citation.", CITATION, [], AT, citation_number="ABC")
     frozen = replace(PLAN, frozen_pdf=packet.pdf, customer_fields=(("citation_number", "ABC"),))
     assert requirement_fulfilled(key, item, quote, frozen, ticket=meter)
+    for article_copy in ("a copy of your ticket", "the copy of the ticket", "your appeal letter"):
+        assert packet_fulfillment_pending(key, article_copy, quote, ticket=meter)
+        assert requirement_fulfilled(key, article_copy, quote, frozen, ticket=meter)
     without_copy = PdfWriter(clone_from=io.BytesIO(packet.pdf))
     without_copy.remove_page(1)
     without_copy.add_blank_page(width=612, height=792)

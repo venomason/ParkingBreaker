@@ -113,38 +113,41 @@ is stated in that procedure, not that none exists anywhere. REQUIRED_ITEMS stays
 inventory of actual requirements, including citation number. Never invent a negative \
 sentence. Preserve explicit absence quotes or explicit requirements from any saved page \
 (such as an owner-permission rule on a linked form) instead of silence for that key.
-  For procedural silence, assess the saved OFFICIAL_PROCEDURE page whose contest section \
-states all four of scope_quote (locality, parking ticket/citation and stage), how_quote \
-(pure contest-by-mail sentence with no payment words), where_quote (contest mailing \
-address with 2-letter state and ZIP and no payment words), and when_quote (contest \
-deadline in days or date). Payment pages, truncated text, another-stage procedures, \
-standalone forms lacking the mailing address or deadline, and unpaired FAQ fragments \
-cannot establish completeness; an official FAQ page paired in PAGES with its linked \
-official appeal form CAN establish completeness on the FAQ page.
+  For procedural silence, assess the saved OFFICIAL_PROCEDURE page whose single contest \
+section/accordion states all four of scope_quote (multi-line verbatim passage from that \
+same section's heading into its opening lines containing BOTH "parking ticket(s)" or \
+"parking citation(s)" AND the city/town locality name), how_quote (pure contest-by-mail \
+sentence with no payment words), where_quote (complete contest-by-mail sentence with a \
+mail/send/appeal/contest verb, recipient, street/box, 2-letter state and ZIP, and no \
+payment words—reuse how_quote verbatim when it states the address, never a bare address \
+phrase), and when_quote (contest deadline in days or date). Never mix quotes across two \
+different FAQ items on the same page. Payment pages, truncated text, another-stage \
+procedures, standalone forms lacking the mailing address or deadline, and unpaired FAQ \
+fragments cannot establish completeness; an official FAQ page paired in PAGES with its \
+linked official appeal form CAN establish completeness on the FAQ page.
   Write procedure_assessment once on the first silence finding (value=[], \
 evidence_basis="NONE_STATED_IN_OFFICIAL_PROCEDURE", source_sha256s=[assessed page sha256], \
-verbatim_quote copied verbatim from that contest section such as scope_quote): complete \
-(boolean), jurisdiction (the exact identifier from the question, e.g. "MA:example.gov", \
-grounded by the locality in scope_quote—never rewrite as "City, ST"), stage (use \
-"SOURCE_SECTION" on an indexed page, otherwise the canonical source stage—\
-never copy a raw ticket label from the question), ticket_type="parking citation", \
-source_sha256 (that assessed page's sha256), procedure_text (the FULL_PAGE reference \
-listed for that page after you have assessed the entire page, or the entire visible page), \
-scope_quote, how_quote, where_quote, when_quote, and judgment. Later silence findings \
-using that exact assessment should omit procedure_assessment, set \
-procedure_assessment_from to that first silence finding's key, and STILL set \
-status="CONFIRMED", value=[], evidence_basis="NONE_STATED_IN_OFFICIAL_PROCEDURE", \
-verbatim_quote (copied verbatim from that assessed procedure_text, such as scope_quote), \
-source_sha256s=[that assessed page's sha256], jurisdiction and stage. Customer \
-statements never establish silence. Supply exact jurisdiction (from the question when \
-grounded by the source), stage and scope_quote for other findings too when \
-supported by the source section. On a single cited indexed page, use "SOURCE_SECTION" \
-as stage to select the stage of your verbatim_quote. In the assessment it selects the \
-stage of scope_quote. The application must independently identify that stage in the \
-cited page. Include the locality and parking ticket type in the assessment scope_quote. \
-Use the full contest mailing sentence for where_quote if it names both office and address. \
-A FULL_PAGE reference attests to the entire indexed page, including its final line. \
-Read the linked form for explicit standing and enclosure requirements before claiming silence.
+verbatim_quote set to scope_quote): complete (boolean), jurisdiction (the exact \
+identifier from the question, e.g. "MA:example.gov", grounded by the locality in \
+scope_quote—never rewrite as "City, ST"), stage ("SOURCE_SECTION" on an indexed page, \
+otherwise "first-level review", "administrative hearing" or "delinquency review"—never \
+copy a raw ticket label like "Initial appeal" from the question), \
+ticket_type="parking citation", source_sha256 (that assessed page's sha256), \
+procedure_text (the FULL_PAGE reference listed for that page after you have assessed the \
+entire page, or the entire visible page), scope_quote, how_quote, where_quote, when_quote, \
+and judgment. Later silence findings using that exact assessment should omit \
+procedure_assessment, set procedure_assessment_from to that first silence finding's key, \
+and STILL set status="CONFIRMED", value=[], \
+evidence_basis="NONE_STATED_IN_OFFICIAL_PROCEDURE", verbatim_quote=scope_quote, \
+source_sha256s=[that assessed page's sha256], jurisdiction and stage="SOURCE_SECTION". \
+Customer statements never establish silence. Supply exact jurisdiction (from the question \
+when grounded by the source), stage and scope_quote for other findings too when supported \
+by the source section. On a single cited indexed page, use "SOURCE_SECTION" as stage to \
+select the stage of your verbatim_quote (omit stage or set null when quoting an \
+unsectioned fee table). In the assessment it selects the stage of scope_quote. The \
+application must independently identify that stage in the cited page. A FULL_PAGE \
+reference attests to the entire indexed page, including its final line. Read the linked \
+form for explicit standing and enclosure requirements before claiming silence.
 - status CONFLICTED if pages disagree. List the values in "notes".
 - status UNKNOWN otherwise. Never fill in an answer from general knowledge.
 
@@ -180,7 +183,17 @@ FINDINGS_SCHEMA: dict[str, JsonValue] = {
                     "jurisdiction": {"type": ["string", "null"]},
                     "stage": {
                         "type": ["string", "null"],
-                        "description": "Use SOURCE_SECTION for an indexed quote.",
+                        "enum": [
+                            "SOURCE_SECTION",
+                            "first-level review",
+                            "administrative hearing",
+                            "delinquency review",
+                            None,
+                        ],
+                        "description": (
+                            "Use SOURCE_SECTION for an indexed quote, or null for an "
+                            "unsectioned fee table."
+                        ),
                     },
                     "scope_quote": {"type": ["string", "null"]},
                     "procedure_assessment_from": {
@@ -212,21 +225,40 @@ FINDINGS_SCHEMA: dict[str, JsonValue] = {
                         ],
                         "properties": {
                             "complete": {"type": "boolean"},
-                            **{
-                                name: {"type": "string"}
-                                for name in (
-                                    "jurisdiction",
-                                    "stage",
-                                    "ticket_type",
-                                    "source_sha256",
-                                    "procedure_text",
-                                    "scope_quote",
-                                    "how_quote",
-                                    "where_quote",
-                                    "when_quote",
-                                    "judgment",
-                                )
+                            "jurisdiction": {"type": "string"},
+                            "stage": {
+                                "type": "string",
+                                "enum": [
+                                    "SOURCE_SECTION",
+                                    "first-level review",
+                                    "administrative hearing",
+                                    "delinquency review",
+                                ],
                             },
+                            "ticket_type": {"type": "string"},
+                            "source_sha256": {"type": "string"},
+                            "procedure_text": {"type": "string"},
+                            "scope_quote": {
+                                "type": "string",
+                                "description": (
+                                    "Multi-line verbatim passage from the same single "
+                                    "section/accordion as how_quote/where_quote/when_quote "
+                                    "containing BOTH 'parking ticket(s)' or "
+                                    "'parking citation(s)' AND the locality name."
+                                ),
+                            },
+                            "how_quote": {"type": "string"},
+                            "where_quote": {
+                                "type": "string",
+                                "description": (
+                                    "Complete contest-by-mail sentence with a "
+                                    "mail/send/appeal/contest verb, recipient, street/box, "
+                                    "2-letter state and ZIP, and no payment words; reuse "
+                                    "how_quote verbatim when it states the address."
+                                ),
+                            },
+                            "when_quote": {"type": "string"},
+                            "judgment": {"type": "string"},
                         },
                     },
                 },

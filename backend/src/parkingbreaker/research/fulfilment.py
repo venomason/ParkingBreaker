@@ -666,6 +666,11 @@ def standing_question_applies(quote: str) -> bool:
     )
 
 
+def _primary_appeal_letter_item(item: str) -> bool:
+    cleaned = re.sub(r"^(?:your |my |an? |the )+", "", _inventory_item(item), flags=re.I)
+    return cleaned.casefold() == "appeal letter"
+
+
 def _inventory_item(item: str) -> str:
     # Preserve 'copy of': stripping it could turn an acceptable copy into an original.
     return re.sub(
@@ -733,7 +738,7 @@ def requirement_interpretable(key: FactKey, item: str, quote: str) -> bool:
         re.I,
     ):
         return False
-    if key is FactKey.REQUIRED_ITEMS and item.casefold() == "appeal letter":
+    if key is FactKey.REQUIRED_ITEMS and _primary_appeal_letter_item(item):
         return _PLAIN_APPEAL_LETTER_ROUTE.fullmatch(" ".join(quote.split())) is not None
     if _physical_item(item):
         # An inventory that omits an explicit copy alternative cannot prove that
@@ -792,11 +797,12 @@ def requirement_interpretable(key: FactKey, item: str, quote: str) -> bool:
         return True
     if key is FactKey.MANDATORY_FORMS or "form" in item.casefold():
         return bool(_document_name(item))
-    if key is FactKey.REQUIRED_ITEMS and _CONDITIONAL_PLACARD_ITEM.fullmatch(_inventory_item(item)):
+    normalized_item = _inventory_item(item)
+    if key is FactKey.REQUIRED_ITEMS and _CONDITIONAL_PLACARD_ITEM.fullmatch(normalized_item):
         return True
     return key is FactKey.REQUIRED_ITEMS and (
-        item.casefold() in {"citation number", *_CITATION_COPY_ITEMS}
-        or bool(re.fullmatch(r"copy of (?:the )?[\w -]+", item, re.I))
+        normalized_item.casefold() in {"citation number", *_CITATION_COPY_ITEMS}
+        or bool(re.fullmatch(r"copy of (?:the )?[\w -]+", normalized_item, re.I))
     )
 
 
@@ -985,7 +991,7 @@ def packet_fulfillment_pending(
         return False
     if _physical_item(item):
         return False
-    if key is FactKey.REQUIRED_ITEMS and item.casefold() == "appeal letter":
+    if key is FactKey.REQUIRED_ITEMS and _primary_appeal_letter_item(item):
         return requirement_interpretable(key, item, quote) and (
             "HP placard" not in quote or not _ticket_is_placard_violation(ticket)
         )
@@ -1030,7 +1036,7 @@ def requirement_fulfilled(
     if not requirement_interpretable(key, item, quote) or _physical_item(item):
         return False
     kind = _identifier_requirement_kind(key, item, quote)
-    primary_letter = key is FactKey.REQUIRED_ITEMS and item.casefold() == "appeal letter"
+    primary_letter = key is FactKey.REQUIRED_ITEMS and _primary_appeal_letter_item(item)
     if kind is not None or primary_letter:
         if plan.frozen_pdf is None:
             return kind is not None and plan_identifier_fulfilled(
@@ -1107,7 +1113,9 @@ def requirement_fulfilled(
             )
         # The letter renderer supplies the citation identifier; freeze verifies it.
         # Documents, copies, forms and signatures always need actual packet bytes.
-        return key is FactKey.REQUIRED_ITEMS and item.casefold() == "citation number"
+        return (
+            key is FactKey.REQUIRED_ITEMS and _inventory_item(item).casefold() == "citation number"
+        )
     try:
         reader = PdfReader(io.BytesIO(plan.frozen_pdf))
         if reader.is_encrypted:
@@ -1116,22 +1124,23 @@ def requirement_fulfilled(
         if key is FactKey.MANDATORY_FORMS:
             return _completed_form(reader, item, plan, sources, ticket)
         if key is FactKey.REQUIRED_ITEMS:
+            normalized_item = _inventory_item(item)
             if re.search(r"\b(?:photos?|photographs?)\b", item, re.I):
                 return any(customer_evidence_photo_page(page) for page in reader.pages)
-            if item.casefold() == "citation number":
+            if normalized_item.casefold() == "citation number":
                 expected = _expected_citation_reference(plan)
                 return expected is not None and _citation_reference_present(text, expected)
-            if item.casefold() in _CITATION_COPY_ITEMS:
+            if normalized_item.casefold() in _CITATION_COPY_ITEMS:
                 return any(
                     (page.extract_text() or "").startswith("Copy of citation") and page.images
                     for page in reader.pages
                 )
             if "form" in item.lower():
                 return _completed_form(reader, item, plan, sources, ticket)
-            if re.fullmatch(r"copy of (?:the )?[\w -]+", item, re.I):
+            if re.fullmatch(r"copy of (?:the )?[\w -]+", normalized_item, re.I):
                 return any(
                     (page.extract_text() or "").splitlines()[0].strip().casefold()
-                    == item.casefold()
+                    == normalized_item.casefold()
                     and bool(page.images)
                     for page in reader.pages
                     if (page.extract_text() or "").splitlines()
