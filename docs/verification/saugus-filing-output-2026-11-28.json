@@ -1,0 +1,424 @@
+{
+  "result": "NO-GO for paid intake",
+  "recorded_utc": "2026-11-29T03:05:40.382041+00:00",
+  "hosted_candidate": "c0ea140e4b8ff21adeabbac98b4b90ea2114dce0",
+  "private_origin": "https://pb-qual-c0ea140.parkingbreaker.test",
+  "build": "83cd1706-d9c1-4448-beab-fce5be8ffc65",
+  "image_digests": {
+    "backend": "us-west1-docker.pkg.dev/neuraldraft-parkingbreaker/parkingbreaker/qual-backend@sha256:2034c76793a1b488de193e9ff16848020b1048b7da8b6bf95e1e3b1ce5b433a2",
+    "frontend": "us-west1-docker.pkg.dev/neuraldraft-parkingbreaker/parkingbreaker/qual-frontend@sha256:ef62ada979f3141025087e9101991d93157bf02f374e5a0767bb02d26750681d"
+  },
+  "public_after": {
+    "observed_utc": "2026-11-29T02:56:14.105587+00:00",
+    "public_status": {
+      "/api/health": 200,
+      "/__pb_rehearsal_1126/webhooks/stripe": 404,
+      "/__pb_rehearsal_1126/webhooks/lob": 404
+    },
+    "public_sha": "908ac8007120e12748112fc4752809b51691358a",
+    "public_mode": "fake"
+  },
+  "cases": [
+    {
+      "scenario": "registered-owner",
+      "case_sha256": "226c7aa40c83a2f61a51bb6cd8f4d4ac05a9d1708878712bc1ce066b514ab465",
+      "photo_sha256": {
+        "front": "49500d0bd5dc8695335747361a509b9821c88b6036c3498d34ae26ceb4aa6854",
+        "back": "5cccbd0bc84e61f55cdd9bacd3dbc090dc8e34319f49323e50bd8b45c6ec89a6"
+      },
+      "milestones": {
+        "observed-health": "2026-11-29T02:50:00.003Z",
+        "verified-test-build": "2026-11-29T02:50:00.055Z",
+        "both-uploads-saved": "2026-11-29T02:50:02.002Z",
+        "extraction": "2026-11-29T02:50:05.532Z",
+        "comparison": "2026-11-29T02:50:07.381Z",
+        "customer-confirmed": "2026-11-29T02:50:07.822Z",
+        "incomplete": "2026-11-29T02:50:41.166Z"
+      },
+      "health": {
+        "utc": "2026-11-29T02:50:00.003Z",
+        "status": "ok",
+        "mode": "test",
+        "build_commit": "c0ea140e4b8ff21adeabbac98b4b90ea2114dce0"
+      },
+      "model": "gemini-3.5-flash-lite",
+      "ocr_and_comparison_verified": true,
+      "browser_http": 500,
+      "browser_response_sha256": "e41656eb2ba6c6293bf6dd928e5a88cdbc50535cab661c1969e0f598e497ed62",
+      "backend_intake": {
+        "method": "POST",
+        "route": "/workspaces/{workspace_id}/intake",
+        "status": 200,
+        "duration_ms": 49293.193
+      },
+      "signed_app_decision": {
+        "kind": "stop",
+        "case_id": "[redacted]",
+        "family": "NOT_YET_VERIFIED",
+        "hard_stop": "S2",
+        "reason_key": "filing_evidence_unverified",
+        "message": "We could not verify on-time filing at the correct office. Check your ticket for the issuer's filing instructions.",
+        "no_charge": true,
+        "work_preserved": true,
+        "official_quote": null,
+        "official_url": "https://www.saugus-ma.gov/m/faq?cat=21"
+      },
+      "decision_observed_by": "Readback of the signed hosted application against the original case after research completed.",
+      "saved_issuer": "Town of Saugus",
+      "filing_questions_unknown": 14,
+      "candidate_unknown_reasons": [
+        "INVALID_JSON"
+      ],
+      "source_count": 2,
+      "research_usage": {
+        "cost_cents": 3,
+        "input_tokens": 11262,
+        "output_tokens": 8188
+      },
+      "research_attempt_errors": [
+        {
+          "stage": "linked_artifact",
+          "error": "off scope"
+        },
+        {
+          "stage": "broadened_search",
+          "error": "Brave search HTTP 422"
+        }
+      ],
+      "source_sha256s": [
+        "fa6ccf4b33783269edaaf03192f7c45f623f22ef826b3f84bf6c8a498cc0f63b",
+        "aa33522df2ed4d5ee26e399f097178d538368c416d6814a5a717f013aa15c70c"
+      ]
+    },
+    {
+      "scenario": "unsupported-owner",
+      "case_sha256": "3c21e50426b016c5e146ca16eb680f7026e504bbe9503c8c079a5592e248bba9",
+      "photo_sha256": {
+        "front": "a4df9156962fc3baa02f63cf90e418183d84283d69b8a6fb151a0865f59f58cb",
+        "back": "5cccbd0bc84e61f55cdd9bacd3dbc090dc8e34319f49323e50bd8b45c6ec89a6"
+      },
+      "milestones": {
+        "observed-health": "2026-11-29T02:53:38.147Z",
+        "verified-test-build": "2026-11-29T02:53:38.198Z",
+        "both-uploads-saved": "2026-11-29T02:53:39.976Z",
+        "extraction": "2026-11-29T02:53:42.989Z",
+        "comparison": "2026-11-29T02:53:45.054Z",
+        "customer-confirmed": "2026-11-29T02:53:45.490Z",
+        "incomplete": "2026-11-29T02:54:20.084Z"
+      },
+      "health": {
+        "utc": "2026-11-29T02:53:38.147Z",
+        "status": "ok",
+        "mode": "test",
+        "build_commit": "c0ea140e4b8ff21adeabbac98b4b90ea2114dce0"
+      },
+      "model": "gemini-3.5-flash-lite",
+      "ocr_and_comparison_verified": true,
+      "browser_http": 500,
+      "browser_response_sha256": "e41656eb2ba6c6293bf6dd928e5a88cdbc50535cab661c1969e0f598e497ed62",
+      "backend_intake": {
+        "method": "POST",
+        "route": "/workspaces/{workspace_id}/intake",
+        "status": 200,
+        "duration_ms": 53633.954
+      },
+      "signed_app_decision": {
+        "kind": "stop",
+        "case_id": "[redacted]",
+        "family": "NOT_YET_VERIFIED",
+        "hard_stop": "S2",
+        "reason_key": "filing_evidence_unverified",
+        "message": "We could not verify on-time filing at the correct office. Check your ticket for the issuer's filing instructions.",
+        "no_charge": true,
+        "work_preserved": true,
+        "official_quote": null,
+        "official_url": "https://www.saugus-ma.gov/m/faq?cat=21"
+      },
+      "decision_observed_by": "Readback of the signed hosted application against the original case after research completed.",
+      "saved_issuer": "Town of Saugus",
+      "filing_questions_unknown": 14,
+      "candidate_unknown_reasons": [
+        "INVALID_JSON"
+      ],
+      "source_count": 2,
+      "research_usage": {
+        "cost_cents": 3,
+        "input_tokens": 11268,
+        "output_tokens": 8188
+      },
+      "research_attempt_errors": [
+        {
+          "stage": "linked_artifact",
+          "error": "off scope"
+        },
+        {
+          "stage": "broadened_search",
+          "error": "Brave search HTTP 422"
+        }
+      ],
+      "source_sha256s": [
+        "d21e13df4a0e92dd261e1d04139854a6b063d4125ee5ec18ff27d59b0d54f516",
+        "aa33522df2ed4d5ee26e399f097178d538368c416d6814a5a717f013aa15c70c"
+      ]
+    }
+  ],
+  "official_sources": [
+    {
+      "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+      "sha256": "fa6ccf4b33783269edaaf03192f7c45f623f22ef826b3f84bf6c8a498cc0f63b",
+      "type": "text/html"
+    },
+    {
+      "url": "https://www.saugus-ma.gov/DocumentCenter/View/1497/town_of_saugus_parking_appeal_form_0?bidId=",
+      "sha256": "aa33522df2ed4d5ee26e399f097178d538368c416d6814a5a717f013aa15c70c",
+      "type": "application/pdf"
+    },
+    {
+      "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+      "sha256": "d21e13df4a0e92dd261e1d04139854a6b063d4125ee5ec18ff27d59b0d54f516",
+      "type": "text/html"
+    }
+  ],
+  "customer_requests": {
+    "utc": "2026-11-29T02:55:41.705549+00:00",
+    "customer_intake_requests": 2,
+    "browser_statuses": [
+      500,
+      500
+    ],
+    "default_proxy_timeout_ms": 30000,
+    "failed_proxy_count": 2,
+    "web_error": "ECONNRESET / socket hang up",
+    "backend_request_results": [
+      {
+        "method": "POST",
+        "route": "/workspaces/{workspace_id}/intake",
+        "status": 200,
+        "duration_ms": 49293.193
+      },
+      {
+        "method": "POST",
+        "route": "/workspaces/{workspace_id}/intake",
+        "status": 200,
+        "duration_ms": 53633.954
+      }
+    ]
+  },
+  "diagnosis": "The 30-second frontend rewrite reset both sockets. Both backend POSTs returned 200. Issuer resolution found the town. Both research responses produced INVALID_JSON for all 14 candidate findings and reported 8188 output tokens against an 8192-token limit. The historical provider finish reasons are unknown. Both secondary Brave searches returned 422; the provider validation reason was not captured.",
+  "control_browser_recovery": "Initial control browser hit local temporary-storage quota after health and before creating a workspace. A readback matched the prior workspace, OCR, spend and intake records. One control order then ran with disk-backed browser scratch.",
+  "counts": {
+    "pb_workspaces": 2,
+    "pb_ticket_intake_operations": 4,
+    "pb_ticket_intake_confirmations": 2,
+    "pb_intake_records": 2,
+    "pb_intake_authorization_attempts": 0,
+    "pb_intake_drafts": 0,
+    "pb_payment_operations": 0,
+    "pb_mail_attempts": 0,
+    "pb_case_history": 0,
+    "pb_intake_research": 2
+  },
+  "ai_usage": [
+    {
+      "worker": "INTAKE_READING",
+      "calls": 10,
+      "reserved_cents": 240,
+      "estimated_settled_cents": 16,
+      "budget_used_cents": 16
+    },
+    {
+      "worker": "RESEARCH",
+      "calls": 2,
+      "reserved_cents": 100,
+      "estimated_settled_cents": 6,
+      "budget_used_cents": 6
+    }
+  ],
+  "financials": {
+    "model_estimate_usd": 0.22,
+    "invoiced_rehearsal_cost_usd": null,
+    "incremental_max_usd": 2,
+    "aggregate_max_usd": 10,
+    "headroom_before_cents": 207,
+    "report_period": "2026-11-01/2026-11-28",
+    "account_report_net_usd": 0,
+    "account_report_savings_usd": 24.08
+  },
+  "backup": {
+    "verified_utc": "2026-11-29T02:55:16.164719+00:00",
+    "candidate": "c0ea140e4b8ff21adeabbac98b4b90ea2114dce0",
+    "scope": "One-shot scheduled encrypted backup on the isolated Google VM and independent off-host restore.",
+    "systemd_trigger": "2026-11-29T02:55:06.483847356Z",
+    "manifest_sha256": "5c791dd68e3fac0f06b34d85c0fdc004fa218e26362090192fa54f9ae17741fb",
+    "encrypted_bundle_sha256": "8246ba9ac07dd6a572843abe4c9f9178db5b8705bc002d41d449324566bdb827",
+    "records_match": true,
+    "artifacts_match": true,
+    "persisted_decision_count_matched": 2,
+    "both_original_photos_match": true,
+    "restore_quarantined": true,
+    "stripe_lookup_anchors": 0,
+    "lob_lookup_anchors": 0,
+    "local_restore_seconds": 0.097,
+    "integrity": "ok"
+  },
+  "rollback": {
+    "private_listener_removed": true,
+    "backend_health_unreachable_via_removed_listener": true,
+    "same_gateway_and_api_restored": true,
+    "private_signed_health_recovered": true
+  },
+  "cleanup": {
+    "observed_utc": "2026-11-29T02:55:46.776380+00:00",
+    "vm_containers_absent_and_port_closed": true,
+    "isolated_guest_directory_removed": true,
+    "build_terminal_state": "SUCCESS",
+    "backend_tag_absent": true,
+    "frontend_tag_absent": true,
+    "created_source_generation_absent": true
+  },
+  "standing_fingerprint_unchanged": true,
+  "raw_evidence": {
+    "file_count": 67,
+    "manifest_sha256": "7741528f6f84210447ac5d28224ed72a3c47ccefeed37ba409ea94876b534e30",
+    "directory": "~/Workspace/pb-r01/live-preview-evidence/20261129T023348Z",
+    "verified_utc": "2026-11-29T02:58:07.102712+00:00"
+  },
+  "unreached": [
+    "Ownership question and owner offer",
+    "Non-owner permission-letter decision",
+    "Mounted Stripe Elements storage audit",
+    "Exact packet approval and same-order test payment, dispatch, recovery and signed callbacks",
+    "Restored payment and mail anchors"
+  ],
+  "physical_mailings": 0,
+  "real_charges": 0,
+  "public_intake_opened": false,
+  "local_successor": {
+    "commit": "4080dadf6d81ee7bb658b8bd8d1ec996228d261b",
+    "hosted": false,
+    "provider_call_on_this_commit": true,
+    "local_proxy": {
+      "local_only": true,
+      "provider_calls": 0,
+      "upstream_delay_ms": 53634,
+      "elapsed_ms": 53652,
+      "http": 200,
+      "upstream_post_count": 1
+    },
+    "scope": "The proxy and Cloud Run request budgets cover the existing ten-minute qualification wait. One model-authored complete assessment can be reused by other findings from the same response and source. Gemini filing output can use up to 16000 tokens within its existing monetary cap. The adapter now logs a fixed diagnostic category and token counts for unusable responses.",
+    "offline_evidence": [
+      {
+        "case_sha256": "226c7aa40c83a2f61a51bb6cd8f4d4ac05a9d1708878712bc1ce066b514ab465",
+        "inline_response_bytes": 178230,
+        "shared_response_bytes": 42042,
+        "equal_decoded_findings": 13,
+        "identical_complete_assessments": 5,
+        "full_page_evidence_checked": true,
+        "source_sha256": "fa6ccf4b33783269edaaf03192f7c45f623f22ef826b3f84bf6c8a498cc0f63b"
+      },
+      {
+        "case_sha256": "3c21e50426b016c5e146ca16eb680f7026e504bbe9503c8c079a5592e248bba9",
+        "inline_response_bytes": 178230,
+        "shared_response_bytes": 42042,
+        "equal_decoded_findings": 13,
+        "identical_complete_assessments": 5,
+        "full_page_evidence_checked": true,
+        "source_sha256": "d21e13df4a0e92dd261e1d04139854a6b063d4125ee5ec18ff27d59b0d54f516"
+      }
+    ],
+    "focused_checks_passed": 242,
+    "web_check": "passed",
+    "qualification": {
+      "status": "passed",
+      "unit": "pb-qual-4080dad-stable.service",
+      "start_sha": "4080dadf6d81ee7bb658b8bd8d1ec996228d261b",
+      "finish_sha": "4080dadf6d81ee7bb658b8bd8d1ec996228d261b",
+      "exit_code": 0,
+      "ruff_and_mypy_files": 529,
+      "backend_tests_passed": 14379,
+      "duration_seconds": 1317.83,
+      "research_self_test_passed": true,
+      "vision_self_test_passed": true,
+      "vision_self_test_manifest_sha256": "e24cb7cf49797bddb66bbb2b3335734d5c920d2a003c87e1e9165662cc0f21c6"
+    },
+    "carbon_review": {
+      "native_agy_cli": {
+        "reviewer": "gemini-4-carbon-high",
+        "outcome": "print_timeout",
+        "duration_limit_seconds": 240,
+        "review_received": false
+      },
+      "direct_session_review": "Direct read-only review of 4080dad by Gemini 4 Carbon (High) verified the 600s Next.js/Cloud Run timeout alignment, 16000-token research output cap within the 50-cent ceiling, and redacted unusable-JSON token diagnostics. Verified two extractor.py shared-assessment failure modes: (1) attaching a cross-source inline procedure_assessment (assessing the PDF form on a finding citing the FAQ) fails assessment.source_sha256 in shas and drops all downstream procedure_assessment_from references, and (2) checking key presence rather than non-null value on procedure_assessment_from clears an inline assessment if null is emitted."
+    },
+    "component_check": {
+      "unit": "pb-saugus-approved-one-call.service",
+      "started_utc": "2026-11-29T03:50:07.043350+00:00",
+      "finished_utc": "2026-11-29T03:50:23.707789+00:00",
+      "scored_utc": "2026-11-29T03:50:24.862964+00:00",
+      "elapsed_seconds": 16.66,
+      "request_sha256": "b34fa720177a852ea32bbec731357415f4d609bd5fc96d7783bf655a07b96c31",
+      "model": "gemini-3.5-flash-lite",
+      "sources": [
+        "fa6ccf4b33783269edaaf03192f7c45f623f22ef826b3f84bf6c8a498cc0f63b",
+        "aa33522df2ed4d5ee26e399f097178d538368c416d6814a5a717f013aa15c70c"
+      ],
+      "finish_reason": "stop",
+      "usage": {
+        "input_tokens": 11427,
+        "output_tokens": 3127,
+        "estimated_cost_cents": 2,
+        "invoiced_cost_usd": null
+      },
+      "aggregate_headroom_before_cents": 102,
+      "maximum_incremental_cents": 50,
+      "release_allowed": false,
+      "confirmed_keys": [
+        "DEADLINE_DAYS",
+        "DEADLINE_CLOCK_START",
+        "DEADLINE_RULE",
+        "MAILING_ADDRESS",
+        "CONTEST_ELIGIBILITY",
+        "DEADLINE_ABSOLUTE"
+      ],
+      "confirmed_values": {
+        "DEADLINE_DAYS": 21,
+        "DEADLINE_CLOCK_START": "ISSUE_DATE",
+        "DEADLINE_RULE": "RECEIPT",
+        "DEADLINE_ABSOLUTE": {
+          "applicable": false,
+          "date": null
+        },
+        "MAILING_ADDRESS": {
+          "recipient": "Town of Saugus",
+          "attention": "Parking Hearings Officer",
+          "line1": "298 Central Street",
+          "line2": "Suite 5",
+          "city": "Saugus",
+          "state": "MA",
+          "zip_code": "01906"
+        },
+        "CONTEST_ELIGIBILITY": [
+          "IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM."
+        ]
+      },
+      "unknown_keys": {
+        "MAIL_IN_ACCEPTED": "QUOTE_FAILURE: quoted mixed Mail Payments and Appeals heading instead of the contest-by-mail sentence",
+        "REQUIRED_ITEMS": "QUOTE_FAILURE: attached NONE_STATED_IN_OFFICIAL_PROCEDURE and PDF procedure_assessment to non-silence REQUIRED_ITEMS with paraphrased cross-source items",
+        "REQUIRED_DECLARATIONS": "QUOTE_FAILURE: procedure_assessment_from referenced rejected REQUIRED_ITEMS assessment and omitted evidence_basis and verbatim_quote",
+        "FINE_AMOUNT": "QUOTE_FAILURE: non-critical fee-schedule section lacks procedure stage",
+        "MANDATORY_FORMS": "QUOTE_FAILURE: claimed mandatory form title from optional form availability sentence",
+        "SIGNATURE_REQUIREMENT": "QUOTE_FAILURE: procedure_assessment_from referenced rejected REQUIRED_ITEMS assessment and omitted evidence_basis and verbatim_quote",
+        "PRIOR_STEP_REQUIREMENT": "QUOTE_FAILURE: procedure_assessment_from referenced rejected REQUIRED_ITEMS assessment and omitted evidence_basis and verbatim_quote",
+        "TICKET_SPECIFIC_REQUIREMENTS": "QUOTE_FAILURE: procedure_assessment_from referenced rejected REQUIRED_ITEMS assessment and omitted evidence_basis and verbatim_quote"
+      },
+      "offline_resolver_check": {
+        "initial_event": "CustomerNeeded (VEHICLE_RELATIONSHIP)",
+        "registered_owner": "unreleased (zero stops; blocked by 7 critical QUOTE_FAILURE unknowns)",
+        "driver_not_owner": "Stopped (S3 REQUIREMENT_UNFULFILLABLE citing official owner-permission quote)"
+      },
+      "orders_created": 0,
+      "payment_operations": 0,
+      "mail_operations": 0
+    }
+  }
+}
