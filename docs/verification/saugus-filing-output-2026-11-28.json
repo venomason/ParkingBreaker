@@ -890,5 +890,34 @@
     "next": "A fresh authorized component request or verified billing reconciliation and new one-call approval. Preserve the first attempt and reservation.",
     "provider_503_reference": "https://ai.google.dev/gemini-api/docs/troubleshooting",
     "private_manifest_sha256": "b0aa1aa36d8cd7425c8df748bad377f9539e0414ef1622b2c8d45b30e529f0c8"
+  },
+  "candidate_124f4e5_503_billing_and_customer_stop": {
+    "recorded_utc": "2026-11-29T12:03:00.038749+00:00",
+    "candidate": "124f4e5fd92f965ac2c6e4123ffd3bf526ba421b",
+    "request_sha256": "612c519198d47dabfd6e17c4e78cb2961c81c762014816deafeb4c6e99f7ff52",
+    "http_status": 503,
+    "billing_policy": "https://ai.google.dev/gemini-api/docs/billing#am-i-charged-for-failed-requests",
+    "expected_token_charge_cents_under_policy": 0,
+    "invoice_observed": false,
+    "released_component_reservation_cents": 6,
+    "prior_completed_reservations_held_cents": 112,
+    "conservative_ceiling_cents": 1016,
+    "conservative_headroom_cents": 6,
+    "prior_one_request_approval_consumed": true,
+    "repeat_requires_new_approval": true,
+    "repeat_requests_sent": 0,
+    "offline_customer_api": {
+      "tests_passed": 1,
+      "provider_boundary": "Gemini HTTP 503 injected at the SDK transport",
+      "original_research_attempts": 1,
+      "customer_state": "STOPPED_NO_CHARGE",
+      "reason": "filing_evidence_unverified",
+      "repeated_reads_and_blocked_authorization_attempts_did_not_call_provider_again": true,
+      "authorization_attempt_rows": 0,
+      "payment_operations": 0,
+      "mail_operations": 0,
+      "live_provider_calls": 0
+    },
+    "private_followup_manifest_sha256": "32311a939545e082dd6a4b4b715c1227e4167f92b3681c61922f4e5a1d1bc499"
   }
 }
