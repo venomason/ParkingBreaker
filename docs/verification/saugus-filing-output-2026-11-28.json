@@ -455,5 +455,132 @@
     "prior_component_max_reserved_cents": 50,
     "remaining_aggregate_cents_holding_prior_maximum": 52,
     "next_check": "One text-only Saugus extraction needs fresh owner approval for this candidate and request digest."
+  },
+  "extractor_successor_live_component": {
+    "candidate": "c6ab0c8ab77fd9522bc8aec51af4ec5705208b02",
+    "request_sha256": "649a145d234f0ef7f79b5d5270de9eec459e8e3c98755599097d0df74b89800e",
+    "reply_sha256": "482bd994e59413d9b60a04ccd5a2a6b24daac1ae359dd5a507b2e67faaca98d6",
+    "source_sha256s": [
+      "fa6ccf4b33783269edaaf03192f7c45f623f22ef826b3f84bf6c8a498cc0f63b",
+      "aa33522df2ed4d5ee26e399f097178d538368c416d6814a5a717f013aa15c70c"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "started_utc": "2026-11-29T07:17:31.661811+00:00",
+    "finished_utc": "2026-11-29T07:17:52.388360+00:00",
+    "elapsed_seconds": 20.72,
+    "finish_reason": "stop",
+    "provider_requests": 1,
+    "sdk_retries": 0,
+    "input_tokens": 11946,
+    "output_tokens": 3703,
+    "estimated_cents": 2,
+    "invoiced_cents": null,
+    "reserved_maximum_cents": 50,
+    "remaining_cents_holding_both_component_maxima": 2,
+    "confirmed": 0,
+    "unknown_keys": {
+      "MAIL_IN_ACCEPTED": "quote guard: source procedure has another stage",
+      "DEADLINE_DAYS": "quote guard: source procedure has another stage",
+      "DEADLINE_CLOCK_START": "quote guard: source procedure has another stage",
+      "DEADLINE_RULE": "quote guard: source procedure has another stage",
+      "MAILING_ADDRESS": "quote guard: source procedure has another stage",
+      "REQUIRED_ITEMS": "quote guard: source procedure has another stage",
+      "REQUIRED_DECLARATIONS": "quote guard: incomplete or truncated procedure text; quote guard: procedural silence must be CONFIRMED",
+      "FINE_AMOUNT": "quote guard: source does not establish procedure stage",
+      "CONTEST_ELIGIBILITY": "quote guard: incomplete or truncated procedure text; quote guard: procedural silence must be CONFIRMED",
+      "MANDATORY_FORMS": "quote guard: incomplete or truncated procedure text; quote guard: procedural silence must be CONFIRMED",
+      "SIGNATURE_REQUIREMENT": "quote guard: incomplete or truncated procedure text; quote guard: procedural silence must be CONFIRMED",
+      "PRIOR_STEP_REQUIREMENT": "quote guard: incomplete or truncated procedure text; quote guard: procedural silence must be CONFIRMED",
+      "TICKET_SPECIFIC_REQUIREMENTS": "quote guard: source procedure has another stage",
+      "DEADLINE_ABSOLUTE": "quote guard: source procedure has another stage"
+    },
+    "judged_complete_excerpt_characters": 682,
+    "complete_faq_characters": 31760,
+    "claimed_stage": "initial-appeal",
+    "source_section_stage": "first-level review",
+    "ownership_proposal": "Empty list from FAQ procedural silence despite explicit rule on the linked form.",
+    "initial_resolution": "Pending recovery; no ownership question",
+    "registered_owner_research_complete": false,
+    "nonowner_specific_permission_stop": false,
+    "release_allowed": false,
+    "orders_created": 0,
+    "payment_operations": 0,
+    "mail_operations": 0
+  },
+  "source_citation_repair": {
+    "candidate": "0150d50ac4deac2f76fb9d4d791ff9b6f3c6e33a",
+    "verified_utc": "2026-11-29T07:32:38.564284+00:00",
+    "deployed": false,
+    "provider_requests_on_candidate": 0,
+    "source": "The same two saved Saugus documents and the saved reply from c6ab0c8.",
+    "offline_replay": {
+      "unchanged_provider_reply_confirmed": 0,
+      "substituting_only_source_derived_stage_confirmed": 8,
+      "additional_analyst_selections": "Explicit full-page reference, a scope quote including locality, state and parking ticket type, and the contest mailing sentence as destination evidence. Model values were preserved. The ordinary appeal letter requires a printed letter and its stated enclosures.",
+      "analyst_selected_confirmed": [
+        "MAIL_IN_ACCEPTED",
+        "DEADLINE_DAYS",
+        "DEADLINE_CLOCK_START",
+        "DEADLINE_RULE",
+        "MAILING_ADDRESS",
+        "REQUIRED_ITEMS",
+        "REQUIRED_DECLARATIONS",
+        "CONTEST_ELIGIBILITY",
+        "MANDATORY_FORMS",
+        "SIGNATURE_REQUIREMENT",
+        "PRIOR_STEP_REQUIREMENT",
+        "TICKET_SPECIFIC_REQUIREMENTS",
+        "DEADLINE_ABSOLUTE"
+      ],
+      "remaining_unknown": [
+        "FINE_AMOUNT"
+      ],
+      "owner": "ResearchComplete, packet work outstanding",
+      "driver_without_permission": "S3 REQUIREMENT_UNFULFILLABLE from the linked form",
+      "owner_blocked_controls": [
+        "wrong page reference",
+        "section excerpt",
+        "payment-mixed destination",
+        "linked form absent"
+      ]
+    },
+    "customer_api": "Two local fake-provider checkout tests using the repository Saugus FAQ and form, source references and a required primary appeal letter. Owner reached exact-packet approval, simulated restart recovery and backup parity. Non-owner and placard controls stopped before a hold.",
+    "focused_cases_passed": 181,
+    "protocol_customer_api_cases_passed": 2,
+    "guard_doctor_errors": 0,
+    "frozen_guard_hashes_changed": false,
+    "qualification": {
+      "command": "make check qualification-check",
+      "workers": 6,
+      "distribution": "loadfile",
+      "start_sha": "0150d50ac4deac2f76fb9d4d791ff9b6f3c6e33a",
+      "finish_sha": "0150d50ac4deac2f76fb9d4d791ff9b6f3c6e33a",
+      "exit_code": 0,
+      "backend_tests_passed": 14388,
+      "backend_seconds": 392.12,
+      "warnings": "Six copies of the Starlette TestClient AnyIO BlockingPortal deprecation warning across six workers.",
+      "ruff_format_mypy_files": 529,
+      "research_self_test": true,
+      "vision_self_test": true
+    },
+    "review": {
+      "model": "gemini-4-carbon-high",
+      "design_review": "No findings returned before the 75-second timeout.",
+      "initial_diff_delivery": "Reviewer reported missing piped content. Full diff was resubmitted as the prompt argument.",
+      "scoped_diff_sha256": "ecf08d1bbb1c712969ad12389c8d6f57ccc5aff5dc4f3b1904c68012bb801006",
+      "scoped_review": "No findings returned before the 100-second timeout. Independent Carbon sign-off unavailable.",
+      "supervisor_checks": "Source and visible-text digest matching, redacted and duplicate source rejection, cross-stage and incomplete-evidence controls, frozen letter/citation copy and applicable placard checks. Native and saved-reply tests recorded separately."
+    },
+    "next_request_local_rate_card": {
+      "input_token_upper_bound": 52598,
+      "max_output_tokens": 16000,
+      "pricing_version": "2026-11-08",
+      "project_rate_card_cap_cents_for_identical_payload": 6,
+      "conservative_headroom_cents": 2,
+      "extra_headroom_needed_cents": 4
+    },
+    "prepared_request_sha256": "4720ee1349cc35cfa50b124a5d60808b5d820c2cd9e1533a0bea513db5de0906",
+    "prepared_request_bytes": 53230,
+    "live_gate": "Fresh unedited model output using the new contract is unobserved. The new request and any hosted rehearsal require separate authorization."
   }
 }
