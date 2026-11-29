@@ -814,5 +814,22 @@
     "payment_operations": 0,
     "mail_operations": 0,
     "next": "The unedited six-cent component check and the private hosted window require separate owner approvals."
+  },
+  "candidate_124f4e5_recovery_gate_preparation": {
+    "recorded_utc": "2026-11-29T09:55:42.921923+00:00",
+    "candidate": "124f4e5fd92f965ac2c6e4123ffd3bf526ba421b",
+    "historical_sandbox_fixture_revision": "7db2a277766109582d595f23d0fbc3c36fb54308",
+    "prepared_operator_gate": "Verify that a quarantined restore contains the interrupted original create intent and the exact original packet and hold. Match independent test-provider readback before replay. Verify original provider objects and one full capture at settlement. Read capture basis from SQLite.",
+    "charge_evidence": "If the recovered snapshot predates a stored Charge ID, use the original recovered PaymentIntent and independent Stripe lookup of the single original charge. Reject a contradictory Charge ID.",
+    "offline_archived_restore_replay_passed": true,
+    "offline_archived_settlement_replay_passed": true,
+    "recovery_controls_refused": 21,
+    "settlement_controls_refused": 10,
+    "mock_operator_transport_controls_passed": 2,
+    "fallback_does_not_verify_postal_possession": true,
+    "gate_manifest_sha256": "7f1788e3f18bcd1ae922797a01ff1e003b59247b2e18712d926fb78ffc4d705e",
+    "new_provider_calls": 0,
+    "cloud_submissions": 0,
+    "current_candidate_hosted_run": false
   }
 }
