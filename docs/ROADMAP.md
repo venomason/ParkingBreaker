@@ -1,8 +1,12 @@
 # ParkingBreaker Execution Roadmap
 
-Updated November 27, 2026 (Pacific). This plan orders engineering work. [Beta readiness](BETA-READINESS.md) owns the release decision. Paid activation is **NO-GO** and the free First-Class pilot is closed.
+Updated November 28, 2026 (Pacific). This plan orders engineering work. [Beta readiness](BETA-READINESS.md) owns the release decision. Paid activation is **NO-GO** and the free First-Class pilot is closed.
 
 ## Destination and next work
+
+**Where the customer path stops.** On November 28, live Gemini read and compared both photos on each of two private Google orders using signed build `639aacf`. Both customers confirmed the reading. Issuer research stopped both orders at `S7 stage_mismatch` before asking about ownership. Neither reached a card hold. Public health last reported `mode=fake` on `908ac80`. [Hosted decision payloads and counts](verification/saugus-hosted-stage-2026-11-28.json)
+
+**Next release gate.** Signed `c0ea140` accepts the verified Saugus first-stage form and the ticket’s exact “Initial appeal” label in local checkout. The 71 focused checks include a registered owner, the permission-letter refusal and later-stage and other-issuer controls. Recheck the same two cases on this revision in a separately approved private Google window. If an issuer-stage veto recurs, collect its source and quote fingerprints. [Candidate and qualification evidence](BETA-READINESS.md#1-current-candidate--deployment-summary)
 
 **The public launch is nationwide from day one.** Drivers across the U.S. can bring a fresh municipal parking citation for first-stage review. Identify the printed issuer and stage from the ticket, apply the existing service-policy holds, and offer paid Certified Mail only when the filing route, recipient, deadline and packet requirements are verified for that case. The same path must work for an unfamiliar issuer. The optional five-case First-Class pilot exercises the mailing operation at one office and does not set the public market boundary.
 

@@ -1,0 +1,287 @@
+{
+  "decision": "NO-GO for live intake",
+  "recorded_utc": "2026-11-29T01:38:54.688103+00:00",
+  "application_commit": "639aacf323693fc16b804c74a658f36aa9b2dcee",
+  "source_archive_sha256": "bd75b244827c66e82fb7b2f3ee6653d8e302080e40d0ab33a1475a84642b1138",
+  "google_build": "bd7e19f3-3cd6-4e5d-a2c2-bb4022aaadb6",
+  "image_digests": {
+    "backend": "us-west1-docker.pkg.dev/neuraldraft-parkingbreaker/parkingbreaker/qual-backend@sha256:c482c55cb6620494601bf0416b966a167463b8655b2e6964d3cdfa42efc84981",
+    "frontend": "us-west1-docker.pkg.dev/neuraldraft-parkingbreaker/parkingbreaker/qual-frontend@sha256:42fca5477929dd87063b58e4b2c9479b3bf282c56511615dff759eae135d2cf2"
+  },
+  "private_origin": "https://pb-qual-1128.parkingbreaker.test",
+  "private_mode": "test",
+  "public_health": {
+    "observed_utc": "2026-11-29T01:33:56.476182+00:00",
+    "public_status": {
+      "/api/health": 200,
+      "/__pb_rehearsal_1126/webhooks/stripe": 404,
+      "/__pb_rehearsal_1126/webhooks/lob": 404
+    },
+    "public_sha": "908ac8007120e12748112fc4752809b51691358a",
+    "public_mode": "fake"
+  },
+  "cases": [
+    {
+      "scenario": "registered-owner",
+      "order_sha256": "87a7680b59d2a635b571b1873b7f50d77fc0384b88fecb722150a1ab92593e84",
+      "two_photo_sha256": {
+        "front": "82833263f4004ac7078bb73bd0e50d1b46e5ebfebc143c62553cad71ba347759",
+        "back": "5cccbd0bc84e61f55cdd9bacd3dbc090dc8e34319f49323e50bd8b45c6ec89a6"
+      },
+      "model": "gemini-3.5-flash-lite",
+      "extract_result_sha256": "feb025f7140133058c50296f221391aac77740d2a495824dd3ae3c9777a40655",
+      "review_result_sha256": "22d3f641f3cb59626443a089fd84c0559d814a4b9ac0b83eb705f048ea160058",
+      "timestamps_utc": {
+        "both-uploads-saved": "2026-11-29T01:31:36.500Z",
+        "extraction": "2026-11-29T01:31:39.367Z",
+        "comparison": "2026-11-29T01:31:42.065Z",
+        "customer-confirmed": "2026-11-29T01:31:42.499Z",
+        "filing-decision": "2026-11-29T01:31:56.181Z"
+      },
+      "decision_http": 200,
+      "state": "STOPPED_NO_CHARGE",
+      "payload": {
+        "kind": "stop",
+        "case_id": "[redacted]",
+        "family": "NOT_YET_VERIFIED",
+        "hard_stop": "S7",
+        "reason_key": "stop.not_yet_verified.not_yet_verified.s7.stage_mismatch",
+        "message": "We can't confirm how TOWN OF SAUGUS, MA handles mailed appeals, so we won't take your payment. Nothing was charged. Your work is saved. You can review your saved details and try again.",
+        "no_charge": true,
+        "work_preserved": true,
+        "official_quote": null
+      },
+      "decision_sha256": "7a10df27969d8799e61f169b59ffbfd0a103ad3f29d5d400a25ced1cd2d60d33"
+    },
+    {
+      "scenario": "unsupported-owner",
+      "order_sha256": "775368ca309b0cc962e0ac9c1505f7d831aa6994cbaf3b3bbeb0515902d9fafd",
+      "two_photo_sha256": {
+        "front": "0f7048ad3e4d8c415c67bbbe63a314adb19e389eb9b0c3a437ff613ce3783919",
+        "back": "5cccbd0bc84e61f55cdd9bacd3dbc090dc8e34319f49323e50bd8b45c6ec89a6"
+      },
+      "model": "gemini-3.5-flash-lite",
+      "extract_result_sha256": "5ce00167cce6c5d699a613721c1fdf86743814c60973e4f62173197c09530479",
+      "review_result_sha256": "860dd7e945b014448d99b244aef080f37f4db453f72efdc1567262e7709bafd6",
+      "timestamps_utc": {
+        "both-uploads-saved": "2026-11-29T01:32:24.161Z",
+        "extraction": "2026-11-29T01:32:26.996Z",
+        "comparison": "2026-11-29T01:32:30.897Z",
+        "customer-confirmed": "2026-11-29T01:32:31.350Z",
+        "filing-decision": "2026-11-29T01:32:46.323Z"
+      },
+      "decision_http": 200,
+      "state": "STOPPED_NO_CHARGE",
+      "payload": {
+        "kind": "stop",
+        "case_id": "[redacted]",
+        "family": "NOT_YET_VERIFIED",
+        "hard_stop": "S7",
+        "reason_key": "stop.not_yet_verified.not_yet_verified.s7.stage_mismatch",
+        "message": "We can't confirm how TOWN OF SAUGUS, MA handles mailed appeals, so we won't take your payment. Nothing was charged. Your work is saved. You can review your saved details and try again.",
+        "no_charge": true,
+        "work_preserved": true,
+        "official_quote": null
+      },
+      "decision_sha256": "be76dc6414e76b3e8a2e62a6dbfec0edd38ffb03014d2199418ea3fe444ec836"
+    }
+  ],
+  "first_browser_attempt": "Browser polled a null saved appeal during front photo upload. One workspace, no OCR call or submitted intake. The corrected recorder continued with the same fictional photos on the same build in a fresh browser session.",
+  "browser_control_checks": 12,
+  "authority_counts": {
+    "pb_workspaces": 3,
+    "pb_ticket_intake_operations": 4,
+    "pb_ticket_intake_confirmations": 2,
+    "pb_intake_records": 2,
+    "pb_intake_authorization_attempts": 0,
+    "pb_intake_drafts": 0,
+    "pb_payment_operations": 0,
+    "pb_mail_attempts": 0,
+    "pb_case_history": 0,
+    "pb_intake_research": 0
+  },
+  "ai_usage": [
+    {
+      "worker": "INTAKE_READING",
+      "calls": 6,
+      "reserved_cents": 150,
+      "estimated_settled_cents": 6,
+      "budget_used_cents": 6
+    }
+  ],
+  "billing": {
+    "incremental_rehearsal_limit_usd": 2,
+    "overall_limit_usd": 10,
+    "settled_estimate_usd": 0.06,
+    "estimate_scope": "model calls only",
+    "invoiced_total_usd": null
+  },
+  "meaning": "Both cases confirmed the OCR reading. The issuer stage veto preceded the ownership question and filing research. The original rejected source sentence was not retained. The negative case did not verify the permission-letter refusal.",
+  "privacy": [
+    {
+      "gpc": false,
+      "initial_landing": {
+        "local_count": 0,
+        "session_count": 0,
+        "effective_gpc": false
+      },
+      "cookies": [
+        {
+          "name": "__Host-pb-price",
+          "expiry_days": 400,
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "Lax"
+        }
+      ],
+      "first_party_hosts": [
+        "pb-qual-1128.parkingbreaker.test"
+      ],
+      "privacy_text_sha256": "6fd95fb7a8a6171da9aba1ee6d064c0ae3f89f9dce755513b380d4fcf4af922e",
+      "discloses_price_cookie": true,
+      "discloses_400_days": true,
+      "discloses_two_year_ticket_retention": true,
+      "discloses_stripe_fraud_collection": true
+    },
+    {
+      "gpc": true,
+      "initial_landing": {
+        "local_count": 0,
+        "session_count": 0,
+        "effective_gpc": true
+      },
+      "cookies": [
+        {
+          "name": "__Host-pb-price",
+          "expiry_days": 400,
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "Lax"
+        }
+      ],
+      "first_party_hosts": [
+        "pb-qual-1128.parkingbreaker.test"
+      ],
+      "privacy_text_sha256": "6fd95fb7a8a6171da9aba1ee6d064c0ae3f89f9dce755513b380d4fcf4af922e",
+      "discloses_price_cookie": true,
+      "discloses_400_days": true,
+      "discloses_two_year_ticket_retention": true,
+      "discloses_stripe_fraud_collection": true
+    }
+  ],
+  "checkout_mounted": false,
+  "recovery": {
+    "verified_utc": "2026-11-29T01:33:10.985011+00:00",
+    "candidate": "639aacf323693fc16b804c74a658f36aa9b2dcee",
+    "scope": "One-shot scheduled encrypted backup on the isolated Google VM and independent off-host restore.",
+    "systemd_trigger": "2026-11-29T01:33:04.371832091Z",
+    "manifest_sha256": "6c2e7dd697a1f0578c3ad3133d7d2599a17398aa956e2b8b870e98e366c5eda5",
+    "encrypted_bundle_sha256": "f580db1f1a0ce3b3f4f891feb870d0dd7193e3d5de18aa4622f16b630ac31346",
+    "records_match": true,
+    "artifacts_match": true,
+    "persisted_decision_count_matched": 2,
+    "both_original_photos_match": true,
+    "restore_quarantined": true,
+    "stripe_lookup_anchors": 0,
+    "lob_lookup_anchors": 0,
+    "local_restore_seconds": 0.075,
+    "integrity": "ok"
+  },
+  "gateway_rollback": {
+    "private_listener_removed": true,
+    "backend_health_unreachable_via_removed_listener": true,
+    "same_gateway_and_api_restored": true,
+    "private_signed_health_recovered": true
+  },
+  "cleanup": {
+    "observed_utc": "2026-11-29T01:33:28.005706+00:00",
+    "vm_containers_absent_and_port_closed": true,
+    "isolated_guest_directory_removed": true,
+    "build_terminal_state": "SUCCESS",
+    "backend_tag_absent": true,
+    "frontend_tag_absent": true,
+    "created_source_generation_absent": true
+  },
+  "standing_config_fingerprint_restored": true,
+  "physical_mailings": 0,
+  "real_charges": 0,
+  "public_paid_capacity_opened": 0,
+  "private_evidence": {
+    "directory": "~/Workspace/pb-r01/live-preview-evidence/20261129T011927Z",
+    "file_count": 71,
+    "manifest_sha256": "eb814a3c9a8b0d65dbb65ad438279d3cb22993a00b05291b1b9c735f10d3fd0f",
+    "traces": "Playwright action timing, stripped of arguments and network data. Separate screenshots mask form inputs and access links."
+  },
+  "carbon_review": "AGY timed out without a review. A second source-only review request returned an empty conversation ID.",
+  "offline_followup": {
+    "signed_issuer_checkpoint": "1a96f6ce7d6c013cb1825765fe905852c3475684",
+    "official_form_sha256": "aa33522df2ed4d5ee26e399f097178d538368c416d6814a5a717f013aa15c70c",
+    "official_faq_sha256": "c514380fb9ded25e85a2849c6a4b020176be9759dfee887139b1c64f78488279",
+    "original_hosted_quote_known": false,
+    "issuer_checkpoint": "A unique initial appeal form referral to the named deciding officer is accepted locally. A later hearing, different recipient, ambiguous section or repeated referral cannot justify an initial appeal.",
+    "exact_ticket_stage": "Initial appeal",
+    "verified_section_stage": "first-level review",
+    "exact_label_replay": "Using the printed fixture stage and recorded proposals, issuer resolution passed. The filing guard declined the official findings as stale jurisdiction or stage. No authorization was attempted.",
+    "approved_successor": {
+      "signed_commit": "c0ea140e4b8ff21adeabbac98b4b90ea2114dce0",
+      "scope": "Local only. No external provider calls, spend, deployment or production activation for this change.",
+      "verified_issuer": "MA:saugus-ma.gov",
+      "exact_case_sensitive_labels": [
+        "Initial appeal",
+        "first-level review"
+      ],
+      "form_and_filing": "The named officer on the unique first-stage form matched the issuer. The filing comparison requires the finding and ticket to agree on the verified issuer before applying the exact pair.",
+      "offline_cases": {
+        "registered_owner": "Exact printed label, captured sources and recorded proposals reached the ownership question, verified offer, approval of the exact packet and simulated mail/capture. Recovery reused the original operation and the restored backup matched.",
+        "non_owner": "A driver without a permission letter stopped before any hold or mail and could restart. The cited official source supplied the permission requirement.",
+        "later_stages": "Judicial appeal, Second level review and Administrative hearing each stopped at S7 with zero authorizations and mail calls.",
+        "other_issuers": "West Covina, mismatched and missing issuer IDs, a lookalike issuer, wrong case and nonexact labels did not gain equivalence. An identical form on a different directory authority still accepts its native first-level review label and refuses the Saugus alias."
+      },
+      "focused_tests": 71,
+      "focused_seconds": 169.36,
+      "approved_guard_update": {
+        "after_acceptance_utc": "2026-11-29T01:58:01.401905+00:00",
+        "summary": "71 passed in 169.36s",
+        "source": "backend/src/parkingbreaker/research/findings.py",
+        "previous_sha256": "7858de81208fab04efd9eb66762f444fc459e38fd68c4c76ba019bc3c2c71b24",
+        "sha256": "84c5d581f1cf7c3a5962f9a31c2e624e1081e6de75318af386ca74be5efb268a",
+        "receipt_sha256": "8d963d59a0b8559cc3ad38b9875383343001b3decc6e57551ba50d765197357a"
+      },
+      "guard_doctor": "passed",
+      "checks": {
+        "ruff": "passed",
+        "format": "passed",
+        "strict_mypy_files": 529,
+        "offline_research_and_vision_selftests": "passed",
+        "command": "UV_OFFLINE=1 UV_FROZEN=1 make check qualification-check (private disk-backed temp path)",
+        "backend_tests_passed": 14368,
+        "backend_tests_failed": 0,
+        "backend_seconds": 1319.9,
+        "warnings": [
+          "Existing Starlette test-client AnyIO BlockingPortal deprecation warning."
+        ],
+        "observed_complete_utc": "2026-11-29T02:20:41.589817+00:00",
+        "validation_log_sha256": "65e8b0a28db3f22260048892cdb57d8474185bca862925de47f43982d76a9cdf"
+      },
+      "hosted_on_this_commit": false,
+      "filing_scope_differential": {
+        "observed_utc": "2026-11-29T01:59:25.775342+00:00",
+        "baseline": "1a96f6ce7d6c013cb1825765fe905852c3475684",
+        "candidate": "c0ea140e4b8ff21adeabbac98b4b90ea2114dce0",
+        "compared": 14400,
+        "only_changed": [
+          [
+            "Initial appeal",
+            "first-level review"
+          ],
+          [
+            "first-level review",
+            "Initial appeal"
+          ]
+        ],
+        "unchanged": 14398,
+        "function": "finding_in_scope"
+      }
+    }
+  }
+}
