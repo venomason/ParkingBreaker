@@ -235,18 +235,34 @@ def test_shared_saugus_assessment_preserves_the_entire_original() -> None:
         "excerpt",
         "wrong-stage",
         "missing-form",
+        "same-stage-scope",
+        "ambiguous-anchors",
+        "conflicting-reference",
     ],
 )
 def test_complete_visible_page_reference_is_bound_before_quote_guard(problem: str) -> None:
     _, faq_text, form_raw = _saugus_sources()
     form_text = extract_pdf_text(form_raw)
     assert form_text is not None
+    original_reply, first_route = _saugus_model_reply(faq_text)
+    second_start = faq_text.rindex("You can mail your appeal letter")
+    second_route = faq_text[second_start : faq_text.index("01906.", second_start) + len("01906.")]
+    assert first_route != second_route
+    if problem == "ambiguous-anchors":
+        # Neither explicit scope nor route anchors can pick one of these two copies.
+        (second_section,) = quote_procedure_sections(faq_text, second_route)
+        faq_text += "\n\n" + second_section.text
+    faq_hash = (
+        hashlib.sha256(faq_text.encode()).hexdigest()
+        if problem == "ambiguous-anchors"
+        else SAUGUS_FAQ_SHA
+    )
     faq = SourceRecord(
         SAUGUS_URL,
         SAUGUS_URL,
         NOW,
         200,
-        SAUGUS_FAQ_SHA,
+        faq_hash,
         "text/html",
         faq_text,
         AuthorityClass.OFFICIAL_PROCEDURE,
@@ -270,14 +286,15 @@ def test_complete_visible_page_reference_is_bound_before_quote_guard(problem: st
         for line in prompt.user.splitlines()
         if line.startswith(faq.sha256 + " FULL_PAGE:")
     )
-    reply, _ = _saugus_model_reply(faq_text)
-    items = cast(list[dict[str, JsonValue]], reply["findings"])
+    items = cast(list[dict[str, JsonValue]], original_reply["findings"])
     assessed = [item for item in items if "procedure_assessment" in item]
     first, *others = assessed
     anchor = cast(dict[str, JsonValue], first["procedure_assessment"])
     anchor.update(procedure_text=reference, stage="SOURCE_SECTION")
     for item in items:
         item["stage"] = "SOURCE_SECTION"
+        item["source_sha256s"] = [faq.sha256]
+    anchor["source_sha256"] = faq.sha256
     for item in others:
         item.pop("procedure_assessment")
         item["procedure_assessment_from"] = first["key"]
@@ -296,22 +313,42 @@ def test_complete_visible_page_reference_is_bound_before_quote_guard(problem: st
         anchor["stage"] = "administrative hearing"
     elif problem == "missing-form":
         sources.remove(form)
-    extracted = LlmExtractor(FakeLlmClient(reply), sensitive_strings=sensitive).extract(
+    elif problem in {"same-stage-scope", "ambiguous-anchors", "conflicting-reference"}:
+        anchor["how_quote"] = second_route
+        anchor["where_quote"] = second_route
+        for item in others:
+            item.pop("evidence_basis")
+            item.pop("stage")
+        if problem == "conflicting-reference":
+            # A dependent answer must not override the selected assessment's scope.
+            conflicting = next(item for item in others if item["key"] == "MANDATORY_FORMS")
+            conflicting["jurisdiction"] = "MA:other.gov"
+    extracted = LlmExtractor(FakeLlmClient(original_reply), sensitive_strings=sensitive).extract(
         questions, sources
     )
     guarded = apply_quote_guard(extracted.findings, sources)
     mandatory = next(f for f in guarded if f.key is FactKey.MANDATORY_FORMS)
-    if problem == "none":
+    if problem in {"none", "same-stage-scope"}:
         assert mandatory.status is FindingStatus.CONFIRMED
         assert mandatory.procedure_assessment is not None
         assert mandatory.procedure_assessment.procedure_text == faq_text
         assert mandatory.stage == "first-level review"
+        if problem == "same-stage-scope":
+            assert mandatory.verbatim_quote is not None
+            assert second_route in mandatory.verbatim_quote
+            assert first_route not in mandatory.verbatim_quote
         assert any(
             f.key is FactKey.CONTEST_ELIGIBILITY and f.value and "VEHICLE OWNER" in str(f.value)
             for f in guarded
         )
     else:
         assert mandatory.status is FindingStatus.UNKNOWN
+    if problem == "none":
+        assert "Packet-item references copied from the pages above:" in prompt.user
+        assert '"value": ["appeal letter", "a copy of your ticket"]' in prompt.user
+    if problem == "redacted":
+        redacted_prompt = build_prompt(questions, sources, sensitive_strings=sensitive)
+        assert "Packet-item references copied from the pages above:" not in redacted_prompt.user
 
 
 @pytest.mark.parametrize("problem", ["forward", "duplicate", "different-source", "chain", "mixed"])

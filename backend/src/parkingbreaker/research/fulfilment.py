@@ -640,12 +640,18 @@ _PLACARD_VIOLATION = re.compile(
 # Only the plain primary letter in this mailing instruction. Do not treat a
 # signature, original, declaration or third-party permission letter as printable.
 _PLAIN_APPEAL_LETTER_ROUTE = re.compile(
-    r"You can mail your appeal letter with a copy of your ticket"
+    r"You can mail your (?P<letter>appeal letter) with (?P<copy>a copy of your ticket)"
     r"(?: [-\u2013] and a copy of your HP placard \(if applicable\))? to "
     r"(?:Town|City) of (?P<locality>[A-Z][a-z]+(?: [A-Z][a-z]+){0,3}), Parking Hearings? Officer, "
     r"[0-9]+ (?:[A-Z][a-zA-Z'-]* )+(?:Street|Road|Avenue|Lane|Drive), "
     r"(?:Suite [0-9]+, )?(?P=locality), [A-Z]{2} [0-9]{5}\."
 )
+
+
+def plain_mail_inventory(quote: str) -> tuple[str, str] | None:
+    """Copy the two unconditional items from the supported complete mail sentence."""
+    match = _PLAIN_APPEAL_LETTER_ROUTE.fullmatch(" ".join(quote.split()))
+    return (match["letter"], match["copy"]) if match else None
 
 
 def _ticket_is_placard_violation(ticket: Ticket | None) -> bool:
@@ -739,7 +745,7 @@ def requirement_interpretable(key: FactKey, item: str, quote: str) -> bool:
     ):
         return False
     if key is FactKey.REQUIRED_ITEMS and _primary_appeal_letter_item(item):
-        return _PLAIN_APPEAL_LETTER_ROUTE.fullmatch(" ".join(quote.split())) is not None
+        return plain_mail_inventory(quote) is not None
     if _physical_item(item):
         # An inventory that omits an explicit copy alternative cannot prove that
         # the driver must surrender the original. Leave that requirement unresolved.

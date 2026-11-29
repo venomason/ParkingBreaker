@@ -661,5 +661,118 @@
     "prepared_request_bytes": 54166,
     "project_rate_card_cap_cents": 6,
     "live_gate": "Requires separate owner authorization (+6 cents ceiling or settlement of prior component reservations) before sending a live request on 5c62614."
+  },
+  "article_and_silence_live_component": {
+    "candidate": "5c62614cdc41298ee5ebc02b56c39ab70c6d77dd",
+    "request_sha256": "b985a1b7c0a6b6e93e14a10acbc75f8e518264f19c960ce06a46d0b2f26d1744",
+    "request_count": 1,
+    "duration_seconds": 16.8,
+    "finish_reason": "stop",
+    "cost": {
+      "input_tokens": 12548,
+      "output_tokens": 2846,
+      "cost_cents": 2,
+      "invoiced_cents": null,
+      "reserved_max_cents": 6,
+      "aggregate_ceiling_cents": 1010,
+      "aggregate_headroom_cents_holding_all_maxima": 0,
+      "all_component_estimates_cents": 7,
+      "all_component_reserved_cents": 112
+    },
+    "unaided_confirmed": [
+      "MAIL_IN_ACCEPTED",
+      "DEADLINE_DAYS",
+      "DEADLINE_CLOCK_START",
+      "DEADLINE_RULE",
+      "MAILING_ADDRESS",
+      "FINE_AMOUNT",
+      "CONTEST_ELIGIBILITY",
+      "TICKET_SPECIFIC_REQUIREMENTS",
+      "DEADLINE_ABSOLUTE"
+    ],
+    "unknown_keys": {
+      "REQUIRED_ITEMS": "quote guard: value not in quote",
+      "REQUIRED_DECLARATIONS": "quote guard: procedure stage not established or disagrees; quote guard: procedural silence must be CONFIRMED",
+      "MANDATORY_FORMS": "quote guard: value not in quote",
+      "SIGNATURE_REQUIREMENT": "quote guard: value not in quote",
+      "PRIOR_STEP_REQUIREMENT": "quote guard: value not in quote"
+    },
+    "evidence_failures": [
+      "REQUIRED_ITEMS bundled TICKET# with two actual requirements under a single FAQ quote that does not contain TICKET#.",
+      "The shared procedural-silence assessment used a scope quote from one FAQ accordion and the route quote from another. The same scope citation also omitted the locality."
+    ],
+    "owner_first_event": "CustomerNeeded",
+    "registered_owner_research_complete": false,
+    "nonowner_stop": [
+      "REQUIREMENT_UNFULFILLABLE"
+    ],
+    "nonowner_hard_stop": [
+      "S3"
+    ],
+    "release_allowed": false,
+    "orders_created": 0,
+    "payment_operations": 0,
+    "mail_operations": 0,
+    "deployed": false,
+    "offline_diagnosis": {
+      "same_section_candidates_when_intersecting_saved_route_destination_and_deadline_quotes": 1,
+      "section_only_confirmed": 13,
+      "items_only_confirmed": 10,
+      "both_experimental_replacements_confirmed": 14,
+      "unsupported_item_still_blocks_owner": true,
+      "boundary": "The experiment replaced the invalid scope citation and manually removed the unsupported item in its positive control. No application change or fresh provider result."
+    },
+    "provider_finished_utc": "2026-11-29T09:28:47.099952+00:00",
+    "artifact_manifest_sha256": "d0c2b9667fdac4f6ef9ed5206db94bc1870270d0158db95d94722f9fc48e206c"
+  },
+  "local_scope_and_enclosure_binding": {
+    "observed_utc": "2026-11-29T09:36:42.194841+00:00",
+    "base_commit": "88ea8485b7c0840e0ebeb0c03f7623f196fc9b85",
+    "application_diff_files_sha256": {
+      "backend/src/parkingbreaker/research/extractor.py": "4e4c9b537e9439e079908a9646be1b7985de0c0454a0f7df91e3c7c120e674a4",
+      "backend/src/parkingbreaker/research/fulfilment.py": "ce6c5cebce9028b948a55e96043f7b6decedad72c8dfd89e1c0832ef739e9183",
+      "backend/tests/test_saugus_and_prehold_checkout.py": "790dee2df5d04bc54e5b6cc4cf9ab2840d3ba3b7e33559f6f3aea158c585611e"
+    },
+    "deployed": false,
+    "provider_calls": 0,
+    "source_binding": "Reuse a unique local same-stage section containing the complete route, destination and deadline quotes. A dependent empty list may share that bound assessment only with compatible source, quote and scope. The frozen quote guard and cross-source form scan still run.",
+    "item_reference": "Copy literal unconditional enclosure names and the complete supporting sentence for the supported mail route into the model input. Preserve the frozen all-items evidence check.",
+    "unchanged_saved_reply": {
+      "confirmed": 13,
+      "unknown": {
+        "REQUIRED_ITEMS": "quote guard: value not in quote"
+      },
+      "registered_owner_research_complete": false,
+      "nonowner_hard_stop": "S3 REQUIREMENT_UNFULFILLABLE"
+    },
+    "synthetic_item_list_control": {
+      "confirmed": 14,
+      "registered_owner_research_complete": true,
+      "nonowner": "S3 REQUIREMENT_UNFULFILLABLE",
+      "variation": "Offline control substituted only the packet-item values copied from the exact saved mail-route sentence. All citations were unchanged.",
+      "provider_requests": 0
+    },
+    "prepared_request": {
+      "sha256": "612c519198d47dabfd6e17c4e78cb2961c81c762014816deafeb4c6e99f7ff52",
+      "bytes": 55319,
+      "max_cents": 6,
+      "max_output_tokens": 16000,
+      "input_token_upper_bound": 54613
+    },
+    "private_evidence_manifest_sha256": "37ee8866a01fbf175325012576e6cffb7cc6b569a926968f25e7eb26684dee7f",
+    "local_checks": {
+      "ruff_format_mypy_files": 529,
+      "guard_doctor_errors": 0,
+      "research_self_test": true,
+      "vision_self_test": true,
+      "full_suite": "pending pinned candidate run"
+    },
+    "independent_review": {
+      "model": "gemini-4-carbon-high",
+      "mode": "plan",
+      "state": "timed_out",
+      "elapsed_limit_seconds": 100,
+      "findings_received": false
+    }
   }
 }

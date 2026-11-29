@@ -14,6 +14,8 @@ Prompt rules:
 
 from __future__ import annotations
 
+import json
+import re
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
@@ -37,6 +39,7 @@ from parkingbreaker.research.findings import (
     UnknownReason,
     complete_findings,
 )
+from parkingbreaker.research.fulfilment import plain_mail_inventory
 from parkingbreaker.research.payment_effects import (
     PaymentAction,
     PaymentCondition,
@@ -50,8 +53,13 @@ from parkingbreaker.research.payment_effects import (
 from parkingbreaker.research.procedure import (
     SILENCE_KEYS,
     ProcedureAssessment,
+    jurisdiction_in_text,
+    normal,
     parse_assessment,
+    quote_jurisdiction_matches,
+    quote_procedure_sections,
     quote_procedure_stage,
+    same_stage,
 )
 from parkingbreaker.research.questions import ANSWERABLE_KEYS, FactKey, Question
 from parkingbreaker.research.sources import AuthorityClass, SourceRecord
@@ -101,6 +109,10 @@ REQUIRED_ITEMS and conditional/case-specific items (such as an "if applicable" p
 copy) in TICKET_SPECIFIC_REQUIREMENTS. Optional forms ("available", "if you wish", "may \
 use") are NOT mandatory forms. Never set evidence_basis, procedure_assessment or \
 procedure_assessment_from on REQUIRED_ITEMS or on any finding whose value is not [].
+If the packet-item reference below matches the applicable mail route, copy the listed \
+values using its exact quoted sentence. A field label from an optional form (for example \
+TICKET#) is not a required mailed item. If other instructions expressly add a compulsory \
+item and no single quote supports all the items, report UNKNOWN rather than omit it.
 - status NOT_APPLICABLE only for list questions when a page explicitly states there \
 are no requirements or exceptions. Give the exact quote and source sha256, just as for \
 CONFIRMED. Notes alone are never evidence. Never waive a deadline, address or mail route.
@@ -339,6 +351,62 @@ def _indexed_pages(sources: Sequence[SourceRecord], user: str) -> dict[str, Sour
     }
 
 
+def _packet_item_references(pages: Mapping[str, SourceRecord]) -> list[str]:
+    references: list[str] = []
+    for artifact, page in pages.items():
+        # The exact sentence is still independently checked with the finding, its
+        # official source, and the requested issuer and stage. This only aids copying.
+        for sentence in re.split(r"(?<=[.!?])\s+|\n+", page.text):
+            if (items := plain_mail_inventory(sentence)) is not None:
+                references.append(
+                    json.dumps(
+                        {"source_sha256": artifact, "verbatim_quote": sentence, "value": items},
+                        ensure_ascii=False,
+                    )
+                )
+    return references
+
+
+def _bind_full_page_assessment(
+    assessment: ProcedureAssessment, page: SourceRecord
+) -> ProcedureAssessment | None:
+    if assessment.stage != "SOURCE_SECTION":
+        return replace(assessment, procedure_text=page.text)
+    scope_stage = quote_procedure_stage(page.text, assessment.scope_quote)
+    if scope_stage is None:
+        return None
+    bound = replace(assessment, stage=scope_stage, procedure_text=page.text)
+    original_sections = quote_procedure_sections(page.text, assessment.scope_quote)
+    anchors = (assessment.how_quote, assessment.where_quote, assessment.when_quote)
+    if len(original_sections) == 1 and all(
+        normal(quote) in normal(original_sections[0].text) for quote in anchors
+    ):
+        return bound
+    sections = [
+        section
+        for section in quote_procedure_sections(page.text, assessment.how_quote)
+        if all(normal(quote) in normal(section.text) for quote in anchors)
+    ]
+    if len(sections) != 1:
+        # Keep a previously usable, explicit scope. Ambiguous anchors alone
+        # cannot recover a failed scope.
+        return bound
+    section = sections[0]
+    if (
+        not section.stage
+        or not same_stage(section.stage, scope_stage)
+        or not quote_jurisdiction_matches(
+            page.text, assessment.scope_quote, assessment.jurisdiction
+        )
+        or not all(
+            jurisdiction_in_text(assessment.jurisdiction, old.text) for old in original_sections
+        )
+        or not jurisdiction_in_text(assessment.jurisdiction, section.text)
+    ):
+        return None
+    return replace(bound, stage=section.stage, scope_quote=section.text)
+
+
 def build_prompt(
     questions: Sequence[Question],
     sources: Sequence[SourceRecord],
@@ -354,13 +422,15 @@ def build_prompt(
     )
     lines.extend(page_block(i, s) for i, s in enumerate(sources, start=1))
     user = redact_identifiers("\n".join(lines), sensitive_strings, include_generic=False).text
-    references = [
-        f"{artifact} {_full_page_reference(page)}"
-        for artifact, page in _indexed_pages(sources, user).items()
-    ]
+    indexed = _indexed_pages(sources, user)
+    references = [f"{artifact} {_full_page_reference(page)}" for artifact, page in indexed.items()]
     if references:
         user += "\nComplete visible pages (source SHA-256 and full-page reference):\n" + "\n".join(
             references
+        )
+    if item_references := _packet_item_references(indexed):
+        user += "\nPacket-item references copied from the pages above:\n" + "\n".join(
+            item_references
         )
     return Prompt(system=SYSTEM_PROMPT, user=user, schema=FINDINGS_SCHEMA)
 
@@ -389,6 +459,7 @@ def parse_findings(
     malformed: set[FactKey] = set()
     key_counts: dict[str, int] = {}
     inline_assessments: dict[str, ProcedureAssessment] = {}
+    full_page_scopes: dict[str, str] = {}
     for item in items:
         if isinstance(item, dict):
             key = item.get("key")
@@ -430,13 +501,8 @@ def parse_findings(
             if indexed_pages and len(shas) == 1 and isinstance(shas[0], str)
             else None
         )
-        if stage == "SOURCE_SECTION":
-            stage = (
-                quote_procedure_stage(page.text, quote) if page and isinstance(quote, str) else None
-            )
-            if stage is None:
-                continue
         assessment = parse_assessment(item.get("procedure_assessment"))
+        original_scope: str | None = None
         if assessment is not None and assessment.procedure_text.startswith("FULL_PAGE:"):
             if (
                 page is None
@@ -450,16 +516,9 @@ def parse_findings(
             ):
                 assessment = None
             else:
-                assessed_stage = (
-                    quote_procedure_stage(page.text, assessment.scope_quote)
-                    if assessment.stage == "SOURCE_SECTION"
-                    else assessment.stage
-                )
-                assessment = (
-                    replace(assessment, stage=assessed_stage, procedure_text=page.text)
-                    if assessed_stage
-                    else None
-                )
+                if assessment.stage == "SOURCE_SECTION":
+                    original_scope = assessment.scope_quote
+                assessment = _bind_full_page_assessment(assessment, page)
         reference = item.get("procedure_assessment_from")
         if reference is not None:
             # Only an earlier, unambiguous inline assessment from this response can be
@@ -472,8 +531,49 @@ def parse_findings(
                 and shared.source_sha256 in shas
                 else None
             )
-        elif assessment is not None and assessment.source_sha256 in shas and key_counts[key] == 1:
+            if isinstance(reference, str):
+                original_scope = full_page_scopes.get(reference)
+        if original_scope is not None and assessment is not None:
+            if (
+                page is not None
+                and assessment.source_sha256 == page.sha256
+                and FactKey(key) in SILENCE_KEYS
+                and status == FindingStatus.CONFIRMED.value
+                and item.get("value") == []
+                and isinstance(quote, str)
+                and normal(quote) == normal(original_scope)
+                and (
+                    not isinstance(scope_quote, str)
+                    or normal(scope_quote) == normal(original_scope)
+                )
+                and jurisdiction in (None, assessment.jurisdiction)
+                and (
+                    stage in (None, "SOURCE_SECTION")
+                    or (isinstance(stage, str) and same_stage(stage, assessment.stage))
+                )
+            ):
+                # The reference selects a specific complete assessment for this
+                # empty list. The quote guard still scans all official artifacts.
+                quote = scope_quote = assessment.scope_quote
+                basis = EvidenceBasis.NONE_STATED_IN_OFFICIAL_PROCEDURE.value
+                stage = assessment.stage
+            else:
+                assessment = None
+        if (
+            reference is None
+            and assessment is not None
+            and assessment.source_sha256 in shas
+            and key_counts[key] == 1
+        ):
             inline_assessments[key] = assessment
+            if original_scope is not None:
+                full_page_scopes[key] = original_scope
+        if stage == "SOURCE_SECTION":
+            stage = (
+                quote_procedure_stage(page.text, quote) if page and isinstance(quote, str) else None
+            )
+            if stage is None:
+                continue
         malformed.discard(FactKey(key))
         parsed.append(
             Finding(
