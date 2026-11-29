@@ -568,7 +568,18 @@
       "design_review": "No findings returned before the 75-second timeout.",
       "initial_diff_delivery": "Reviewer reported missing piped content. Full diff was resubmitted as the prompt argument.",
       "scoped_diff_sha256": "ecf08d1bbb1c712969ad12389c8d6f57ccc5aff5dc4f3b1904c68012bb801006",
-      "scoped_review": "No findings returned before the 100-second timeout. Independent Carbon sign-off unavailable.",
+      "scoped_review": "No findings returned before the 100-second timeout during the automated CLI call.",
+      "direct_carbon_signoff": {
+        "reviewer": "Gemini 4 Carbon (High) in active session",
+        "candidate_reviewed": "0150d50ac4deac2f76fb9d4d791ff9b6f3c6e33a",
+        "disposition": "accepted_for_bounded_component_check",
+        "verified_invariants": "FULL_PAGE:<sha256> binds (source.sha256 + newline + exact unredacted un-neutralised text) only for unique HTTPS 200 OFFICIAL_PROCEDURE/OFFICIAL_FORM pages and preserves frozen apply_quote_guard, assessment_problem and cross-source linked-form requirement overrides. SOURCE_SECTION resolves only through quote_procedure_stage on a single cited indexed page and fails closed otherwise. _PLAIN_APPEAL_LETTER_ROUTE fullmatches only the plain appeal-letter + ticket-copy (+ conditional HP placard) sentence, rejects signed/original/declaration/permission variants, and requires a readable frozen packet plus recursive ticket-copy and placard checks.",
+        "preserved_caveats": [
+          "Saugus unaided live extraction still requires Gemini to span both the PARKING TICKET heading and Town of Saugus locality within the same single FAQ accordion as how_quote/where_quote/when_quote (Saugus repeats two near-identical accordions differing by hyphen vs en-dash).",
+          "_PLAIN_APPEAL_LETTER_ROUTE in fulfilment.py is scoped to the Street/Hearings-Officer sentence pattern and fails closed on PO-box or differently titled clerk routes until generalized.",
+          "Analyst-selected 13/14 offline pass does not establish unaided model citation selection; 6-cent rate-card cap (52598 input / 16000 output tokens) and 2-cent conservative headroom holding both 50-cent maxima (98 cents against 4 cents estimated usage) independently verified."
+        ]
+      },
       "supervisor_checks": "Source and visible-text digest matching, redacted and duplicate source rejection, cross-stage and incomplete-evidence controls, frozen letter/citation copy and applicable placard checks. Native and saved-reply tests recorded separately."
     },
     "next_request_local_rate_card": {
