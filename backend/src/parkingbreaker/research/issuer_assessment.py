@@ -31,7 +31,7 @@ from parkingbreaker.llm import (
 from parkingbreaker.oplog.scrubber import redact_identifiers
 from parkingbreaker.research.delegation import stage_matches
 from parkingbreaker.research.extractor import page_block
-from parkingbreaker.research.findings import verify_quote
+from parkingbreaker.research.findings import saugus_initial_stage_alias, verify_quote
 from parkingbreaker.research.jurisdiction import IssuerCandidate, IssuerQuery, distinctive_tokens
 from parkingbreaker.research.procedure import normal, quote_procedure_section
 from parkingbreaker.research.sources import AuthorityClass, SourceRecord, is_allowed
@@ -545,12 +545,13 @@ def resolve_issuer(
             _initial_form_referral(p, body_quote, name, body, state) for p in body_sources
         ):
             matched = normal(printed_stage).casefold() in {
-                "initial appeal",
                 "initial review",
                 "first-level review",
                 "first level review",
                 "administrative review",
-            }
+            } or saugus_initial_stage_alias(
+                f"{state}:{candidate.domains[0]}", printed_stage, "first-level review"
+            )
         else:
             matched = stage_matches(body_quote, printed_stage)
         if not matched:

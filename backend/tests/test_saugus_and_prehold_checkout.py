@@ -36,7 +36,12 @@ from parkingbreaker.payment_records import PaymentOutcome
 from parkingbreaker.payment_state import PaymentState
 from parkingbreaker.research.extractor import LlmExtractor, parse_findings
 from parkingbreaker.research.fakes import FakeFetcher, FakeLlmClient, FakeSearcher, html_response
-from parkingbreaker.research.findings import FindingStatus, apply_quote_guard
+from parkingbreaker.research.findings import (
+    Finding,
+    FindingStatus,
+    apply_quote_guard,
+    finding_in_scope,
+)
 from parkingbreaker.research.issuer_assessment import (
     IssuerAssessment,
     IssuerQuote,
@@ -65,7 +70,7 @@ from parkingbreaker.research.procedure import (
     quote_procedure_sections,
     quote_procedure_stage,
 )
-from parkingbreaker.research.questions import FactKey
+from parkingbreaker.research.questions import FactKey, Ticket
 from parkingbreaker.research.search import SearchHit
 from parkingbreaker.research.sources import (
     AuthorityClass,
@@ -535,8 +540,27 @@ def test_initial_issuer_referral_on_captured_saugus_form() -> None:
         return resolve_issuer(query, (candidate,), (faq_page, page), proposed, stage)
 
     assert check("Initial appeal").agency is not None
+    assert check("initial appeal").code is VetoCode.STAGE_MISMATCH
     assert check("Second level review").code is VetoCode.STAGE_MISMATCH
     assert check("Judicial review").code is VetoCode.STAGE_MISMATCH
+    # Even an identical form on another directory authority earns no Saugus alias.
+    other_domain = "example-ma.gov"
+    other = replace(candidate, record=replace(record, domain=other_domain), domains=(other_domain,))
+    copies = tuple(
+        replace(
+            page,
+            url=page.url.replace(record.domain, other_domain),
+            final_url=page.final_url.replace(record.domain, other_domain),
+        )
+        for page in (faq_page, form_page)
+    )
+    assert (
+        resolve_issuer(query, (other,), copies, assessment, "Initial appeal").code
+        is VetoCode.STAGE_MISMATCH
+    )
+    assert (
+        resolve_issuer(query, (other,), copies, assessment, "first-level review").agency is not None
+    )
     assert (
         check("Initial appeal", replace(form_page, content_type="text/html")).code
         is VetoCode.STAGE_MISMATCH
@@ -562,6 +586,42 @@ def test_initial_issuer_referral_on_captured_saugus_form() -> None:
         )
         assert result.agency is None
         assert result.stop is HardStop.S7
+
+
+@pytest.mark.parametrize(
+    ("ticket_issuer", "finding_issuer", "other_label", "accepted"),
+    [
+        ("MA:saugus-ma.gov", "MA:saugus-ma.gov", "first-level review", True),
+        ("CA:westcovina.gov", "CA:westcovina.gov", "first-level review", False),
+        ("MA:saugus-ma.gov", "CA:westcovina.gov", "first-level review", False),
+        ("CA:westcovina.gov", "MA:saugus-ma.gov", "first-level review", False),
+        ("MA:saugus-ma.gov.example", "MA:saugus-ma.gov.example", "first-level review", False),
+        (None, "MA:saugus-ma.gov", "first-level review", False),
+        ("MA:saugus-ma.gov", None, "first-level review", False),
+        ("MA:saugus-ma.gov", "MA:saugus-ma.gov", "First-Level Review", False),
+        ("MA:saugus-ma.gov", "MA:saugus-ma.gov", "first-level review decision", False),
+        ("MA:saugus-ma.gov", "MA:saugus-ma.gov", "administrative hearing", False),
+        ("MA:saugus-ma.gov", "MA:saugus-ma.gov", "second-level review", False),
+        ("MA:saugus-ma.gov", "MA:saugus-ma.gov", "Judicial review", False),
+    ],
+)
+def test_exact_saugus_finding_stage(
+    ticket_issuer: str | None, finding_issuer: str | None, other_label: str, accepted: bool
+) -> None:
+    ticket = Ticket("Saugus MA", "METER", "Meter expired", NOW.date(), ticket_issuer)
+    finding = Finding(
+        FactKey.MAIL_IN_ACCEPTED,
+        True,
+        FindingStatus.CONFIRMED,
+        None,
+        (),
+        jurisdiction=finding_issuer,
+    )
+    for printed, source in (("Initial appeal", other_label), (other_label, "Initial appeal")):
+        assert (
+            finding_in_scope(replace(finding, stage=source), replace(ticket, stage=printed))
+            is accepted
+        )
 
 
 def test_saugus_faq_and_form_quote_guard_and_negative_controls() -> None:
@@ -681,8 +741,11 @@ async def test_changed_form_refetch_stops_before_an_offer_or_hold(
         svc._store.close()
 
 
+@pytest.mark.parametrize(
+    "printed_stage", ["Judicial appeal", "Second level review", "Administrative hearing"]
+)
 async def test_denied_issuer_stage_emits_only_evidence_fingerprints(
-    tmp_path: Path, caplog: pytest.LogCaptureFixture
+    tmp_path: Path, caplog: pytest.LogCaptureFixture, printed_stage: str
 ) -> None:
     svc, payments, lob = _build_saugus_checkout(
         tmp_path, directory_only=True, issuer_from_form=True
@@ -701,7 +764,7 @@ async def test_denied_issuer_stage_emits_only_evidence_fingerprints(
                 )
             ).json()["photo_ref"]
             receipt = await api.post(
-                f"/workspaces/{ws}/intake", json=_saugus_intake(photo, stage="Judicial appeal")
+                f"/workspaces/{ws}/intake", json=_saugus_intake(photo, stage=printed_stage)
             )
             assert receipt.status_code == 200
             case_id = receipt.json()["case_id"]
@@ -753,7 +816,9 @@ async def test_saugus_customer_checkout_end_to_end_and_backup_parity(
             submitted = await api.post(
                 f"/workspaces/{ws_id}/intake",
                 headers=ALICE,
-                json=_saugus_intake(photo),
+                json=_saugus_intake(
+                    photo, stage="Initial appeal" if issuer_from_form else "first-level review"
+                ),
             )
             assert submitted.status_code == 200, submitted.text
             receipt = submitted.json()
@@ -939,10 +1004,13 @@ async def test_saugus_customer_checkout_end_to_end_and_backup_parity(
         svc._store.close()
 
 
+@pytest.mark.parametrize("printed_case", [False, True], ids=["faq", "printed-stage-form"])
 async def test_saugus_non_owner_and_hp_violation_stop_without_charge_and_allow_restart(
-    tmp_path: Path,
+    tmp_path: Path, printed_case: bool
 ) -> None:
-    svc, payments, lob = _build_saugus_checkout(tmp_path)
+    svc, payments, lob = _build_saugus_checkout(
+        tmp_path, directory_only=printed_case, issuer_from_form=printed_case
+    )
     try:
         async with AsyncClient(
             transport=ASGITransport(app=create_app(svc)), base_url="http://saugus-neg.test"
@@ -969,7 +1037,11 @@ async def test_saugus_non_owner_and_hp_violation_stop_without_charge_and_allow_r
                 await api.post(
                     f"/workspaces/{ws1}/intake",
                     headers=ALICE,
-                    json=_saugus_intake(photo, citation_number="SAU-NONOWNER-1"),
+                    json=_saugus_intake(
+                        photo,
+                        citation_number="SAU-NONOWNER-1",
+                        stage="Initial appeal" if printed_case else "first-level review",
+                    ),
                 )
             ).json()
             case1 = sub1["case_id"]

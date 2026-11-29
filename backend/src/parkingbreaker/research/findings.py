@@ -802,6 +802,14 @@ def validate_tier1(
     return TierValidation(not problems, tuple(problems))
 
 
+def saugus_initial_stage_alias(issuer: str | None, left: str | None, right: str | None) -> bool:
+    """The printed ticket label and the verified first-stage section for this issuer."""
+    return issuer == "MA:saugus-ma.gov" and {left, right} == {
+        "Initial appeal",
+        "first-level review",
+    }
+
+
 def finding_in_scope(finding: Finding, ticket: Ticket) -> bool:
     a = finding.procedure_assessment
     jurisdiction = finding.jurisdiction or (a.jurisdiction if a else None)
@@ -812,8 +820,9 @@ def finding_in_scope(finding: Finding, ticket: Ticket) -> bool:
             in {FactKey.GOVERNING_CODE_SECTION, FactKey.CODE_EXCEPTIONS, FactKey.FINE_AMOUNT}
             and jurisdiction == ticket.jurisdiction
         )
-    return (ticket.jurisdiction is None or jurisdiction == ticket.jurisdiction) and same_stage(
-        stage or "first-level review", ticket.stage or "first-level review"
+    return (ticket.jurisdiction is None or jurisdiction == ticket.jurisdiction) and (
+        saugus_initial_stage_alias(ticket.jurisdiction, stage, ticket.stage)
+        or same_stage(stage or "first-level review", ticket.stage or "first-level review")
     )
 
 
