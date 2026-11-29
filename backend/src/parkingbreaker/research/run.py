@@ -108,6 +108,7 @@ RESEARCH_REUSE_WINDOW = timedelta(hours=24)
 
 # Every answerable key: retired keys stay decodable but are never researched again.
 _ANSWER_KEYS = ANSWERABLE_KEYS
+_REQUIRED_EXTRACTION_FAILED = "required_extraction_failed"
 
 
 @dataclass(frozen=True)
@@ -157,6 +158,10 @@ class ResearchResult:
     payment_scope: PaymentScope | None = None
 
     @property
+    def required_extraction_failed(self) -> bool:
+        return any(attempt.stage == _REQUIRED_EXTRACTION_FAILED for attempt in self.attempts)
+
+    @property
     def manifest(self) -> EvidenceManifest:
         return evidence_manifest(
             self.ticket.jurisdiction or self.ticket.city_id,
@@ -173,7 +178,8 @@ class ResearchResult:
         """
         times = (self.started_at, self.finished_at, now, *(s.retrieved_at for s in self.sources))
         return (
-            bool(self.sources)
+            not self.required_extraction_failed
+            and bool(self.sources)
             and all(value.tzinfo is not None and value.utcoffset() is not None for value in times)
             and self.started_at <= self.finished_at <= now
             and now - self.started_at < RESEARCH_REUSE_WINDOW
@@ -193,7 +199,8 @@ class ResearchResult:
         issuer = ticket.jurisdiction or ticket.city_id
         stage = ticket.stage or "first-level review"
         return (
-            ticket == self.ticket
+            not self.required_extraction_failed
+            and ticket == self.ticket
             and issuer == self.manifest.issuer
             and same_stage(stage, self.manifest.stage)
             and timedelta(0) <= now - self.started_at < RESEARCH_REUSE_WINDOW
@@ -325,6 +332,8 @@ class ResearchResult:
         Persist the returned record to retain promotion triggers and their evidence.
         Legacy records keep their bytes until explicitly reassessed.
         """
+        if self.required_extraction_failed:
+            return self
         requirements = (
             verified_requirements
             if verified_requirements is not None
@@ -374,11 +383,12 @@ class ResearchResult:
         ticket_notice_facts: TicketNoticeFacts | None = None,
     ) -> ResearchResolution:
         current = self.reassess(customer_position=customer_position, packet_plan=packet_plan)
+        failed = current.required_extraction_failed
         return resolve_research(
             current.ticket,
             current.findings,
-            current.candidates,
-            self.sources,
+            () if failed else current.candidates,
+            () if failed else current.sources,
             self.progress,
             answers if answers is not None else ResearchAnswers(),
             verified_requirements=current.verified_requirements,
@@ -594,6 +604,7 @@ def run_research(
     customer_position: CustomerPosition = NO_POSITION,
     packet_plan: PacketPlan = EMPTY_PACKET_PLAN,
     remaining_time: timedelta = timedelta(minutes=30),
+    retain_required_extraction_failure: bool = False,
 ) -> ResearchResult:
     """One research path, optionally with v6's bounded automatic recovery.
 
@@ -626,6 +637,7 @@ def run_research(
     payment_rules: list[PaymentRule] = []
     cost = Usage()
     optional_extraction_failed = False
+    required_extraction_failed = False
     progress = RecoveryProgress()
     agency_scopes = _agency_scopes(agency)
     scopes = agency_scopes + SHARED_CODE_SCOPES
@@ -766,7 +778,7 @@ def run_research(
                 failures.append(fetched)
 
     def extract(*, optional: bool = False) -> tuple[Finding, ...]:
-        nonlocal cost, optional_extraction_failed
+        nonlocal cost, optional_extraction_failed, required_extraction_failed
         if optional_extraction_failed:
             attempts.append(ResearchAttempt("extract", error="optional extraction unavailable"))
             return complete_findings(candidates, _ANSWER_KEYS, UnknownReason.UNANSWERABLE)
@@ -781,7 +793,15 @@ def run_research(
             extraction = extractor.extract(questions, tuple(sources), max_cost_cents=remaining)
         except (LlmBudgetExceeded, LlmProviderError) as exc:
             if not optional:
-                raise
+                if not retain_required_extraction_failure:
+                    raise
+                required_extraction_failed = True
+                if isinstance(exc, LlmProviderError):
+                    detail = f"{exc.kind.value}; http={exc.http_status}; retryable={exc.retryable}"
+                else:
+                    detail = "budget exhausted"
+                attempts.append(ResearchAttempt(_REQUIRED_EXTRACTION_FAILED, error=detail))
+                return complete_findings((), _ANSWER_KEYS, UnknownReason.UNANSWERABLE)
             # Preserve required evidence. A failed call has no reported usage; never
             # assume a fresh spend allowance or keep a valid appeal waiting for it.
             optional_extraction_failed = True
@@ -861,7 +881,7 @@ def run_research(
         discover(False, frozenset(k for k in FactKey if tiers.tiers[k] is FactTier.MUST_HAVE))
     fetch_pages()
     findings = extract()
-    if recovery is not None:
+    if recovery is not None and not required_extraction_failed:
 
         def required_recovery_keys() -> frozenset[FactKey]:
             return frozenset(
@@ -893,6 +913,8 @@ def run_research(
 
         def re_extract() -> None:
             nonlocal findings, progress
+            if required_extraction_failed:
+                return
             required = required_recovery_keys()
             optional = important_gaps()
             quote_keys = {f.key for f in candidates if "quote guard:" in f.notes}
@@ -912,7 +934,7 @@ def run_research(
         # A single search serves the required gaps first and optional gaps only if time fits.
         optional_allowed = bool(optional) and optional_fits()
         keys = required | (optional if optional_allowed else frozenset())
-        if keys and time_fits():
+        if not required_extraction_failed and keys and time_fits():
             before = len(sources)
             discover(True, keys)
             fetch_pages(optional=not bool(required))
@@ -920,7 +942,7 @@ def run_research(
                 findings = extract(optional=not bool(required))
             progress = replace(progress, broadened_search_done=True)
             re_extract()
-        elif optional or required:
+        elif not required_extraction_failed and (optional or required):
             attempts.append(ResearchAttempt("broadened_search", error="review time reserved"))
             progress = replace(progress, broadened_search_done=True)
 
@@ -928,6 +950,8 @@ def run_research(
         findings, sources, tiers=tiers, ticket_context=ticket, packet_plan=packet_plan
     )
     reasons = list(decision.reasons)
+    if required_extraction_failed:
+        reasons.insert(0, "required extraction failed")
     if not pages:
         reasons.insert(0, "no seed URLs")
     pending = resolution_steps(

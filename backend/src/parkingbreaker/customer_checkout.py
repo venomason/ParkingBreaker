@@ -114,13 +114,21 @@ class CustomerCheckout(CaseService):
             agency, lead = decode_intake_agency(record.agency_json)
             try:
                 result, reused = self._collect_research(
-                    record, agency, deps, record.created_at, discovered_procedure_url=lead
+                    record,
+                    agency,
+                    deps,
+                    record.created_at,
+                    discovered_procedure_url=lead,
+                    retain_required_extraction_failure=True,
                 )
             except PROVIDER_ERRORS:
                 self._log_research_call(case_id, deps.model_label, None, reused=False)
                 return
             intake = s.SubmitIntake.model_validate_json(record.intake_json)
-            initial_answers = _advance_unasked_questions(result, intake_answers(intake))
+            initial_answers = intake_answers(intake)
+            failed = result.required_extraction_failed
+            if not failed:
+                initial_answers = _advance_unasked_questions(result, initial_answers)
             self._store.save_research(
                 case_id,
                 research_json(result),
@@ -128,8 +136,11 @@ class CustomerCheckout(CaseService):
                 self._deps.clock(),
                 None,
             )
-            self._log_research_call(case_id, deps.model_label, result, reused=reused)
-            self._record_tricks(agency.id, result, deps.tricks)
+            self._log_research_call(
+                case_id, deps.model_label, None if failed else result, reused=reused
+            )
+            if not failed:
+                self._record_tricks(agency.id, result, deps.tricks)
 
     def _prehold_resolution(
         self, case_id: str
@@ -138,6 +149,8 @@ class CustomerCheckout(CaseService):
         if saved is None:
             return None
         research = decode_research(saved.research_json)
+        if research.required_extraction_failed:
+            return None
         answers = _advance_unasked_questions(research, decode_answers(saved.answers_json))
         return research, answers, research.resolve(answers)
 

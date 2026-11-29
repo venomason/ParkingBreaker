@@ -47,7 +47,7 @@ def test_system_prompt_marks_pages_as_untrusted_data_and_demands_quotes() -> Non
 
 def test_filing_prompt_disallows_cross_section_scope_and_scalar_assessment_references() -> None:
     assert "Use that same exact sentence as scope_quote for these two findings." in SYSTEM_PROMPT
-    assert "Both assessment fields must be null on these findings." in SYSTEM_PROMPT
+    assert "Leave both assessment fields out on these findings." in SYSTEM_PROMPT
     findings = FINDINGS_SCHEMA["properties"]
     assert isinstance(findings, dict)
     array = findings["findings"]

@@ -1295,6 +1295,18 @@ class CaseService:
                         quote.source_sha256,
                         hashlib.sha256(" ".join(quote.verbatim_quote.split()).encode()).hexdigest(),
                     )
+        if result and result.issuer and result.issuer.code is VetoCode.NAME_MISMATCH:
+            issuer = result.issuer
+            LOG.warning(
+                "issuer_name_mismatch case_sha256=%s reason=%s source_sha256s=%s",
+                hashlib.sha256(case_id.encode()).hexdigest(),
+                issuer.reason,
+                ",".join(
+                    quote.source_sha256
+                    for quote in issuer.issuer_evidence.quotes
+                    if quote.source_sha256 is not None
+                ),
+            )
         return self._receipt(workspace_id, record.intake_id)
 
     def _receipt(self, workspace_id: str, case_id: str) -> s.IntakeReceipt:
@@ -2399,6 +2411,7 @@ class CaseService:
         started: datetime,
         *,
         discovered_procedure_url: str | None = None,
+        retain_required_extraction_failure: bool = False,
     ) -> tuple[ResearchResult, bool]:
         intake = s.SubmitIntake.model_validate_json(record.intake_json)
         ticket = intake.ticket
@@ -2451,6 +2464,7 @@ class CaseService:
             stage=ticket.stage,
             remaining_time=remaining(started, self._deps.clock()),
             packet_plan=_intake_form_plan(intake),
+            retain_required_extraction_failure=retain_required_extraction_failure,
         ), False
 
     def _record_tricks(

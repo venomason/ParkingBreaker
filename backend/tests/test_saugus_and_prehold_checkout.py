@@ -6,7 +6,7 @@ import base64
 import hashlib
 import socket
 import sqlite3
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from contextlib import AsyncExitStack
 from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
@@ -23,6 +23,7 @@ from parkingbreaker.case_state import CaseState, HardStop, StopFamily
 from parkingbreaker.config import ProviderMode, Settings, build_services
 from parkingbreaker.customer_checkout import CustomerCheckout
 from parkingbreaker.json_types import JsonValue
+from parkingbreaker.llm import LlmFailureKind, LlmProviderError
 from parkingbreaker.lob_fakes import FakeLobClient
 from parkingbreaker.lob_submission import (
     VERIFIED_IDEMPOTENCY_WINDOW,
@@ -34,7 +35,12 @@ from parkingbreaker.lob_submission import (
 from parkingbreaker.payment_fakes import FakePaymentClient
 from parkingbreaker.payment_records import PaymentOutcome
 from parkingbreaker.payment_state import PaymentState
-from parkingbreaker.research.extractor import LlmExtractor, build_prompt, parse_findings
+from parkingbreaker.research.extractor import (
+    ExtractionResult,
+    LlmExtractor,
+    build_prompt,
+    parse_findings,
+)
 from parkingbreaker.research.fakes import FakeFetcher, FakeLlmClient, FakeSearcher, html_response
 from parkingbreaker.research.findings import (
     Finding,
@@ -70,7 +76,7 @@ from parkingbreaker.research.procedure import (
     quote_procedure_sections,
     quote_procedure_stage,
 )
-from parkingbreaker.research.questions import FactKey, Ticket, build_questions
+from parkingbreaker.research.questions import FactKey, Question, Ticket, build_questions
 from parkingbreaker.research.search import SearchHit
 from parkingbreaker.research.sources import (
     AuthorityClass,
@@ -80,6 +86,7 @@ from parkingbreaker.research.sources import (
 )
 from parkingbreaker.research.support import value_supported_by_quote
 from parkingbreaker.research.veto_codes import VetoCode
+from parkingbreaker.research_records import decode_research
 from parkingbreaker.transaction_store import SqliteTransactionStore
 from test_beta_admission import campaign
 from test_case_service import ALICE, PNG_B64, WORKER
@@ -411,6 +418,7 @@ def _build_saugus_checkout(
     payment_rule_quote: str | None = None,
     directory_only: bool = False,
     issuer_from_form: bool = False,
+    issuer_name: str = "Town of Saugus",
     form_refetch: FetchResponse | None = None,
 ) -> tuple[CustomerCheckout, FakePaymentClient, FakeLobClient]:
     now_box = clock_ref if clock_ref is not None else [NOW]
@@ -504,7 +512,7 @@ def _build_saugus_checkout(
         )
         issuer_reply: JsonValue = {
             "candidate_index": 1,
-            "issuer_name": "Town of Saugus",
+            "issuer_name": issuer_name,
             "issuer_type": "MUNICIPAL",
             "deciding_body": "Parking Officer" if issuer_from_form else "Parking Hearings Officer",
             "violation_state": "MA",
@@ -939,14 +947,126 @@ async def test_changed_form_refetch_stops_before_an_offer_or_hold(
         svc._store.close()
 
 
+@pytest.mark.parametrize("failure_call", [1, 2])
+async def test_prehold_provider_failure_saves_evidence_and_replays_without_io(
+    tmp_path: Path, failure_call: int
+) -> None:
+    svc, payments, lob = _build_saugus_checkout(tmp_path, directory_only=True)
+    research = svc._deps.research
+    assert research is not None
+    baseline = research.extractor
+    calls = 0
+
+    class FailingExtractor:
+        def extract(
+            self,
+            questions: Sequence[Question],
+            sources: Sequence[SourceRecord],
+            *,
+            max_cost_cents: int | None = None,
+        ) -> ExtractionResult:
+            nonlocal calls
+            calls += 1
+            if calls == failure_call:
+                raise LlmProviderError(
+                    "private diagnostic detail",
+                    retryable=True,
+                    kind=LlmFailureKind.HTTP_ERROR,
+                    http_status=503,
+                )
+            result = baseline.extract(questions, sources, max_cost_cents=max_cost_cents)
+            return replace(
+                result,
+                findings=tuple(
+                    replace(finding, verbatim_quote="Unsupported deadline evidence.")
+                    if finding.key is FactKey.DEADLINE_DAYS
+                    else finding
+                    for finding in result.findings
+                ),
+            )
+
+    svc._deps = replace(svc._deps, research=replace(research, extractor=FailingExtractor()))
+    try:
+        async with AsyncClient(
+            transport=ASGITransport(app=create_app(svc)),
+            base_url="http://saugus.test",
+            headers=ALICE,
+        ) as api:
+            ws = (await api.post("/workspaces", json={"notes": ""})).json()["workspace_id"]
+            photo = (
+                await api.post(
+                    f"/workspaces/{ws}/photos",
+                    json={"content_type": "image/png", "data_base64": PNG_B64},
+                )
+            ).json()["photo_ref"]
+            form = await api.put(
+                f"/workspaces/{ws}/intake-form",
+                json={"expected_revision": 1, "form": {"ticket_photo_ref": photo, "step": 2}},
+            )
+            assert form.status_code == 200
+            path = f"/workspaces/{ws}/intake"
+            ticket = _saugus_intake(photo)
+            response = await api.post(path, json=ticket)
+            assert response.status_code == 200, response.text
+            receipt = response.json()
+            case_id = receipt["case_id"]
+            assert receipt["state"] == CaseState.STOPPED_NO_CHARGE.value
+            saved = svc._store.get_research(case_id)
+            assert saved is not None
+            assert "private diagnostic detail" not in saved.research_json
+            result = decode_research(saved.research_json)
+            assert result.required_extraction_failed
+            assert not result.decision.ok
+            assert {source.sha256 for source in result.sources} >= {SAUGUS_FAQ_SHA, SAUGUS_FORM_SHA}
+            assert result.attempts[-1].error == "http_error; http=503; retryable=True"
+            assert not result.resolve().research_complete
+            assert not result.reassess().decision.ok
+            assert not result.evidence_current_at(NOW)
+            assert not result.reusable_across(result.ticket, NOW)
+            assert bool(result.candidates) is (failure_call == 2)
+            assert calls == failure_call
+
+            replayed = await api.post(path, json=ticket)
+            assert replayed.status_code == 200
+            assert replayed.json() == receipt
+            decision = (await api.get(f"/cases/{case_id}/pre-hold")).json()
+            assert decision["no_charge"]
+            assert decision["reason_key"] == "filing_evidence_unverified"
+            auth = await api.post(
+                f"/cases/{case_id}/authorization",
+                json={"terms_accepted": True, "payment_method_id": "pm_control"},
+            )
+            assert auth.status_code == 409
+            assert svc._store.get_research(case_id) == saved
+            restarted = await api.post("/workspaces", json={"notes": ""})
+            assert restarted.status_code == 201
+            assert restarted.json()["workspace_id"] != ws
+            assert restarted.json()["intake_form"]["ticket_photo_ref"] == photo
+            assert calls == failure_call
+            assert not payments.authorizations
+            assert not lob.calls
+    finally:
+        svc._store.close()
+
+
 @pytest.mark.parametrize(
-    "printed_stage", ["Judicial appeal", "Second level review", "Administrative hearing"]
+    ("printed_stage", "assessed_issuer", "expected_veto"),
+    [
+        ("Judicial appeal", "Town of Saugus", "stage_mismatch"),
+        ("Second level review", "Town of Saugus", "stage_mismatch"),
+        ("Administrative hearing", "Town of Saugus", "stage_mismatch"),
+        ("Initial appeal", "Town of Saugus Ticket Authority", "name_mismatch"),
+    ],
 )
-async def test_denied_issuer_stage_emits_only_evidence_fingerprints(
-    tmp_path: Path, caplog: pytest.LogCaptureFixture, printed_stage: str
+async def test_denied_issuer_emits_only_evidence_fingerprints(
+    tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
+    printed_stage: str,
+    assessed_issuer: str,
+    expected_veto: str,
 ) -> None:
     svc, payments, lob = _build_saugus_checkout(
-        tmp_path, directory_only=True, issuer_from_form=True
+        tmp_path, directory_only=True, issuer_from_form=True, issuer_name=assessed_issuer
     )
     try:
         async with AsyncClient(
@@ -968,14 +1088,26 @@ async def test_denied_issuer_stage_emits_only_evidence_fingerprints(
             case_id = receipt.json()["case_id"]
             decision = (await api.get(f"/cases/{case_id}/pre-hold")).json()
             assert decision["no_charge"]
-            assert decision["reason_key"].endswith(".s7.stage_mismatch")
+            assert decision["reason_key"].endswith(f".s7.{expected_veto}")
             assert not payments.authorizations
             assert not lob.calls
             case_hash = hashlib.sha256(case_id.encode()).hexdigest()
             quote_hash = hashlib.sha256(SAUGUS_REFERRAL.encode()).hexdigest()
-            assert [m for m in caplog.messages if m.startswith("issuer_stage_mismatch")] == [
-                f"issuer_stage_mismatch case_sha256={case_hash} source_sha256={SAUGUS_FORM_SHA} "
-                f"quote_sha256={quote_hash}"
+            if expected_veto == "stage_mismatch":
+                expected = (
+                    f"issuer_stage_mismatch case_sha256={case_hash} "
+                    f"source_sha256={SAUGUS_FORM_SHA} "
+                    f"quote_sha256={quote_hash}"
+                )
+            else:
+                expected = (
+                    f"issuer_name_mismatch case_sha256={case_hash} "
+                    "reason=AI issuer name is not established by its own cited quote. "
+                    f"source_sha256s={SAUGUS_FAQ_SHA},{SAUGUS_FORM_SHA},{SAUGUS_FAQ_SHA}"
+                )
+                assert assessed_issuer not in caplog.text
+            assert [m for m in caplog.messages if m.startswith(f"issuer_{expected_veto}")] == [
+                expected
             ]
     finally:
         svc._store.close()
