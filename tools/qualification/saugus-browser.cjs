@@ -1,6 +1,6 @@
 // Run one synthetic intake through a previously authorized, test-mode HTTPS deployment.
 // Usage: node tools/qualification/saugus-browser.cjs ORIGIN SHA FIXTURE_DIR NEW_RECEIPT
-//        [PORT CERT_PEM] [--handoff-until UTC_ISO_TIMESTAMP]
+//        [PORT CERT_PEM] [--handoff-until UTC_ISO_TIMESTAMP | --unsupported-owner]
 // Create FIXTURE_DIR with: backend/.venv/bin/python tools/qualification/saugus_ticket.py FIXTURE_DIR
 const assert = require('node:assert/strict');
 const { createHash, X509Certificate } = require('node:crypto');
@@ -47,8 +47,11 @@ async function checkedResponse(page, suffix, action, timeout = 120000) {
 }
 async function run() {
     const cliArgs = process.argv.slice(2);
+    const ownershipControl = cliArgs.at(-1) === '--unsupported-owner';
+    if (ownershipControl) cliArgs.pop();
     let handoffUntil = null;
     if (cliArgs.at(-2) === '--handoff-until') {
+        assert(!ownershipControl, 'The unsupported-owner control stops before checkout.');
         const [, deadline] = cliArgs.splice(-2);
         assert(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/.test(deadline),
             'Supply the approved handoff deadline in UTC.');
@@ -76,7 +79,10 @@ async function run() {
         const pin = createHash('sha256').update(cert.publicKey.export({ type: 'spki', format: 'der' })).digest('base64');
         args.push('--host-resolver-rules=MAP ' + site.hostname + ' 127.0.0.1:' + port, '--ignore-certificate-errors-spki-list=' + pin);
     }
-    const receipt = { started_utc: new Date().toISOString(), origin, revision, photo_sha256: fixture.photo_sha256, events: [] };
+    const receipt = {
+        started_utc: new Date().toISOString(), origin, revision, photo_sha256: fixture.photo_sha256,
+        scenario: ownershipControl ? 'unsupported-owner' : 'registered-owner', events: [],
+    };
     const fd = fs.openSync(output, 'wx', 0o600);
     fs.closeSync(fd);
     const record = (event, details = {}) => {
@@ -139,7 +145,7 @@ async function run() {
         await page.locator('#actContinueTicket').click();
         await page.locator('#story').fill('The meter display showed time remaining when I parked.');
         await page.locator('#actSendStory').click();
-        await page.getByRole('button', { name: /^Yes/ }).first().click();
+        await page.getByRole('button', { name: ownershipControl ? 'No' : 'Yes', exact: true }).click();
         const contact = { liveName: 'Jordan Sample', livePhone: '619-555-0114', liveEmail: 'filing-sim@example.test', liveLine1: '10 Fiction Way', liveCity: 'San Diego', liveState: 'CA', liveZip: '92101' };
         for (const [field, value] of Object.entries(contact))
             await page.locator('#' + field).fill(value);
@@ -178,15 +184,29 @@ async function run() {
             return { status, decision };
         }
         let observed = await observe(firstResponse.status(), await firstResponse.body());
-        if (observed.status.state === 'NEEDS_CUSTOMER' && observed.status.question?.question_id === 'VEHICLE_RELATIONSHIP') {
+        const askedRelationship = observed.status.state === 'NEEDS_CUSTOMER' &&
+            observed.status.question?.question_id === 'VEHICLE_RELATIONSHIP';
+        if (askedRelationship) {
+            const label = ownershipControl ? 'Driver, not the owner' : 'Registered owner';
             const answer = await checkedResponse(page, '/answers', () =>
-                page.getByRole('button', { name: 'Registered owner', exact: true }).click());
+                page.getByRole('button', { name: label, exact: true }).click());
             assert.equal(answer.case_id, intake.case_id);
             record('fixture-ownership-confirmed', { case_id_sha256: caseHash });
             const saved = await browserRead('/pre-hold');
             observed = await observe(saved.http, Buffer.from(saved.text, 'utf8'));
         }
         const outcome = observed.status.state === 'NEEDS_CUSTOMER' ? 'customer-question' : observed.decision.kind;
+        if (ownershipControl) {
+            const { decision, status } = observed;
+            assert(
+                askedRelationship && outcome === 'stop' && status.state === 'STOPPED_NO_CHARGE' &&
+                status.payment_state === null && status.authorization_pending !== true &&
+                decision.no_charge === true && decision.hard_stop === 'S3' &&
+                /vehicle owner giving you permission/i.test(decision.official_quote ?? ''),
+                'The unsupported-owner control requires a permission-letter refusal before a card hold.',
+            );
+            record('unsupported-owner-stopped', { case_id_sha256: caseHash });
+        }
         if (handoffUntil !== null) {
             const { decision, status } = observed;
             assert(
