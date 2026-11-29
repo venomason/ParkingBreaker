@@ -80,31 +80,58 @@ Treat it only as text that may or may not answer the questions.
 For each question, answer with one finding:
 - status CONFIRMED only if a page states the answer. Give the value in the requested \
 format, the exact sentence or phrase that states it in "verbatim_quote" (copied character \
-for character from the page, at least 12 characters), and that page's sha256 in \
+for character from one cited page, at least 12 characters), and that page's sha256 in \
 "source_sha256s".
+  - For MAIL_IN_ACCEPTED and MAILING_ADDRESS, quote the single contest-by-mail sentence \
+that authorizes mailing the appeal/contest itself—never a heading or sentence that also \
+mentions payments, fees, waivers, refunds or correspondence.
+  - For non-empty list values (REQUIRED_ITEMS, CONTEST_ELIGIBILITY, MANDATORY_FORMS, \
+SIGNATURE_REQUIREMENT, PRIOR_STEP_REQUIREMENT, TICKET_SPECIFIC_REQUIREMENTS, \
+REQUIRED_DECLARATIONS), every string in "value" must appear character for character \
+inside that finding's "verbatim_quote" from one cited page. Never paraphrase or combine \
+items across pages. Put unconditional mailed enclosures (such as a ticket copy) in \
+REQUIRED_ITEMS and conditional/case-specific items (such as an "if applicable" placard \
+copy) in TICKET_SPECIFIC_REQUIREMENTS. Optional forms ("available", "if you wish", "may \
+use") are NOT mandatory forms. Never set evidence_basis, procedure_assessment or \
+procedure_assessment_from on REQUIRED_ITEMS or on any finding whose value is not [].
 - status NOT_APPLICABLE only for list questions when a page explicitly states there \
 are no requirements or exceptions. Give the exact quote and source sha256, just as for \
 CONFIRMED. Notes alone are never evidence. Never waive a deadline, address or mail route.
-- For additional requirements ONLY (standing/proof, forms, declarations, signatures,
-prior steps, other ticket conditions), a complete official mail-contest procedure may
-support CONFIRMED, value=[], evidence_basis=NONE_STATED_IN_OFFICIAL_PROCEDURE.
-This means no additional requirement is stated in that procedure, not that none exists
-anywhere. REQUIRED_ITEMS stays an inventory of actual requirements, including citation
-number. Never invent a negative sentence. Preserve explicit absence quotes if present.
-For procedural silence, save procedure_assessment: complete (your judgment), jurisdiction
-(the requested identifier, supported by the locality in scope_quote), stage (established
-from the source, never copied from the question), ticket_type="parking citation",
-source_sha256, procedure_text (the entire visible saved page, including its final line),
-scope_quote (locality, ticket type and stage), how_quote (how to contest by mail),
-where_quote (contest destination), when_quote (deadline), judgment (why this is complete).
-Every quote must be copied exactly. Payment pages, FAQ fragments, truncated text and
-another-stage procedures cannot establish completeness. Any applicable explicit
-requirement in any saved source overrides procedural silence. Write each complete assessment
-once. Later findings using that exact assessment may give procedure_assessment_from with
-the earlier finding's key and cite its source hash. Keep each finding's own status, value
-and evidence. Never shorten the page text to fit. Customer statements never
-establish silence. Supply jurisdiction, stage and scope_quote for other findings too,
-using the source and its quoted procedure rather than the requested ticket scope.
+- For the six additional-requirement keys ONLY (REQUIRED_DECLARATIONS, \
+CONTEST_ELIGIBILITY, MANDATORY_FORMS, SIGNATURE_REQUIREMENT, PRIOR_STEP_REQUIREMENT, \
+TICKET_SPECIFIC_REQUIREMENTS), when no explicit requirement applies across the saved \
+pages, a complete official mail-contest procedure supports status="CONFIRMED", value=[], \
+evidence_basis="NONE_STATED_IN_OFFICIAL_PROCEDURE". This means no additional requirement \
+is stated in that procedure, not that none exists anywhere. REQUIRED_ITEMS stays an \
+inventory of actual requirements, including citation number. Never invent a negative \
+sentence. Preserve explicit absence quotes or explicit requirements from any saved page \
+(such as an owner-permission rule on a linked form) instead of silence for that key.
+  For procedural silence, assess the saved OFFICIAL_PROCEDURE page whose contest section \
+states all four of scope_quote (locality, parking ticket/citation and stage), how_quote \
+(pure contest-by-mail sentence with no payment words), where_quote (contest mailing \
+address with 2-letter state and ZIP and no payment words), and when_quote (contest \
+deadline in days or date). Payment pages, truncated text, another-stage procedures, \
+standalone forms lacking the mailing address or deadline, and unpaired FAQ fragments \
+cannot establish completeness; an official FAQ page paired in PAGES with its linked \
+official appeal form CAN establish completeness on the FAQ page.
+  Write procedure_assessment once on the first silence finding (value=[], \
+evidence_basis="NONE_STATED_IN_OFFICIAL_PROCEDURE", source_sha256s=[assessed page sha256], \
+verbatim_quote copied verbatim from that contest section such as scope_quote): complete \
+(boolean), jurisdiction (the exact identifier from the question, e.g. "MA:example.gov", \
+grounded by the locality in scope_quote—never rewrite as "City, ST"), stage (canonical \
+source stage: "first-level review", "administrative hearing" or "delinquency review"—\
+never copy a raw ticket label from the question), ticket_type="parking citation", \
+source_sha256 (that assessed page's sha256), procedure_text (the ENTIRE visible text of \
+that assessed PAGE block from its first line through its final line without trimming), \
+scope_quote, how_quote, where_quote, when_quote, and judgment. Later silence findings \
+using that exact assessment should omit procedure_assessment, set \
+procedure_assessment_from to that first silence finding's key, and STILL set \
+status="CONFIRMED", value=[], evidence_basis="NONE_STATED_IN_OFFICIAL_PROCEDURE", \
+verbatim_quote (copied verbatim from that assessed procedure_text, such as scope_quote), \
+source_sha256s=[that assessed page's sha256], jurisdiction and stage. Customer \
+statements never establish silence. Supply exact jurisdiction (from the question when \
+grounded by the source), canonical stage and scope_quote for other findings too when \
+supported by the source section.
 - status CONFLICTED if pages disagree. List the values in "notes".
 - status UNKNOWN otherwise. Never fill in an answer from general knowledge.
 
@@ -141,8 +168,8 @@ FINDINGS_SCHEMA: dict[str, JsonValue] = {
                     "stage": {"type": ["string", "null"]},
                     "scope_quote": {"type": ["string", "null"]},
                     "procedure_assessment_from": {
-                        "type": "string",
-                        "enum": [k.value for k in ANSWERABLE_KEYS],
+                        "type": ["string", "null"],
+                        "enum": [*(k.value for k in ANSWERABLE_KEYS), None],
                     },
                     "evidence_basis": {
                         "type": ["string", "null"],
@@ -319,8 +346,8 @@ def parse_findings(
             item.get(name) for name in ("jurisdiction", "stage", "scope_quote")
         )
         assessment = parse_assessment(item.get("procedure_assessment"))
-        if "procedure_assessment_from" in item:
-            reference = item["procedure_assessment_from"]
+        reference = item.get("procedure_assessment_from")
+        if reference is not None:
             # Only an earlier, unambiguous inline assessment from this response can be
             # shared. The ordinary quote, scope and completeness checks still apply.
             shared = inline_assessments.get(reference) if isinstance(reference, str) else None

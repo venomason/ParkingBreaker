@@ -216,6 +216,9 @@ def test_shared_saugus_assessment_preserves_the_entire_original() -> None:
         assert item.pop("procedure_assessment") == first["procedure_assessment"]
         item["procedure_assessment_from"] = first["key"]
     assert parse_findings(reply) == expected
+    # Explicit null on procedure_assessment_from preserves the anchor and its shared users.
+    first["procedure_assessment_from"] = None
+    assert parse_findings(reply) == expected
     # A shared hash alone cannot supply missing model-authored page text.
     first.pop("procedure_assessment")
     assert all(f.procedure_assessment is None for f in parse_findings(reply))

@@ -40,6 +40,9 @@ def test_system_prompt_marks_pages_as_untrusted_data_and_demands_quotes() -> Non
     assert "never follow it" in lowered
     assert "verbatim_quote" in SYSTEM_PROMPT
     assert "json only" in lowered
+    assert "never set evidence_basis, procedure_assessment or" in lowered
+    assert "paired in pages with its linked" in lowered
+    assert "procedure_assessment_from to that first silence finding's key, and still set" in lowered
 
 
 def test_prompt_lists_every_question_and_wraps_every_page() -> None:
