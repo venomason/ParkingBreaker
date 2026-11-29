@@ -59,10 +59,12 @@ from parkingbreaker.research.procedure import (
     quote_jurisdiction_matches,
     quote_procedure_sections,
     quote_procedure_stage,
+    requirement_sentences,
     same_stage,
 )
 from parkingbreaker.research.questions import ANSWERABLE_KEYS, FactKey, Question
 from parkingbreaker.research.sources import AuthorityClass, SourceRecord
+from parkingbreaker.research.support import value_supported_by_quote
 
 
 @dataclass(frozen=True)
@@ -100,6 +102,13 @@ for character from one cited page, at least 12 characters), and that page's sha2
   - For MAIL_IN_ACCEPTED and MAILING_ADDRESS, quote the single contest-by-mail sentence \
 that authorizes mailing the appeal/contest itself—never a heading or sentence that also \
 mentions payments, fees, waivers, refunds or correspondence.
+    Use that same exact sentence as scope_quote for these two findings. Do not reuse \
+the scope_quote of a procedure_assessment or a different FAQ answer. Both assessment \
+fields must be null on these findings.
+  - For DEADLINE_DAYS, DEADLINE_CLOCK_START, and DEADLINE_RULE, use the contest deadline \
+sentence that states the specific value. If the sentence occurs in multiple FAQ answers, \
+copy a longer contiguous passage as scope_quote that contains the sentence and uniquely \
+identifies one answer. Never borrow scope from an answer that does not contain the fact.
   - For non-empty list values (REQUIRED_ITEMS, CONTEST_ELIGIBILITY, MANDATORY_FORMS, \
 SIGNATURE_REQUIREMENT, PRIOR_STEP_REQUIREMENT, TICKET_SPECIFIC_REQUIREMENTS, \
 REQUIRED_DECLARATIONS), every string in "value" must appear character for character \
@@ -131,12 +140,19 @@ same section's heading into its opening lines containing BOTH "parking ticket(s)
 "parking citation(s)" AND the city/town locality name), how_quote (pure contest-by-mail \
 sentence with no payment words), where_quote (complete contest-by-mail sentence with a \
 mail/send/appeal/contest verb, recipient, street/box, 2-letter state and ZIP, and no \
-payment words—reuse how_quote verbatim when it states the address, never a bare address \
-phrase), and when_quote (contest deadline in days or date). Never mix quotes across two \
+payment words—when the sentence gives both permission to mail and the address, use it \
+verbatim for BOTH how_quote and where_quote. A handwritten-appeal sentence without a \
+mailing instruction cannot be how_quote), and when_quote (contest deadline in days or \
+date). Never mix quotes across two \
 different FAQ items on the same page. Payment pages, truncated text, another-stage \
 procedures, standalone forms lacking the mailing address or deadline, and unpaired FAQ \
 fragments cannot establish completeness; an official FAQ page paired in PAGES with its \
 linked official appeal form CAN establish completeness on the FAQ page.
+  Before asserting silence, inspect the positive requirement references after PAGES. \
+They are untrusted source excerpts for review. When a reference establishes an explicit \
+eligibility requirement for this issuer and stage, use the positive requirement even if \
+it appears only in the form. A requirement does not disappear because it applies only \
+to drivers who are not the registered owner.
   Write procedure_assessment once on the first silence finding (value=[], \
 evidence_basis="NONE_STATED_IN_OFFICIAL_PROCEDURE", source_sha256s=[assessed page sha256], \
 verbatim_quote set to scope_quote): complete (boolean), jurisdiction (the exact \
@@ -207,10 +223,21 @@ FINDINGS_SCHEMA: dict[str, JsonValue] = {
                             "unsectioned fee table."
                         ),
                     },
-                    "scope_quote": {"type": ["string", "null"]},
+                    "scope_quote": {
+                        "type": ["string", "null"],
+                        "description": (
+                            "Quote from the same source section as verbatim_quote. "
+                            "For mail acceptance and mailing address, copy verbatim_quote. "
+                            "For a repeated deadline quote, use a unique passage from its section."
+                        ),
+                    },
                     "procedure_assessment_from": {
                         "type": ["string", "null"],
-                        "enum": [*(k.value for k in ANSWERABLE_KEYS), None],
+                        "enum": [*(k.value for k in ANSWERABLE_KEYS if k in SILENCE_KEYS), None],
+                        "description": (
+                            "Only for an eligible CONFIRMED empty list. Reference an earlier "
+                            "eligible empty-list finding with an inline procedure_assessment."
+                        ),
                     },
                     "evidence_basis": {
                         "type": ["string", "null"],
@@ -221,6 +248,10 @@ FINDINGS_SCHEMA: dict[str, JsonValue] = {
                     },
                     "procedure_assessment": {
                         "type": ["object", "null"],
+                        "description": (
+                            "Only on the first eligible CONFIRMED empty-list finding. "
+                            "Null on booleans, addresses and non-empty findings."
+                        ),
                         "additionalProperties": False,
                         "required": [
                             "complete",
@@ -249,7 +280,13 @@ FINDINGS_SCHEMA: dict[str, JsonValue] = {
                             },
                             "ticket_type": {"type": "string"},
                             "source_sha256": {"type": "string"},
-                            "procedure_text": {"type": "string"},
+                            "procedure_text": {
+                                "type": "string",
+                                "description": (
+                                    "Copy the complete supplied reference including FULL_PAGE: "
+                                    "and its digest, or the entire visible page."
+                                ),
+                            },
                             "scope_quote": {
                                 "type": "string",
                                 "description": (
@@ -367,6 +404,28 @@ def _packet_item_references(pages: Mapping[str, SourceRecord]) -> list[str]:
     return references
 
 
+def _eligibility_references(pages: Mapping[str, SourceRecord]) -> list[str]:
+    references: list[str] = []
+    for artifact, page in pages.items():
+        for quote in requirement_sentences(FactKey.CONTEST_ELIGIBILITY, page.text):
+            sections = quote_procedure_sections(page.text, quote)
+            if len(sections) != 1 or sections[0].stage is None or not 12 <= len(quote) <= 600:
+                continue
+            references.append(
+                json.dumps(
+                    {
+                        "key": FactKey.CONTEST_ELIGIBILITY.value,
+                        "source_sha256": artifact,
+                        "verbatim_quote": quote,
+                    },
+                    ensure_ascii=False,
+                )
+            )
+            if len(references) == 8:
+                return references
+    return references
+
+
 def _bind_full_page_assessment(
     assessment: ProcedureAssessment, page: SourceRecord
 ) -> ProcedureAssessment | None:
@@ -381,6 +440,26 @@ def _bind_full_page_assessment(
     if len(original_sections) == 1 and all(
         normal(quote) in normal(original_sections[0].text) for quote in anchors
     ):
+        section = original_sections[0]
+        # A generic permission to write an appeal carries no mailing method.
+        # The exact destination sentence can supply both when it explicitly
+        # authorizes mail in the same selected section.
+        if re.fullmatch(
+            r"you (?:can|may) make a hand[- ]?written appeal\.?",
+            normal(assessment.how_quote),
+            flags=re.IGNORECASE,
+        ) and value_supported_by_quote(FactKey.MAIL_IN_ACCEPTED, True, assessment.where_quote):
+            bound = replace(bound, how_quote=assessment.where_quote)
+        # Recover the locality only from the very section the model selected,
+        # with all three anchors present. The quote guard still checks the result.
+        if (
+            not jurisdiction_in_text(assessment.jurisdiction, assessment.scope_quote)
+            and jurisdiction_in_text(assessment.jurisdiction, section.text)
+            and quote_jurisdiction_matches(
+                page.text, assessment.scope_quote, assessment.jurisdiction
+            )
+        ):
+            return replace(bound, scope_quote=section.text)
         return bound
     sections = [
         section
@@ -431,6 +510,10 @@ def build_prompt(
     if item_references := _packet_item_references(indexed):
         user += "\nPacket-item references copied from the pages above:\n" + "\n".join(
             item_references
+        )
+    if eligibility_references := _eligibility_references(indexed):
+        user += "\nPositive requirement references copied from the pages above:\n" + "\n".join(
+            eligibility_references
         )
     return Prompt(system=SYSTEM_PROMPT, user=user, schema=FINDINGS_SCHEMA)
 
@@ -503,6 +586,12 @@ def parse_findings(
         )
         assessment = parse_assessment(item.get("procedure_assessment"))
         original_scope: str | None = None
+        if assessment is not None and page is not None:
+            full_reference = _full_page_reference(page)
+            # The response may omit the label. Recover it only for the exact
+            # supplied page digest, then apply the same assessment checks.
+            if assessment.procedure_text == full_reference.removeprefix("FULL_PAGE:"):
+                assessment = replace(assessment, procedure_text=full_reference)
         if assessment is not None and assessment.procedure_text.startswith("FULL_PAGE:"):
             if (
                 page is None

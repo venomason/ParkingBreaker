@@ -228,6 +228,11 @@ def test_shared_saugus_assessment_preserves_the_entire_original() -> None:
     "problem",
     [
         "none",
+        "missing-prefix",
+        "wrong-bare-digest",
+        "short-scope",
+        "handwritten-how",
+        "unverified-handwritten-how",
         "wrong-ref",
         "wrong-page",
         "redacted",
@@ -281,6 +286,12 @@ def test_complete_visible_page_reference_is_bound_before_quote_guard(problem: st
     sources = [faq, form]
     questions = build_questions(Ticket("saugus", "meter", "Expired meter", NOW.date()))
     prompt = build_prompt(questions, sources)
+    _, _, references = prompt.user.partition(
+        "Positive requirement references copied from the pages above:"
+    )
+    assert FactKey.CONTEST_ELIGIBILITY.value in references
+    assert form.sha256 in references
+    assert "VEHICLE OWNER GIVING YOU PERMISSION" in references
     reference = next(
         line.split()[1]
         for line in prompt.user.splitlines()
@@ -301,6 +312,21 @@ def test_complete_visible_page_reference_is_bound_before_quote_guard(problem: st
     sensitive: tuple[str, ...] = ()
     if problem == "wrong-ref":
         anchor["procedure_text"] = "FULL_PAGE:" + "0" * 64
+    elif problem == "missing-prefix":
+        anchor["procedure_text"] = reference.removeprefix("FULL_PAGE:")
+    elif problem == "wrong-bare-digest":
+        anchor["procedure_text"] = "0" * 64
+    elif problem == "short-scope":
+        short_scope = "2 options for parking ticket appeals as shown in the following"
+        assert len(quote_procedure_sections(faq_text, short_scope)) == 1
+        anchor["scope_quote"] = short_scope
+        for item in assessed:
+            item["scope_quote"] = short_scope
+            item["verbatim_quote"] = short_scope
+    elif problem == "handwritten-how":
+        anchor["how_quote"] = "You can make a hand written appeal."
+    elif problem == "unverified-handwritten-how":
+        anchor["how_quote"] = "You may make a hand written appeal."
     elif problem == "wrong-page":
         first["source_sha256s"] = [form.sha256]
     elif problem == "redacted":
@@ -328,7 +354,7 @@ def test_complete_visible_page_reference_is_bound_before_quote_guard(problem: st
     )
     guarded = apply_quote_guard(extracted.findings, sources)
     mandatory = next(f for f in guarded if f.key is FactKey.MANDATORY_FORMS)
-    if problem in {"none", "same-stage-scope"}:
+    if problem in {"none", "missing-prefix", "same-stage-scope", "short-scope", "handwritten-how"}:
         assert mandatory.status is FindingStatus.CONFIRMED
         assert mandatory.procedure_assessment is not None
         assert mandatory.procedure_assessment.procedure_text == faq_text

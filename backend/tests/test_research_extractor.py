@@ -45,6 +45,26 @@ def test_system_prompt_marks_pages_as_untrusted_data_and_demands_quotes() -> Non
     assert "procedure_assessment_from to that first silence finding's key, and still set" in lowered
 
 
+def test_filing_prompt_disallows_cross_section_scope_and_scalar_assessment_references() -> None:
+    assert "Use that same exact sentence as scope_quote for these two findings." in SYSTEM_PROMPT
+    assert "Both assessment fields must be null on these findings." in SYSTEM_PROMPT
+    findings = FINDINGS_SCHEMA["properties"]
+    assert isinstance(findings, dict)
+    array = findings["findings"]
+    assert isinstance(array, dict)
+    item = array["items"]
+    assert isinstance(item, dict)
+    fields = item["properties"]
+    assert isinstance(fields, dict)
+    reference = fields["procedure_assessment_from"]
+    assert isinstance(reference, dict)
+    choices = reference["enum"]
+    assert isinstance(choices, list)
+    assert FactKey.MANDATORY_FORMS.value in choices
+    assert FactKey.MAIL_IN_ACCEPTED.value not in choices
+    assert FactKey.MAILING_ADDRESS.value not in choices
+
+
 def test_prompt_lists_every_question_and_wraps_every_page() -> None:
     prompt = build_prompt(QUESTIONS, [PAGE, HOSTILE])
     for key in ANSWERABLE_KEYS:
