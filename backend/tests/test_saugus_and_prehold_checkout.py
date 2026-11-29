@@ -16,6 +16,7 @@ from typing import cast
 import pytest
 from httpx2 import ASGITransport, AsyncClient
 
+from parkingbreaker.agencies import IssuerType
 from parkingbreaker.api.app import create_app
 from parkingbreaker.case_service import CaseServiceDeps, ResearchDeps
 from parkingbreaker.case_state import CaseState, HardStop, StopFamily
@@ -36,8 +37,19 @@ from parkingbreaker.payment_state import PaymentState
 from parkingbreaker.research.extractor import LlmExtractor, parse_findings
 from parkingbreaker.research.fakes import FakeFetcher, FakeLlmClient, FakeSearcher, html_response
 from parkingbreaker.research.findings import FindingStatus, apply_quote_guard
-from parkingbreaker.research.issuer_assessment import LlmIssuerAssessor
-from parkingbreaker.research.jurisdiction import DotGovRecord, DotGovSnapshot
+from parkingbreaker.research.issuer_assessment import (
+    IssuerAssessment,
+    IssuerQuote,
+    IssuerResolution,
+    LlmIssuerAssessor,
+    resolve_issuer,
+)
+from parkingbreaker.research.jurisdiction import (
+    DotGovRecord,
+    DotGovSnapshot,
+    IssuerCandidate,
+    IssuerQuery,
+)
 from parkingbreaker.research.link_assessment import LlmLinkAssessor
 from parkingbreaker.research.payment_effects import (
     PaymentAction,
@@ -62,6 +74,7 @@ from parkingbreaker.research.sources import (
     html_to_text,
 )
 from parkingbreaker.research.support import value_supported_by_quote
+from parkingbreaker.research.veto_codes import VetoCode
 from parkingbreaker.transaction_store import SqliteTransactionStore
 from test_beta_admission import campaign
 from test_case_service import ALICE, PNG_B64, WORKER
@@ -91,6 +104,10 @@ SAUGUS_URL = "https://www.saugus-ma.gov/m/faq?cat=21"
 SAUGUS_FORM_LINK = "https://www.saugus-ma.gov/DocumentCenter/View/1497"
 SAUGUS_FORM_URL = (
     "https://www.saugus-ma.gov/DocumentCenter/View/1497/town_of_saugus_parking_appeal_form_0?bidId="
+)
+SAUGUS_REFERRAL = (
+    "Complete the required information below and your dispute will be forwarded "
+    "to Town of Saugus, MA Parking Officer for review."
 )
 WEST_COVINA_URL = "https://www.westcovina.gov/m/faq?cat=19"
 
@@ -190,6 +207,7 @@ def _build_saugus_checkout(
     city: str = "Saugus",
     payment_rule_quote: str | None = None,
     directory_only: bool = False,
+    issuer_from_form: bool = False,
     form_refetch: FetchResponse | None = None,
 ) -> tuple[CustomerCheckout, FakePaymentClient, FakeLobClient]:
     now_box = clock_ref if clock_ref is not None else [NOW]
@@ -285,13 +303,16 @@ def _build_saugus_checkout(
             "candidate_index": 1,
             "issuer_name": "Town of Saugus",
             "issuer_type": "MUNICIPAL",
-            "deciding_body": "Parking Hearings Officer",
+            "deciding_body": "Parking Officer" if issuer_from_form else "Parking Hearings Officer",
             "violation_state": "MA",
             "is_private_operator": False,
             "conflicted": False,
             "issuer_evidence": {"verbatim_quote": "Town of Saugus", "source_sha256": faq_sha},
             "issuer_type_evidence": {"verbatim_quote": "Town of Saugus", "source_sha256": faq_sha},
-            "deciding_body_evidence": {"verbatim_quote": how, "source_sha256": faq_sha},
+            "deciding_body_evidence": {
+                "verbatim_quote": SAUGUS_REFERRAL if issuer_from_form else how,
+                "source_sha256": SAUGUS_FORM_SHA if issuer_from_form else faq_sha,
+            },
         }
     else:
         wc_raw = (BENCH_DIR / WEST_COVINA_SHA).read_bytes()
@@ -428,6 +449,7 @@ def _saugus_intake(
     violation_code: str = "METER",
     violation_description: str = "Meter expired",
     city: str = "Saugus",
+    stage: str = "first-level review",
 ) -> dict[str, JsonValue]:
     is_saugus = city == "Saugus"
     return {
@@ -443,7 +465,7 @@ def _saugus_intake(
             "violation_code": violation_code,
             "violation_description": violation_description,
             "issue_date": "2026-11-27",
-            "stage": "first-level review",
+            "stage": stage,
         },
         "customer_position": {
             "statement": "The meter display showed time remaining when I returned to my vehicle."
@@ -463,6 +485,83 @@ def _saugus_intake(
         "citation_photo_ref": photo_ref,
         "photo_refs": [],
     }
+
+
+def test_initial_issuer_referral_on_captured_saugus_form() -> None:
+    faq, faq_text, pdf = _saugus_sources()
+    form = extract_pdf_text(pdf)
+    assert form is not None
+    issuer, body = "Town of Saugus", "Parking Officer"
+    referral = SAUGUS_REFERRAL
+    record = DotGovRecord("saugus-ma.gov", "City", issuer, None, "Saugus", "MA")
+    candidate = IssuerCandidate(record, IssuerType.MUNICIPAL, 30, (), (record.domain,))
+    query = IssuerQuery("Town of Saugus", "Saugus", "MA")
+    identity = IssuerQuote(issuer, hashlib.sha256(faq).hexdigest())
+    faq_page = SourceRecord(
+        SAUGUS_URL,
+        SAUGUS_URL,
+        NOW,
+        200,
+        SAUGUS_FAQ_SHA,
+        "text/html",
+        faq_text,
+        AuthorityClass.OFFICIAL_PROCEDURE,
+    )
+    form_page = SourceRecord(
+        SAUGUS_FORM_URL,
+        SAUGUS_FORM_URL,
+        NOW,
+        200,
+        SAUGUS_FORM_SHA,
+        "application/pdf",
+        form,
+        AuthorityClass.OFFICIAL_PROCEDURE,
+    )
+    assessment = IssuerAssessment(
+        1,
+        issuer,
+        IssuerType.MUNICIPAL,
+        body,
+        "MA",
+        False,
+        identity,
+        IssuerQuote(referral, SAUGUS_FORM_SHA),
+        identity,
+    )
+
+    def check(
+        stage: str, page: SourceRecord = form_page, proposed: IssuerAssessment = assessment
+    ) -> IssuerResolution:
+        return resolve_issuer(query, (candidate,), (faq_page, page), proposed, stage)
+
+    assert check("Initial appeal").agency is not None
+    assert check("Second level review").code is VetoCode.STAGE_MISMATCH
+    assert check("Judicial review").code is VetoCode.STAGE_MISMATCH
+    assert (
+        check("Initial appeal", replace(form_page, content_type="text/html")).code
+        is VetoCode.STAGE_MISMATCH
+    )
+    for changed in (
+        f"Administrative hearing\n{referral}",
+        form + "\nAdministrative hearing\n" + referral,
+        form + "\n" + referral,
+        form.replace("Parking Ticket Appeal Form", "Judicial Review Petition"),
+        form.replace("forwarded to Town", "forwarded to a contractor and then Town"),
+    ):
+        assert changed != form
+        digest = hashlib.sha256(changed.encode()).hexdigest()
+        quote = (
+            referral
+            if "a contractor" not in changed
+            else referral.replace("to Town", "to a contractor and then Town")
+        )
+        result = check(
+            "Initial appeal",
+            replace(form_page, text=changed, sha256=digest),
+            replace(assessment, deciding_body_evidence=IssuerQuote(quote, digest)),
+        )
+        assert result.agency is None
+        assert result.stop is HardStop.S7
 
 
 def test_saugus_faq_and_form_quote_guard_and_negative_controls() -> None:
@@ -582,13 +681,56 @@ async def test_changed_form_refetch_stops_before_an_offer_or_hold(
         svc._store.close()
 
 
-@pytest.mark.parametrize("directory_only", [False, True], ids=["supplied-leads", "from-directory"])
+async def test_denied_issuer_stage_emits_only_evidence_fingerprints(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    svc, payments, lob = _build_saugus_checkout(
+        tmp_path, directory_only=True, issuer_from_form=True
+    )
+    try:
+        async with AsyncClient(
+            transport=ASGITransport(app=create_app(svc)),
+            base_url="http://saugus.test",
+            headers=ALICE,
+        ) as api:
+            ws = (await api.post("/workspaces", json={"notes": ""})).json()["workspace_id"]
+            photo = (
+                await api.post(
+                    f"/workspaces/{ws}/photos",
+                    json={"content_type": "image/png", "data_base64": PNG_B64},
+                )
+            ).json()["photo_ref"]
+            receipt = await api.post(
+                f"/workspaces/{ws}/intake", json=_saugus_intake(photo, stage="Judicial appeal")
+            )
+            assert receipt.status_code == 200
+            case_id = receipt.json()["case_id"]
+            decision = (await api.get(f"/cases/{case_id}/pre-hold")).json()
+            assert decision["no_charge"]
+            assert decision["reason_key"].endswith(".s7.stage_mismatch")
+            assert not payments.authorizations
+            assert not lob.calls
+            case_hash = hashlib.sha256(case_id.encode()).hexdigest()
+            quote_hash = hashlib.sha256(SAUGUS_REFERRAL.encode()).hexdigest()
+            assert [m for m in caplog.messages if m.startswith("issuer_stage_mismatch")] == [
+                f"issuer_stage_mismatch case_sha256={case_hash} source_sha256={SAUGUS_FORM_SHA} "
+                f"quote_sha256={quote_hash}"
+            ]
+    finally:
+        svc._store.close()
+
+
+@pytest.mark.parametrize(
+    ("directory_only", "issuer_from_form"),
+    [(False, False), (True, False), (True, True)],
+    ids=["supplied-leads", "from-directory", "initial-form-referral"],
+)
 async def test_saugus_customer_checkout_end_to_end_and_backup_parity(
-    tmp_path: Path, directory_only: bool, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, directory_only: bool, issuer_from_form: bool, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     clock = [NOW]
     svc, payments, lob = _build_saugus_checkout(
-        tmp_path, directory_only=directory_only, clock_ref=clock
+        tmp_path, directory_only=directory_only, issuer_from_form=issuer_from_form, clock_ref=clock
     )
     live_db = tmp_path / "data/parkingbreaker.sqlite"
     try:
@@ -647,7 +789,9 @@ async def test_saugus_customer_checkout_end_to_end_and_backup_parity(
             offer = (await api.get(f"/cases/{case_id}/pre-hold", headers=ALICE)).json()
             assert offer["kind"] == "offer", offer
             assert offer["issuer"]["issuer_name"] == "Town of Saugus"
-            assert offer["issuer"]["deciding_body"] == "Parking Hearings Officer"
+            assert offer["issuer"]["deciding_body"] == (
+                "Parking Officer" if issuer_from_form else "Parking Hearings Officer"
+            )
             assert any(tier["tier"] == "CERTIFIED" for tier in offer["tiers"])
 
             chosen = await api.put(

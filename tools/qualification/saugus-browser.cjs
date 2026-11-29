@@ -111,7 +111,7 @@ async function run() {
             const field = side === 'front' ? 'ticket_photo_ref' : 'ticket_back_photo_ref';
             await page.waitForFunction(async key => {
                 const response = await fetch('/api/auth/appeal');
-                return response.ok && Boolean((await response.json()).intake_form?.[key]);
+                return response.ok && Boolean((await response.json())?.intake_form?.[key]);
             }, field, { polling: 250, timeout: 30000 });
         }
         record('both-uploads-saved');

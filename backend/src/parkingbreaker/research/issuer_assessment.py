@@ -33,7 +33,8 @@ from parkingbreaker.research.delegation import stage_matches
 from parkingbreaker.research.extractor import page_block
 from parkingbreaker.research.findings import verify_quote
 from parkingbreaker.research.jurisdiction import IssuerCandidate, IssuerQuery, distinctive_tokens
-from parkingbreaker.research.sources import SourceRecord, is_allowed
+from parkingbreaker.research.procedure import normal, quote_procedure_section
+from parkingbreaker.research.sources import AuthorityClass, SourceRecord, is_allowed
 from parkingbreaker.research.veto_codes import VetoCode
 
 
@@ -124,6 +125,8 @@ issued this ticket. Directory ownership and name scores alone do not establish i
 - issuer_type: one of the schema's IssuerType values, supported by the official pages.
 - deciding_body: who decides a contest of this ticket at the printed stage. Establish \
 the issuer, deciding-body and stage relationship from the pages, not just a body name.
+Prefer the complete instruction directing the initial contest to that body. A description \
+of a later hearing or of how the customer will receive a decision is not a filing instruction.
 - violation_state: when supported by the saved evidence, you must return the two-letter \
 uppercase state where the violation happened, never a mailing-address state. Do not omit \
 a supported violation_state or return null for it; return null when evidence is absent.
@@ -341,6 +344,41 @@ def _explicit_alias(name: str, organization: str, quote: IssuerQuote | None) -> 
     )
 
 
+def _initial_form_referral(
+    page: SourceRecord, quote: str, issuer: str, body: str, state: str
+) -> bool:
+    """An official initial appeal form can send the dispute to its officer 'for review'."""
+    if page.content_type != "application/pdf" or page.authority_class not in {
+        AuthorityClass.OFFICIAL_FORM,
+        AuthorityClass.OFFICIAL_PROCEDURE,
+    }:
+        return False
+    section = quote_procedure_section(page.text, quote)
+    if section is None or section.stage != "first-level review":
+        return False
+    instruction = "complete the required information below and "
+    heading, separator, text = normal(section.text).casefold().partition(instruction)
+    title = heading.strip().removeprefix(f"{issuer.casefold()} ")
+    if not separator or title not in {"parking ticket appeal form", "parking citation appeal form"}:
+        return False
+    literal = normal(quote).casefold().removeprefix(instruction)
+    referral = re.fullmatch(
+        r"your (?:appeal|dispute) will be forwarded to (.+) for review\.", literal
+    )
+    if (
+        referral is None
+        or not text.startswith(literal)
+        or normal(page.text).casefold().count(literal) != 1
+    ):
+        return False
+    office = referral[1]
+    return office in {
+        body.casefold(),
+        f"{issuer} {body}".casefold(),
+        f"{issuer}, {state} {body}".casefold(),
+    }
+
+
 def resolve_issuer(
     query: IssuerQuery,
     candidates: Sequence[IssuerCandidate],
@@ -499,12 +537,28 @@ def resolve_issuer(
             VetoCode.NOT_ISSUER,
             HardStop.S7,
         )
-    if printed_stage is not None and not stage_matches(body_quote, printed_stage):
-        return veto(
-            "The deciding-body quote describes a different procedural stage.",
-            VetoCode.STAGE_MISMATCH,
-            HardStop.S7,
-        )
+    if printed_stage is not None:
+        body_sources = [
+            p for p in pages if p.sha256 == assessment.deciding_body_evidence.source_sha256
+        ]
+        if body_sources and all(
+            _initial_form_referral(p, body_quote, name, body, state) for p in body_sources
+        ):
+            matched = normal(printed_stage).casefold() in {
+                "initial appeal",
+                "initial review",
+                "first-level review",
+                "first level review",
+                "administrative review",
+            }
+        else:
+            matched = stage_matches(body_quote, printed_stage)
+        if not matched:
+            return veto(
+                "The deciding-body quote describes a different procedural stage.",
+                VetoCode.STAGE_MISMATCH,
+                HardStop.S7,
+            )
     basis_key = "US-FED" if kind is IssuerType.FEDERAL else state
     try:
         validate_basis_key(basis_key)

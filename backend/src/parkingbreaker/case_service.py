@@ -228,6 +228,7 @@ from parkingbreaker.research.run import (
 )
 from parkingbreaker.research.search import Searcher
 from parkingbreaker.research.sources import AuthorityClass, Fetcher
+from parkingbreaker.research.veto_codes import VetoCode
 from parkingbreaker.research.workflow import unsupported_workflow_requirements
 from parkingbreaker.research_records import (
     agency_json,
@@ -1285,6 +1286,15 @@ class CaseService:
             )
         except IntakeConflict as exc:
             raise ServiceConflict(str(exc)) from None
+        if result and result.issuer and result.issuer.code is VetoCode.STAGE_MISMATCH:
+            for quote in result.issuer.issuer_evidence.quotes:
+                if quote.item == "deciding_body" and quote.verbatim_quote and quote.source_sha256:
+                    LOG.warning(
+                        "issuer_stage_mismatch case_sha256=%s source_sha256=%s quote_sha256=%s",
+                        hashlib.sha256(case_id.encode()).hexdigest(),
+                        quote.source_sha256,
+                        hashlib.sha256(" ".join(quote.verbatim_quote.split()).encode()).hexdigest(),
+                    )
         return self._receipt(workspace_id, record.intake_id)
 
     def _receipt(self, workspace_id: str, case_id: str) -> s.IntakeReceipt:
