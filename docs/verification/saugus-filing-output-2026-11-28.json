@@ -765,7 +765,23 @@
       "guard_doctor_errors": 0,
       "research_self_test": true,
       "vision_self_test": true,
-      "full_suite": "pending pinned candidate run"
+      "full_suite": {
+        "candidate": "124f4e5fd92f965ac2c6e4123ffd3bf526ba421b",
+        "candidate_start_and_finish_match": true,
+        "full_suite_exit": 0,
+        "backend_tests_passed": 14391,
+        "backend_duration_seconds": 335.95,
+        "warning_count": 6,
+        "qualification_research_self_test": true,
+        "qualification_vision_self_test": true,
+        "focused_suite_tests_passed": 104,
+        "synthetic_customer_api_cases_passed": 2,
+        "signed_archive_sha256": "4fb7103b718cf262b4f32f32c441b21431ddb0b44002dcf5c369b01636a187dc",
+        "signed_archive_blobs_and_modes_verified": 464,
+        "live_component_call_authorized": false,
+        "provider_calls_during_local_qualification": 0,
+        "cloud_submissions": 0
+      }
     },
     "independent_review": {
       "model": "gemini-4-carbon-high",
