@@ -27,6 +27,7 @@ from __future__ import annotations
 import base64
 import io
 import json
+import logging
 import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
@@ -38,7 +39,14 @@ from PIL import Image, UnidentifiedImageError
 from parkingbreaker.api import schemas as s
 from parkingbreaker.blob_store import BlobStore
 from parkingbreaker.intake_store import IntakeRecord
-from parkingbreaker.llm import ImageAttachment, LlmBudgetExceeded, Usage
+from parkingbreaker.journey_context import opaque_reference
+from parkingbreaker.llm import (
+    ImageAttachment,
+    LlmBudgetExceeded,
+    LlmFailureKind,
+    LlmProviderError,
+    Usage,
+)
 from parkingbreaker.llm_input_budget import UnboundableRequestError
 from parkingbreaker.mail_attempt_store import StorageCorruption
 from parkingbreaker.ticket_fact_binding import (
@@ -92,6 +100,7 @@ RESULT_KIND_REVIEW: Final[str] = "review"
 DEFAULT_EXTRACTION_CEILING_CENTS: Final[int] = 25
 DEFAULT_REVIEW_CEILING_CENTS: Final[int] = 25
 _LITERAL_FIELDS: Final[frozenset[str]] = frozenset(field.value for field in TicketField)
+LOG = logging.getLogger(__name__)
 
 
 class TicketIntakeServiceError(ValueError):
@@ -621,7 +630,7 @@ class TicketIntakeCoordinator:
                 else "ticket_photo_not_supported"
             )
             raise _error(reason) from None
-        except Exception:
+        except Exception as exc:
             coord_end = self._deps.monotonic()
             obs = build_ocr_observation_from_reader(
                 reader,
@@ -631,6 +640,13 @@ class TicketIntakeCoordinator:
                 policy=self._deps.ocr_policy,
             )
             self._finish(claim, ClaimStatus.UNKNOWN, None, None, ocr_observation=obs)
+            error = exc if isinstance(exc, LlmProviderError) else None
+            self._log_reading_failure(
+                claim,
+                ClaimStatus.UNKNOWN,
+                error.kind if error else LlmFailureKind.UNKNOWN,
+                error.http_status if error else None,
+            )
             raise _error("ticket_reading_provider_unavailable") from None
         coord_end = self._deps.monotonic()
         obs = build_ocr_observation_from_reader(
@@ -652,6 +668,7 @@ class TicketIntakeCoordinator:
                 _usage_json(reading.usage),
                 ocr_observation=obs,
             )
+            self._log_reading_failure(claim, ClaimStatus.REFUSED, LlmFailureKind.UNUSABLE_RESPONSE)
         else:
             completed = self._finish(
                 claim,
@@ -668,6 +685,22 @@ class TicketIntakeCoordinator:
                 ocr_observation=obs,
             )
         return self._reading_snapshot(completed, current)
+
+    def _log_reading_failure(
+        self,
+        claim: OperationClaim,
+        status: ClaimStatus,
+        kind: LlmFailureKind,
+        http_status: int | None = None,
+    ) -> None:
+        LOG.warning(
+            "ticket_reading_failure attempt_ref=%s build=%s outcome=%s failure=%s provider_http=%s",
+            opaque_reference("att", f"ticket_intake:{claim.request_id}").opaque_id,
+            self._deps.store.journey_identity.build_sha256,
+            status.value,
+            kind.value,
+            http_status,
+        )
 
     def _validate_replay(
         self,

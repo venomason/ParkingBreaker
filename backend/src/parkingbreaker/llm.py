@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from enum import StrEnum
 from typing import NamedTuple, Protocol, cast
 
 from parkingbreaker.json_types import JsonValue
@@ -42,12 +43,30 @@ class LlmBudgetExceeded(Exception):
     """The request cannot fit its spending ceiling; no provider request was made."""
 
 
+class LlmFailureKind(StrEnum):
+    UNKNOWN = "unknown"
+    HTTP_ERROR = "http_error"
+    CONNECTION_ERROR = "connection_error"
+    UNUSABLE_RESPONSE = "unusable_response"
+
+
 class LlmProviderError(Exception):
     """A sanitized provider failure. Retryability is advice, never an automatic retry."""
 
-    def __init__(self, message: str, *, retryable: bool = False) -> None:
+    def __init__(
+        self,
+        message: str,
+        *,
+        retryable: bool = False,
+        kind: LlmFailureKind = LlmFailureKind.UNKNOWN,
+        http_status: int | None = None,
+    ) -> None:
         super().__init__(message)
         self.retryable = retryable
+        self.kind = kind
+        self.http_status = (
+            http_status if type(http_status) is int and 100 <= http_status <= 599 else None
+        )
 
 
 def schema_json(schema: Mapping[str, JsonValue]) -> str:

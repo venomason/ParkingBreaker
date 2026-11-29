@@ -33,6 +33,7 @@ from parkingbreaker.llm import (
     ImageAttachment,
     LlmBudgetExceeded,
     LlmProviderError,
+    MultimodalLlmClient,
     Usage,
 )
 from parkingbreaker.llm_gateway import CallLoggingLlmClient, SpendLedger
@@ -244,23 +245,23 @@ def unused_prehold() -> PreholdDeps:
     )
 
 
-@dataclass
-class Harness:
+@dataclass(frozen=True)
+class Harness[Client: MultimodalLlmClient]:
     service: CaseService
     store: SqliteTransactionStore
     photos: FakeBlobStore
     intake: TicketIntakeStore
     coordinator: TicketIntakeCoordinator
-    client: ScriptedVisionClient | FailingVisionClient
+    client: Client
 
 
-def harness(
+def harness[Client: MultimodalLlmClient](
     path: Path,
-    client: ScriptedVisionClient | FailingVisionClient,
+    client: Client,
     *,
     gateway: bool = False,
     photos: FakeBlobStore | None = None,
-) -> Harness:
+) -> Harness[Client]:
     store = SqliteTransactionStore(path)
     photos = FakeBlobStore() if photos is None else photos
     intake = TicketIntakeStore(store)
@@ -312,7 +313,7 @@ def photo(data: bytes) -> s.PhotoUpload:
 
 
 def ready(
-    harnessed: Harness,
+    harnessed: Harness[MultimodalLlmClient],
     *,
     back: bool = False,
     story: str = "",
@@ -337,12 +338,12 @@ def ready(
     return workspace, chosen, front_ref, back_ref
 
 
-def revision(harnessed: Harness, workspace: str) -> int:
+def revision(harnessed: Harness[MultimodalLlmClient], workspace: str) -> int:
     return harnessed.service.workspace_view(workspace).draft_revision
 
 
 def confirm_command(
-    harnessed: Harness,
+    harnessed: Harness[MultimodalLlmClient],
     workspace: str,
     *,
     command: str = "cmd-confirm",
@@ -381,7 +382,7 @@ def submit_body(
     )
 
 
-def reservation_id(harnessed: Harness, workspace: str) -> str:
+def reservation_id(harnessed: Harness[MultimodalLlmClient], workspace: str) -> str:
     row = (
         harnessed.store._require_open()
         .execute(
@@ -848,7 +849,7 @@ def test_submit_refuses_changed_facts_and_images_before_prehold(
 # ---------------------------------------------------------------------------
 
 
-def freeze_case(harnessed: Harness, workspace: str, intake_id: str) -> str:
+def freeze_case(harnessed: Harness[MultimodalLlmClient], workspace: str, intake_id: str) -> str:
     case = harnessed.store.start_case(
         workspace, "auth_ticket_test", NOW, NOW + timedelta(hours=1), CERTIFIED_CENTS
     )

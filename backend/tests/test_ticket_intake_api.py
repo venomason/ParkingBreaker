@@ -3,18 +3,26 @@
 from __future__ import annotations
 
 import base64
+import json
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
+import openai
 import pytest
 from fastapi import FastAPI
-from httpx2 import ASGITransport, AsyncClient
+from httpx2 import ASGITransport, AsyncClient, Request, Response
 
 from parkingbreaker.api import schemas as s
 from parkingbreaker.api.app import create_app
 from parkingbreaker.api.fakes import FakeServices
-from parkingbreaker.llm import Usage
+from parkingbreaker.journey_events import CostStatus, JourneyEventKind, read_journey_events
+from parkingbreaker.llm import LlmFailureKind, Usage
+from parkingbreaker.llm_gemini import GeminiLlmClient
+from parkingbreaker.oplog.ai_journal import AiWorker
 from parkingbreaker.ticket_intake_service import TicketIntakeServiceError
+from parkingbreaker.ticket_intake_store import ClaimStatus
+from test_llm_gemini import Transport, config, response
 from test_ticket_intake_service import (
     BACK,
     FRONT,
@@ -76,7 +84,7 @@ async def test_owner_routes_reading_review_confirmation_and_readback(tmp_path: P
         (reading_payload(), Usage(cost_cents=2)),
         (review_payload(binding.review_fields()), Usage(cost_cents=2)),
     )
-    app, harnessed = app_for(tmp_path, client)
+    app, _ = app_for(tmp_path, client)
     async with AsyncClient(transport=ASGITransport(app=app), base_url=ORIGIN) as api:
         workspace = (await api.post("/workspaces", headers=ALICE, json={"notes": ""})).json()[
             "workspace_id"
@@ -199,7 +207,132 @@ async def test_owner_routes_reading_review_confirmation_and_readback(tmp_path: P
         )
         assert invalid.status_code == 422
         assert invalid.json() == {"detail": "invalid_request"}
-    assert len(harnessed.client.calls) == 2
+    assert len(client.calls) == 2
+
+
+@pytest.mark.parametrize(
+    ("scenario", "kind", "http_status", "outcome"),
+    [
+        ("provider_rejection", LlmFailureKind.HTTP_ERROR, 400, ClaimStatus.UNKNOWN),
+        ("provider_unavailable", LlmFailureKind.HTTP_ERROR, 503, ClaimStatus.UNKNOWN),
+        ("connection_error", LlmFailureKind.CONNECTION_ERROR, None, ClaimStatus.UNKNOWN),
+        ("timeout", LlmFailureKind.CONNECTION_ERROR, None, ClaimStatus.UNKNOWN),
+        ("invalid_wire_json", LlmFailureKind.UNUSABLE_RESPONSE, None, ClaimStatus.UNKNOWN),
+        ("invalid_sdk_response", LlmFailureKind.UNUSABLE_RESPONSE, 200, ClaimStatus.UNKNOWN),
+        ("missing_usage", LlmFailureKind.UNUSABLE_RESPONSE, None, ClaimStatus.UNKNOWN),
+        ("invalid_usage", LlmFailureKind.UNUSABLE_RESPONSE, None, ClaimStatus.UNKNOWN),
+        ("invalid_ticket_schema", LlmFailureKind.UNUSABLE_RESPONSE, None, ClaimStatus.REFUSED),
+        ("unexpected_error", LlmFailureKind.UNKNOWN, None, ClaimStatus.UNKNOWN),
+    ],
+)
+async def test_two_photo_gemini_failure_diagnostics_preserve_one_attempt(
+    tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
+    scenario: str,
+    kind: LlmFailureKind,
+    http_status: int | None,
+    outcome: ClaimStatus,
+) -> None:
+    secret = "PRIVATE_RAW_PROVIDER_BODY"
+    request = Request("POST", "https://gemini.test/chat", headers={"Authorization": secret})
+    upstream = Response(http_status or 200, text=secret, request=request)
+    errors = {
+        "provider_rejection": openai.APIStatusError(secret, response=upstream, body=secret),
+        "provider_unavailable": openai.APIStatusError(secret, response=upstream, body=secret),
+        "connection_error": openai.APIConnectionError(message=secret, request=request),
+        "timeout": openai.APITimeoutError(request),
+        "invalid_wire_json": json.JSONDecodeError("invalid JSON", secret, 0),
+        "invalid_sdk_response": openai.APIResponseValidationError(upstream, secret),
+        "unexpected_error": RuntimeError(secret),
+    }
+    results = {
+        "missing_usage": SimpleNamespace(),
+        "invalid_usage": SimpleNamespace(usage=SimpleNamespace(prompt_tokens=secret)),
+        "invalid_ticket_schema": response(content=json.dumps({"unexpected": secret})),
+    }
+    transport = Transport(result=results.get(scenario), error=errors.get(scenario))
+    model = GeminiLlmClient(config(), "unused-offline-key", transport=transport)
+    path = tmp_path / "api.sqlite"
+    first = harness(path, model, gateway=True)
+    async with AsyncClient(
+        transport=ASGITransport(app=create_app(first.service)), base_url=ORIGIN
+    ) as api:
+        workspace = (await api.post("/workspaces", headers=ALICE, json={"notes": ""})).json()[
+            "workspace_id"
+        ]
+        front = await upload(api, workspace, FRONT)
+        back = await upload(api, workspace, BACK)
+        saved = await api.put(
+            f"/workspaces/{workspace}/intake-form",
+            headers=ALICE,
+            json={"expected_revision": 1, "form": form_json(binding_for(), front, back)},
+        )
+        assert saved.status_code == 200
+        route = f"/workspaces/{workspace}/ticket-reading"
+        original_id = "request-with-private-correlation-id"
+        failed = await api.post(
+            route, headers=ALICE, json={"request_id": original_id, "expected_revision": 2}
+        )
+        if outcome is ClaimStatus.UNKNOWN:
+            assert failed.status_code == 409
+            assert failed.json() == {"detail": "ticket_reading_provider_unavailable"}
+        else:
+            assert failed.status_code == 200
+            assert failed.json()["status"] == outcome.value
+        assert secret not in failed.text
+    first.store.close()
+
+    restored = harness(path, model, gateway=True, photos=first.photos)
+    async with AsyncClient(
+        transport=ASGITransport(app=create_app(restored.service)), base_url=ORIGIN
+    ) as api:
+        for request_id in (original_id, "alias-of-original"):
+            replay = await api.post(
+                route, headers=ALICE, json={"request_id": request_id, "expected_revision": 2}
+            )
+            assert replay.status_code == 200
+            assert replay.json()["request_id"] == original_id
+            assert replay.json()["status"] == outcome.value
+            assert replay.json()["fields"] == []
+
+    (sent,) = transport.payloads
+    messages = sent["messages"]
+    assert isinstance(messages, list)
+    assert messages[1]["content"][1:] == [
+        {"type": "image_url", "image_url": {"url": attachment(data).data_url()}}
+        for data in (FRONT, BACK)
+    ]
+    claim = restored.intake.operation_claim(original_id)
+    assert claim is not None
+    assert claim.status is outcome
+    db = restored.store._require_open()
+    (reservation,) = db.execute(
+        "SELECT reserved_cents, settled_cents FROM pb_ai_spend WHERE subject_token=? AND worker=?",
+        (claim.intake_id, AiWorker.INTAKE_READING.value),
+    ).fetchall()
+    (event,) = [
+        item
+        for item in read_journey_events(db, workspace_token=workspace).events
+        if item.kind in (JourneyEventKind.TICKET_READ_UNKNOWN, JourneyEventKind.TICKET_READ_REFUSED)
+    ]
+    if outcome is ClaimStatus.UNKNOWN:
+        assert claim.result_json is None
+        assert claim.usage_json is None
+        assert reservation == (25, None)
+        assert event.cost_status is CostStatus.UNKNOWN
+        assert event.cost_cents is None
+    else:
+        assert claim.usage_json is not None
+        assert reservation == (25, json.loads(claim.usage_json)["cost_cents"])
+    for table in ("pb_intake_authorization_attempts", "pb_payment_operations", "pb_mail_attempts"):
+        assert db.execute(f"SELECT COUNT(*) FROM {table}").fetchone() == (0,)
+    assert event.context is not None
+    (message,) = [line for line in caplog.messages if line.startswith("ticket_reading_failure ")]
+    assert f"attempt_ref={event.context.attempt_ref.opaque_id}" in message
+    assert f"outcome={outcome.value} failure={kind.value} provider_http={http_status}" in message
+    assert secret not in caplog.text
+    assert original_id not in caplog.text
+    restored.store.close()
 
 
 async def test_quorum_replays_and_story_edits_do_not_invalidate_confirmation(
@@ -210,7 +343,7 @@ async def test_quorum_replays_and_story_edits_do_not_invalidate_confirmation(
         (reading_payload(), Usage(cost_cents=1)),
         (review_payload(binding.review_fields()), Usage(cost_cents=1)),
     )
-    app, harnessed = app_for(tmp_path, client)
+    app, _ = app_for(tmp_path, client)
     async with AsyncClient(transport=ASGITransport(app=app), base_url=ORIGIN) as api:
         workspace = (await api.post("/workspaces", headers=ALICE, json={"notes": ""})).json()[
             "workspace_id"
@@ -234,7 +367,7 @@ async def test_quorum_replays_and_story_edits_do_not_invalidate_confirmation(
         )
         assert repeat.status_code == 200
         assert repeat.json()["request_id"] == "req-extract"
-        assert len(harnessed.client.calls) == 1
+        assert len(client.calls) == 1
 
         await api.post(
             f"/workspaces/{workspace}/ticket-review",

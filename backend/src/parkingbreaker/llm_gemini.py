@@ -18,6 +18,7 @@ import openai
 from parkingbreaker.json_types import JsonValue
 from parkingbreaker.llm import (
     ImageAttachment,
+    LlmFailureKind,
     LlmProviderError,
     Usage,
     neutralise,
@@ -73,18 +74,31 @@ class _SdkChatTransport:
 
 
 def _provider_error(exc: openai.APIError) -> LlmProviderError:
-    status = getattr(exc, "status_code", None)
-    retryable = (
-        isinstance(exc, openai.APIConnectionError)
-        or status == 429
-        or (isinstance(status, int) and status >= 500)
-    )
-    return LlmProviderError("Gemini provider request failed", retryable=retryable)
+    if isinstance(exc, openai.APIConnectionError):
+        return LlmProviderError(
+            "Gemini provider request failed",
+            retryable=True,
+            kind=LlmFailureKind.CONNECTION_ERROR,
+        )
+    if isinstance(exc, openai.APIStatusError):
+        return LlmProviderError(
+            "Gemini provider request failed",
+            retryable=exc.status_code == 429 or exc.status_code >= 500,
+            kind=LlmFailureKind.HTTP_ERROR,
+            http_status=exc.status_code,
+        )
+    if isinstance(exc, openai.APIResponseValidationError):
+        return LlmProviderError(
+            "Gemini response could not be decoded",
+            kind=LlmFailureKind.UNUSABLE_RESPONSE,
+            http_status=exc.status_code,
+        )
+    return LlmProviderError("Gemini provider request failed")
 
 
 def _count(value: object) -> int:
     if type(value) is not int or value < 0:
-        raise LlmProviderError("Gemini response has invalid usage")
+        raise ValueError("invalid token count")
     return value
 
 
@@ -102,10 +116,10 @@ def _read_usage(raw: object, pricing: ModelPricing) -> Usage:
     completion = _count(getattr(raw, "completion_tokens", None))
     total = getattr(raw, "total_tokens", None)
     if total is not None and _count(total) != prompt + completion:
-        raise LlmProviderError("Gemini response has invalid usage")
+        raise ValueError("inconsistent total token count")
     cached = _optional_count(getattr(raw, "prompt_tokens_details", None), "cached_tokens")
     if cached is not None and cached > prompt:
-        raise LlmProviderError("Gemini response has invalid usage")
+        raise ValueError("inconsistent cached token count")
     if cached is None:
         if pricing.cached_input_cents_per_mtok > pricing.input_cents_per_mtok:
             ordinary, charged_cached = 0, prompt
@@ -205,16 +219,22 @@ class GeminiLlmClient:
             response = self._transport.create(payload)
         except openai.APIError as exc:
             raise _provider_error(exc) from None
+        except json.JSONDecodeError:
+            raise LlmProviderError(
+                "Gemini response could not be decoded", kind=LlmFailureKind.UNUSABLE_RESPONSE
+            ) from None
 
         raw_usage = getattr(response, "usage", None)
         if raw_usage is None:
-            raise LlmProviderError("Gemini response missing usage")
+            raise LlmProviderError(
+                "Gemini response missing usage", kind=LlmFailureKind.UNUSABLE_RESPONSE
+            )
         try:
             usage = _read_usage(raw_usage, self._config.pricing)
-        except LlmProviderError:
-            raise
         except Exception:
-            raise LlmProviderError("Gemini response has invalid usage") from None
+            raise LlmProviderError(
+                "Gemini response has invalid usage", kind=LlmFailureKind.UNUSABLE_RESPONSE
+            ) from None
 
         choices = getattr(response, "choices", None)
         if not isinstance(choices, list) or len(choices) != 1:

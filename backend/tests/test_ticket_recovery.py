@@ -33,7 +33,9 @@ def empty_literal() -> dict[str, None]:
     return {field.value: None for field in FIELD_ORDER}
 
 
-def save_binding(harnessed: h.Harness, workspace: str, binding: TicketFactBinding) -> None:
+def save_binding(
+    harnessed: h.Harness[h.ScriptedVisionClient], workspace: str, binding: TicketFactBinding
+) -> None:
     form = harnessed.service.workspace_view(workspace).intake_form
     assert form is not None
     harnessed.service.save_intake_form(
