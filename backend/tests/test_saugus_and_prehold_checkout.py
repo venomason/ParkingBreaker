@@ -641,11 +641,14 @@ async def test_saugus_customer_checkout_end_to_end_and_backup_parity(
             )
             assert answered.status_code == 200, answered.text
             assert answered.json()["state"] == CaseState.INTAKE.value
+            assert answered.json()["payment_state"] is None
+            assert answered.json().get("authorization_pending") is not True
 
             offer = (await api.get(f"/cases/{case_id}/pre-hold", headers=ALICE)).json()
             assert offer["kind"] == "offer", offer
             assert offer["issuer"]["issuer_name"] == "Town of Saugus"
             assert offer["issuer"]["deciding_body"] == "Parking Hearings Officer"
+            assert any(tier["tier"] == "CERTIFIED" for tier in offer["tiers"])
 
             chosen = await api.put(
                 f"/cases/{case_id}/tier", headers=ALICE, json={"tier": "CERTIFIED"}
