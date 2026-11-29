@@ -10,6 +10,7 @@ Paid Standard terms exclude prompts/responses from training data.
 from __future__ import annotations
 
 import json
+import logging
 from collections.abc import Mapping, Sequence
 from typing import Protocol, cast
 
@@ -142,6 +143,16 @@ def _unusable_contents(message: object) -> str | None:
     return None if size > MAX_TEXT_BYTES else text
 
 
+def _unusable_json(reason: str, usage: Usage) -> tuple[JsonValue, Usage]:
+    logging.getLogger(__name__).warning(
+        "Gemini JSON unavailable: reason=%s input_tokens=%d output_tokens=%d",
+        reason,
+        usage.input_tokens,
+        usage.output_tokens,
+    )
+    return {}, usage
+
+
 class GeminiLlmClient:
     """One Gemini Paid Standard Chat Completions JSON call; supports vision."""
 
@@ -238,18 +249,22 @@ class GeminiLlmClient:
 
         choices = getattr(response, "choices", None)
         if not isinstance(choices, list) or len(choices) != 1:
-            return {}, usage
+            return _unusable_json("invalid_choices", usage)
         choice = choices[0]
-        if getattr(choice, "finish_reason", None) not in {"stop", None}:
-            return {}, usage
+        finish = getattr(choice, "finish_reason", None)
+        if finish not in ("stop", None):
+            return _unusable_json("output_limit" if finish == "length" else "unfinished", usage)
         message = getattr(choice, "message", None)
         if message is None or getattr(message, "role", None) != "assistant":
-            return {}, usage
+            return _unusable_json("invalid_message", usage)
         if getattr(message, "tool_calls", None) not in (None, [], ()):
-            return {}, usage
+            return _unusable_json("tool_call", usage)
         if getattr(message, "refusal", None) is not None:
-            return {}, usage
+            return _unusable_json("refusal", usage)
         text = _unusable_contents(message)
         if text is None:
-            return {}, usage
-        return parse_json_text(text), usage
+            return _unusable_json("unusable_content", usage)
+        parsed = parse_json_text(text)
+        if parsed == {}:
+            return _unusable_json("empty_or_invalid_json", usage)
+        return parsed, usage

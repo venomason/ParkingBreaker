@@ -154,7 +154,8 @@ def test_frontend_is_next_on_3000_with_digest_and_bounded_capacity() -> None:
     assert web["image"].endswith("@sha256:REPLACE_WITH_64_HEX_REVIEWED_DIGEST")
     assert web["startupProbe"]["tcpSocket"]["port"] == 3000
     assert spec["containerConcurrency"] == 20
-    assert spec["timeoutSeconds"] == 60
+    # Leave time for Next to return its bounded ten-minute research response.
+    assert spec["timeoutSeconds"] == 610
     assert template["metadata"]["annotations"]["autoscaling.knative.dev/maxScale"] == "2"
     assert web["resources"]["limits"] == {"cpu": "1", "memory": "512Mi"}
 

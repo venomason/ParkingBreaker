@@ -45,7 +45,7 @@ from parkingbreaker.research.payment_effects import (
     uncovered_payment_claims,
     unresolved_payment_rule,
 )
-from parkingbreaker.research.procedure import parse_assessment
+from parkingbreaker.research.procedure import ProcedureAssessment, parse_assessment
 from parkingbreaker.research.questions import ANSWERABLE_KEYS, FactKey, Question
 from parkingbreaker.research.sources import SourceRecord
 
@@ -94,12 +94,15 @@ number. Never invent a negative sentence. Preserve explicit absence quotes if pr
 For procedural silence, save procedure_assessment: complete (your judgment), jurisdiction
 (the requested identifier, supported by the locality in scope_quote), stage (established
 from the source, never copied from the question), ticket_type="parking citation",
-source_sha256, procedure_text (the entire visible saved page, at most 30000 characters),
+source_sha256, procedure_text (the entire visible saved page, including its final line),
 scope_quote (locality, ticket type and stage), how_quote (how to contest by mail),
 where_quote (contest destination), when_quote (deadline), judgment (why this is complete).
 Every quote must be copied exactly. Payment pages, FAQ fragments, truncated text and
 another-stage procedures cannot establish completeness. Any applicable explicit
-requirement in any saved source overrides procedural silence. Customer statements never
+requirement in any saved source overrides procedural silence. Write each complete assessment
+once. Later findings using that exact assessment may give procedure_assessment_from with
+the earlier finding's key and cite its source hash. Keep each finding's own status, value
+and evidence. Never shorten the page text to fit. Customer statements never
 establish silence. Supply jurisdiction, stage and scope_quote for other findings too,
 using the source and its quoted procedure rather than the requested ticket scope.
 - status CONFLICTED if pages disagree. List the values in "notes".
@@ -137,6 +140,10 @@ FINDINGS_SCHEMA: dict[str, JsonValue] = {
                     "jurisdiction": {"type": ["string", "null"]},
                     "stage": {"type": ["string", "null"]},
                     "scope_quote": {"type": ["string", "null"]},
+                    "procedure_assessment_from": {
+                        "type": "string",
+                        "enum": [k.value for k in ANSWERABLE_KEYS],
+                    },
                     "evidence_basis": {
                         "type": ["string", "null"],
                         "enum": [
@@ -273,11 +280,14 @@ def parse_findings(
         return missing(UnknownReason.INVALID_JSON)
     parsed: list[Finding] = []
     malformed: set[FactKey] = set()
+    key_counts: dict[str, int] = {}
+    inline_assessments: dict[str, ProcedureAssessment] = {}
     for item in items:
         if isinstance(item, dict):
             key = item.get("key")
             if isinstance(key, str) and key in FactKey.__members__:
                 malformed.add(FactKey(key))
+                key_counts[key] = key_counts.get(key, 0) + 1
     for item in items:
         if not isinstance(item, dict):
             continue
@@ -308,6 +318,21 @@ def parse_findings(
         jurisdiction, stage, scope_quote = (
             item.get(name) for name in ("jurisdiction", "stage", "scope_quote")
         )
+        assessment = parse_assessment(item.get("procedure_assessment"))
+        if "procedure_assessment_from" in item:
+            reference = item["procedure_assessment_from"]
+            # Only an earlier, unambiguous inline assessment from this response can be
+            # shared. The ordinary quote, scope and completeness checks still apply.
+            shared = inline_assessments.get(reference) if isinstance(reference, str) else None
+            assessment = (
+                shared
+                if item.get("procedure_assessment") is None
+                and shared is not None
+                and shared.source_sha256 in shas
+                else None
+            )
+        elif assessment is not None and assessment.source_sha256 in shas and key_counts[key] == 1:
+            inline_assessments[key] = assessment
         malformed.discard(FactKey(key))
         parsed.append(
             Finding(
@@ -321,7 +346,7 @@ def parse_findings(
                 stage=stage if isinstance(stage, str) else None,
                 scope_quote=scope_quote if isinstance(scope_quote, str) else None,
                 evidence_basis=EvidenceBasis(basis) if isinstance(basis, str) else None,
-                procedure_assessment=parse_assessment(item.get("procedure_assessment")),
+                procedure_assessment=assessment,
             )
         )
     if questions is None:

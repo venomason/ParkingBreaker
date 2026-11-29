@@ -21,6 +21,8 @@ const nextConfig: NextConfig = {
   agentRules: false,
   reactStrictMode: true,
   devIndicators: false,
+  // Intake waits for issuer discovery and filing research in the same POST.
+  experimental: { proxyTimeout: 600_000 },
   async headers() {
     return [
       {

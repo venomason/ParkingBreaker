@@ -204,6 +204,48 @@ def _saugus_model_reply(
     return {"payment_rules": [], "findings": findings}, how
 
 
+def test_shared_saugus_assessment_preserves_the_entire_original() -> None:
+    _, text, _ = _saugus_sources()
+    reply, _ = _saugus_model_reply(text)
+    expected = parse_findings(reply)
+    items = cast(list[dict[str, JsonValue]], reply["findings"])
+    assessed = [item for item in items if "procedure_assessment" in item]
+    first, *rest = assessed
+    assert len(rest) >= 2
+    for item in rest:
+        assert item.pop("procedure_assessment") == first["procedure_assessment"]
+        item["procedure_assessment_from"] = first["key"]
+    assert parse_findings(reply) == expected
+    # A shared hash alone cannot supply missing model-authored page text.
+    first.pop("procedure_assessment")
+    assert all(f.procedure_assessment is None for f in parse_findings(reply))
+
+
+@pytest.mark.parametrize("problem", ["forward", "duplicate", "different-source", "chain", "mixed"])
+def test_unbound_procedure_assessment_is_unusable(problem: str) -> None:
+    _, text, _ = _saugus_sources()
+    reply, _ = _saugus_model_reply(text)
+    items = cast(list[dict[str, JsonValue]], reply["findings"])
+    first, second, third, *_ = [item for item in items if "procedure_assessment" in item]
+    third.pop("procedure_assessment")
+    third["procedure_assessment_from"] = first["key"]
+    if problem == "forward":
+        items.remove(first)
+        items.append(first)
+    elif problem == "duplicate":
+        items.append(dict(first))
+    elif problem == "different-source":
+        third["source_sha256s"] = [SAUGUS_FORM_SHA]
+    elif problem == "chain":
+        second.pop("procedure_assessment")
+        second["procedure_assessment_from"] = first["key"]
+        third["procedure_assessment_from"] = second["key"]
+    else:
+        third["procedure_assessment"] = first["procedure_assessment"]
+    answered = next(f for f in parse_findings(reply) if f.key.value == third["key"])
+    assert answered.procedure_assessment is None
+
+
 def _build_saugus_checkout(
     tmp_path: Path,
     *,

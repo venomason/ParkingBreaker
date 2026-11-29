@@ -381,6 +381,29 @@ def test_zero_ceiling_refused_before_transport() -> None:
     assert transport.payloads == []
 
 
+@pytest.mark.parametrize(
+    ("finish", "category"),
+    [
+        ("length", "output_limit"),
+        ("stop", "empty_or_invalid_json"),
+        ("private-finish", "unfinished"),
+    ],
+)
+def test_incomplete_json_has_safe_reason_and_settled_usage(
+    finish: str, category: str, caplog: pytest.LogCaptureFixture
+) -> None:
+    transport = Transport(response("private-model-body", finish, usage=usage_obj(11262, 8188)))
+    result, usage = GeminiLlmClient(config(), "offline-key", transport=transport).complete_json(
+        SYSTEM, USER, SCHEMA, max_cost_cents=50
+    )
+    assert result == {}
+    assert usage.output_tokens == 8188
+    assert len(transport.payloads) == 1
+    assert f"reason={category}" in caplog.text
+    assert "private-model-body" not in caplog.text
+    assert "private-finish" not in caplog.text
+
+
 def test_negative_ceiling_refused_before_transport() -> None:
     transport = Transport()
     client = GeminiLlmClient(config(), "offline-key", transport=transport)

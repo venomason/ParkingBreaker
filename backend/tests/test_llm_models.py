@@ -299,6 +299,24 @@ def test_gemini_factory_dispatch_and_fallback_to_google_api_key() -> None:
     assert isinstance(client_gemini, GeminiLlmClient)
 
 
+@pytest.mark.parametrize("preset", ["gemini-3.5-flash-lite", "gemini-3.8-flash"])
+def test_gemini_filing_output_stays_within_the_original_monetary_cap(preset: str) -> None:
+    from parkingbreaker.llm_gemini import GeminiLlmClient
+    from parkingbreaker.oplog.ai_journal import AiWorker
+
+    env = {"GEMINI_API_KEY": "offline-key"}
+    research = llm_config.build_llm_client(preset, env, worker=AiWorker.RESEARCH)
+    intake = llm_config.build_llm_client(preset, env, worker=AiWorker.INTAKE_READING)
+    assert isinstance(research, GeminiLlmClient)
+    assert isinstance(intake, GeminiLlmClient)
+    assert research._config.max_output_tokens == 16_000
+    assert intake._config.max_output_tokens == 8192
+    assert research._config.pricing == intake._config.pricing
+    for cap in (10, 50):
+        tokens = request_output_tokens(research._config, 12_000, cap)
+        assert worst_case_cents(research._config, 12_000, tokens) <= cap
+
+
 def test_resolve_role_preset() -> None:
     from parkingbreaker.oplog.ai_journal import AiWorker
 

@@ -19,6 +19,7 @@ from parkingbreaker.brave_search import BraveSearcher
 from parkingbreaker.config import ConfigError, ProviderMode, build_services, load_settings
 from parkingbreaker.llm import LlmClient
 from parkingbreaker.llm_models import ModelPricing
+from parkingbreaker.oplog.ai_journal import AiWorker
 from parkingbreaker.ticket_ocr import RoutedTicketReader
 
 pytestmark = pytest.mark.anyio
@@ -542,6 +543,7 @@ def test_role_routing_composes_dedicated_providers(
         *,
         minimax_pricing: ModelPricing | None = None,
         mimo_model_config: Any = None,
+        worker: AiWorker | None = None,
     ) -> LlmClient:
         seen_presets.append(preset)
         return original_builder(
@@ -549,6 +551,7 @@ def test_role_routing_composes_dedicated_providers(
             environ,
             minimax_pricing=minimax_pricing,
             mimo_model_config=mimo_model_config,
+            worker=worker,
         )
 
     monkeypatch.setattr(llm_config, "build_llm_client", observe)

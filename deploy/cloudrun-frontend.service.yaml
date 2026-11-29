@@ -39,7 +39,7 @@
       "spec": {
         "serviceAccountName": "parkingbreaker-web@REPLACE_PROJECT.iam.gserviceaccount.com",
         "containerConcurrency": 20,
-        "timeoutSeconds": 60,
+        "timeoutSeconds": 610,
         "containers": [
           {
             "name": "ingress",

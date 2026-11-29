@@ -349,13 +349,17 @@ def build_services(
             intake_preset = resolve_role_preset(AiWorker.INTAKE_READING, values)
             research_preset = resolve_role_preset(AiWorker.RESEARCH, values)
 
-            intake_llm = build_llm_client(intake_preset, values)
-            research_llm = build_llm_client(research_preset, values)
             preset = values.get("PB_LLM_PRESET", intake_preset)
         else:
             preset = values.get("PB_LLM_PRESET", "minimax-m3.1")
             intake_preset = research_preset = preset
-            intake_llm = research_llm = build_llm_client(preset, values)
+
+        intake_llm = build_llm_client(intake_preset, values)
+        research_llm = (
+            build_llm_client(research_preset, values, worker=AiWorker.RESEARCH)
+            if role_routing_enabled or research_preset.startswith("gemini-")
+            else intake_llm
+        )
 
         llm = intake_llm
         fetcher = HttpFetcher()

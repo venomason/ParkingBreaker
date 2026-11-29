@@ -1,6 +1,7 @@
 """Credential I/O edge. Callers supply their environment mapping; keys are never logged."""
 
 from collections.abc import Mapping
+from dataclasses import replace
 
 from parkingbreaker.llm import LlmClient
 from parkingbreaker.llm_anthropic import AnthropicLlmClient
@@ -8,6 +9,7 @@ from parkingbreaker.llm_deepseek import DeepSeekLlmClient
 from parkingbreaker.llm_gemini import GeminiLlmClient
 from parkingbreaker.llm_mimo import MiMoLlmClient
 from parkingbreaker.llm_models import (
+    GEMINI_MAX_OUTPUT_TOKENS,
     GPT_6_LUNA,
     SONNET_5_5,
     LlmModelConfig,
@@ -57,6 +59,7 @@ def build_llm_client(
     *,
     minimax_pricing: ModelPricing | None = None,
     mimo_model_config: LlmModelConfig | None = None,
+    worker: AiWorker | None = None,
 ) -> LlmClient:
     """Named presets: sonnet-5.5, gpt-6-luna, minimax-m3.1, mimo,
     deepseek-flash, deepseek-v4-pro, gemini-3.8-flash, gemini-3.5-flash-lite.
@@ -97,8 +100,13 @@ def build_llm_client(
         return DeepSeekLlmClient(deepseek_flash_config(), key)
     if preset == "deepseek-v4-pro":
         return DeepSeekLlmClient(deepseek_v4_pro_config(), key)
-    if preset == "gemini-3.8-flash":
-        return GeminiLlmClient(gemini_3_8_flash_config(), key)
-    if preset == "gemini-3.5-flash-lite":
-        return GeminiLlmClient(gemini_3_5_flash_lite_config(), key)
+    if preset in {"gemini-3.8-flash", "gemini-3.5-flash-lite"}:
+        config = (
+            gemini_3_8_flash_config()
+            if preset == "gemini-3.8-flash"
+            else gemini_3_5_flash_lite_config()
+        )
+        if worker is AiWorker.RESEARCH:
+            config = replace(config, max_output_tokens=GEMINI_MAX_OUTPUT_TOKENS)
+        return GeminiLlmClient(config, key)
     return AnthropicLlmClient(minimax_config(minimax_pricing), key)
