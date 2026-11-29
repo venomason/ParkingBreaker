@@ -919,5 +919,41 @@
       "live_provider_calls": 0
     },
     "private_followup_manifest_sha256": "32311a939545e082dd6a4b4b715c1227e4167f92b3681c61922f4e5a1d1bc499"
+  },
+  "november_29_standing_target_readback": {
+    "observed_utc": "2026-11-29T12:05:04.961293+00:00",
+    "target": "pb-qual-backend-01",
+    "observed_api_worker_image_revision": "a1496b1cead49432a21b77c045415a95a6a499f8",
+    "api_role": "all",
+    "worker_role": "worker",
+    "api_worker_provider_mode": "test",
+    "api_worker_same_ext4_data_mount": true,
+    "api_worker_authority_db_present": true,
+    "same_one_row_dotgov_mount_on_both_roles": {
+      "configured": true,
+      "readable": true,
+      "records": 1,
+      "date": "2026-11-21",
+      "raw_sha256": "b9a0331f6cd26bcc5dbc8d0492e976324aac05fed382e8aeccb28f5d82984ec6"
+    },
+    "named_backup_and_route_monitor_units_loaded": false,
+    "named_units_checked": [
+      "parkingbreaker-backup-private.timer",
+      "parkingbreaker-backup.timer",
+      "parkingbreaker-backup.service",
+      "parkingbreaker-route-monitor.timer"
+    ],
+    "public_health": {
+      "observed_utc": "2026-11-29T12:05:05.260009+00:00",
+      "http": 200,
+      "build_commit": "908ac8007120e12748112fc4752809b51691358a",
+      "mode": "fake",
+      "status": "ok"
+    },
+    "scope": "Read-only existing VM and public health. The expected backup and route-monitor systemd units are absent. Alternate schedulers, old-writer fencing, backup age, live callbacks and recovery were not verified.",
+    "provider_requests": 0,
+    "deployed": false,
+    "cloud_settings_changed": false,
+    "private_manifest_sha256": "4508b45d0932dcfd508de1da09d87aaa29d37a8232ca761db36cfe6b361d704d"
   }
 }
