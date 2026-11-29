@@ -955,5 +955,66 @@
     "deployed": false,
     "cloud_settings_changed": false,
     "private_manifest_sha256": "4508b45d0932dcfd508de1da09d87aaa29d37a8232ca761db36cfe6b361d704d"
+  },
+  "candidate_124f4e5_local_browser": {
+    "candidate": "124f4e5fd92f965ac2c6e4123ffd3bf526ba421b",
+    "checkout_head": "0d0b709cc1395aa33088331abf888640400fbd41",
+    "finished_utc": "2026-11-29T15:09:43Z",
+    "application_fingerprint": "3f05434cc99a4dabd4790ddb70baa4a9e37b87c85d5c15d0c1f8a21b3ee06970",
+    "web_source_manifest_sha256": "3d15af0c520d1597e23c93539cbdd595803c2b92943c40f2f1309eb54fea73ac",
+    "matched_signed_web_files": 198,
+    "matched_signed_harness_files": 8,
+    "provider_mode": "fake",
+    "local_only": true,
+    "physical_device": false,
+    "campaigns": [
+      {
+        "scenario": "paid",
+        "service_phase": "paid",
+        "ticket_reading_preview": false,
+        "browser_project": null,
+        "passed": 166,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "started_utc": "2026-11-29T15:02:58.105Z",
+        "browser_report_sha256": "1f2d09eed396888354c6eb26c115e7c38fb0d534b2680a5b0ba97e403547609c",
+        "rehearsal_receipt_sha256": "aeec0916a854c4a976702d90aa60d6835bcd0557057b1a6ccadf1535adba9c44"
+      },
+      {
+        "scenario": "paid-ocr",
+        "service_phase": "paid",
+        "ticket_reading_preview": true,
+        "browser_project": null,
+        "passed": 17,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "started_utc": "2026-11-29T15:07:36.248Z",
+        "browser_report_sha256": "ddfc3f91ade052e2a9568f7fa14416cef44acf8ff16d72fdd8a1c8b5ab6d96e2",
+        "rehearsal_receipt_sha256": "a2d4e88661d3fd633fa78620f275e4f35ffef5bcff3814077a97d656df49970c"
+      },
+      {
+        "scenario": "mobile-ocr",
+        "service_phase": "controlled_free_beta",
+        "ticket_reading_preview": true,
+        "browser_project": "chromium-mobile375x812",
+        "passed": 61,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "started_utc": "2026-11-29T15:08:18.739Z",
+        "browser_report_sha256": "839bbef0f5aa5b12a8507400ede636cf2b58478c3f423f0fc956adb637dd2495",
+        "rehearsal_receipt_sha256": "8c71d8fd954bbf5a1e76dbcfd0c4c207d3c19b157a996e59d3ad39a6d4278e3c"
+      }
+    ],
+    "passed": 244,
+    "unexpected": 0,
+    "flaky": 0,
+    "skipped": 0,
+    "owned_services_stopped": true,
+    "covered": "Simulated checkout reuses the saved hold after a lost response. Simulated paid OCR carries corrected facts through the mailing record. An unverified destination releases the hold before preparing mail.",
+    "open_gate": "Live Saugus enclosure qualification, hosted same-order sandbox recovery, mounted checkout privacy and physical devices remain open.",
+    "private_manifest_sha256": "d7852edb2e4e7e5dbb55129f9fa0779b36d36d47c336fbb681848943d120d192"
   }
 }
