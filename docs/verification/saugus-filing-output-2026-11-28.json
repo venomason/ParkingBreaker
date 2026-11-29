@@ -592,6 +592,74 @@
     },
     "prepared_request_sha256": "4720ee1349cc35cfa50b124a5d60808b5d820c2cd9e1533a0bea513db5de0906",
     "prepared_request_bytes": 53230,
-    "live_gate": "Fresh unedited model output using the new contract is unobserved. The new request and any hosted rehearsal require separate authorization."
+    "live_component_check": {
+      "owner_selected_option": "A",
+      "aggregate_max_cents": 1004,
+      "reserved_maximum_cents": 6,
+      "started_utc": "2026-11-29T08:41:59.504135+00:00",
+      "finished_utc": "2026-11-29T08:42:10.888616+00:00",
+      "scored_utc": "2026-11-29T08:42:53.457036+00:00",
+      "elapsed_seconds": 11.38,
+      "request_sha256": "4720ee1349cc35cfa50b124a5d60808b5d820c2cd9e1533a0bea513db5de0906",
+      "reply_sha256": "f205cb2e929c9c18a7964f4ff667a560e3e8dee375788cbf8f3d5305173b9dce",
+      "manifest_sha256": "b056a120e8ab776c75083a090407a9b407cd9bda305fe7f3ec5181e43c90d442",
+      "model": "gemini-3.5-flash-lite",
+      "finish_reason": "stop",
+      "provider_requests": 1,
+      "sdk_retries": 0,
+      "input_tokens": 12320,
+      "output_tokens": 2506,
+      "estimated_cents": 1,
+      "invoiced_cents": null,
+      "remaining_cents_holding_all_three_maxima": 0,
+      "total_component_estimated_cents_across_three_calls": 5,
+      "full_page_reference_selected_unaided": true,
+      "confirmed_count": 10,
+      "confirmed_keys": [
+        "MAIL_IN_ACCEPTED",
+        "DEADLINE_DAYS",
+        "DEADLINE_CLOCK_START",
+        "DEADLINE_RULE",
+        "MAILING_ADDRESS",
+        "REQUIRED_ITEMS",
+        "FINE_AMOUNT",
+        "CONTEST_ELIGIBILITY",
+        "TICKET_SPECIFIC_REQUIREMENTS",
+        "DEADLINE_ABSOLUTE"
+      ],
+      "unknown_keys": {
+        "REQUIRED_DECLARATIONS": "QUOTE_FAILURE: procedure_assessment used stage='Initial appeal' instead of SOURCE_SECTION, mixed Accordion A single-line title (missing Saugus locality) with Accordion B how_quote, and trimmed where_quote to a bare address",
+        "MANDATORY_FORMS": "QUOTE_FAILURE: shared procedure_assessment_from REQUIRED_DECLARATIONS with stage='Initial appeal'",
+        "SIGNATURE_REQUIREMENT": "QUOTE_FAILURE: shared procedure_assessment_from REQUIRED_DECLARATIONS with stage='Initial appeal'",
+        "PRIOR_STEP_REQUIREMENT": "QUOTE_FAILURE: shared procedure_assessment_from REQUIRED_DECLARATIONS with stage='Initial appeal'"
+      },
+      "fulfilment_observation": "REQUIRED_ITEMS confirmed ['a copy of your ticket'] verbatim, which fulfilment.py treated as uninterpretable only because _inventory_item article stripping was missing on _CITATION_COPY_ITEMS.",
+      "release_allowed": false,
+      "orders_created": 0,
+      "payment_operations": 0,
+      "mail_operations": 0
+    }
+  },
+  "article_and_silence_schema_repair": {
+    "candidate": "5c62614cdc41298ee5ebc02b56c39ab70c6d77dd",
+    "deployed": false,
+    "provider_requests_on_candidate": 0,
+    "scope": "fulfilment.py normalizes article-prefixed ticket/citation copies and primary appeal-letter items via _inventory_item; extractor.py constrains stage and procedure_assessment.stage to canonical/SOURCE_SECTION enums and specifies same-accordion multi-line scope_quote (with parking ticket/citation + locality) and complete-sentence where_quote in both SYSTEM_PROMPT and FINDINGS_SCHEMA.",
+    "guard_doctor_errors": 0,
+    "frozen_guard_hashes_changed": false,
+    "ruff_format_mypy_files": 529,
+    "targeted_tests_passed": 188,
+    "research_self_test": true,
+    "vision_self_test": true,
+    "offline_replay_on_0150d50_live_reply": {
+      "confirmed_count": 14,
+      "registered_owner_research_complete": true,
+      "registered_owner_stops": [],
+      "driver_without_permission_stop": "S3 REQUIREMENT_UNFULFILLABLE"
+    },
+    "prepared_request_sha256": "b985a1b7c0a6b6e93e14a10acbc75f8e518264f19c960ce06a46d0b2f26d1744",
+    "prepared_request_bytes": 54166,
+    "project_rate_card_cap_cents": 6,
+    "live_gate": "Requires separate owner authorization (+6 cents ceiling or settlement of prior component reservations) before sending a live request on 5c62614."
   }
 }
