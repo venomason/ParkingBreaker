@@ -7,6 +7,7 @@ import hashlib
 import socket
 import sqlite3
 from collections.abc import Mapping
+from contextlib import AsyncExitStack
 from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -22,7 +23,13 @@ from parkingbreaker.config import ProviderMode, Settings, build_services
 from parkingbreaker.customer_checkout import CustomerCheckout
 from parkingbreaker.json_types import JsonValue
 from parkingbreaker.lob_fakes import FakeLobClient
-from parkingbreaker.lob_submission import LetterEvidence, LobResponse
+from parkingbreaker.lob_submission import (
+    VERIFIED_IDEMPOTENCY_WINDOW,
+    LetterEvidence,
+    LetterRequest,
+    LobResponse,
+    Uncertain,
+)
 from parkingbreaker.payment_fakes import FakePaymentClient
 from parkingbreaker.payment_records import PaymentOutcome
 from parkingbreaker.payment_state import PaymentState
@@ -577,13 +584,20 @@ async def test_changed_form_refetch_stops_before_an_offer_or_hold(
 
 @pytest.mark.parametrize("directory_only", [False, True], ids=["supplied-leads", "from-directory"])
 async def test_saugus_customer_checkout_end_to_end_and_backup_parity(
-    tmp_path: Path, directory_only: bool
+    tmp_path: Path, directory_only: bool, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    svc, payments, lob = _build_saugus_checkout(tmp_path, directory_only=directory_only)
+    clock = [NOW]
+    svc, payments, lob = _build_saugus_checkout(
+        tmp_path, directory_only=directory_only, clock_ref=clock
+    )
+    live_db = tmp_path / "data/parkingbreaker.sqlite"
     try:
-        async with AsyncClient(
-            transport=ASGITransport(app=create_app(svc)), base_url="http://saugus.test"
-        ) as api:
+        async with AsyncExitStack() as sessions:
+            api = await sessions.enter_async_context(
+                AsyncClient(
+                    transport=ASGITransport(app=create_app(svc)), base_url="http://saugus.test"
+                )
+            )
             ws = (await api.post("/workspaces", headers=ALICE, json={"notes": "Meter note"})).json()
             ws_id = ws["workspace_id"]
             photo = (
@@ -692,6 +706,39 @@ async def test_saugus_customer_checkout_end_to_end_and_backup_parity(
             )
             assert approved.status_code == 200, approved.text
 
+            if directory_only:
+                # Lose the create response after the provider has durably accepted the letter.
+                create = lob.create_letter
+
+                def interrupted(request: LetterRequest, key: str) -> LobResponse:
+                    accepted = create(request, key)
+                    assert accepted.letter_id == "ltr_saugus_01"
+                    raise SystemExit("worker interrupted after Lob accepted")
+
+                with monkeypatch.context() as fault:
+                    fault.setattr(lob, "create_letter", interrupted)
+                    with pytest.raises(SystemExit, match="worker interrupted"):
+                        svc.dispatch(case_id)
+                record = svc._store.get_intake(case_id)
+                assert record is not None
+                assert record.case_token is not None
+                cursor = svc._store.submission_cursor(record.case_token, 1)
+                assert cursor is not None
+                assert isinstance(cursor.outcome, Uncertain)
+                assert payments.captures == 0
+                assert len(lob.letters) == 1
+                svc._store.close()
+
+                # Recovery past the verified create window must look up the original,
+                # even though no provider letter ID was committed before the restart.
+                clock[0] += VERIFIED_IDEMPOTENCY_WINDOW
+                svc = CustomerCheckout(replace(svc._deps, store=SqliteTransactionStore(live_db)))
+                api = await sessions.enter_async_context(
+                    AsyncClient(
+                        transport=ASGITransport(app=create_app(svc)), base_url="http://saugus.test"
+                    )
+                )
+
             final_status = (
                 await api.post(
                     f"/internal/cases/{case_id}/step",
@@ -712,6 +759,10 @@ async def test_saugus_customer_checkout_end_to_end_and_backup_parity(
             assert len(payments.authorizations) == 1
             assert payments.captures == 1
             assert len(lob.calls) == 1
+            assert len(lob.letters) == 1
+            if directory_only:
+                assert lob.lookups == [lob.calls[0][1].submission_token]
+                assert lob.letters[lob.lookups[0]] == "ltr_saugus_01"
             recipient = lob.calls[0][1].recipient
             assert recipient.recipient == "Town of Saugus"
             assert recipient.attention == "Parking Hearings Officer"
@@ -722,7 +773,6 @@ async def test_saugus_customer_checkout_end_to_end_and_backup_parity(
             assert recipient.zip_code == "01906"
 
         # Backup + reopen parity check: zero duplicate captures or letters on replay.
-        live_db = tmp_path / "data/parkingbreaker.sqlite"
         backup_db = tmp_path / "backup.sqlite"
         with (
             sqlite3.connect(live_db) as src_conn,
