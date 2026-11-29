@@ -831,5 +831,32 @@
     "new_provider_calls": 0,
     "cloud_submissions": 0,
     "current_candidate_hosted_run": false
+  },
+  "candidate_124f4e5_registry_mount_preparation": {
+    "recorded_utc": "2026-11-29T09:59:01.973343+00:00",
+    "candidate": "124f4e5fd92f965ac2c6e4123ffd3bf526ba421b",
+    "cisa_publisher": "https://get.gov/about/data/",
+    "pinned_public_file": "https://raw.githubusercontent.com/cisagov/dotgov-data/3504ef254b259cbcc5dabd87886e305e2ceae55c/current-full.csv",
+    "registry_date": "2026-11-26",
+    "exact_bytes_sha256": "a46c68589f391e2217026bc150add0c2f51cd4932ce1f734f0e9c085482c41f7",
+    "record_count": 17151,
+    "downloaded_public_pin_matches_preserved_file": true,
+    "offline_issuer_candidates": {
+      "Saugus": {
+        "outcome": "SINGLE",
+        "official_domain": "saugus-ma.gov"
+      },
+      "West Covina": {
+        "outcome": "SINGLE",
+        "official_domain": "westcovina.gov"
+      }
+    },
+    "local_role_checks_passed": 3,
+    "local_role_controls_refused": 8,
+    "browser_receipt_controls_refused": 7,
+    "private_preparation_manifest_sha256": "36b6effe9fed2a0d71d6b42fae33dd7fccf467a62db46959f87cf413cd303f55",
+    "boundary": "Verified preparatory file and read-only mount checker. The browser runner requires an observed matching mount receipt inside the approved candidate window. Runtime mount, filing and checkout remain unobserved for this candidate.",
+    "paid_provider_calls": 0,
+    "cloud_submissions": 0
   }
 }
