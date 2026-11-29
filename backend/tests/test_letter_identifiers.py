@@ -5,7 +5,7 @@ from dataclasses import replace
 
 import pytest
 from fpdf import FPDF
-from pypdf import PdfReader
+from pypdf import PdfReader, PdfWriter
 
 from parkingbreaker.appeal.adoption import adopt
 from parkingbreaker.appeal.packet import (
@@ -15,13 +15,13 @@ from parkingbreaker.appeal.packet import (
     frozen_letter_text,
 )
 from parkingbreaker.research.fakes import fixed_clock
-from parkingbreaker.research.fulfilment import requirement_fulfilled
+from parkingbreaker.research.fulfilment import packet_fulfillment_pending, requirement_fulfilled
 from parkingbreaker.research.letter_identifiers import (
     IdentifierKind,
     classify_identifier_item,
     plan_identifier_fulfilled,
 )
-from parkingbreaker.research.questions import FactKey, PacketPlan
+from parkingbreaker.research.questions import FactKey, PacketPlan, Ticket
 from parkingbreaker.session_window import WindowStatus
 from parkingbreaker.submit_gate import GateFailure, check_submit_gate
 from test_appeal_packet import AT, CITATION
@@ -178,3 +178,39 @@ def test_residence_and_enclosures_are_not_written_registration_state_requirement
 )
 def test_printing_a_plate_cannot_fulfill_an_enclosure_requirement(quote: str) -> None:
     assert classify_identifier_item("license plate number", quote) is None
+
+
+def test_plain_primary_appeal_letter_requires_the_frozen_printed_letter() -> None:
+    quote = (
+        "You can mail your appeal letter with a copy of your ticket \u2013 and a copy of "
+        "your HP placard (if applicable) to Town of Saugus, Parking Hearings Officer, "
+        "298 Central Street, Suite 5, Saugus, MA 01906."
+    )
+    key, item = FactKey.REQUIRED_ITEMS, "appeal letter"
+    meter = Ticket("saugus", "meter", "Expired meter", AT.date())
+    placard = replace(meter, violation_description="HP placard violation")
+    assert packet_fulfillment_pending(key, item, quote, ticket=meter)
+    assert not packet_fulfillment_pending(key, item, quote, ticket=placard)
+    assert not requirement_fulfilled(key, item, quote, PLAN)
+    assert not requirement_fulfilled(key, item, quote, replace(PLAN, frozen_pdf=b"unreadable"))
+    packet = build_packet("I contest this citation.", CITATION, [], AT, citation_number="ABC")
+    frozen = replace(PLAN, frozen_pdf=packet.pdf, customer_fields=(("citation_number", "ABC"),))
+    assert requirement_fulfilled(key, item, quote, frozen, ticket=meter)
+    without_copy = PdfWriter(clone_from=io.BytesIO(packet.pdf))
+    without_copy.remove_page(1)
+    without_copy.add_blank_page(width=612, height=792)
+    output = io.BytesIO()
+    without_copy.write(output)
+    assert not requirement_fulfilled(
+        key, item, quote, replace(frozen, frozen_pdf=output.getvalue()), ticket=meter
+    )
+    assert not requirement_fulfilled(key, item, quote, frozen, ticket=placard)
+    assert not requirement_fulfilled(key, item, quote, frozen)
+    for unsupported in (
+        quote.replace("your appeal letter", "your signed appeal letter"),
+        quote.replace("your appeal letter", "the owner's permission letter"),
+        quote + " You must include a handwritten declaration.",
+        quote.replace("to Town of", "and the original stub to Town of"),
+    ):
+        assert not packet_fulfillment_pending(key, item, unsupported, ticket=meter)
+        assert not requirement_fulfilled(key, item, unsupported, frozen, ticket=meter)

@@ -637,6 +637,17 @@ _PLACARD_VIOLATION = re.compile(
 )
 
 
+# Only the plain primary letter in this mailing instruction. Do not treat a
+# signature, original, declaration or third-party permission letter as printable.
+_PLAIN_APPEAL_LETTER_ROUTE = re.compile(
+    r"You can mail your appeal letter with a copy of your ticket"
+    r"(?: [-\u2013] and a copy of your HP placard \(if applicable\))? to "
+    r"(?:Town|City) of (?P<locality>[A-Z][a-z]+(?: [A-Z][a-z]+){0,3}), Parking Hearings? Officer, "
+    r"[0-9]+ (?:[A-Z][a-zA-Z'-]* )+(?:Street|Road|Avenue|Lane|Drive), "
+    r"(?:Suite [0-9]+, )?(?P=locality), [A-Z]{2} [0-9]{5}\."
+)
+
+
 def _ticket_is_placard_violation(ticket: Ticket | None) -> bool:
     if ticket is None or not ticket.violation_code.strip():
         return True
@@ -722,6 +733,8 @@ def requirement_interpretable(key: FactKey, item: str, quote: str) -> bool:
         re.I,
     ):
         return False
+    if key is FactKey.REQUIRED_ITEMS and item.casefold() == "appeal letter":
+        return _PLAIN_APPEAL_LETTER_ROUTE.fullmatch(" ".join(quote.split())) is not None
     if _physical_item(item):
         # An inventory that omits an explicit copy alternative cannot prove that
         # the driver must surrender the original. Leave that requirement unresolved.
@@ -972,6 +985,10 @@ def packet_fulfillment_pending(
         return False
     if _physical_item(item):
         return False
+    if key is FactKey.REQUIRED_ITEMS and item.casefold() == "appeal letter":
+        return requirement_interpretable(key, item, quote) and (
+            "HP placard" not in quote or not _ticket_is_placard_violation(ticket)
+        )
     if (kind := _identifier_requirement_kind(key, item, quote)) is not None:
         return (
             requirement_interpretable(key, item, quote)
@@ -1012,9 +1029,13 @@ def requirement_fulfilled(
         return True
     if not requirement_interpretable(key, item, quote) or _physical_item(item):
         return False
-    if (kind := _identifier_requirement_kind(key, item, quote)) is not None:
+    kind = _identifier_requirement_kind(key, item, quote)
+    primary_letter = key is FactKey.REQUIRED_ITEMS and item.casefold() == "appeal letter"
+    if kind is not None or primary_letter:
         if plan.frozen_pdf is None:
-            return plan_identifier_fulfilled(kind, plan, letter_page_texts=None)
+            return kind is not None and plan_identifier_fulfilled(
+                kind, plan, letter_page_texts=None
+            )
         # The packet renderer owns the letter boundary. Its adopted-text comparison
         # prevents attached forms, copy pages and customer photos from proving that an
         # identifier appears in the written request.
@@ -1026,6 +1047,19 @@ def requirement_fulfilled(
             )
         except PacketError:
             return False
+        if kind is None:
+            # A model may name only the primary letter even though the very same
+            # sentence requires a ticket copy and conditionally a placard copy.
+            return (
+                bool(text.strip())
+                and requirement_fulfilled(key, "copy of your ticket", quote, plan, ticket=ticket)
+                and (
+                    "HP placard" not in quote
+                    or requirement_fulfilled(
+                        key, "copy of your HP placard (if applicable)", quote, plan, ticket=ticket
+                    )
+                )
+            )
         return plan_identifier_fulfilled(kind, plan, letter_page_texts=(text,))
     if key is FactKey.TICKET_SPECIFIC_REQUIREMENTS:
         return requirement_fulfilled(

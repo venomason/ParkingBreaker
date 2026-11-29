@@ -14,8 +14,10 @@ Prompt rules:
 
 from __future__ import annotations
 
-from collections.abc import Sequence
-from dataclasses import dataclass
+from collections import Counter
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, replace
+from hashlib import sha256
 from typing import Protocol
 
 from parkingbreaker.json_types import JsonValue
@@ -45,9 +47,14 @@ from parkingbreaker.research.payment_effects import (
     uncovered_payment_claims,
     unresolved_payment_rule,
 )
-from parkingbreaker.research.procedure import ProcedureAssessment, parse_assessment
+from parkingbreaker.research.procedure import (
+    SILENCE_KEYS,
+    ProcedureAssessment,
+    parse_assessment,
+    quote_procedure_stage,
+)
 from parkingbreaker.research.questions import ANSWERABLE_KEYS, FactKey, Question
-from parkingbreaker.research.sources import SourceRecord
+from parkingbreaker.research.sources import AuthorityClass, SourceRecord
 
 
 @dataclass(frozen=True)
@@ -118,11 +125,11 @@ official appeal form CAN establish completeness on the FAQ page.
 evidence_basis="NONE_STATED_IN_OFFICIAL_PROCEDURE", source_sha256s=[assessed page sha256], \
 verbatim_quote copied verbatim from that contest section such as scope_quote): complete \
 (boolean), jurisdiction (the exact identifier from the question, e.g. "MA:example.gov", \
-grounded by the locality in scope_quote—never rewrite as "City, ST"), stage (canonical \
-source stage: "first-level review", "administrative hearing" or "delinquency review"—\
+grounded by the locality in scope_quote—never rewrite as "City, ST"), stage (use \
+"SOURCE_SECTION" on an indexed page, otherwise the canonical source stage—\
 never copy a raw ticket label from the question), ticket_type="parking citation", \
-source_sha256 (that assessed page's sha256), procedure_text (the ENTIRE visible text of \
-that assessed PAGE block from its first line through its final line without trimming), \
+source_sha256 (that assessed page's sha256), procedure_text (the FULL_PAGE reference \
+listed for that page after you have assessed the entire page, or the entire visible page), \
 scope_quote, how_quote, where_quote, when_quote, and judgment. Later silence findings \
 using that exact assessment should omit procedure_assessment, set \
 procedure_assessment_from to that first silence finding's key, and STILL set \
@@ -130,8 +137,14 @@ status="CONFIRMED", value=[], evidence_basis="NONE_STATED_IN_OFFICIAL_PROCEDURE"
 verbatim_quote (copied verbatim from that assessed procedure_text, such as scope_quote), \
 source_sha256s=[that assessed page's sha256], jurisdiction and stage. Customer \
 statements never establish silence. Supply exact jurisdiction (from the question when \
-grounded by the source), canonical stage and scope_quote for other findings too when \
-supported by the source section.
+grounded by the source), stage and scope_quote for other findings too when \
+supported by the source section. On a single cited indexed page, use "SOURCE_SECTION" \
+as stage to select the stage of your verbatim_quote. In the assessment it selects the \
+stage of scope_quote. The application must independently identify that stage in the \
+cited page. Include the locality and parking ticket type in the assessment scope_quote. \
+Use the full contest mailing sentence for where_quote if it names both office and address. \
+A FULL_PAGE reference attests to the entire indexed page, including its final line. \
+Read the linked form for explicit standing and enclosure requirements before claiming silence.
 - status CONFLICTED if pages disagree. List the values in "notes".
 - status UNKNOWN otherwise. Never fill in an answer from general knowledge.
 
@@ -165,7 +178,10 @@ FINDINGS_SCHEMA: dict[str, JsonValue] = {
                     "source_sha256s": {"type": "array", "items": {"type": "string"}},
                     "notes": {"type": "string"},
                     "jurisdiction": {"type": ["string", "null"]},
-                    "stage": {"type": ["string", "null"]},
+                    "stage": {
+                        "type": ["string", "null"],
+                        "description": "Use SOURCE_SECTION for an indexed quote.",
+                    },
                     "scope_quote": {"type": ["string", "null"]},
                     "procedure_assessment_from": {
                         "type": ["string", "null"],
@@ -270,6 +286,27 @@ def page_block(index: int, source: SourceRecord) -> str:
     return f"{header}\n{body}\n{footer}"
 
 
+def _full_page_reference(page: SourceRecord) -> str:
+    # Bind both the fetched artifact and its exact visible text to this selection.
+    return "FULL_PAGE:" + sha256((page.sha256 + "\n" + page.text).encode()).hexdigest()
+
+
+def _indexed_pages(sources: Sequence[SourceRecord], user: str) -> dict[str, SourceRecord]:
+    counts = Counter(page.sha256 for page in sources)
+    return {
+        page.sha256: page
+        for index, page in enumerate(sources, start=1)
+        if counts[page.sha256] == 1
+        and page.http_status == 200
+        and page.final_url.startswith("https://")
+        and page.authority_class
+        in {AuthorityClass.OFFICIAL_PROCEDURE, AuthorityClass.OFFICIAL_FORM}
+        and page.text.strip()
+        and neutralise(page.text) == page.text
+        and page_block(index, page) in user
+    }
+
+
 def build_prompt(
     questions: Sequence[Question],
     sources: Sequence[SourceRecord],
@@ -285,11 +322,22 @@ def build_prompt(
     )
     lines.extend(page_block(i, s) for i, s in enumerate(sources, start=1))
     user = redact_identifiers("\n".join(lines), sensitive_strings, include_generic=False).text
+    references = [
+        f"{artifact} {_full_page_reference(page)}"
+        for artifact, page in _indexed_pages(sources, user).items()
+    ]
+    if references:
+        user += "\nComplete visible pages (source SHA-256 and full-page reference):\n" + "\n".join(
+            references
+        )
     return Prompt(system=SYSTEM_PROMPT, user=user, schema=FINDINGS_SCHEMA)
 
 
 def parse_findings(
-    data: JsonValue, questions: Sequence[Question] | None = None
+    data: JsonValue,
+    questions: Sequence[Question] | None = None,
+    *,
+    indexed_pages: Mapping[str, SourceRecord] | None = None,
 ) -> tuple[Finding, ...]:
     """Parse claims; with a request, materialise every malformed or absent answer."""
 
@@ -345,7 +393,41 @@ def parse_findings(
         jurisdiction, stage, scope_quote = (
             item.get(name) for name in ("jurisdiction", "stage", "scope_quote")
         )
+        page = (
+            indexed_pages.get(shas[0])
+            if indexed_pages and len(shas) == 1 and isinstance(shas[0], str)
+            else None
+        )
+        if stage == "SOURCE_SECTION":
+            stage = (
+                quote_procedure_stage(page.text, quote) if page and isinstance(quote, str) else None
+            )
+            if stage is None:
+                continue
         assessment = parse_assessment(item.get("procedure_assessment"))
+        if assessment is not None and assessment.procedure_text.startswith("FULL_PAGE:"):
+            if (
+                page is None
+                or assessment.source_sha256 != page.sha256
+                or assessment.procedure_text != _full_page_reference(page)
+                or FactKey(key) not in SILENCE_KEYS
+                or status != FindingStatus.CONFIRMED.value
+                or not assessment.complete
+                or item.get("value") != []
+                or basis != EvidenceBasis.NONE_STATED_IN_OFFICIAL_PROCEDURE.value
+            ):
+                assessment = None
+            else:
+                assessed_stage = (
+                    quote_procedure_stage(page.text, assessment.scope_quote)
+                    if assessment.stage == "SOURCE_SECTION"
+                    else assessment.stage
+                )
+                assessment = (
+                    replace(assessment, stage=assessed_stage, procedure_text=page.text)
+                    if assessed_stage
+                    else None
+                )
         reference = item.get("procedure_assessment_from")
         if reference is not None:
             # Only an earlier, unambiguous inline assessment from this response can be
@@ -438,5 +520,9 @@ class LlmExtractor:
         if uncovered_payment_claims(rules, sources, stage):
             rules = retain_unresolved_payment_claim(rules)
         return ExtractionResult(
-            findings=parse_findings(data, questions), usage=usage, payment_rules=rules
+            findings=parse_findings(
+                data, questions, indexed_pages=_indexed_pages(sources, prompt.user)
+            ),
+            usage=usage,
+            payment_rules=rules,
         )

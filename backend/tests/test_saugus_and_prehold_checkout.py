@@ -34,7 +34,7 @@ from parkingbreaker.lob_submission import (
 from parkingbreaker.payment_fakes import FakePaymentClient
 from parkingbreaker.payment_records import PaymentOutcome
 from parkingbreaker.payment_state import PaymentState
-from parkingbreaker.research.extractor import LlmExtractor, parse_findings
+from parkingbreaker.research.extractor import LlmExtractor, build_prompt, parse_findings
 from parkingbreaker.research.fakes import FakeFetcher, FakeLlmClient, FakeSearcher, html_response
 from parkingbreaker.research.findings import (
     Finding,
@@ -70,7 +70,7 @@ from parkingbreaker.research.procedure import (
     quote_procedure_sections,
     quote_procedure_stage,
 )
-from parkingbreaker.research.questions import FactKey, Ticket
+from parkingbreaker.research.questions import FactKey, Ticket, build_questions
 from parkingbreaker.research.search import SearchHit
 from parkingbreaker.research.sources import (
     AuthorityClass,
@@ -222,6 +222,96 @@ def test_shared_saugus_assessment_preserves_the_entire_original() -> None:
     # A shared hash alone cannot supply missing model-authored page text.
     first.pop("procedure_assessment")
     assert all(f.procedure_assessment is None for f in parse_findings(reply))
+
+
+@pytest.mark.parametrize(
+    "problem",
+    [
+        "none",
+        "wrong-ref",
+        "wrong-page",
+        "redacted",
+        "duplicate",
+        "excerpt",
+        "wrong-stage",
+        "missing-form",
+    ],
+)
+def test_complete_visible_page_reference_is_bound_before_quote_guard(problem: str) -> None:
+    _, faq_text, form_raw = _saugus_sources()
+    form_text = extract_pdf_text(form_raw)
+    assert form_text is not None
+    faq = SourceRecord(
+        SAUGUS_URL,
+        SAUGUS_URL,
+        NOW,
+        200,
+        SAUGUS_FAQ_SHA,
+        "text/html",
+        faq_text,
+        AuthorityClass.OFFICIAL_PROCEDURE,
+        linked_urls=(SAUGUS_FORM_LINK,),
+    )
+    form = SourceRecord(
+        SAUGUS_FORM_LINK,
+        SAUGUS_FORM_URL,
+        NOW,
+        200,
+        SAUGUS_FORM_SHA,
+        "application/pdf",
+        form_text,
+        AuthorityClass.OFFICIAL_FORM,
+    )
+    sources = [faq, form]
+    questions = build_questions(Ticket("saugus", "meter", "Expired meter", NOW.date()))
+    prompt = build_prompt(questions, sources)
+    reference = next(
+        line.split()[1]
+        for line in prompt.user.splitlines()
+        if line.startswith(faq.sha256 + " FULL_PAGE:")
+    )
+    reply, _ = _saugus_model_reply(faq_text)
+    items = cast(list[dict[str, JsonValue]], reply["findings"])
+    assessed = [item for item in items if "procedure_assessment" in item]
+    first, *others = assessed
+    anchor = cast(dict[str, JsonValue], first["procedure_assessment"])
+    anchor.update(procedure_text=reference, stage="SOURCE_SECTION")
+    for item in items:
+        item["stage"] = "SOURCE_SECTION"
+    for item in others:
+        item.pop("procedure_assessment")
+        item["procedure_assessment_from"] = first["key"]
+    sensitive: tuple[str, ...] = ()
+    if problem == "wrong-ref":
+        anchor["procedure_text"] = "FULL_PAGE:" + "0" * 64
+    elif problem == "wrong-page":
+        first["source_sha256s"] = [form.sha256]
+    elif problem == "redacted":
+        sensitive = ("Central Street",)
+    elif problem == "duplicate":
+        sources.append(replace(faq, text=faq.text + " Extra conditions."))
+    elif problem == "excerpt":
+        anchor["procedure_text"] = anchor["scope_quote"]
+    elif problem == "wrong-stage":
+        anchor["stage"] = "administrative hearing"
+    elif problem == "missing-form":
+        sources.remove(form)
+    extracted = LlmExtractor(FakeLlmClient(reply), sensitive_strings=sensitive).extract(
+        questions, sources
+    )
+    guarded = apply_quote_guard(extracted.findings, sources)
+    mandatory = next(f for f in guarded if f.key is FactKey.MANDATORY_FORMS)
+    if problem == "none":
+        assert mandatory.status is FindingStatus.CONFIRMED
+        assert mandatory.procedure_assessment is not None
+        assert mandatory.procedure_assessment.procedure_text == faq_text
+        assert mandatory.stage == "first-level review"
+        assert any(
+            f.key is FactKey.CONTEST_ELIGIBILITY and f.value and "VEHICLE OWNER" in str(f.value)
+            for f in guarded
+        )
+    else:
+        assert mandatory.status is FindingStatus.UNKNOWN
 
 
 @pytest.mark.parametrize("problem", ["forward", "duplicate", "different-source", "chain", "mixed"])
