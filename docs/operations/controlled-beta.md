@@ -25,7 +25,9 @@ With the approved second fictional ticket, append `--unsupported-owner` to run t
 
 If ticket reading fails, match the redacted `ticket_reading_failure` diagnostic to the durable OCR journey attempt reference and build digest. Record the failure class and any observed provider HTTP status. A reply that fails ticket schema validation and has valid usage is a refusal. If usage is unavailable, preserve the unknown spend and original reservation. Replaying that extraction must reuse its result.
 
-When the approved window also covers sandbox checkout, append `--handoff-until` and the approved UTC cutoff to the browser command. After an uncharged Saugus Certified Mail offer, the runner keeps that same browser open and records a hash of the original case. Verify the saved filing evidence and absence of holds before continuing in that window with Stripe and Lob test modes. Preserve the case through worker interruption and reconcile against its original provider objects. The browser closes at the cutoff or when the operator closes its window. The browser session stays in memory.
+For sandbox checkout, use the pinned paired runner identified in the [filing receipt](../verification/saugus-filing-output-2026-11-28.json). Bind fresh approval to the signed candidate and runner manifest digest. Its filing-pair session retains the original owner browser while running the independent non-owner control. Checkout requires the owner's verified Certified Mail offer, the non-owner's permission-letter refusal, and a SQLite snapshot taken after both decisions with zero authorization, payment and mail attempts. The standalone browser command is filing-only.
+
+At teardown, the paired runner closes ingress and stops the sandbox API. It saves a restricted SQLite and warning-log summary before removing the API container and copies that summary locally before removing the guest data. A failed collection leaves the stopped API and data available for recovery. Preserve the approved packet and original provider objects when qualifying worker interruption and recovery within the approved window.
 
 ### San Francisco filing requirements
 
@@ -38,6 +40,8 @@ Use SFMTA as the second issuer. Give the app an initial ticket with an issue dat
 | Whether payment is due | The first-level instructions tell the driver to leave the fine unpaid. The hearing deposit belongs to a later stage. A fresh initial ticket must not inherit it. |
 
 For a control, make the linked form unavailable in an offline replay and check that the missing signature evidence stays unresolved. If the app never verifies the source or opens the form, record the discovery failure. Only a run that reads both sources tests its interpretation. [SFMTA first-level instructions](https://www.sfmta.com/getting-around/drive-park/citations/contest-citation) · [Linked protest form](https://www.sfmta.com/media/40967/download?inline=)
+
+**Check source discovery before booking the San Francisco rehearsal.** On November 29, HTTPS requests to both `sfmta.gov` roots and to the first-level contest path on `sfmta.gov` returned 301 redirects to `www.sfmta.com`. This reproduces the redirect observed in the [November 22 registry-only receipt](../verification/p06-r05-2026-11-22.json). The city's [parking citation directory](https://www.sfgov.org/services/parking-traffic-citation-info) independently points to the SFMTA citation section. Use that corroboration to investigate a verifiable authority path. The current registry-only result remains `NO_PAGES`, and the redirect alone grants no filing authority. Require a fresh application receipt for both the contest page and linked form before spending on interpretation or hosted checkout for this issuer.
 
 ## Paid launch direction (November 17)
 
@@ -395,6 +399,15 @@ verified off-host copy and raises a critical alert once that snapshot is over 60
 minutes old. Record the installed cadence and measure the actual restore point in
 the recovery drill. The single-VM timer runs hourly.
 
+For the standing-target readback, inspect the installed `parkingbreaker-backup.timer`
+and its last firing. The private half-hour definition is installed under that name;
+`parkingbreaker-backup-private.timer` is the source template. Match the latest
+completed off-host receipt to its source snapshot time and manifest digest. Check
+the route monitor's last result separately. Its service targets the
+`parkingbreaker-worker` container defined by the private Compose overlay.
+Verify that name and image on the host before enabling the service. A timer
+definition or a healthy public endpoint does not establish that either job ran.
+
 Submit both builds from a clean export of the same signed commit. Pass its full
 SHA as `_PB_BUILD_COMMIT` to both Cloud Build recipes and set `_IMAGE_TAG`
 to a candidate-specific value (for example, the SHA followed by `-test`).
@@ -551,6 +564,19 @@ identifies the synthetic target, cost assumptions and missing external evidence.
 
 ## Printing and notifications
 
+### Live callback preflight
+
+The public frontend routes `POST /api/webhooks/stripe` and
+`POST /api/webhooks/lob` to the private API at `/webhooks/stripe` and
+`/webhooks/lob`. Confirm that the deployment's build-time API origin reaches
+the intended gateway before registering the live endpoints. Record the provider
+account and mode, endpoint, subscribed events, and signing-secret version references
+without recording secret values. Match the signature verification to the exact
+endpoint. Verify a signed delivery and an idempotent replay while paid intake is
+closed. Record test-account and live-account evidence separately.
+
+### Mail proof and alerts
+
 Local packet tests verify US Letter geometry, page limits, approved PDF byte binding,
 Lob idempotency and ambiguous-result handling. They do not prove provider output.
 Next approved TEST-account qualification must bind the original PDF digest to the
@@ -604,6 +630,21 @@ flow or the newest prompt changes.
 
 ## Final release decision
 
+### Ticket retention decision
+
+The public notice currently says two years for ticket photos and extracted facts.
+The retention engine supports a proposed one-calendar-year anniversary from an
+explicit case closure or abandonment, in the adopted policy timezone. Confirm the
+period and trigger together before changing the notice. If Amir adopts the existing
+proposal, the matching draft is: “We generally keep ticket photos and extracted facts
+for one calendar year after the case is closed or abandoned. We may keep them longer
+if a preservation hold applies or payment, mailing, or recovery is unresolved.”
+Review the draft against provider copies, backup retention and deletion evidence
+before publishing it. Keeping the two-year notice requires a matching backend policy
+and migration checks. Record the approved choice and timezone in the activation packet.
+
+### Funding and opening
+
 For the funded cap, use available Lob balance and the billed cost of the exact
 packet. Reserve one proof piece and the planned remails in Lob separately from
 cash for full customer refunds. The November 27 planning check puts a five-page
@@ -622,7 +663,7 @@ Do not release until provider, target, printing, notification, human and physica
 receipts identify the exact candidate and pass. The paid-beta activation packet must
 specify the start/end instants, price and customer disclosures, funded/reserve ceiling,
 enforced paid-cohort cap, intake-stop owner, stop conditions and explicit activation
-authority under [R07](../ROADMAP.md). Do not select a free entitlement batch for this
+authority under [R07](../BETA-READINESS.md#one-order-release-decision). Do not select a free entitlement batch for this
 launch; preserve the recorded obligations of historical no-charge cases. A GitHub push
 is not deployment or release approval. Each unresolved gate stays open with its next
 action in [current readiness](../BETA-READINESS.md) and the local Ops run receipt.
