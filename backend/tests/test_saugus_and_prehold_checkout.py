@@ -1781,3 +1781,618 @@ async def test_prehold_payment_question_refusal_precedence_restart_and_recovery(
             assert len(payments.authorizations) == 1
     finally:
         svc._store.close()
+
+
+def test_saugus_teardown_captures_sanitized_access_logs_and_drops_unsafe_lines(
+    tmp_path: Path,
+) -> None:
+    prefix = "INFO:parkingbreaker.api.access:"
+    log_input = "\n".join(
+        [
+            prefix
+            + '{"method": "POST", "route": "/auth/appeals", "status": 503, "duration_ms": 12004.5}',
+            prefix
+            + '{"method": "GET", "route": "/auth/appeal", "status": 500, "duration_ms": 41.2}',
+            prefix
+            + '{"method": "POST", "route": "/workspaces/{workspace_id}/intake",'
+            + ' "status": 200, "duration_ms": 121627.1}',
+            prefix
+            + '{"method": "GET", "route": "/auth/appeal?w=secret_ws",'
+            + ' "status": 200, "duration_ms": 2.0}',
+            prefix
+            + '{"method": "GET", "route": "/auth/appeal", "status": 200,'
+            + ' "duration_ms": 2.0, "extra": "token_leak"}',
+        ]
+    )
+    snapshot = json.loads(
+        subprocess.run(
+            [
+                sys.executable,
+                str(ROOT / "tools/qualification/saugus-teardown.py"),
+                "3" * 40,
+                str(tmp_path / "missing.sqlite"),
+                "--api-never-created",
+            ],
+            input=log_input,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+    )
+    assert snapshot["database_state"] == "api_never_created"
+    assert snapshot["access_logs"] == [
+        {"method": "POST", "route": "/auth/appeals", "status": 503, "duration_ms": 12004.5},
+        {"method": "GET", "route": "/auth/appeal", "status": 500, "duration_ms": 41.2},
+        {
+            "method": "POST",
+            "route": "/workspaces/{workspace_id}/intake",
+            "status": 200,
+            "duration_ms": 121627.1,
+        },
+    ]
+    assert "secret_ws" not in json.dumps(snapshot)
+    assert "token_leak" not in json.dumps(snapshot)
+
+
+def test_saugus_browser_runner_records_auth_failures_and_enforces_mandatory_photo_gate(
+    tmp_path: Path,
+) -> None:
+    import http.server
+    import ssl
+    import threading
+
+    fixture_dir = tmp_path / "fixture"
+    subprocess.run(
+        [sys.executable, str(ROOT / "tools/qualification/saugus_ticket.py"), str(fixture_dir)],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    cert_path = tmp_path / "cert.pem"
+    key_path = tmp_path / "key.pem"
+    subprocess.run(
+        [
+            "openssl",
+            "req",
+            "-x509",
+            "-newkey",
+            "ec",
+            "-pkeyopt",
+            "ec_paramgen_curve:prime256v1",
+            "-keyout",
+            str(key_path),
+            "-out",
+            str(cert_path),
+            "-days",
+            "1",
+            "-nodes",
+            "-subj",
+            "/CN=qual.saugus.test",
+            "-addext",
+            "subjectAltName=DNS:qual.saugus.test",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    revision = "3" * 40
+    owner_cookie = "owner_secret_cookie_val"
+    second_cookie = "second_secret_cookie_val"
+    access_log_lines: list[str] = []
+    mode_state: dict[str, object] = {
+        "scenario": "owner_init",
+        "owner_started": False,
+        "started": False,
+        "front": False,
+        "back": False,
+        "back_attempted": False,
+        "reading_calls": 0,
+    }
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def log_message(self, _format: str, *_args: object) -> None:
+            return
+
+        def _is_owner(self) -> bool:
+            cookie = self.headers.get("Cookie") or ""
+            return f"__Host-pb_session={owner_cookie}" in cookie
+
+        def _is_second(self) -> bool:
+            cookie = self.headers.get("Cookie") or ""
+            return f"__Host-pb_session={second_cookie}" in cookie
+
+        def _record_access(self, method: str, route: str, status: int, ms: float = 4.2) -> None:
+            entry = json.dumps(
+                {"method": method, "route": route, "status": status, "duration_ms": ms}
+            )
+            access_log_lines.append(f"INFO:parkingbreaker.api.access:{entry}")
+
+        def _json(
+            self,
+            code: int,
+            payload: object,
+            *,
+            route: str | None = None,
+            set_cookie: str | None = None,
+        ) -> None:
+            raw = json.dumps(payload).encode()
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json")
+            if set_cookie is not None:
+                self.send_header(
+                    "Set-Cookie",
+                    f"__Host-pb_session={set_cookie}; Path=/; Secure; HttpOnly; SameSite=Lax",
+                )
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+            if route is not None:
+                self._record_access(self.command, route, code)
+
+        def _html(self, body: str) -> None:
+            raw = body.encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def do_GET(self) -> None:
+            import time
+
+            scenario = str(mode_state["scenario"])
+            clean_path = self.path.split("?", 1)[0]
+            if clean_path == "/api/health":
+                self._json(
+                    200,
+                    {"status": "ok", "mode": "test", "build_commit": revision},
+                    route="/health",
+                )
+                return
+            if clean_path == "/api/auth/session":
+                if (self._is_owner() and bool(mode_state["owner_started"])) or (
+                    self._is_second() and bool(mode_state["started"])
+                ):
+                    self._json(200, {"authenticated": True}, route="/auth/session")
+                else:
+                    self._json(401, {"detail": "authentication_required"}, route="/auth/session")
+                return
+            if clean_path == "/api/auth/appeal":
+                if self._is_owner() and bool(mode_state["owner_started"]):
+                    self._json(
+                        200,
+                        {
+                            "workspace_id": "ws_owner_open",
+                            "customer_name": "Jordan Sample",
+                            "intake_form": {
+                                "ticket_photo_ref": "owner_front",
+                                "ticket_back_photo_ref": "owner_back",
+                            },
+                        },
+                        route="/auth/appeal",
+                    )
+                    return
+                if not (self._is_second() and bool(mode_state["started"])):
+                    self._json(401, {"detail": "authentication_required"}, route="/auth/appeal")
+                    return
+                if scenario == "appeal_funding_abort":
+                    time.sleep(0.25)
+                    return
+                if scenario == "appeal_funding_503":
+                    self._json(
+                        503,
+                        {"detail": "request_unavailable", "raw_debug": "raw_secret_body_503"},
+                        route="/auth/appeal",
+                    )
+                    return
+                if scenario == "missing_back_photo" and bool(mode_state["back_attempted"]):
+                    self._json(
+                        503,
+                        {"detail": "request_unavailable", "raw_debug": "back_save_failed"},
+                        route="/auth/appeal",
+                    )
+                    return
+                self._json(
+                    200,
+                    {
+                        "workspace_id": "ws_sim",
+                        "customer_name": "Jordan Sample",
+                        "intake_form": {
+                            "ticket_photo_ref": "photo_f" if mode_state["front"] else None,
+                            "ticket_back_photo_ref": "photo_b" if mode_state["back"] else None,
+                        },
+                    },
+                    route="/auth/appeal",
+                )
+                return
+            disabled_attr = "" if scenario == "bypass_photo_gate" else "disabled"
+            funding_abort_js = "true" if scenario == "appeal_funding_abort" else "false"
+            appeals_abort_js = "true" if scenario == "appeals_abort" else "false"
+            self._html(
+                """<!doctype html><html><body>
+                <button id="startBtn" type="button">Start an appeal</button>
+                <div id="sessionArea"></div>
+                <div id="gateArea"></div>
+                <script>
+                (async () => {
+                  const s = await fetch('/api/auth/session?q=secret_query_leak');
+                  if (s.status === 200) {
+                    const sa = document.getElementById('sessionArea');
+                    sa.innerHTML = '<button type="button">Close private access</button>';
+                    const ga = document.getElementById('gateArea');
+                    const actrl = new AbortController();
+                    if ("""
+                + funding_abort_js
+                + """) {
+                      setTimeout(() => actrl.abort(), 50);
+                    }
+                    try {
+                      const a = await fetch('/api/auth/appeal?q=secret_query_leak', {
+                        signal: actrl.signal,
+                      });
+                      if (!a.ok) {
+                        throw new Error('funding_error');
+                      }
+                    } catch {
+                      ga.innerHTML =
+                        '<h1>We couldn\\u2019t confirm this appeal\\u2019s funding</h1>';
+                      return;
+                    }
+                    ga.innerHTML =
+                      '<button id="snapBtn" type="button">Add ticket photo \\u2192</button>';
+                    document.getElementById('snapBtn').onclick = () => {
+                      ga.innerHTML = `
+                        <section id="ticketVision">
+                          <label>Choose front photo
+                            <input type="file" aria-label="Choose front photo" id="upFront">
+                          </label>
+                          <label>Choose back photo
+                            <input type="file" aria-label="Choose back photo" id="upBack">
+                          </label>
+                          <button id="visionReadBtn" type="button" """
+                + disabled_attr
+                + """>Read my ticket photos \\u2192</button>
+                        </section>`;
+                      document.getElementById('upFront').onchange = async () => {
+                        await fetch('/sim/upload/front', { method: 'POST' });
+                        document.getElementById('visionReadBtn').disabled = false;
+                      };
+                      document.getElementById('upBack').onchange = async () => {
+                        await fetch('/sim/upload/back', { method: 'POST' });
+                      };
+                      document.getElementById('visionReadBtn').onclick = async () => {
+                        await fetch('/api/workspaces/ws_sim/ticket-reading', { method: 'POST' });
+                      };
+                    };
+                  }
+                })();
+                document.getElementById('startBtn').onclick = async () => {
+                  const ctrl = new AbortController();
+                  if ("""
+                + appeals_abort_js
+                + """) {
+                    setTimeout(() => ctrl.abort(), 50);
+                  }
+                  try {
+                    const opts = { method: 'POST', signal: ctrl.signal };
+                    const r = await fetch('/api/auth/appeals?q=secret_query_leak', opts);
+                    if (!r.ok) {
+                      throw new Error('http_error');
+                    }
+                    window.location.replace('/');
+                  } catch {
+                    const p = document.createElement('span');
+                    p.textContent = 'We couldn\\u2019t change appeal access. '
+                      + 'Check your connection and try again.';
+                    document.body.appendChild(p);
+                  }
+                };
+                </script></body></html>"""
+            )
+
+        def do_POST(self) -> None:
+            import time
+
+            scenario = str(mode_state["scenario"])
+            clean_path = self.path.split("?", 1)[0]
+            if clean_path == "/api/auth/appeals":
+                if scenario == "owner_init":
+                    mode_state["owner_started"] = True
+                    self._json(
+                        201,
+                        {"authenticated": True},
+                        route="/auth/appeals",
+                        set_cookie=owner_cookie,
+                    )
+                    return
+                if scenario == "appeals_abort":
+                    time.sleep(0.25)
+                    return
+                if scenario == "appeals_503":
+                    self._json(
+                        503,
+                        {"detail": "request_unavailable", "raw_debug": "raw_secret_body_503"},
+                        route="/auth/appeals",
+                    )
+                    return
+                mode_state["started"] = True
+                self._json(
+                    201,
+                    {"authenticated": True},
+                    route="/auth/appeals",
+                    set_cookie=second_cookie,
+                )
+                return
+            if clean_path == "/sim/upload/front":
+                mode_state["front"] = True
+                self._json(200, {"ok": True})
+                return
+            if clean_path == "/sim/upload/back":
+                mode_state["back_attempted"] = True
+                if scenario != "missing_back_photo":
+                    mode_state["back"] = True
+                self._json(200, {"ok": True})
+                return
+            if clean_path.endswith("/ticket-reading"):
+                mode_state["reading_calls"] = cast(int, mode_state["reading_calls"]) + 1
+                self._json(
+                    503,
+                    {"detail": "ticket_reading_provider_unavailable"},
+                    route="/workspaces/{workspace_id}/ticket-reading",
+                )
+                return
+            self._json(404, {"detail": "not_found"})
+
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.load_cert_chain(certfile=str(cert_path), keyfile=str(key_path))
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    server.socket = context.wrap_socket(server.socket, server_side=True)
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    owner_script = tmp_path / "hold_owner.cjs"
+    owner_script.write_text(
+        """const { createHash, X509Certificate } = require('node:crypto');
+const fs = require('node:fs');
+const readline = require('node:readline');
+const { chromium } = require("""
+        + json.dumps(str(ROOT / "web/node_modules/playwright"))
+        + """);
+(async () => {
+  const [port, certFile] = process.argv.slice(2);
+  const cert = new X509Certificate(fs.readFileSync(certFile));
+  const pin = createHash('sha256')
+    .update(cert.publicKey.export({ type: 'spki', format: 'der' }))
+    .digest('base64');
+  const browser = await chromium.launch({
+    channel: 'chrome',
+    headless: true,
+    args: [
+      '--no-proxy-server',
+      `--host-resolver-rules=MAP qual.saugus.test 127.0.0.1:${port}`,
+      `--ignore-certificate-errors-spki-list=${pin}`,
+    ],
+  });
+  try {
+    const page = await browser.newPage({ serviceWorkers: 'block' });
+    await page.goto('https://qual.saugus.test');
+    await page.getByRole('button', { name: 'Start an appeal', exact: true }).click();
+    await page.getByRole('button', { name: 'Close private access', exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Add ticket photo \\u2192' }).waitFor();
+    console.log('OWNER_OPEN_AT_HANDOFF');
+    const rl = readline.createInterface({ input: process.stdin });
+    for await (const line of rl) {
+      if (line.trim() === 'CHECK_AND_CLOSE') {
+        const ws = await page.evaluate(async () => {
+          const r = await fetch('/api/auth/appeal');
+          return (await r.json()).workspace_id;
+        });
+        console.log('OWNER_WS:' + ws);
+        rl.close();
+        break;
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+})();
+"""
+    )
+    owner_proc = subprocess.Popen(
+        ["node", str(owner_script), str(port), str(cert_path)],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    try:
+        assert owner_proc.stdout is not None
+        assert owner_proc.stdin is not None
+        ready_line = owner_proc.stdout.readline().strip()
+        assert ready_line == "OWNER_OPEN_AT_HANDOFF"
+        assert owner_proc.poll() is None
+
+        def as_obj(val: JsonValue) -> dict[str, JsonValue]:
+            assert isinstance(val, dict)
+            return val
+
+        def as_list(val: JsonValue) -> list[dict[str, JsonValue]]:
+            assert isinstance(val, list)
+            return [as_obj(item) for item in val]
+
+        def assert_no_leaks(blob: str) -> None:
+            for forbidden in (
+                owner_cookie,
+                second_cookie,
+                "secret_query_leak",
+                "Jordan Sample",
+                "raw_secret_body_503",
+                "back_save_failed",
+                "__Host-pb_session",
+            ):
+                assert forbidden not in blob
+
+        def run_case(name: str) -> tuple[int, dict[str, JsonValue]]:
+            assert owner_proc.poll() is None
+            mode_state.update(
+                {
+                    "scenario": name,
+                    "started": False,
+                    "front": False,
+                    "back": False,
+                    "back_attempted": False,
+                }
+            )
+            out = tmp_path / f"{name}.json"
+            proc = subprocess.run(
+                [
+                    "node",
+                    str(ROOT / "tools/qualification/saugus-browser.cjs"),
+                    "https://qual.saugus.test",
+                    revision,
+                    str(fixture_dir),
+                    str(out),
+                    str(port),
+                    str(cert_path),
+                ],
+                capture_output=True,
+                text=True,
+            )
+            raw_text = out.read_text()
+            assert_no_leaks(raw_text)
+            parsed = cast(JsonValue, json.loads(raw_text))
+            return proc.returncode, as_obj(parsed)
+
+        code_abort, receipt_abort = run_case("appeals_abort")
+        assert code_abort != 0
+        inc_abort = as_list(receipt_abort["events"])[-1]
+        assert inc_abort["event"] == "incomplete"
+        assert inc_abort["ticket_uploaded"] is False
+        resp_abort = as_obj(inc_abort["response"])
+        assert resp_abort["endpoint"] == "/api/auth/appeals"
+        assert resp_abort["http"] is None
+        assert resp_abort["failure"] == "aborted"
+        assert isinstance(resp_abort["duration_ms"], int)
+        assert as_obj(inc_abort["ui_banners"])["access_error_banner_visible"] is True
+        assert any(
+            e["endpoint"] == "/api/auth/appeals"
+            and e.get("failure") == "aborted"
+            and isinstance(e.get("duration_ms"), int)
+            for e in as_list(inc_abort["auth_trace"])
+        )
+
+        code_a, receipt_a = run_case("appeals_503")
+        assert code_a != 0
+        inc_a = as_list(receipt_a["events"])[-1]
+        assert inc_a["event"] == "incomplete"
+        assert inc_a["ticket_uploaded"] is False
+        resp_a = as_obj(inc_a["response"])
+        assert resp_a["endpoint"] == "/api/auth/appeals"
+        assert resp_a["http"] == 503
+        assert resp_a["code"] == "request_unavailable"
+        assert isinstance(resp_a["response_sha256"], str)
+        assert len(resp_a["response_sha256"]) == 64
+        assert isinstance(resp_a["duration_ms"], int)
+        assert as_obj(inc_a["ui_banners"])["access_error_banner_visible"] is True
+        assert any(
+            e["endpoint"] == "/api/auth/appeals"
+            and e["http"] == 503
+            and isinstance(e.get("duration_ms"), int)
+            for e in as_list(inc_a["auth_trace"])
+        )
+
+        code_fa, receipt_fa = run_case("appeal_funding_abort")
+        assert code_fa != 0
+        inc_fa = as_list(receipt_fa["events"])[-1]
+        assert inc_fa["event"] == "incomplete"
+        assert inc_fa["ticket_uploaded"] is False
+        assert as_obj(inc_fa["ui_banners"])["funding_unconfirmed_visible"] is True
+        assert any(
+            e["endpoint"] == "/api/auth/appeal"
+            and e.get("failure") == "aborted"
+            and isinstance(e.get("duration_ms"), int)
+            for e in as_list(inc_fa["auth_trace"])
+        )
+
+        code_b, receipt_b = run_case("appeal_funding_503")
+        assert code_b != 0
+        inc_b = as_list(receipt_b["events"])[-1]
+        assert inc_b["event"] == "incomplete"
+        assert inc_b["ticket_uploaded"] is False
+        assert as_obj(inc_b["ui_banners"])["funding_unconfirmed_visible"] is True
+        assert any(
+            e["endpoint"] == "/api/auth/appeal"
+            and e["http"] == 503
+            and e["code"] == "request_unavailable"
+            and isinstance(e.get("duration_ms"), int)
+            for e in as_list(inc_b["auth_trace"])
+        )
+
+        code_c, receipt_c = run_case("bypass_photo_gate")
+        assert code_c != 0
+        inc_c = as_list(receipt_c["events"])[-1]
+        assert inc_c["event"] == "incomplete"
+        assert inc_c["ticket_uploaded"] is False
+        assert not any(e["event"] == "both-uploads-saved" for e in as_list(receipt_c["events"]))
+
+        code_mb, receipt_mb = run_case("missing_back_photo")
+        assert code_mb != 0
+        inc_mb = as_list(receipt_mb["events"])[-1]
+        assert inc_mb["event"] == "incomplete"
+        assert inc_mb["ticket_uploaded"] is False
+        assert not any(e["event"] == "both-uploads-saved" for e in as_list(receipt_mb["events"]))
+        assert cast(int, mode_state["reading_calls"]) == 0
+
+        code_d, receipt_d = run_case("enforced_photo_gate")
+        assert code_d != 0
+        uploads_event = next(
+            e for e in as_list(receipt_d["events"]) if e["event"] == "both-uploads-saved"
+        )
+        assert uploads_event["mandatory_photo_gate_verified"] is True
+        inc_d = as_list(receipt_d["events"])[-1]
+        assert inc_d["ticket_uploaded"] is True
+        assert as_obj(inc_d["response"])["code"] == "ticket_reading_provider_unavailable"
+        assert cast(int, mode_state["reading_calls"]) == 1
+        for ok_ev in as_list(inc_d["auth_trace"]):
+            http_val = ok_ev.get("http")
+            if isinstance(http_val, int) and http_val < 400:
+                assert ok_ev["code"] is None
+                assert ok_ev["response_sha256"] is None
+
+        owner_proc.stdin.write("CHECK_AND_CLOSE\n")
+        owner_proc.stdin.flush()
+        owner_proc.stdin.close()
+        owner_check = owner_proc.stdout.readline().strip()
+        assert owner_check == "OWNER_WS:ws_owner_open"
+        assert owner_proc.wait(timeout=15) == 0
+
+        teardown_raw = subprocess.run(
+            [
+                sys.executable,
+                str(ROOT / "tools/qualification/saugus-teardown.py"),
+                revision,
+                str(tmp_path / "missing.sqlite"),
+                "--api-never-created",
+            ],
+            input="\n".join(access_log_lines),
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+        assert_no_leaks(teardown_raw)
+        teardown_obj = as_obj(cast(JsonValue, json.loads(teardown_raw)))
+        backend_logs = as_list(teardown_obj["access_logs"])
+        assert any(
+            row["method"] == "POST" and row["route"] == "/auth/appeals" and row["status"] == 503
+            for row in backend_logs
+        )
+        assert any(
+            row["method"] == "GET" and row["route"] == "/auth/appeal" and row["status"] == 503
+            for row in backend_logs
+        )
+    finally:
+        if owner_proc.poll() is None:
+            owner_proc.kill()
+            owner_proc.wait()
+        server.shutdown()
+        server.server_close()

@@ -29,18 +29,44 @@ ISSUER_WARNING = re.compile(
     r"\. source_sha256s=[a-f0-9]{64}(?:,[a-f0-9]{64}){0,2}"
     r"|source_sha256=[a-f0-9]{64} quote_sha256=[a-f0-9]{64})$"
 )
+SAFE_METHODS = frozenset(
+    {"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD", "OTHER"}
+)
+SAFE_ROUTE = re.compile(r"(?:/[A-Za-z0-9_{}-]+(?:/[A-Za-z0-9_{}-]+)*|/|<unmatched>)\Z")
 
 
 def digest(value):
     return hashlib.sha256(value.encode()).hexdigest()
 
 
-def safe_warnings(lines):
-    for line in lines:
+def parse_logs(lines):
+    warnings, access_logs = [], []
+    for raw in lines:
+        line = raw.rstrip()
         for pattern in (GEMINI_WARNING, ISSUER_WARNING):
-            match = pattern.search(line.rstrip())
+            match = pattern.search(line)
             if match:
-                yield match[0]
+                warnings.append(match[0])
+        start = line.find("{")
+        if start < 0 or not line.endswith("}"):
+            continue
+        try:
+            entry = json.loads(line[start:])
+        except ValueError:
+            continue
+        if (
+            isinstance(entry, dict)
+            and set(entry) == {"method", "route", "status", "duration_ms"}
+            and entry["method"] in SAFE_METHODS
+            and isinstance(entry["route"], str)
+            and SAFE_ROUTE.fullmatch(entry["route"]) is not None
+            and type(entry["status"]) is int
+            and 100 <= entry["status"] <= 599
+            and type(entry["duration_ms"]) in (int, float)
+            and entry["duration_ms"] >= 0
+        ):
+            access_logs.append(entry)
+    return warnings, access_logs
 
 
 def snapshot(db_path):
@@ -59,7 +85,9 @@ def snapshot(db_path):
             if reason and re.fullmatch(r"[a-z0-9_.]{1,120}", reason):
                 item["reason_key"] = reason
             if item.get("reason_key", "").endswith(".s7.name_mismatch") and agency:
-                item["issuer_name_mismatch"] = json.loads(agency)["issuer_name_mismatch"]
+                item["issuer_name_mismatch"] = json.loads(agency)[
+                    "issuer_name_mismatch"
+                ]
             intakes.append(item)
         for case_id, record in db.execute(
             "SELECT intake_id, research_json FROM pb_intake_research"
@@ -126,10 +154,12 @@ def main():
     args = parser.parse_args()
     if not re.fullmatch(r"[a-f0-9]{40}", args.candidate):
         parser.error("Expected a full candidate revision")
+    warnings, access_logs = parse_logs(sys.stdin)
     result = {
         "candidate": args.candidate,
         "observed_utc": datetime.now(UTC).isoformat(),
-        "warnings": list(safe_warnings(sys.stdin)),
+        "warnings": warnings,
+        "access_logs": access_logs,
     }
     if args.api_never_created and not args.database.exists():
         result["database_state"] = "api_never_created"
