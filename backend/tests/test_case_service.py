@@ -20,6 +20,7 @@ from parkingbreaker.appeal.adoption import text_sha256
 from parkingbreaker.blob_store import FakeBlobStore
 from parkingbreaker.case_service import CaseService, CaseServiceDeps
 from parkingbreaker.case_state import CaseState
+from parkingbreaker.payment_fakes import FakePaymentClient
 from parkingbreaker.payment_records import PaymentClient, mutation_key
 from parkingbreaker.prehold import PreholdDeps
 from parkingbreaker.research.resolution import VehicleRelationship
@@ -192,7 +193,28 @@ async def api(tmp_path: Path) -> AsyncIterator[AsyncClient]:
         yield client
 
 
-async def test_unprintable_statement_can_be_corrected_before_intake(api: AsyncClient) -> None:
+@pytest.mark.parametrize(
+    ("section", "field", "value", "reason"),
+    [
+        (
+            "customer_position",
+            "statement",
+            "I didn\u2019t see the sign.",
+            "customer_statement_not_printable",
+        ),
+        (
+            "customer_position",
+            "statement",
+            "Line one\fLine two",
+            "customer_statement_not_printable",
+        ),
+        ("contact", "name", "Renée O\u2019Neill", "customer_contact_not_printable"),
+        ("ticket", "license_plate", "SYN12\x853", "ticket_identifiers_not_printable"),
+    ],
+)
+async def test_unprintable_packet_input_can_be_corrected_before_intake(
+    api: AsyncClient, section: str, field: str, value: str, reason: str
+) -> None:
     workspace = (await api.post("/workspaces", headers=ALICE, json={"notes": ""})).json()
     path = f"/workspaces/{workspace['workspace_id']}"
     photo = await api.post(
@@ -205,13 +227,49 @@ async def test_unprintable_statement_can_be_corrected_before_intake(api: AsyncCl
     refused = await api.post(
         f"{path}/intake",
         headers=ALICE,
-        json={**body, "customer_position": {"statement": "I didn\u2019t see the sign."}},
+        json={**body, section: {**INTAKE[section], field: value}},
     )
     assert refused.status_code == 409
-    assert refused.json()["detail"] == "customer_statement_not_printable"
+    assert refused.json()["detail"] == reason
     assert (await api.get(path, headers=ALICE)).json().get("intake") is None
     corrected = await api.post(f"{path}/intake", headers=ALICE, json=body)
     assert corrected.status_code == 200, corrected.text
+
+
+async def test_saved_offer_with_unprintable_name_stops_before_hold(tmp_path: Path) -> None:
+    payments = FakePaymentClient()
+    real = service(tmp_path / "legacy.sqlite", payments)
+    try:
+        async with AsyncClient(
+            transport=ASGITransport(app=create_app(real)), base_url="http://real.test"
+        ) as api:
+            _, receipt = await submit(api, INTAKE)
+            case_id = receipt["case_id"]
+            real.choose(case_id, s.ChooseTier(tier=s.MailTier.CERTIFIED))
+            saved = real._store.get_intake(case_id)
+            assert saved is not None
+            body = s.SubmitIntake.model_validate_json(saved.intake_json)
+            legacy = body.model_copy(
+                update={"contact": body.contact.model_copy(update={"name": "Renée O\u2019Neill"})}
+            )
+            # Model an intake already accepted on the earlier build.
+            real._store._require_open().execute(
+                "UPDATE pb_intake_records SET intake_json=? WHERE intake_id=?",
+                (legacy.model_dump_json(), case_id),
+            )
+            offer = real.pre_hold(case_id)
+            assert isinstance(offer, s.Stop)
+            assert offer.reason_key == "customer_contact_not_printable"
+            assert offer.no_charge
+            authorized = await api.post(
+                f"/cases/{case_id}/authorization",
+                headers=ALICE,
+                json={"terms_accepted": True, "payment_method_id": "pm_card_visa"},
+            )
+            assert authorized.status_code == 409
+            assert not payments.calls
+    finally:
+        real._store.close()
 
 
 async def submit(client: AsyncClient, body: dict[str, Any]) -> tuple[str, dict[str, Any]]:

@@ -22,7 +22,7 @@ from pypdf.generic import (
 )
 
 from parkingbreaker.appeal.adoption import adopt
-from parkingbreaker.appeal.drafting import Draft, DraftSentence
+from parkingbreaker.appeal.drafting import VERBATIM_SUPPORT, Draft, DraftSentence
 from parkingbreaker.appeal.letter import LetterInput, Sender, render_letter
 from parkingbreaker.appeal.packet import (
     ATTACHMENT_NAME,
@@ -113,6 +113,28 @@ def test_pdf_embeds_the_adopted_text_exactly() -> None:
     letter_part, _, declarations = text.partition("\f")
     assert normalised(pdf.pages[0].extract_text()) == normalised(letter_part)
     assert not declarations
+
+
+def test_printable_accents_punctuation_and_customer_line_break_render_exactly() -> None:
+    name = "Renée O'Neill"
+    account = "I parked near the café.\nThe meter read: 'Paid.'"
+    letter = render_letter(
+        LetterInput(
+            sender=Sender(name, ("1 Main St", "Oakland, CA 94601")),
+            letter_date=AT.date(),
+            agency=SAN_FRANCISCO,
+            mailing_address=CONTEST_ADDRESS,
+            citation_number="SF-998877",
+            plate="7ABC123",
+            draft=Draft((DraftSentence(account, (VERBATIM_SUPPORT,), 0),)),
+        )
+    ).text
+    pdf = reader(build_packet(letter, CITATION, [], AT).pdf)
+    assert pdf.attachments[ATTACHMENT_NAME] == [letter.encode("utf-8")]
+    visible = pdf.pages[0].extract_text().splitlines()
+    assert visible.count(name) == 2
+    first = visible.index("I parked near the café.")
+    assert visible[first + 1] == "The meter read: 'Paid.'"
 
 
 def test_long_letter_spans_two_pages_and_still_matches() -> None:
@@ -228,6 +250,8 @@ def test_packet_raster_strips_metadata_without_changing_pixels_or_capture_date(
 def test_text_must_be_printable_and_have_one_page_break() -> None:
     with pytest.raises(PacketError, match="cannot print"):
         build_packet("Nguyễn", CITATION, [], AT)
+    with pytest.raises(PacketError, match="cannot print"):
+        build_packet("a\x85b", CITATION, [], AT)
     with pytest.raises(PacketError, match="separate declaration"):
         build_packet("a\fb\fc", CITATION, [], AT)
 

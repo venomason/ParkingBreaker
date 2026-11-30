@@ -39,7 +39,13 @@ class LetterError(ValueError):
 def unsupported_characters(text: str) -> tuple[str, ...]:
     """Characters the PDF core fonts cannot print, in code-point order."""
     return tuple(
-        sorted({c for c in text if ord(c) > 0xFF or (ord(c) < 0x20 and c not in "\n\f\t")})
+        sorted(
+            {
+                c
+                for c in text
+                if ord(c) > 0xFF or 0x7F <= ord(c) <= 0x9F or (ord(c) < 0x20 and c not in "\n\f\t")
+            }
+        )
     )
 
 

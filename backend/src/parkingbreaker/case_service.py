@@ -69,6 +69,7 @@ from parkingbreaker.appeal.drafting import (
     customer_name_sensitive_strings,
 )
 from parkingbreaker.appeal.letter import (
+    PAGE_BREAK,
     LetterError,
     LetterInput,
     Sender,
@@ -705,6 +706,35 @@ def intake_stop_view(case_id: str, stop: IntakeStop) -> s.Stop:
     )
 
 
+def _intake_printability_error(body: s.SubmitIntake) -> tuple[str, str] | None:
+    statement = body.customer_position.statement
+    if not is_printable(statement) or PAGE_BREAK in statement:
+        return (
+            "customer_statement_not_printable",
+            "Check the statement for characters the letter cannot print, such as curly quotes "
+            "or an inserted page break.",
+        )
+    contact = body.contact
+    address = contact.mailing_address
+    if not all(
+        is_printable(text)
+        for text in (contact.name, contact.email, address.line1, address.line2, address.city)
+    ):
+        return (
+            "customer_contact_not_printable",
+            "Check your name, email and mailing address for characters the letter cannot print.",
+        )
+    if not all(
+        is_printable(value) for value in (body.ticket.citation_number, body.ticket.license_plate)
+    ):
+        return (
+            "ticket_identifiers_not_printable",
+            "Check the citation and plate against the ticket. If they require characters the "
+            "letter cannot print, follow the issuer's filing instructions.",
+        )
+    return None
+
+
 def _sweep_reason(exc: Exception) -> str:
     """Stable failure key for a sweep; unexpected errors never carry exception text."""
     if isinstance(exc, ServiceConflict):
@@ -1189,8 +1219,8 @@ class CaseService:
             except IntakeConflict as exc:
                 raise ServiceConflict(str(exc)) from None
             return self._receipt(workspace_id, record.intake_id)
-        if not is_printable(body.customer_position.statement):
-            raise ServiceConflict("customer_statement_not_printable")
+        if (printability := _intake_printability_error(body)) is not None:
+            raise ServiceConflict(printability[0])
         if self._deps.ticket_intake is not None and self._deps.ticket_intake.required:
             self._ticket_path(
                 lambda: self._deps.ticket_intake.require_submission_confirmation(  # type: ignore[union-attr]
@@ -1367,6 +1397,14 @@ class CaseService:
             stopped = None
             if stop is not None:
                 stopped = intake_stop_view(case_id, stop)
+            elif (printability := _intake_printability_error(intake)) is not None:
+                reason, guidance = printability
+                stopped = s.Stop(
+                    case_id=case_id,
+                    family=StopFamily.PROCESS_INCOMPATIBLE,
+                    reason_key=reason,
+                    message=f"{guidance} No card hold was placed.",
+                )
             elif (
                 intake.ticket.printed_deadline is not None
                 and intake.ticket.printed_deadline < check_date
@@ -3434,7 +3472,7 @@ class CaseService:
             return self.draft(case_id)
         if body.expected_sha256 != text_sha256(saved.letter_text):
             raise ServiceConflict("stale_draft")
-        if not is_printable(body.text):
+        if not is_printable(body.text) or PAGE_BREAK in body.text:
             raise ServiceConflict("customer_statement_not_printable")
         spans = edited_spans(
             saved.letter_text,

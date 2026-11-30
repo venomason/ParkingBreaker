@@ -39,7 +39,7 @@ from pypdf.generic import (
 )
 
 from parkingbreaker.appeal.adoption import Adoption, text_sha256
-from parkingbreaker.appeal.letter import ENCLOSURES_PREFIX, PAGE_BREAK, enclosure_line
+from parkingbreaker.appeal.letter import ENCLOSURES_PREFIX, PAGE_BREAK, enclosure_line, is_printable
 from parkingbreaker.appeal.required_copies import (
     RequiredCopyPages,
     required_copy_items,
@@ -398,10 +398,8 @@ def build_packet(
             for page in PdfReader(io.BytesIO(form)).pages
         ):
             raise PacketError("required signature needs a captured customer signature artifact")
-    try:
-        adopted_text.encode("latin-1")
-    except UnicodeEncodeError as exc:
-        raise PacketError("the adopted text contains characters the PDF cannot print") from exc
+    if not is_printable(adopted_text):
+        raise PacketError("the adopted text contains characters the PDF cannot print")
     _check_enclosure_manifest(
         adopted_text,
         citation_back=citation_back_image is not None,
