@@ -103,6 +103,13 @@ _INTAKE_DDL = (*_BASE_INTAKE_DDL, _AUTHORIZATION_ATTEMPTS_DDL)
 _AUTHORIZATION_DECLINE_LIMIT = 3
 _AUTHORIZATION_DECLINE_WINDOW = timedelta(hours=24)
 
+# This internal evidence shares the retained intake row. It is never a routable agency.
+_ISSUER_DIAGNOSTIC_PREFIX = '{"issuer_name_mismatch":'
+
+
+def routable_agency_json(data: str | None) -> str | None:
+    return None if data is not None and data.startswith(_ISSUER_DIAGNOSTIC_PREFIX) else data
+
 
 class IntakeConflict(ValueError):
     """Stable reason key only; never customer content."""
@@ -406,7 +413,7 @@ def _record(row: tuple[object, ...]) -> IntakeRecord:
         owner,
         intake,
         prehold,
-        agency,
+        routable_agency_json(agency),
         tier,
         case,
         datetime.fromisoformat(created),

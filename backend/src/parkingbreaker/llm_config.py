@@ -108,5 +108,5 @@ def build_llm_client(
         )
         if worker is AiWorker.RESEARCH:
             config = replace(config, max_output_tokens=GEMINI_MAX_OUTPUT_TOKENS)
-        return GeminiLlmClient(config, key)
+        return GeminiLlmClient(config, key, fail_on_unusable_json=worker is AiWorker.RESEARCH)
     return AnthropicLlmClient(minimax_config(minimax_pricing), key)

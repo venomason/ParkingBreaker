@@ -21,6 +21,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Literal, Protocol
 from uuid import uuid4
 
+from parkingbreaker.intake_store import routable_agency_json
 from parkingbreaker.mail_attempt_store import StorageCorruption, rollback_preserving_error
 from parkingbreaker.mail_config import MailClass
 from parkingbreaker.research_records import decode_agency
@@ -355,7 +356,7 @@ def _input(db: sqlite3.Connection, intake_id: str) -> _BetaInput:
         "WHERE r.intake_id=?",
         (intake_id,),
     ).fetchone()
-    if row is None or row[2] is None:
+    if row is None or routable_agency_json(row[2]) is None:
         raise BetaConflict("beta_qualified_intake_required")
     offer = json.loads(row[1])
     if not isinstance(offer, dict) or offer.get("kind") != "offer":

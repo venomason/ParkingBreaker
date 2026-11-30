@@ -1,12 +1,13 @@
 // Run one synthetic intake through a previously authorized, test-mode HTTPS deployment.
 // Usage: node tools/qualification/saugus-browser.cjs ORIGIN SHA FIXTURE_DIR NEW_RECEIPT
-//        [PORT CERT_PEM] [--handoff-until UTC_ISO_TIMESTAMP | --unsupported-owner]
+//        [PORT CERT_PEM] [--unsupported-owner]
 // Create FIXTURE_DIR with: backend/.venv/bin/python tools/qualification/saugus_ticket.py FIXTURE_DIR
 const assert = require('node:assert/strict');
 const { createHash, X509Certificate } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
-const { chromium, errors } = require('../../web/node_modules/playwright');
+const { chromium } = require('../../web/node_modules/playwright');
+const enterSaugusFacts = require('./saugus-form.cjs');
 const hash = value => createHash('sha256').update(value).digest('hex');
 const publicFailureCodes = new Set([
     'workspace_changed_reload_required', 'ticket_photo_required', 'ticket_photo_not_found',
@@ -49,16 +50,7 @@ async function run() {
     const cliArgs = process.argv.slice(2);
     const ownershipControl = cliArgs.at(-1) === '--unsupported-owner';
     if (ownershipControl) cliArgs.pop();
-    let handoffUntil = null;
-    if (cliArgs.at(-2) === '--handoff-until') {
-        assert(!ownershipControl, 'The unsupported-owner control stops before checkout.');
-        const [, deadline] = cliArgs.splice(-2);
-        assert(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/.test(deadline),
-            'Supply the approved handoff deadline in UTC.');
-        handoffUntil = Date.parse(deadline);
-        const duration = handoffUntil - Date.now();
-        assert(duration > 0 && duration <= 2_147_483_647, 'Handoff deadline is out of range.');
-    }
+    assert(!cliArgs.includes('--handoff-until'), 'Checkout requires the pinned paired runner.');
     assert([4, 6].includes(cliArgs.length), 'Supply the rehearsal arguments in the order shown above.');
     const [origin, revision, fixtureDir, output, port, certificate] = cliArgs;
     assert(origin && fixtureDir && output, 'Supply origin, revision, fixture directory and a new receipt path.');
@@ -92,7 +84,7 @@ async function run() {
     };
     let browser;
     try {
-        browser = await chromium.launch({ channel: 'chrome', headless: handoffUntil === null, args });
+        browser = await chromium.launch({ channel: 'chrome', headless: true, args });
         const page = await browser.newPage({ serviceWorkers: 'block' });
         await page.goto(origin);
         assert.equal(new URL(page.url()).origin, origin);
@@ -120,14 +112,8 @@ async function run() {
         assert(extract.status === 'success' && extract.synthetic === false);
         await page.locator('#visionSuggestions').waitFor();
         const values = { citation_number: fixture.ticket, license_plate: 'SIM273', license_plate_state: 'MA', issue_date: fixture.issue_date, issuer_hint: 'TOWN OF SAUGUS, MA', issued_city: 'SAUGUS', issued_state: 'MA', violation_code: 'No violation code printed', violation_description: 'Expired meter', stage: 'Initial appeal' };
-        for (const [field, value] of Object.entries(values)) {
-            const input = page.locator('#fact-' + field);
-            if (await input.inputValue() !== value)
-                await input.fill(value);
-        }
-        await page.locator('#fact-issuer_kind-government').check();
-        for (const field of ['notice_date', 'printed_deadline'])
-            await page.locator('#fact-' + field + '-absent').check();
+        await enterSaugusFacts(page, values);
+        record('fixture-facts-checked-before-comparison');
         const review = await checkedResponse(page, '/ticket-review', () => page.locator('#visionReviewBtn').click());
         record('comparison', { status: review.status, synthetic: review.synthetic, fields_sha256: hash(JSON.stringify(review.fields)) });
         assert(review.status === 'success' && review.synthetic === false);
@@ -206,28 +192,6 @@ async function run() {
                 'The unsupported-owner control requires a permission-letter refusal before a card hold.',
             );
             record('unsupported-owner-stopped', { case_id_sha256: caseHash });
-        }
-        if (handoffUntil !== null) {
-            const { decision, status } = observed;
-            assert(
-                outcome === 'offer' && status.state === 'INTAKE' &&
-                status.payment_state === null && status.authorization_pending !== true &&
-                decision.issuer?.issuer_name === 'Town of Saugus' &&
-                decision.tiers?.some(tier => tier.tier === 'CERTIFIED'),
-                'Checkout handoff requires the original uncharged Saugus Certified Mail offer.',
-            );
-            const timeout = handoffUntil - Date.now();
-            assert(timeout > 0, 'The checkout handoff window has expired.');
-            record('checkout-handoff', { case_id_sha256: caseHash, expires_utc: new Date(handoffUntil).toISOString() });
-            console.log('Same-order sandbox checkout is available in the open browser until the recorded cutoff.');
-            let endReason = 'window-closed';
-            try {
-                await page.waitForEvent('close', { timeout });
-            } catch (error) {
-                if (!(error instanceof errors.TimeoutError)) throw error;
-                endReason = 'deadline-reached';
-            }
-            record('checkout-handoff-ended', { case_id_sha256: caseHash, reason: endReason });
         }
         return outcome;
     }

@@ -18,7 +18,7 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 
 from parkingbreaker.agencies import ResolvedAgency, SourceScope
-from parkingbreaker.llm import LlmBudgetExceeded, LlmProviderError, Usage
+from parkingbreaker.llm import LlmBudgetExceeded, LlmProviderError, LlmUnusableResponse, Usage
 from parkingbreaker.research.archive import blocked_site
 from parkingbreaker.research.extractor import Extractor
 from parkingbreaker.research.findings import (
@@ -792,20 +792,26 @@ def run_research(
         try:
             extraction = extractor.extract(questions, tuple(sources), max_cost_cents=remaining)
         except (LlmBudgetExceeded, LlmProviderError) as exc:
+            if isinstance(exc, LlmUnusableResponse):
+                cost += exc.usage
+                detail = (
+                    f"unusable_response:{exc.reason}; input_tokens={exc.usage.input_tokens}; "
+                    f"output_tokens={exc.usage.output_tokens}; "
+                    f"cost_cents={exc.usage.cost_cents}; pages={len(sources)}"
+                )
+            elif isinstance(exc, LlmProviderError):
+                detail = f"{exc.kind.value}; http={exc.http_status}; retryable={exc.retryable}"
+            else:
+                detail = "budget exhausted"
             if not optional:
                 if not retain_required_extraction_failure:
                     raise
                 required_extraction_failed = True
-                if isinstance(exc, LlmProviderError):
-                    detail = f"{exc.kind.value}; http={exc.http_status}; retryable={exc.retryable}"
-                else:
-                    detail = "budget exhausted"
                 attempts.append(ResearchAttempt(_REQUIRED_EXTRACTION_FAILED, error=detail))
                 return complete_findings((), _ANSWER_KEYS, UnknownReason.UNANSWERABLE)
-            # Preserve required evidence. A failed call has no reported usage; never
-            # assume a fresh spend allowance or keep a valid appeal waiting for it.
+            # Preserve required evidence without another optional attempt.
             optional_extraction_failed = True
-            attempts.append(ResearchAttempt("extract", error=str(exc)))
+            attempts.append(ResearchAttempt("extract", error=detail))
             return complete_findings(candidates, _ANSWER_KEYS, UnknownReason.UNANSWERABLE)
         if extraction.budget_exhausted:
             attempts.append(ResearchAttempt("extract", error="budget exhausted"))

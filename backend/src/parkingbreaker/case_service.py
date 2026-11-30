@@ -207,6 +207,7 @@ from parkingbreaker.research.fulfilment import (
     required_vehicle_identifiers,
     verified_findings,
 )
+from parkingbreaker.research.issuer_resolution import name_mismatch_evidence
 from parkingbreaker.research.jurisdiction import IssuerQuery
 from parkingbreaker.research.known_sources import known_seeds
 from parkingbreaker.research.ladder import CustomerQuestion
@@ -1260,6 +1261,38 @@ class CaseService:
             )
             view = prehold_view(case_id, ticket, result, self._deps, self._deps.price_for(owner))
         prehold_json = _PREHOLD.dump_json(view).decode()
+        saved_agency = None
+        issuer = result.issuer if result is not None else None
+        if (
+            issuer is not None
+            and isinstance(view, s.Stop)
+            and issuer.code is VetoCode.NAME_MISMATCH
+        ):
+            contact = body.contact
+            address = contact.mailing_address
+            diagnostic = name_mismatch_evidence(
+                issuer,
+                (
+                    ticket.citation_number,
+                    ticket.license_plate,
+                    *customer_name_sensitive_strings(contact.name),
+                    contact.email,
+                    contact.phone,
+                    address.line1,
+                    address.line2,
+                    address.zip_code,
+                ),
+            )
+            saved_agency = json.dumps({"issuer_name_mismatch": diagnostic}, separators=(",", ":"))
+        elif (
+            isinstance(view, s.Offer)
+            and result is not None
+            and result.agency is not None
+            and issuer is not None
+        ):
+            saved_agency = agency_json(
+                result.agency, discovered_procedure_url=issuer.discovered_procedure_url
+            )
         try:
             record = self._store.record_intake_with_workspace_snapshot(
                 case_id,
@@ -1270,19 +1303,7 @@ class CaseService:
                 tuple(body.photo_refs),
                 frozenset(body.customer_position.provision_selections),
                 submitted_at,
-                agency_json=(
-                    agency_json(
-                        result.agency,
-                        discovered_procedure_url=result.issuer.discovered_procedure_url,
-                    )
-                    if (
-                        isinstance(view, s.Offer)
-                        and result is not None
-                        and result.agency is not None
-                        and result.issuer is not None
-                    )
-                    else None
-                ),
+                agency_json=saved_agency,
             )
         except IntakeConflict as exc:
             raise ServiceConflict(str(exc)) from None
@@ -2492,7 +2513,13 @@ class CaseService:
                 Usage(),
             )
         else:
-            status = AiCallStatus.SKIPPED if reused else AiCallStatus.OK
+            status = (
+                AiCallStatus.SKIPPED
+                if reused
+                else AiCallStatus.FALLBACK_AFTER_FAILURE
+                if result.required_extraction_failed
+                else AiCallStatus.OK
+            )
             note = AiNote.SOURCE_FOUND if result.sources else AiNote.SOURCE_MISSING
             usage = Usage() if reused else result.cost
         try:

@@ -7,7 +7,9 @@ No provider, clock, filesystem or network is accessed directly here.
 
 from __future__ import annotations
 
+import hashlib
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from datetime import date
 from enum import Enum, auto
@@ -16,7 +18,9 @@ from urllib.parse import urldefrag, urlsplit
 
 from parkingbreaker.agencies import ResolvedAgency, SourceScope
 from parkingbreaker.case_state import HardStop, StopFamily
+from parkingbreaker.json_types import JsonValue
 from parkingbreaker.llm import BudgetExhaustedResult, Usage
+from parkingbreaker.oplog.scrubber import redact_identifiers
 from parkingbreaker.research.delegation import (
     DelegationOutcome,
     DelegationResult,
@@ -24,6 +28,7 @@ from parkingbreaker.research.delegation import (
     extract_links,
     has_purpose_term,
 )
+from parkingbreaker.research.findings import normalize_whitespace
 from parkingbreaker.research.issuer_assessment import (
     IssuerAssessor,
     IssuerEvidence,
@@ -150,6 +155,55 @@ class IssuerResolutionRun:
     @property
     def stop_family(self) -> StopFamily | None:
         return StopFamily.NOT_YET_VERIFIED if self.stop is not None else None
+
+
+def name_mismatch_evidence(
+    run: IssuerResolutionRun, sensitive_strings: Sequence[str]
+) -> dict[str, JsonValue]:
+    """Restricted diagnostic for the name veto, after official quote verification."""
+    assessment = run.issuer_evidence.assessment
+    assert run.code is VetoCode.NAME_MISMATCH
+    assert assessment is not None
+    index = assessment.candidate_index
+    assert index is not None
+    assert 1 <= index <= len(run.candidates)
+
+    def scrub_name(name: str | None) -> str:
+        printable = "".join(char for char in name or "" if char.isprintable() or char.isspace())
+        return redact_identifiers(
+            normalize_whitespace(printable),
+            tuple(normalize_whitespace(value) for value in sensitive_strings),
+        ).text[:240]
+
+    citations: list[JsonValue] = []
+    for quote in run.issuer_evidence.quotes:
+        if not quote.verbatim_quote or not quote.source_sha256:
+            continue
+        passage = normalize_whitespace(quote.verbatim_quote)
+        for page in run.pages:
+            if page.sha256 != quote.source_sha256:
+                continue
+            start = normalize_whitespace(page.text).find(passage)
+            if passage and start >= 0:
+                citations.append(
+                    {
+                        "claim": quote.item,
+                        "official_host": urlsplit(page.final_url).hostname,
+                        "source_sha256": page.sha256,
+                        "quote_sha256": hashlib.sha256(passage.encode()).hexdigest(),
+                        "normalized_text_start": start,
+                        "normalized_text_end": start + len(passage),
+                    }
+                )
+                break
+    return {
+        "candidate_index": index,
+        "directory_name": scrub_name(run.candidates[index - 1].record.organization),
+        "issuer_name": scrub_name(assessment.issuer_name),
+        "deciding_body": scrub_name(assessment.deciding_body),
+        "reason": run.reason,
+        "citations": citations,
+    }
 
 
 def _search_candidates(

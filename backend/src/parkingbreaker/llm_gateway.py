@@ -8,7 +8,13 @@ from datetime import datetime
 from typing import Protocol
 
 from parkingbreaker.json_types import JsonValue
-from parkingbreaker.llm import ImageAttachment, LlmBudgetExceeded, LlmClient, Usage
+from parkingbreaker.llm import (
+    ImageAttachment,
+    LlmBudgetExceeded,
+    LlmClient,
+    LlmUnusableResponse,
+    Usage,
+)
 from parkingbreaker.llm_input_budget import UnboundableRequestError
 from parkingbreaker.oplog.ai_journal import AiCall, AiCallStatus, AiWorker
 
@@ -117,6 +123,10 @@ class CallLoggingLlmClient:
         except UnboundableRequestError:
             self._settle(reservation, 0)
             self._record(AiCallStatus.SKIPPED, Usage())
+            raise
+        except LlmUnusableResponse as exc:
+            self._settle(reservation, exc.usage.cost_cents)
+            self._record(AiCallStatus.FALLBACK_AFTER_FAILURE, exc.usage)
             raise
         except Exception:
             # Cost unknown: the reservation stays counted in full.

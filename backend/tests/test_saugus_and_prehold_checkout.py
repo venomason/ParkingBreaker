@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import json
 import socket
 import sqlite3
 from collections.abc import Mapping, Sequence
@@ -11,6 +12,7 @@ from contextlib import AsyncExitStack
 from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
+from types import SimpleNamespace
 from typing import cast
 
 import pytest
@@ -24,6 +26,8 @@ from parkingbreaker.config import ProviderMode, Settings, build_services
 from parkingbreaker.customer_checkout import CustomerCheckout
 from parkingbreaker.json_types import JsonValue
 from parkingbreaker.llm import LlmFailureKind, LlmProviderError
+from parkingbreaker.llm_config import build_llm_client
+from parkingbreaker.llm_gateway import CallLoggingLlmClient
 from parkingbreaker.lob_fakes import FakeLobClient
 from parkingbreaker.lob_submission import (
     VERIFIED_IDEMPOTENCY_WINDOW,
@@ -32,6 +36,7 @@ from parkingbreaker.lob_submission import (
     LobResponse,
     Uncertain,
 )
+from parkingbreaker.oplog.ai_journal import AiCallStatus, AiWorker
 from parkingbreaker.payment_fakes import FakePaymentClient
 from parkingbreaker.payment_records import PaymentOutcome
 from parkingbreaker.payment_state import PaymentState
@@ -47,6 +52,7 @@ from parkingbreaker.research.findings import (
     FindingStatus,
     apply_quote_guard,
     finding_in_scope,
+    normalize_whitespace,
 )
 from parkingbreaker.research.issuer_assessment import (
     IssuerAssessment,
@@ -947,9 +953,9 @@ async def test_changed_form_refetch_stops_before_an_offer_or_hold(
         svc._store.close()
 
 
-@pytest.mark.parametrize("failure_call", [1, 2])
+@pytest.mark.parametrize("failure_call", [1, 2, "truncated"])
 async def test_prehold_provider_failure_saves_evidence_and_replays_without_io(
-    tmp_path: Path, failure_call: int
+    tmp_path: Path, failure_call: int | str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     svc, payments, lob = _build_saugus_checkout(tmp_path, directory_only=True)
     research = svc._deps.research
@@ -985,7 +991,43 @@ async def test_prehold_provider_failure_saves_evidence_and_replays_without_io(
                 ),
             )
 
-    svc._deps = replace(svc._deps, research=replace(research, extractor=FailingExtractor()))
+    if failure_call == "truncated":
+
+        class TruncatedTransport:
+            def create(self, payload: Mapping[str, object]) -> object:
+                nonlocal calls
+                calls += 1
+                return SimpleNamespace(
+                    choices=[SimpleNamespace(finish_reason="length")],
+                    usage=SimpleNamespace(
+                        prompt_tokens=18868, completion_tokens=8188, total_tokens=27056
+                    ),
+                )
+
+        monkeypatch.setattr(
+            "parkingbreaker.llm_gemini._SdkChatTransport", lambda _key: TruncatedTransport()
+        )
+        gemini = build_llm_client(
+            "gemini-3.5-flash-lite", {"GEMINI_API_KEY": "fixture"}, worker=AiWorker.RESEARCH
+        )
+
+        def scoped_research(case_id: str) -> ResearchDeps:
+            gateway = CallLoggingLlmClient(
+                gemini,
+                case_id,
+                AiWorker.RESEARCH,
+                "gemini-3.5-flash-lite",
+                svc._store.try_append_ai_call,
+                lambda: NOW,
+                spend=svc._store,
+                cap_cents=50,
+            )
+            return replace(research, extractor=LlmExtractor(gateway), budget_cents=50)
+
+        svc._deps = replace(svc._deps, research_for_subject=scoped_research)
+    else:
+        svc._deps = replace(svc._deps, research=replace(research, extractor=FailingExtractor()))
+    expected_calls = 1 if failure_call == "truncated" else failure_call
     try:
         async with AsyncClient(
             transport=ASGITransport(app=create_app(svc)),
@@ -1018,13 +1060,23 @@ async def test_prehold_provider_failure_saves_evidence_and_replays_without_io(
             assert result.required_extraction_failed
             assert not result.decision.ok
             assert {source.sha256 for source in result.sources} >= {SAUGUS_FAQ_SHA, SAUGUS_FORM_SHA}
-            assert result.attempts[-1].error == "http_error; http=503; retryable=True"
+            if failure_call == "truncated":
+                assert result.attempts[-1].error == (
+                    "unusable_response:output_limit; input_tokens=18868; "
+                    f"output_tokens=8188; cost_cents=3; pages={len(result.sources)}"
+                )
+                assert not any(
+                    a.stage in {"broadened_search", "re_extract"} for a in result.attempts
+                )
+                assert (result.cost.input_tokens, result.cost.output_tokens) == (18868, 8188)
+            else:
+                assert result.attempts[-1].error == "http_error; http=503; retryable=True"
             assert not result.resolve().research_complete
             assert not result.reassess().decision.ok
             assert not result.evidence_current_at(NOW)
             assert not result.reusable_across(result.ticket, NOW)
             assert bool(result.candidates) is (failure_call == 2)
-            assert calls == failure_call
+            assert calls == expected_calls
 
             replayed = await api.post(path, json=ticket)
             assert replayed.status_code == 200
@@ -1042,9 +1094,29 @@ async def test_prehold_provider_failure_saves_evidence_and_replays_without_io(
             assert restarted.status_code == 201
             assert restarted.json()["workspace_id"] != ws
             assert restarted.json()["intake_form"]["ticket_photo_ref"] == photo
-            assert calls == failure_call
+            assert calls == expected_calls
             assert not payments.authorizations
             assert not lob.calls
+            if failure_call == "truncated":
+                with sqlite3.connect(tmp_path / "data/parkingbreaker.sqlite") as db:
+                    assert db.execute(
+                        "SELECT reserved_cents, settled_cents FROM pb_ai_spend "
+                        "WHERE subject_token=? AND worker='RESEARCH'",
+                        (case_id,),
+                    ).fetchall() == [(50, 3)]
+                    ((call_json,),) = db.execute(
+                        "SELECT entry_json FROM pb_ai_calls WHERE subject_token=?", (case_id,)
+                    ).fetchall()
+                    call = json.loads(call_json)
+                    assert call["status"] == AiCallStatus.FALLBACK_AFTER_FAILURE.value
+                    assert (call["input_tokens"], call["output_tokens"], call["cost_cents"]) == (
+                        18868,
+                        8188,
+                        3,
+                    )
+                    assert db.execute(
+                        "SELECT COUNT(*) FROM pb_intake_authorization_attempts"
+                    ).fetchone() == (0,)
     finally:
         svc._store.close()
 
@@ -1055,7 +1127,7 @@ async def test_prehold_provider_failure_saves_evidence_and_replays_without_io(
         ("Judicial appeal", "Town of Saugus", "stage_mismatch"),
         ("Second level review", "Town of Saugus", "stage_mismatch"),
         ("Administrative hearing", "Town of Saugus", "stage_mismatch"),
-        ("Initial appeal", "Town of Saugus Ticket Authority", "name_mismatch"),
+        ("Initial appeal", "Town of Saugus Ticket Authority Jordan Sample SIM273", "name_mismatch"),
     ],
 )
 async def test_denied_issuer_emits_only_evidence_fingerprints(
@@ -1106,6 +1178,36 @@ async def test_denied_issuer_emits_only_evidence_fingerprints(
                     f"source_sha256s={SAUGUS_FAQ_SHA},{SAUGUS_FORM_SHA},{SAUGUS_FAQ_SHA}"
                 )
                 assert assessed_issuer not in caplog.text
+                assert "Jordan Sample" not in caplog.text
+                assert "SIM273" not in caplog.text
+                assert "Ticket Authority" not in json.dumps(decision) + receipt.text
+                record = svc._store.get_intake(case_id)
+                assert record is not None
+                assert record.agency_json is None
+                with sqlite3.connect(tmp_path / "data/parkingbreaker.sqlite") as db:
+                    (raw,) = db.execute(
+                        "SELECT agency_json FROM pb_intake_records WHERE intake_id=?", (case_id,)
+                    ).fetchone()
+                diagnostic = json.loads(raw)["issuer_name_mismatch"]
+                assert diagnostic["directory_name"] == "Town of Saugus"
+                assert diagnostic["issuer_name"].startswith("Town of Saugus Ticket Authority")
+                assert diagnostic["deciding_body"] == "Parking Officer"
+                assert "Jordan Sample" not in raw
+                assert "SIM273" not in raw
+                citation = next(
+                    item for item in diagnostic["citations"] if item["claim"] == "deciding_body"
+                )
+                assert citation["source_sha256"] == SAUGUS_FORM_SHA
+                assert citation["quote_sha256"] == quote_hash
+                _, _, form_raw = _saugus_sources()
+                form_text = extract_pdf_text(form_raw)
+                assert form_text is not None
+                assert (
+                    normalize_whitespace(form_text)[
+                        citation["normalized_text_start"] : citation["normalized_text_end"]
+                    ]
+                    == SAUGUS_REFERRAL
+                )
             assert [m for m in caplog.messages if m.startswith(f"issuer_{expected_veto}")] == [
                 expected
             ]

@@ -21,6 +21,7 @@ from parkingbreaker.llm import (
     ImageAttachment,
     LlmFailureKind,
     LlmProviderError,
+    LlmUnusableResponse,
     Usage,
     neutralise,
     parse_json_text,
@@ -143,16 +144,6 @@ def _unusable_contents(message: object) -> str | None:
     return None if size > MAX_TEXT_BYTES else text
 
 
-def _unusable_json(reason: str, usage: Usage) -> tuple[JsonValue, Usage]:
-    logging.getLogger(__name__).warning(
-        "Gemini JSON unavailable: reason=%s input_tokens=%d output_tokens=%d",
-        reason,
-        usage.input_tokens,
-        usage.output_tokens,
-    )
-    return {}, usage
-
-
 class GeminiLlmClient:
     """One Gemini Paid Standard Chat Completions JSON call; supports vision."""
 
@@ -162,15 +153,28 @@ class GeminiLlmClient:
         api_key: str,
         *,
         transport: ChatTransport | None = None,
+        fail_on_unusable_json: bool = False,
     ) -> None:
         if config.provider != "gemini" or config.base_url != GEMINI_BASE_URL:
             raise ValueError("Gemini client requires an explicit gemini config")
         if not api_key.strip() or not valid_header_credential(api_key):
             raise ValueError("api_key must be a valid non-empty header credential")
         self._config = config
+        self._fail_on_unusable_json = fail_on_unusable_json
         self._transport: ChatTransport = (
             transport if transport is not None else _SdkChatTransport(api_key)
         )
+
+    def _unusable_json(self, reason: str, usage: Usage) -> tuple[JsonValue, Usage]:
+        logging.getLogger(__name__).warning(
+            "Gemini JSON unavailable: reason=%s input_tokens=%d output_tokens=%d",
+            reason,
+            usage.input_tokens,
+            usage.output_tokens,
+        )
+        if self._fail_on_unusable_json:
+            raise LlmUnusableResponse(reason, usage)
+        return {}, usage
 
     def complete_json(
         self,
@@ -249,22 +253,24 @@ class GeminiLlmClient:
 
         choices = getattr(response, "choices", None)
         if not isinstance(choices, list) or len(choices) != 1:
-            return _unusable_json("invalid_choices", usage)
+            return self._unusable_json("invalid_choices", usage)
         choice = choices[0]
         finish = getattr(choice, "finish_reason", None)
         if finish not in ("stop", None):
-            return _unusable_json("output_limit" if finish == "length" else "unfinished", usage)
+            return self._unusable_json(
+                "output_limit" if finish == "length" else "unfinished", usage
+            )
         message = getattr(choice, "message", None)
         if message is None or getattr(message, "role", None) != "assistant":
-            return _unusable_json("invalid_message", usage)
+            return self._unusable_json("invalid_message", usage)
         if getattr(message, "tool_calls", None) not in (None, [], ()):
-            return _unusable_json("tool_call", usage)
+            return self._unusable_json("tool_call", usage)
         if getattr(message, "refusal", None) is not None:
-            return _unusable_json("refusal", usage)
+            return self._unusable_json("refusal", usage)
         text = _unusable_contents(message)
         if text is None:
-            return _unusable_json("unusable_content", usage)
+            return self._unusable_json("unusable_content", usage)
         parsed = parse_json_text(text)
         if parsed == {}:
-            return _unusable_json("empty_or_invalid_json", usage)
+            return self._unusable_json("empty_or_invalid_json", usage)
         return parsed, usage

@@ -69,6 +69,15 @@ class LlmProviderError(Exception):
         )
 
 
+class LlmUnusableResponse(LlmProviderError):
+    """An unusable response with provider-reported usage already available."""
+
+    def __init__(self, reason: str, usage: Usage) -> None:
+        super().__init__(reason, kind=LlmFailureKind.UNUSABLE_RESPONSE)
+        self.reason = reason
+        self.usage = usage
+
+
 def schema_json(schema: Mapping[str, JsonValue]) -> str:
     return json.dumps(dict(schema), ensure_ascii=False, allow_nan=False)
 
