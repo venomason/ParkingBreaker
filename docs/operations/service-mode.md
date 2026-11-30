@@ -77,6 +77,8 @@ selected intake. Other appeals receive the saved-work stop before card entry.
 The selection applies to new paid intents. Existing intent recovery and
 settlement continue on their original records.
 
+With an unbound cap of `0` in sandbox test mode or durable fake mode, the API can complete filing research while new paid authorizations remain closed. In the paired rehearsal, save and verify both filing decisions before applying the selected intake configuration. Restart every writer against the same database and verify the case and price before checkout. [Sandbox runbook](controlled-beta.md#deployed-two-photo-filing-rehearsal)
+
 The limit counts distinct appeals over the lifetime of the transaction database.
 The first committed payment intent reserves a place, including a declined or uncertain
 attempt. Retry and recovery for that appeal reuse its place. An older paid case counts

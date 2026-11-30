@@ -2165,7 +2165,7 @@
       "unbounded_session_fetch_ms": 57210.8,
       "client_access_timeout_ms": 12000,
       "cookies_observed_in_last_storage": 0,
-      "conclusion": "IAP SSH tunnel contention pushed GET /api/auth/appeal and POST /api/auth/appeals past the 12000ms client AbortController timeout before any workspace cookie or ticket upload."
+      "conclusion": "GET /api/auth/appeal and POST /api/auth/appeals reached the 12000ms client timeout before a workspace cookie or upload. Non-owner navigation and early requests were already slow. Shared IAP SSH tunnel contention is probable but unproven. The owner intake had completed before the non-owner started."
     },
     "local_verification": {
       "two_browser_owner_held_open_scenarios_passed": 7,
@@ -2179,6 +2179,75 @@
       "credentials_cookies_queries_and_customer_fields_excluded": true
     },
     "fresh_hosted_approval_recorded": false,
+    "new_hosted_runs": 0,
+    "new_spend_cents": 0
+  },
+  "november_30_combined_sandbox_candidate": {
+    "observed_utc": "2026-11-30T22:47:35.029484+00:00",
+    "signed_candidate": "e324d66376258d0831df77cc60681fb7e787a932",
+    "integrated_fixes": {
+      "single_slot": {
+        "reviewed": "31cfd8e",
+        "integrated": "2cf572d"
+      },
+      "packet_printability": {
+        "reviewed": "e4e7b1f",
+        "integrated": "a3ea3c0"
+      },
+      "closed_cap_sandbox_filing": "78657f5",
+      "bounded_teardown_and_redaction_regression": "e324d66"
+    },
+    "runner": {
+      "local_directory": "~/Vault/Ops/runs/pb-saugus-component-124f4e5-retry1/linked-form-component1/hosted-runner-e324d66",
+      "manifest": "preflight-evidence.sha256",
+      "manifest_sha256": "05b12835feb7ad7bc5a610e42354061e828397359514515975cde91368967880",
+      "manifest_entries": 59,
+      "archive_sha256": "1dc74d69753aaed64ed99bba6ce762c4a4e67c4e45bac8a6f6ce505122b9d3f5",
+      "archive_tracked_files": 464,
+      "saved_loopback_registry_test": "test-paired-browser.py",
+      "saved_admission_restart_test": "test-admission-restart.py",
+      "access_records_retained_max": 512,
+      "warnings_retained_max": 128,
+      "dropped_log_counts_recorded": true
+    },
+    "local_verification": {
+      "application_fingerprint": "063a9a61f515ff3457f9c8a893438879175662c30ad927414ec1ec48fccff8bb",
+      "backend_tests_passed": 14412,
+      "strict_mypy_source_files": 529,
+      "ruff_passed": true,
+      "qualification_self_tests_passed": 2,
+      "web_check_passed": true,
+      "guard_doctor_passed": true,
+      "paid_browser_campaigns_passed": 2,
+      "controlled_free_beta_synthetic_projects_passed": 4,
+      "controlled_free_beta_synthetic_tests_passed": 244,
+      "firefox_mobile_first_attempt": "tracking panel visibility timed out",
+      "firefox_mobile_first_retry": "mailing record visibility timed out",
+      "firefox_mobile_isolated_retry": "61 passed after the backend suite completed; both earlier reports retained",
+      "firefox_mobile_root_cause_established": false,
+      "physical_device_proof": false,
+      "loopback_registry_browser_controls_passed": 5,
+      "closed_cap_and_exact_selected_case_restart": "durable fake adapters; one selected authorization; wrong case refused",
+      "filing_readback": "archived synthetic Saugus owner and non-owner records",
+      "recovery_binding": "offline replay of the prior 7db2a27 sandbox record",
+      "local_evidence_manifest_sha256": "a3c591b51c177f7f7a2def037283f3408d7919dc04ff30fe2cea468ff5c468f9",
+      "baseline_test_reproduced": "caf3477 expected raw optional extraction error text. The updated test requires the exact redacted HTTP diagnostic and excludes the raw text."
+    },
+    "independent_review": {
+      "requested_model": "Gemini 4 Carbon High",
+      "outcome": "Individual quota exhausted (HTTP 429)",
+      "completed": false
+    },
+    "proposed_hosted_scope": {
+      "target": "pb-qual-backend-01",
+      "window_max_minutes": 90,
+      "incremental_spend_cap_cents": 200,
+      "fictional_tickets": 2,
+      "max_sandbox_checkout_orders": 1,
+      "public_capacity": 0,
+      "fresh_owner_approval_recorded": false
+    },
+    "hosted_window_armed": false,
     "new_hosted_runs": 0,
     "new_spend_cents": 0
   }

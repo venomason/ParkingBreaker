@@ -25,7 +25,14 @@ With the approved second fictional ticket, append `--unsupported-owner` to run t
 
 If ticket reading fails, match the redacted `ticket_reading_failure` diagnostic to the durable OCR journey attempt reference and build digest. Record the failure class and any observed provider HTTP status. A reply that fails ticket schema validation and has valid usage is a refusal. If usage is unavailable, preserve the unknown spend and original reservation. Replaying that extraction must reuse its result.
 
-For sandbox checkout, use the pinned paired runner identified in the [filing receipt](../verification/saugus-filing-output-2026-11-28.json). Bind fresh approval to the signed candidate and runner manifest digest. Its filing-pair session retains the original owner browser while running the independent non-owner control. Checkout requires the owner's verified Certified Mail offer, the non-owner's permission-letter refusal, and a SQLite snapshot taken after both decisions with zero authorization, payment and mail attempts. The standalone browser command is filing-only.
+For sandbox checkout, use the pinned paired runner identified in the [filing receipt](../verification/saugus-filing-output-2026-11-28.json). Bind fresh approval to the signed candidate, runner digest, time window and spend cap. The standalone browser command is filing-only.
+
+1. Start the combined sandbox API and worker with `PB_PAID_COHORT_CAP=0` and no selected intake. Retain the original owner browser and run the independent non-owner control. The owner sees a saved-work checkout stop while the verified offer is stored. The non-owner must see the permission-letter refusal.
+2. Read both saved cases and official filing evidence after both browser decisions. Verify zero authorization, payment and mail attempts. Match the owner's exact case, Saugus issuer, initial appeal stage, Certified Mail tier and quoted price.
+3. Set `PB_PAID_INTAKE_ID` to that saved intake and set the cap to `1` on the combined API and worker. Restart against the same SQLite mount. Check the running settings and saved state using hashes and confirm that authorization, payment and mail counts remain zero.
+4. Reload the original owner browser and verify the same case and Certified Mail price before entering the test card. A failed control, changed evidence, ambiguous restart or expired window stops checkout.
+
+The teardown receipt retains up to 512 sanitized access records and 128 warnings. It counts invalid records and overflow, and accepts the known `/favicon.ico` route. Browser response timings measure time to headers.
 
 At teardown, the paired runner closes ingress and stops the sandbox API. It saves a restricted SQLite and warning-log summary before removing the API container and copies that summary locally before removing the guest data. A failed collection leaves the stopped API and data available for recovery. Preserve the approved packet and original provider objects when qualifying worker interruption and recovery within the approved window.
 
