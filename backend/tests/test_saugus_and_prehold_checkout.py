@@ -7,6 +7,8 @@ import hashlib
 import json
 import socket
 import sqlite3
+import subprocess
+import sys
 from collections.abc import Mapping, Sequence
 from contextlib import AsyncExitStack
 from dataclasses import replace
@@ -1117,6 +1119,24 @@ async def test_prehold_provider_failure_saves_evidence_and_replays_without_io(
                     assert db.execute(
                         "SELECT COUNT(*) FROM pb_intake_authorization_attempts"
                     ).fetchone() == (0,)
+                snapshot = json.loads(
+                    subprocess.run(
+                        [
+                            sys.executable,
+                            str(ROOT / "tools/qualification/saugus-teardown.py"),
+                            "0" * 40,
+                            str(tmp_path / "data/parkingbreaker.sqlite"),
+                        ],
+                        input="",
+                        capture_output=True,
+                        text=True,
+                        check=True,
+                    ).stdout
+                )
+                assert snapshot["rows"]["pb_intake_research"][0][
+                    "required_extraction_failures"
+                ] == [result.attempts[-1].error]
+                assert snapshot["rows"]["pb_ai_spend"][0]["settled_cents"] == 3
     finally:
         svc._store.close()
 

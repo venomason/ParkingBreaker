@@ -64,7 +64,10 @@ def snapshot(db_path):
         for case_id, record in db.execute(
             "SELECT intake_id, research_json FROM pb_intake_research"
         ):
-            parsed = json.loads(record)
+            envelope = json.loads(record)
+            if envelope["kind"] != "research":
+                raise ValueError("Unexpected sandbox research record kind")
+            parsed = envelope["payload"]
             failures = [
                 detail
                 if isinstance(detail, str) and EXTRACTION_ERROR.fullmatch(detail)
