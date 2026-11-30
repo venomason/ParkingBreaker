@@ -13,6 +13,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import time
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
@@ -105,6 +106,17 @@ def _paid_cohort_cap(mode: ProviderMode, values: Mapping[str, str]) -> int | Non
     if not raw.isascii() or not raw.isdecimal() or len(raw) > 19 or int(raw) > 2**63 - 1:
         raise ConfigError("PB_PAID_COHORT_CAP must be a nonnegative SQLite integer")
     return int(raw)
+
+
+def _paid_intake_id(values: Mapping[str, str], cap: int | None) -> str | None:
+    intake_id = values.get("PB_PAID_INTAKE_ID")
+    if intake_id is not None and (
+        cap not in (0, 1) or re.fullmatch(r"case_[0-9a-f]{32}", intake_id) is None
+    ):
+        raise ConfigError(
+            "PB_PAID_INTAKE_ID requires one intake ID and a paid cohort cap of 0 or 1"
+        )
+    return intake_id
 
 
 def resolve_service_phase(settings: Settings) -> ServicePhase:
@@ -225,7 +237,7 @@ def load_settings(
             raise ConfigError(_PHASE_ERROR) from None
     if mode is ProviderMode.LIVE and phase is None:
         raise ConfigError(f"{_PHASE_ERROR} in live mode")
-    _paid_cohort_cap(mode, values)
+    _paid_intake_id(values, _paid_cohort_cap(mode, values))
     try:
         load_review_canary_config(values)
     except ValueError as exc:
@@ -287,6 +299,7 @@ def build_services(
     # Resolve and validate the frozen phase before any data directory or adapter exists.
     service_phase = resolve_service_phase(settings)
     paid_cohort_cap = _paid_cohort_cap(settings.mode, settings.values)
+    paid_intake_id = _paid_intake_id(settings.values, paid_cohort_cap)
     journey_identity = journey_identity_from_settings(settings)
     try:
         review_canary = load_review_canary_config(settings.values)
@@ -542,6 +555,7 @@ def build_services(
             drafter_for_subject=drafter_for_subject,
             service_phase=service_phase,
             paid_cohort_cap=paid_cohort_cap,
+            paid_intake_id=paid_intake_id,
             ticket_intake=ticket_intake,
         )
     )

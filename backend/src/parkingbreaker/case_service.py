@@ -616,6 +616,7 @@ class CaseServiceDeps:
     paid_cohort_cap: int | None = None
     # The release assembly may expose these only with a qualified support channel.
     support_codes_enabled: bool = False
+    paid_intake_id: str | None = None
 
 
 def prehold_view(
@@ -1355,6 +1356,9 @@ class CaseService:
         ):
             intake = s.SubmitIntake.model_validate_json(record.intake_json)
             check_date = self._deps.clock().date() if today is None else today
+            reserved_for_other_intake = (
+                self._deps.paid_intake_id is not None and case_id != self._deps.paid_intake_id
+            )
             stop = intake_customer_stop(
                 intake.ticket.issue_date,
                 check_date,
@@ -1376,17 +1380,27 @@ class CaseService:
                     "No card hold was placed. Check with the issuer about your review options.",
                 )
             elif (
-                self._deps.paid_cohort_cap is not None
-                and self.service_phase is ServicePhase.PAID
+                self.service_phase is ServicePhase.PAID
                 and self._store.beta_entitlement(case_id) is None
-                and self._store.paid_cohort_full(case_id, self._deps.paid_cohort_cap)
+                and (
+                    reserved_for_other_intake
+                    or (
+                        self._deps.paid_cohort_cap is not None
+                        and self._store.paid_cohort_full(case_id, self._deps.paid_cohort_cap)
+                    )
+                )
             ):
                 stopped = s.Stop(
                     case_id=case_id,
                     family=StopFamily.BUSINESS_EXCLUSION,
                     reason_key="paid_cohort_full",
-                    message="The paid beta is full. Your work is saved. "
-                    "Check your ticket for the issuer's filing instructions and deadline.",
+                    message=(
+                        "Paid checkout is currently reserved for a selected appeal. "
+                        if reserved_for_other_intake
+                        else "The paid beta is full. "
+                    )
+                    + "Your work is saved. Check your ticket for the issuer's filing instructions "
+                    "and deadline.",
                 )
             if stopped is None and not self._intake_route_available(case_id, view.issuer):
                 stopped = s.Stop(
@@ -1521,6 +1535,7 @@ class CaseService:
                 started_at,
                 allow_new_paid_authorization=self.service_phase is ServicePhase.PAID,
                 paid_cohort_cap=self._deps.paid_cohort_cap,
+                paid_intake_id=self._deps.paid_intake_id,
                 filing_verified=self._filing_verified_for_reservation(case_id),
             )
         except IntakeConflict as exc:

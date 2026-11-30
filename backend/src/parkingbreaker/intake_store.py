@@ -751,6 +751,7 @@ class IntakeStoreMixin:
         allow_new_paid_authorization: bool = True,
         filing_verified: bool = True,
         paid_cohort_cap: int | None = None,
+        paid_intake_id: str | None = None,
     ) -> AuthorizationAttempt:
         """Durably reserve one immutable provider request before calling Stripe.
 
@@ -852,6 +853,8 @@ class IntakeStoreMixin:
             )
             if not allow_new_paid:
                 raise IntakeConflict("paid_orders_paused")
+            if paid_intake_id is not None and intake_id != paid_intake_id:
+                raise IntakeConflict("paid_cohort_full")
             # The pending insert below reserves the place in this same write transaction.
             if paid_cohort_cap is not None and self.paid_cohort_full(intake_id, paid_cohort_cap):
                 raise IntakeConflict("paid_cohort_full")

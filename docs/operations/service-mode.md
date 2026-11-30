@@ -69,6 +69,14 @@ can exercise any explicit nonnegative cap. The volatile preview cannot enforce o
 Use the same approved value on all writers of the same database. A phase override
 to `paid` still respects the cap.
 
+For a single approved appeal, set `PB_PAID_INTAKE_ID` to its exact saved or reserved
+intake ID on every writer. Before using a cap of `1`, match that intake to the
+approved customer, issuer, filing stage, Certified Mail tier and quoted price in
+the R07 decision. A cap of `0` keeps new paid authorizations closed even with a
+selected intake. Other appeals receive the saved-work stop before card entry.
+The selection applies to new paid intents. Existing intent recovery and
+settlement continue on their original records.
+
 The limit counts distinct appeals over the lifetime of the transaction database.
 The first committed payment intent reserves a place, including a declined or uncertain
 attempt. Retry and recovery for that appeal reuse its place. An older paid case counts
