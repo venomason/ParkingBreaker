@@ -893,15 +893,21 @@ def test_expired_caller_window_runs_no_providers_and_never_renews_budget() -> No
 
 @pytest.mark.usefixtures("important_amount")
 def test_optional_extractor_failure_keeps_verified_tier1_and_ends_ai_recovery() -> None:
-    from parkingbreaker.llm import LlmProviderError
+    from parkingbreaker.llm import LlmFailureKind, LlmProviderError
 
+    raw_provider_message = "provider offline: private response detail"
     calls = 0
 
     def produce(sources: Sequence[SourceRecord]) -> list[Finding]:
         nonlocal calls
         calls += 1
         if calls > 1:
-            raise LlmProviderError("provider offline", retryable=True)
+            raise LlmProviderError(
+                raw_provider_message,
+                retryable=True,
+                kind=LlmFailureKind.HTTP_ERROR,
+                http_status=503,
+            )
         return [
             replace(f, verbatim_quote="unsupported claim") if f.key is FactKey.FINE_AMOUNT else f
             for f in answers().produce(sources)
@@ -925,7 +931,9 @@ def test_optional_extractor_failure_keeps_verified_tier1_and_ends_ai_recovery() 
         next(f for f in result.findings if f.key is FactKey.FINE_AMOUNT).status
         is FindingStatus.UNKNOWN
     )
-    assert any(a.error == "provider offline" for a in result.attempts)
+    errors = [a.error for a in result.attempts if a.stage == "extract" and a.error]
+    assert errors == ["http_error; http=503; retryable=True"]
+    assert all(raw_provider_message not in a.error for a in result.attempts if a.error)
 
 
 @pytest.mark.usefixtures("important_amount")

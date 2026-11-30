@@ -1,8 +1,10 @@
 """Read redacted Saugus qualification evidence from a stopped sandbox's bound data."""
 
 import argparse
+from collections import deque
 import hashlib
 import json
+import math
 import re
 import sqlite3
 import sys
@@ -32,6 +34,11 @@ ISSUER_WARNING = re.compile(
 SAFE_METHODS = frozenset(
     {"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD", "OTHER"}
 )
+MAX_ACCESS_LOGS = 512
+MAX_WARNINGS = 128
+ACCESS_LOGGER = "parkingbreaker.api.access:"
+DOCKER_TIMESTAMP = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z ")
+SAFE_LITERAL_ROUTES = frozenset({"/favicon.ico"})
 SAFE_ROUTE = re.compile(r"(?:/[A-Za-z0-9_{}-]+(?:/[A-Za-z0-9_{}-]+)*|/|<unmatched>)\Z")
 
 
@@ -40,33 +47,50 @@ def digest(value):
 
 
 def parse_logs(lines):
-    warnings, access_logs = [], []
+    warnings = deque(maxlen=MAX_WARNINGS)
+    access_logs = deque(maxlen=MAX_ACCESS_LOGS)
+    invalid = overflow = warnings_overflow = 0
     for raw in lines:
         line = raw.rstrip()
         for pattern in (GEMINI_WARNING, ISSUER_WARNING):
             match = pattern.search(line)
             if match:
+                if len(warnings) == MAX_WARNINGS:
+                    warnings_overflow += 1
                 warnings.append(match[0])
-        start = line.find("{")
-        if start < 0 or not line.endswith("}"):
+        payload = DOCKER_TIMESTAMP.sub("", line, count=1)
+        logger_prefix = "INFO:" + ACCESS_LOGGER
+        if payload.startswith(logger_prefix):
+            payload = payload.removeprefix(logger_prefix)
+        elif not payload.startswith("{"):
             continue
         try:
-            entry = json.loads(line[start:])
+            entry = json.loads(payload)
         except ValueError:
+            invalid += 1
             continue
         if (
             isinstance(entry, dict)
             and set(entry) == {"method", "route", "status", "duration_ms"}
+            and isinstance(entry["method"], str)
             and entry["method"] in SAFE_METHODS
             and isinstance(entry["route"], str)
-            and SAFE_ROUTE.fullmatch(entry["route"]) is not None
+            and len(entry["route"]) <= 180
+            and (entry["route"] in SAFE_LITERAL_ROUTES or SAFE_ROUTE.fullmatch(entry["route"]))
             and type(entry["status"]) is int
             and 100 <= entry["status"] <= 599
             and type(entry["duration_ms"]) in (int, float)
-            and entry["duration_ms"] >= 0
+            and 0 <= entry["duration_ms"] <= sys.float_info.max
+            and math.isfinite(entry["duration_ms"])
         ):
+            if len(access_logs) == MAX_ACCESS_LOGS:
+                overflow += 1
             access_logs.append(entry)
-    return warnings, access_logs
+        else:
+            invalid += 1
+    return list(warnings), list(access_logs), {
+        "invalid": invalid, "overflow": overflow, "warnings_overflow": warnings_overflow,
+    }
 
 
 def snapshot(db_path):
@@ -154,12 +178,13 @@ def main():
     args = parser.parse_args()
     if not re.fullmatch(r"[a-f0-9]{40}", args.candidate):
         parser.error("Expected a full candidate revision")
-    warnings, access_logs = parse_logs(sys.stdin)
+    warnings, access_logs, dropped = parse_logs(sys.stdin)
     result = {
         "candidate": args.candidate,
         "observed_utc": datetime.now(UTC).isoformat(),
         "warnings": warnings,
         "access_logs": access_logs,
+        "dropped_log_counts": dropped,
     }
     if args.api_never_created and not args.database.exists():
         result["database_state"] = "api_never_created"
