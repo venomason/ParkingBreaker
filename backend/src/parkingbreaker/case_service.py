@@ -618,6 +618,7 @@ class CaseServiceDeps:
     # The release assembly may expose these only with a qualified support channel.
     support_codes_enabled: bool = False
     paid_intake_id: str | None = None
+    sandbox_filing_with_closed_cap: bool = False
 
 
 def prehold_view(
@@ -1375,6 +1376,15 @@ class CaseService:
         )
 
     def pre_hold(self, case_id: str, *, today: date | None = None) -> s.PreHoldResult:
+        return self._pre_hold_view(case_id, today=today)
+
+    def _pre_hold_view(
+        self,
+        case_id: str,
+        *,
+        today: date | None = None,
+        check_paid_admission: bool = True,
+    ) -> s.PreHoldResult:
         record = self._store.get_intake(case_id)
         if record is None:
             raise ServiceConflict("not_found")
@@ -1418,7 +1428,8 @@ class CaseService:
                     "No card hold was placed. Check with the issuer about your review options.",
                 )
             elif (
-                self.service_phase is ServicePhase.PAID
+                check_paid_admission
+                and self.service_phase is ServicePhase.PAID
                 and self._store.beta_entitlement(case_id) is None
                 and (
                     reserved_for_other_intake

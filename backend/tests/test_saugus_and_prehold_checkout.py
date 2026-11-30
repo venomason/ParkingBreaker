@@ -1547,6 +1547,68 @@ async def test_saugus_non_owner_and_hp_violation_stop_without_charge_and_allow_r
         svc._store.close()
 
 
+async def test_saugus_filing_pair_with_closed_sandbox_admission(tmp_path: Path) -> None:
+    svc, payments, lob = _build_saugus_checkout(
+        tmp_path, paid_cohort_cap=0, directory_only=True, issuer_from_form=True
+    )
+    try:
+        async with AsyncClient(
+            transport=ASGITransport(app=create_app(svc)), base_url="http://saugus-closed.test"
+        ) as api:
+            for bearer, answer, expected in (
+                (ALICE, "REGISTERED_OWNER", "paid_cohort_full"),
+                ({"Authorization": "Bearer fake-bob"}, "DRIVER_NOT_OWNER", None),
+            ):
+                ws = (await api.post("/workspaces", headers=bearer, json={"notes": ""})).json()[
+                    "workspace_id"
+                ]
+                upload = await api.post(
+                    f"/workspaces/{ws}/photos",
+                    headers=bearer,
+                    json={"content_type": "image/png", "data_base64": PNG_B64},
+                )
+                assert upload.status_code == 201, upload.text
+                submitted = await api.post(
+                    f"/workspaces/{ws}/intake",
+                    headers=bearer,
+                    json=_saugus_intake(
+                        upload.json()["photo_ref"],
+                        citation_number=f"SAU-{answer}",
+                        stage="Initial appeal",
+                    ),
+                )
+                assert submitted.status_code == 200, submitted.text
+                assert submitted.json()["state"] == CaseState.NEEDS_CUSTOMER.value
+                case = submitted.json()["case_id"]
+                answered = await api.post(
+                    f"/cases/{case}/answers",
+                    headers=bearer,
+                    json={"question_id": "VEHICLE_RELATIONSHIP", "answer": answer},
+                )
+                assert answered.status_code == 200, answered.text
+                status = answered.json()
+                assert status["state"] == CaseState.STOPPED_NO_CHARGE.value
+                assert status["payment_state"] is None
+                assert status.get("authorization_pending") is None
+                if expected:
+                    assert status["stop"]["reason_key"] == expected
+                else:
+                    assert status["stop"]["hard_stop"] == HardStop.S3.value
+                    assert "VEHICLE OWNER GIVING YOU PERMISSION" in status["stop"]["official_quote"]
+                authorization = await api.post(
+                    f"/cases/{case}/authorization",
+                    headers=bearer,
+                    json={"payment_method_id": "pm_closed_sandbox", "terms_accepted": True},
+                )
+                assert authorization.status_code == 409, authorization.text
+                assert svc._store.get_research(case) is not None
+                assert svc._store.pending_authorization_attempt(case) is None
+        assert not payments.authorizations
+        assert not lob.calls
+    finally:
+        svc._store.close()
+
+
 async def test_prehold_payment_question_refusal_precedence_restart_and_recovery(
     tmp_path: Path,
 ) -> None:

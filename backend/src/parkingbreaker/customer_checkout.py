@@ -78,11 +78,18 @@ def _official_source_url(sources: Sequence[SourceRecord]) -> str | None:
 
 
 class CustomerCheckout(CaseService):
+    def _filing_view(self, case_id: str, *, today: date | None = None) -> s.PreHoldResult:
+        # A closed sandbox slot permits filing qualification. The customer still
+        # sees the cap stop after eligibility is verified, and authorization stays closed.
+        return super()._pre_hold_view(
+            case_id, today=today, check_paid_admission=not self._deps.sandbox_filing_with_closed_cap
+        )
+
     def _receipt(self, workspace_id: str, case_id: str) -> s.IntakeReceipt:
         # Only intake submission (and its idempotent replay) can commission research.
         # Status reads and attempted card authorizations only inspect its saved result.
         if self.service_phase is ServicePhase.PAID and isinstance(
-            super().pre_hold(case_id), s.Offer
+            self._filing_view(case_id), s.Offer
         ):
             self._prepare_filing(case_id)
         receipt = super()._receipt(workspace_id, case_id)
@@ -176,7 +183,7 @@ class CustomerCheckout(CaseService):
             or record.case_token is not None
             or self._store.beta_entitlement(case_id) is not None
             or self._store.has_active_authorization_attempt(case_id)
-            or not isinstance(super().pre_hold(case_id), s.Offer)
+            or not isinstance(self._filing_view(case_id), s.Offer)
         ):
             return None
         evaluated = self._prehold_resolution(case_id)
@@ -287,8 +294,17 @@ class CustomerCheckout(CaseService):
 
     def pre_hold(self, case_id: str, *, today: date | None = None) -> s.PreHoldResult:
         offer = super().pre_hold(case_id, today=today)
+        filing_view = offer
         if (
-            isinstance(offer, s.Offer)
+            self._deps.sandbox_filing_with_closed_cap
+            and isinstance(offer, s.Stop)
+            and offer.reason_key == "paid_cohort_full"
+        ):
+            filing_view = self._filing_view(case_id, today=today)
+            if isinstance(filing_view, s.Stop):
+                return filing_view
+        if (
+            isinstance(filing_view, s.Offer)
             and self.service_phase is ServicePhase.PAID
             and self._intake(case_id).case_token is None
             and not self._store.has_active_authorization_attempt(case_id)

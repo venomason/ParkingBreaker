@@ -556,6 +556,11 @@ def build_services(
             service_phase=service_phase,
             paid_cohort_cap=paid_cohort_cap,
             paid_intake_id=paid_intake_id,
+            sandbox_filing_with_closed_cap=(
+                paid_cohort_cap == 0
+                and paid_intake_id is None
+                and settings.mode in {ProviderMode.FAKE, ProviderMode.TEST}
+            ),
             ticket_intake=ticket_intake,
         )
     )
