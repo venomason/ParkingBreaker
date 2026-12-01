@@ -439,8 +439,8 @@ def test_wrappers_preserve_unwrapped_production_results() -> None:
     assert len(recorded_llm.calls) == 3
 
 
-@pytest.mark.parametrize("fail_at", [1, 2, 3])
-def test_provider_error_is_recorded(fail_at: int) -> None:
+@pytest.mark.parametrize("fail_at", [1, 3])
+def test_required_provider_error_is_recorded(fail_at: int) -> None:
     result = run_case(row(), TODAY, dependencies(ScriptedLlm(fail_at=fail_at)))
     assert result.research_outcome["outcome"] == "Stopped"
     assert result.research_outcome["family"] == "NOT_YET_VERIFIED"
@@ -458,6 +458,19 @@ def test_provider_error_is_recorded(fail_at: int) -> None:
             CounterMilestone.REQUEST_RECEIVED,
             CounterMilestone.REQUIRED_FACTS_UNVERIFIED,
         }
+
+
+def test_optional_link_provider_error_is_recorded_without_a_delegation() -> None:
+    result = run_case(row(), TODAY, dependencies(ScriptedLlm(fail_at=2)))
+
+    assert result.research_outcome == {"outcome": "SERVICEABLE", "ran": True}
+    assert result.delegation_outcomes == ()
+    assert result.empty_ai_answers == 1
+    assert [call.error for call in result.ai_calls] == [None, "provider unavailable", None]
+    assert result.ai_calls[1].usage == Usage()
+    (attempt,) = [item for item in result.attempts if item["stage"] == "link_assessment"]
+    assert attempt["phase"] == "prehold"
+    assert attempt["error"] == "provider_error: unknown; http=None; retryable=True"
 
 
 def test_cost_sums_per_phase() -> None:

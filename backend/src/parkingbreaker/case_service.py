@@ -208,7 +208,7 @@ from parkingbreaker.research.fulfilment import (
     required_vehicle_identifiers,
     verified_findings,
 )
-from parkingbreaker.research.issuer_resolution import name_mismatch_evidence
+from parkingbreaker.research.issuer_resolution import IssuerResolutionRun, name_mismatch_evidence
 from parkingbreaker.research.jurisdiction import IssuerQuery
 from parkingbreaker.research.known_sources import known_seeds
 from parkingbreaker.research.ladder import CustomerQuestion
@@ -1339,6 +1339,24 @@ class CaseService:
             )
         except IntakeConflict as exc:
             raise ServiceConflict(str(exc)) from None
+        if result is not None and isinstance(result.provider_error, LlmProviderError):
+            LOG.warning(
+                "issuer_provider_failure case_sha256=%s operation=issuer_assessment %s",
+                hashlib.sha256(case_id.encode()).hexdigest(),
+                result.provider_error.diagnostic,
+            )
+        if isinstance(issuer, IssuerResolutionRun):
+            for attempt in issuer.attempts:
+                if (
+                    attempt.stage == "link_assessment"
+                    and attempt.error is not None
+                    and attempt.error.startswith("provider_error: ")
+                ):
+                    LOG.warning(
+                        "issuer_provider_failure case_sha256=%s operation=link_assessment %s",
+                        hashlib.sha256(case_id.encode()).hexdigest(),
+                        attempt.error.removeprefix("provider_error: "),
+                    )
         if result and result.issuer and result.issuer.code is VetoCode.STAGE_MISMATCH:
             for quote in result.issuer.issuer_evidence.quotes:
                 if quote.item == "deciding_body" and quote.verbatim_quote and quote.source_sha256:

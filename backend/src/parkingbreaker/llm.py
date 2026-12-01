@@ -68,6 +68,11 @@ class LlmProviderError(Exception):
             http_status if type(http_status) is int and 100 <= http_status <= 599 else None
         )
 
+    @property
+    def diagnostic(self) -> str:
+        """Fixed provider metadata for restricted diagnostics, without the error message."""
+        return f"{self.kind.value}; http={self.http_status}; retryable={self.retryable}"
+
 
 class LlmUnusableResponse(LlmProviderError):
     """An unusable response with provider-reported usage already available."""

@@ -11,6 +11,7 @@ import subprocess
 import sys
 from collections.abc import Mapping, Sequence
 from contextlib import AsyncExitStack
+from copy import deepcopy
 from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -27,7 +28,7 @@ from parkingbreaker.case_state import CaseState, HardStop, StopFamily
 from parkingbreaker.config import ProviderMode, Settings, build_services
 from parkingbreaker.customer_checkout import CustomerCheckout
 from parkingbreaker.json_types import JsonValue
-from parkingbreaker.llm import LlmFailureKind, LlmProviderError
+from parkingbreaker.llm import LlmFailureKind, LlmProviderError, Usage
 from parkingbreaker.llm_config import build_llm_client
 from parkingbreaker.llm_gateway import CallLoggingLlmClient
 from parkingbreaker.lob_fakes import FakeLobClient
@@ -1547,10 +1548,78 @@ async def test_saugus_non_owner_and_hp_violation_stop_without_charge_and_allow_r
         svc._store.close()
 
 
-async def test_saugus_filing_pair_with_closed_sandbox_admission(tmp_path: Path) -> None:
+@pytest.mark.parametrize("provider_faults", [False, True], ids=["baseline", "fault-replay"])
+async def test_saugus_filing_pair_with_closed_sandbox_admission(
+    tmp_path: Path,
+    provider_faults: bool,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
     svc, payments, lob = _build_saugus_checkout(
         tmp_path, paid_cohort_cap=0, directory_only=True, issuer_from_form=True
     )
+    calls = []
+    if provider_faults:
+        prehold = svc._deps.prehold
+        research = svc._deps.research
+        assert prehold is not None
+        assert research is not None
+        _, faq_text, _ = _saugus_sources()
+        baseline, _ = _saugus_model_reply(faq_text)
+        deadline_keys = {FactKey.DEADLINE_DAYS, FactKey.DEADLINE_CLOCK_START, FactKey.DEADLINE_RULE}
+        link_client = FakeLlmClient(None)
+
+        def link_failure(*_args: object, **_kwargs: object) -> None:
+            raise LlmProviderError(
+                "private provider detail", retryable=True, kind=LlmFailureKind.CONNECTION_ERROR
+            )
+
+        def scoped_research(case_id: str) -> ResearchDeps:
+            client = FakeLlmClient(None)
+            call_count = 0
+
+            def complete_json(
+                _system: str,
+                user: str,
+                _schema: Mapping[str, JsonValue],
+                *,
+                max_cost_cents: int | None = None,
+            ) -> tuple[JsonValue, Usage]:
+                nonlocal call_count
+                call_count += 1
+                calls.append((case_id, call_count))
+                reply = deepcopy(baseline)
+                items = reply["findings"]
+                assert isinstance(items, list)
+                for item in items:
+                    assert isinstance(item, dict)
+                    if item["key"] not in deadline_keys:
+                        continue
+                    if call_count == 1:
+                        item["scope_quote"] = "Unverified first-level deadline context."
+                    else:
+                        block = user.split("Deadline references copied from the pages above:\n", 1)[
+                            1
+                        ]
+                        reference = next(
+                            json.loads(line)
+                            for line in block.splitlines()
+                            if json.loads(line)["verbatim_quote"] == item["verbatim_quote"]
+                        )
+                        assert reference["source_sha256"] == SAUGUS_FAQ_SHA
+                        assert reference["source_stage"] == "first-level review"
+                        item["scope_quote"] = reference["scope_quote"]
+                return reply, Usage()
+
+            monkeypatch.setattr(client, "complete_json", complete_json)
+            return replace(research, extractor=LlmExtractor(client))
+
+        monkeypatch.setattr(link_client, "complete_json", link_failure)
+        svc._deps = replace(
+            svc._deps,
+            prehold=replace(prehold, link_assessor=LlmLinkAssessor(link_client)),
+            research_for_subject=scoped_research,
+        )
     try:
         async with AsyncClient(
             transport=ASGITransport(app=create_app(svc)), base_url="http://saugus-closed.test"
@@ -1603,6 +1672,14 @@ async def test_saugus_filing_pair_with_closed_sandbox_admission(tmp_path: Path) 
                 assert authorization.status_code == 409, authorization.text
                 assert svc._store.get_research(case) is not None
                 assert svc._store.pending_authorization_attempt(case) is None
+                if provider_faults:
+                    assert [index for subject, index in calls if subject == case] == [1, 2]
+                    digest = hashlib.sha256(case.encode()).hexdigest()
+                    assert (
+                        f"issuer_provider_failure case_sha256={digest} operation=link_assessment "
+                        "connection_error; http=None; retryable=True"
+                    ) in caplog.messages
+        assert "private provider detail" not in caplog.text
         assert not payments.authorizations
         assert not lob.calls
     finally:
@@ -1849,6 +1926,10 @@ def test_saugus_teardown_captures_sanitized_access_logs_and_drops_unsafe_lines(
     tmp_path: Path,
 ) -> None:
     prefix = "INFO:parkingbreaker.api.access:"
+    issuer_failure = (
+        f"issuer_provider_failure case_sha256={'a' * 64} operation=link_assessment "
+        "connection_error; http=None; retryable=True"
+    )
     log_input = "\n".join(
         [
             prefix
@@ -1864,6 +1945,8 @@ def test_saugus_teardown_captures_sanitized_access_logs_and_drops_unsafe_lines(
             prefix
             + '{"method": "GET", "route": "/auth/appeal", "status": 200,'
             + ' "duration_ms": 2.0, "extra": "token_leak"}',
+            "WARNING:parkingbreaker.case_service:" + issuer_failure,
+            "WARNING:parkingbreaker.case_service:" + issuer_failure + " private provider detail",
         ]
     )
     snapshot = json.loads(
@@ -1894,6 +1977,7 @@ def test_saugus_teardown_captures_sanitized_access_logs_and_drops_unsafe_lines(
     ]
     assert "secret_ws" not in json.dumps(snapshot)
     assert "token_leak" not in json.dumps(snapshot)
+    assert snapshot["warnings"] == [issuer_failure]
 
 
 def test_saugus_browser_runner_records_auth_failures_and_enforces_mandatory_photo_gate(

@@ -19,7 +19,7 @@ from urllib.parse import urldefrag, urlsplit
 from parkingbreaker.agencies import ResolvedAgency, SourceScope
 from parkingbreaker.case_state import HardStop, StopFamily
 from parkingbreaker.json_types import JsonValue
-from parkingbreaker.llm import BudgetExhaustedResult, Usage
+from parkingbreaker.llm import BudgetExhaustedResult, LlmProviderError, LlmUnusableResponse, Usage
 from parkingbreaker.oplog.scrubber import redact_identifiers
 from parkingbreaker.research.delegation import (
     DelegationOutcome,
@@ -489,13 +489,25 @@ def resolve_ticket_issuer(
                 )
             )
             continue
-        assessed_links = link_assessor.assess(
-            page,
-            links,
-            agency.name,
-            printed_stage,
-            max_cost_cents=budget_cents - usage.cost_cents,
-        )
+        try:
+            assessed_links = link_assessor.assess(
+                page,
+                links,
+                agency.name,
+                printed_stage,
+                max_cost_cents=budget_cents - usage.cost_cents,
+            )
+        except LlmProviderError as exc:
+            if isinstance(exc, LlmUnusableResponse):
+                usage += exc.usage
+            attempts.append(
+                IssuerResolutionAttempt(
+                    "link_assessment", url=page.final_url, error=f"provider_error: {exc.diagnostic}"
+                )
+            )
+            # Delegation can add authority only with positive evidence. Keep the
+            # resolved issuer and stop expansion after an uncertain provider call.
+            break
         if isinstance(assessed_links, BudgetExhaustedResult):
             attempts.append(
                 IssuerResolutionAttempt(

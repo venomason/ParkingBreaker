@@ -8,7 +8,7 @@ import pytest
 
 from parkingbreaker.agencies import SourceScope
 from parkingbreaker.case_state import HardStop, StopFamily
-from parkingbreaker.llm import Usage
+from parkingbreaker.llm import LlmFailureKind, LlmProviderError, Usage
 from parkingbreaker.research.delegation import DelegationOutcome
 from parkingbreaker.research.fakes import (
     FakeFetcher,
@@ -637,6 +637,39 @@ def test_link_budget_checked_before_each_page(harness: Harness) -> None:
     assert result.attempts[-1].error == "budget exhausted"
     assert harness.issuer.ceilings == [7]
     assert harness.link.ceilings == [2]
+
+
+def test_delegation_provider_failure_keeps_only_verified_authority(
+    harness: Harness, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    extra = HTML.replace("</main>", "<p>Another saved page</p></main>")
+    harness.fetcher = FakeFetcher(
+        {ROOT: html_response(ROOT, HTML), CONTEST: html_response(CONTEST, extra)}
+    )
+    harness.searcher = FakeSearcher(lambda _: (SearchHit(CONTEST),))
+    calls = 0
+
+    def fail(*_args: object, **_kwargs: object) -> None:
+        nonlocal calls
+        calls += 1
+        raise LlmProviderError(
+            "private provider detail", retryable=True, kind=LlmFailureKind.CONNECTION_ERROR
+        )
+
+    monkeypatch.setattr(harness.link, "complete_json", fail)
+    result = harness.run()
+
+    assert result.outcome is IssuerOutcome.RESOLVED
+    assert result.agency is not None
+    assert result.agency.official_domains == ("sfmta.gov",)
+    assert result.agency.delegated_scopes == ()
+    assert result.delegations == ()
+    assert result.usage == ISSUER_COST
+    assert calls == 1
+    assert result.attempts[-1].stage == "link_assessment"
+    assert (
+        result.attempts[-1].error == "provider_error: connection_error; http=None; retryable=True"
+    )
 
 
 def test_redirect_mirrors_use_final_url_for_links_and_only_assess_once(harness: Harness) -> None:

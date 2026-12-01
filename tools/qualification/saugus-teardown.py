@@ -31,6 +31,12 @@ ISSUER_WARNING = re.compile(
     r"\. source_sha256s=[a-f0-9]{64}(?:,[a-f0-9]{64}){0,2}"
     r"|source_sha256=[a-f0-9]{64} quote_sha256=[a-f0-9]{64})$"
 )
+ISSUER_PROVIDER_WARNING = re.compile(
+    r"issuer_provider_failure case_sha256=[a-f0-9]{64} "
+    r"operation=(?:issuer_assessment|link_assessment) "
+    r"(?:unknown|connection_error|http_error|unusable_response); "
+    r"http=(?:None|[1-5]\d{2}); retryable=(?:True|False)$"
+)
 SAFE_METHODS = frozenset(
     {"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD", "OTHER"}
 )
@@ -52,7 +58,7 @@ def parse_logs(lines):
     invalid = overflow = warnings_overflow = 0
     for raw in lines:
         line = raw.rstrip()
-        for pattern in (GEMINI_WARNING, ISSUER_WARNING):
+        for pattern in (GEMINI_WARNING, ISSUER_WARNING, ISSUER_PROVIDER_WARNING):
             match = pattern.search(line)
             if match:
                 if len(warnings) == MAX_WARNINGS:
