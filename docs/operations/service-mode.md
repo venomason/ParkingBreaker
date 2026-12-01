@@ -31,9 +31,12 @@ The case owner accepts the versioned free offer before case work begins.
 
 ## Commands
 
-Run from the backend package directory, against the **existing** database file. The CLI
-refuses a missing path instead of creating a mistaken production database. The first open
-after an upgrade may initialize the small phase table through the normal store migration.
+The examples below use an illustrative database path, revisions and command IDs.
+For an authorized operation, confirm the target in the [controlled-beta runbook](controlled-beta.md)
+and use the [current release decision](../BETA-READINESS.md#one-order-release-decision).
+Run from the backend package directory against the **existing** database file. The
+CLI refuses a missing path. The first open after an upgrade can initialize the
+phase table through the normal store migration.
 
 ```sh
 # Inspect the stored override; normal migrations may run on the first open.

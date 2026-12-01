@@ -400,11 +400,16 @@ The provisioning dry run prints the rules used by apply. Verify the cloud firewa
 effective Docker-published port, trusted TLS and real frontend/service identity on
 the isolated target. A host firewall rule alone cannot establish those facts.
 
-With the private topology selected, the backup timer installer schedules replication
-at minutes 00 and 30. The monitor checks the source snapshot time recorded after a
-verified off-host copy and raises a critical alert once that snapshot is over 60
-minutes old. Record the installed cadence and measure the actual restore point in
-the recovery drill. The single-VM timer runs hourly.
+With the private topology selected, the installed backup timer runs at minutes 00
+and 30. Each run creates a recovery bundle and copies it to the independent network
+mount. The monitor checks the source snapshot time recorded after a verified
+off-host copy and raises a critical alert once that snapshot is over 60 minutes
+old. Record the installed cadence and measure the restore point in the recovery
+drill. The single-VM timer runs hourly. [Backup script](../../deploy/backup.sh)
+
+The optional [Litestream profile](../../deploy/compose.replication.yaml) provides
+separate SQLite replication. Its target, credentials and monitoring require
+separate qualification before use.
 
 For the standing-target readback, inspect the installed `parkingbreaker-backup.timer`
 and its last firing. The private half-hour definition is installed under that name;

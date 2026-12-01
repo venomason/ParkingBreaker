@@ -15,7 +15,7 @@
 | Sealed checkout runner manifest | `a315649f4d7e106c4af2b327eb498e12b6410f8e647c271ad0abd720d761994e` |
 | Pinned signed source archive | `724fc6740eab6d88a2fa39e8240a97319eb1285d3c37a70f6213be3648ad63ff` |
 
-The candidate includes both the single-slot admission and packet-character fixes. Before transition, the Desktop tracked application, tests and qualification tools already matched the signed child. Four later release records were brought forward from that checkout. The signed candidate has its own ref even if its temporary worktree expires.
+The candidate includes both the single-slot admission and packet-character fixes. Before transition, the Desktop tracked application, tests and qualification tools matched the signed child. Four later release records were brought forward from that checkout. The handoff removes one unused import from the offline vision qualification tool. The signed candidate has its own ref even if its temporary worktree expires.
 
 ## What the evidence establishes
 
@@ -53,17 +53,17 @@ For future status reports, name the milestone that passed, the environment it pa
 
 ## Checks a successor can rely on
 
-The signed candidate and this handoff checkout produced the same application fingerprint, `465c35ae8ce3e80deea2458558b2940e842def39ec0ac7a931ed80a8b84f160c`. The earlier qualification recorded 14,415 backend tests and 427 simulated browser checks passing. During this cleanup, both offline qualification self-tests, six kit tests, four contract regressions, four source-export tests and the frozen-guard doctor passed. The package source, web application and deployment files match the signed candidate. [Qualification record](docs/BETA-READINESS.md)
+The signed candidate and this handoff checkout produced the same application fingerprint, `465c35ae8ce3e80deea2458558b2940e842def39ec0ac7a931ed80a8b84f160c`. The earlier qualification recorded 14,415 backend tests and 427 simulated browser checks passing. The first cleanup passed both offline qualification self-tests, six kit tests, four contract regressions, four source-export tests and the frozen-guard doctor. The follow-up audit passed 30 filing-fixture regressions and seven support intake tests. The package source, web application and deployment files match the signed candidate. [Qualification record](docs/BETA-READINESS.md)
 
 ## Recovering this transition
 
-On the original workstation the private transition folder is `~/Vault/Ops/runs/pb-transition-20261201.bOQvqh/`. It contains the pre-cleanup Desktop patch, the checksum inventory for moved generated files, and the verification output. The private Git bundle `parkingbreaker-handoff.bundle` in that folder carries the handoff and signed candidate branches with their Git history. A successor with authorized access can clone it:
+On the original workstation the private transition folder is `~/Vault/Ops/runs/pb-transition-20261201.bOQvqh/`. It contains the pre-cleanup Desktop patch, archive inventories and verification receipts. The private Git bundle `parkingbreaker-handoff-audit2.bundle` carries both branches and their Git history. A successor with authorized access can restore them with these commands.
 
 ```sh
-git clone -b handoff/2026-12-01 /path/to/parkingbreaker-handoff.bundle parkingbreaker-handoff
+git clone -b handoff/2026-12-01 /path/to/parkingbreaker-handoff-audit2.bundle parkingbreaker-handoff
 cd parkingbreaker-handoff
 git status -sb
 git rev-parse origin/qualification/saugus-filing-review-20261130
 ```
 
-Use the [historical index](legacy/README.md) to locate moved documents and the retired journal tool. Sixteen inactive generated output directories were moved to `~/Archive/ParkingBreaker-legacy/pb-transition-20261201.bOQvqh/output/` on the original workstation. The private `generated-archive.json` lists old locations, recorded checksums and how to restore one directory. Cited evidence, runtime stores, credentials and other worktrees retain their existing paths.
+Use the [historical index](legacy/README.md) to find the moved documents and retired journal tool. Thirty inactive generated output directories were moved to the private archive under `~/Archive/ParkingBreaker-legacy/pb-transition-20261201.bOQvqh/`. In the transition folder, `generated-archive.json`, `generated-archive-audit2.json` and `generated-archive-build.json` record original locations, checksums and restoration instructions. Tracked evidence stays at the paths referenced by the [receipt ledger](docs/BETA-READINESS.md#4-historical-verification-receipt-ledger) and [benchmark tests](docs/bench/README.md).

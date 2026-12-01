@@ -16,7 +16,10 @@ Start with [HANDOFF.md](HANDOFF.md) for the signed application SHA, pinned runne
 | [Telemetry foundation](docs/TELEMETRY-FOUNDATION.md) | Implemented ledger schema, hooks and explicit limitations |
 | [OCR routing](docs/OCR-ROUTING.md) | Provider selection, thresholds and customer confirmation |
 | [Customer Choice Rules](docs/CUSTOMER-CHOICE-RULES.md) | Guarantee, causation and correction boundaries |
-| [Controlled-beta operations](docs/operations/controlled-beta.md) / [service mode](docs/operations/service-mode.md) | Activation, stop and recovery procedures |
+| [Controlled-beta operations](docs/operations/controlled-beta.md) | Target validation, sandbox rehearsal, activation and recovery |
+| [Service mode](docs/operations/service-mode.md) | Durable control for new paid authorizations |
+| [Support system](support-system/README.md) | Implementation, deployment prerequisites and local checks |
+| [Benchmark inputs](docs/bench/README.md) | Saved filing sources, answer keys and their regression tests |
 | [Historical index](legacy/README.md) | Archived plans, consolidation history, earlier session report and retired tooling |
 
 ## Development
@@ -38,12 +41,12 @@ On Ubuntu, make sync selects /usr/bin/python3.12 and checks Linux OFD file-lock 
 
 ## Repository boundaries
 
-- backend and web contain the application and regression tests.
-- deploy, compose.yaml and the Cloud Build manifests contain deployment/build inputs. Local compose uses fake providers; build manifests are not a complete production qualification.
-- tools/qualification and build-kit/scripts provide qualification and browser rehearsal tooling.
-- Hash-addressed build-kit/evidence/bench-pages captures and legacy reference contracts are test inputs. Their age does not make them disposable.
-- docs/verification contains immutable historical evidence. It must not be presented as a fresh test of modified source.
-- tools/deepseek-delegate is a retained optional helper, not the current default coding workflow. AGENTS.md defines the direct-coding default and delegation limits.
+- `backend/` and `web/` contain the application and regression tests.
+- `deploy/`, `compose.yaml` and the Cloud Build manifests contain deployment inputs. Local Compose uses fake providers. Follow the [target validation runbook](docs/operations/controlled-beta.md) for deployment qualification.
+- `tools/qualification/` and `build-kit/scripts/` provide qualification and browser rehearsal tooling.
+- The saved benchmark captures and legacy reference contracts are test inputs. See the [benchmark inputs](docs/bench/README.md) and [historical index](legacy/README.md).
+- The [receipt ledger](docs/BETA-READINESS.md#4-historical-verification-receipt-ledger) indexes dated observations tied to their original code, configuration and environment.
+- The [optional DeepSeek CLI helper](tools/deepseek-delegate/README.md) is retained. See [AGENTS.md](AGENTS.md) for the current coding workflow.
 - Local dependency environments, generated builds, run logs, customer data, credentials and source exports stay out of Git. Preserve user editor settings.
 
 `python3 build-kit/scripts/kit.py doctor` checks the current checkout, required development commands and research guard hashes. `python3 build-kit/scripts/kit.py run-check kit-check` runs the tooling tests and records a local receipt. Historical governance commands (`verify`, `preflight`, `status`, `next`, `accept`) require archived state.

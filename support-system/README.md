@@ -1,6 +1,8 @@
-# ParkingBreaker Support Comms — Thin Google Intake + Backend Authority
+# ParkingBreaker support implementation
 
-Authoritative customer support system built directly on ParkingBreaker's SQLite transaction store, redacted support projection, existing model gateway/spend cap, deterministic pre-send verification guard, and single `EmailClient` — with Google Apps Script reduced to a **thin, zero-state intake layer**.
+The backend implements a support workflow backed by ParkingBreaker's SQLite transaction store, a redacted support projection, the model gateway and spend cap, and a deterministic pre-send check. A thin Google Apps Script handles intake.
+
+The deployment factory still needs to wire the support service and mount its intake route. Customer responses omit support codes until the release assembly enables the channel. Qualify intake and email delivery on the approved target before turning on polling. [Current release decision](../docs/BETA-READINESS.md#one-order-release-decision)
 
 - **No Google Sheets copy of case data:** All case state, payment state, mail tracking, remedies, and closed-enum audit records live strictly in the backend SQLite store (`pb_support_codes`, `pb_support_messages`, `pb_support_confirmation_emails`).
 - **Hard support-code rule (`NO_ID_NO_RESPONSE`):** No clear valid `PB-XXXXX` code matching `pb_support_codes` → logged as `NO_ID_NO_RESPONSE` (closed enums + SHA-256 hash only) and stopped immediately. Zero reply, zero alert, zero digest entry, zero phone/email fallback lookup.
@@ -42,7 +44,7 @@ expectations from the coverage the team can provide.
 
 ## Setup (Thin Google Intake Script Properties)
 
-Paste the 5 files in `support-system/apps-script/` into Apps Script signed in as `support@parkingbreaker.com`, set Script Properties:
+After the approved target has its intake route and dedicated secret configured, paste the five files in `support-system/apps-script/` into Apps Script as `support@parkingbreaker.com` and set these Script Properties.
 
 - `PB_BACKEND_INTAKE_URL` points to the approved support intake endpoint over HTTPS.
 - `PB_SUPPORT_INTAKE_SECRET` matches the app's dedicated `support_intake_secret`.
