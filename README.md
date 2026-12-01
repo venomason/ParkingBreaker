@@ -2,17 +2,17 @@
 
 ParkingBreaker helps drivers submit their own first-stage municipal parking appeals by mail. The driver confirms the ticket facts and wording and approves the exact PDF and mailing envelope. The service checks official filing requirements, destination and timing before offering Certified Mail.
 
-**Public preview only. Paid intake is closed.** The next private rehearsal tests one eligible Saugus order from filing through sandbox checkout and interrupted dispatch. A successful rehearsal still leaves the standing deployment, rollback, physical delivery and owner activation decisions open. [Release decision](docs/BETA-READINESS.md#one-order-release-decision)
+**Public preview only. Paid intake is closed.** The next private Saugus rehearsal, pending owner approval, would verify checkout and recovery on one order. See the release decision for the separate gates before accepting a paid order. [Release decision](docs/BETA-READINESS.md#one-order-release-decision)
 
 ## Taking over this repository
 
-Start with [HANDOFF.md](HANDOFF.md) for the signed application SHA, pinned runner, approval boundary, verified results and the first read-only commands. Use the [roadmap](docs/ROADMAP.md) for the work queue. The engineering workflow applies to every coding assistant.
+Start with the engineering handoff for the signed application SHA, pinned runner, approval status and recovery commands. Use the roadmap for the work queue. [Handoff](HANDOFF.md) · [Roadmap](docs/ROADMAP.md)
 
 | Document | Authority |
 | --- | --- |
 | [Execution roadmap](docs/ROADMAP.md) | Remaining work, decisions, dependencies and acceptance criteria |
 | [Beta readiness](docs/BETA-READINESS.md) | Current release decision and source-specific evidence |
-| [Engineering workflow](AGENTS.md) | Worker selection, supervision and telemetry constraints |
+| [Engineering workflow](AGENTS.md) | Shared project instructions for all coding assistants |
 | [Telemetry foundation](docs/TELEMETRY-FOUNDATION.md) | Implemented ledger schema, hooks and explicit limitations |
 | [OCR routing](docs/OCR-ROUTING.md) | Provider selection, thresholds and customer confirmation |
 | [Customer Choice Rules](docs/CUSTOMER-CHOICE-RULES.md) | Guarantee, causation and correction boundaries |
@@ -27,17 +27,15 @@ Start with [HANDOFF.md](HANDOFF.md) for the signed application SHA, pinned runne
 Run from the repository root on Linux with Python 3.12, uv and Node.js 24.
 
 ~~~sh
-make sync                 # Python development dependencies via uv
-make check                # backend lint, format, strict types and tests
+make check                # sync dependencies, then run backend lint, format, types and tests
 make qualification-check  # offline research/image harness self-tests
 python3 -m unittest discover -s tools/tests -v
-cd web && npm ci           # frontend dependencies from lockfile
-npm run dev               # http://localhost:3001
+(cd web && npm ci && npm run dev)  # frontend at http://localhost:3001
 ~~~
 
-Run `make web-check` from the repository root for frontend lint, types and the production build. Run it sequentially with other Next.js builds and browser rehearsals. Use [.env.example](.env.example) for local configuration and keep credentials in their intended private stores. Use `PB_PROVIDER_MODE=preview` or `fake` for local work.
+Run `make web-check` from the repository root for frontend lint, types and the production build. Run it separately from any other Next.js build or browser rehearsal. Use `PB_PROVIDER_MODE=preview` or `fake` for local work and keep credentials in their intended private stores. [Example configuration](.env.example)
 
-On Ubuntu, make sync selects /usr/bin/python3.12 and checks Linux OFD file-lock support. Override PYTHON only with a compatible Linux interpreter. Some packaged Python builds omit F_OFD_SETLK and cannot safely run the ownership locks.
+For dependency setup alone, use `make sync`. On Ubuntu it defaults to `/usr/bin/python3.12` and checks for Linux OFD file locks. Any `PYTHON` override must support `F_OFD_SETLK`.
 
 ## Repository boundaries
 
@@ -49,13 +47,14 @@ On Ubuntu, make sync selects /usr/bin/python3.12 and checks Linux OFD file-lock 
 - The [optional DeepSeek CLI helper](tools/deepseek-delegate/README.md) is retained. See [AGENTS.md](AGENTS.md) for the current coding workflow.
 - Local dependency environments, generated builds, run logs, customer data, credentials and source exports stay out of Git. Preserve user editor settings.
 
-`python3 build-kit/scripts/kit.py doctor` checks the current checkout, required development commands and research guard hashes. `python3 build-kit/scripts/kit.py run-check kit-check` runs the tooling tests and records a local receipt. Historical governance commands (`verify`, `preflight`, `status`, `next`, `accept`) require archived state.
+`python3 build-kit/scripts/kit.py doctor` checks the current checkout, required development commands and research guard hashes. `python3 build-kit/scripts/kit.py run-check kit-check` runs the tooling tests and records a local receipt. The task-ledger subcommands require the archived task graph and `build-kit/state/progress.json`.
 
 Local browser campaigns use synthetic providers and temporary stores:
 
 ~~~sh
-PB_TICKET_READING_PREVIEW=1 python3 build-kit/scripts/synthetic_browser_matrix.py --out /tmp/pb-free-UNIQUE
-python3 build-kit/scripts/synthetic_rehearsal.py --service-phase paid --out /tmp/pb-paid-UNIQUE
+run_dir=$(mktemp -d /var/tmp/pb.XXXXXX)
+python3 build-kit/scripts/synthetic_browser_matrix.py --ticket-reading-preview --out "$run_dir/free"
+python3 build-kit/scripts/synthetic_rehearsal.py --service-phase paid --out "$run_dir/paid"
 ~~~
 
-Use a new output path per run. These checks do not qualify physical cameras, real providers, live mail or customer charges.
+Keep a fresh output path for each run. These checks cover simulated browser flows.
