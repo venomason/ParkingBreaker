@@ -1,15 +1,13 @@
 # ParkingBreaker
 
-Canonical GitHub-backed codebase: Python 3.12/FastAPI backend and Next.js frontend.
+ParkingBreaker helps drivers submit their own first-stage municipal parking appeals by mail. The driver confirms the ticket facts and wording and approves the exact PDF and mailing envelope. The service checks official filing requirements, destination and timing before offering Certified Mail.
 
-## Start here
+**Public preview only. Paid intake is closed.** The next private rehearsal tests one eligible Saugus order from filing through sandbox checkout and interrupted dispatch. A successful rehearsal still leaves the standing deployment, rollback, physical delivery and owner activation decisions open. [Release decision](docs/BETA-READINESS.md#one-order-release-decision)
 
-<!-- TODO: Add a short developer walkthrough of one paid appeal here. For each rule
-     (clerical scope, verified destination, exact packet approval, capture and recovery),
-     link the enforcing code and one regression test. Use the source retrieval time and hash
-     to show exactly when a quoted rule was observed. Generate the worked timeline and OCR
-     example from synthetic drill receipts in CI. Fail the docs check if the saved examples
-     drift from those receipts or an enforcing test reference stops resolving. -->
+## Taking over this repository
+
+Start with [HANDOFF.md](HANDOFF.md) for the signed application SHA, pinned runner, approval boundary, verified results and the first read-only commands. Use the [roadmap](docs/ROADMAP.md) for the work queue. The engineering workflow applies to every coding assistant.
+
 | Document | Authority |
 | --- | --- |
 | [Execution roadmap](docs/ROADMAP.md) | Remaining work, decisions, dependencies and acceptance criteria |
@@ -19,11 +17,11 @@ Canonical GitHub-backed codebase: Python 3.12/FastAPI backend and Next.js fronte
 | [OCR routing](docs/OCR-ROUTING.md) | Provider selection, thresholds and customer confirmation |
 | [Customer Choice Rules](docs/CUSTOMER-CHOICE-RULES.md) | Guarantee, causation and correction boundaries |
 | [Controlled-beta operations](docs/operations/controlled-beta.md) / [service mode](docs/operations/service-mode.md) | Activation, stop and recovery procedures |
-| [Consolidation record](docs/CONSOLIDATION.md) | Historical provenance and recovery paths; not a current task queue |
-
-**Live beta remains NO-GO.** Implementation, tests, configuration, activation and measured results are separate states. No deployment, charging, mailing or ad spending is authorized merely by this checkout.
+| [Historical index](legacy/README.md) | Archived plans, consolidation history, earlier session report and retired tooling |
 
 ## Development
+
+Run from the repository root on Linux with Python 3.12, uv and Node.js 24.
 
 ~~~sh
 make sync                 # Python development dependencies via uv
@@ -34,7 +32,7 @@ cd web && npm ci           # frontend dependencies from lockfile
 npm run dev               # http://localhost:3001
 ~~~
 
-Use make web-check for frontend lint, types and production build. Configure local environment from .env.example; never commit credentials. PB_PROVIDER_MODE=preview or fake keeps development separate from live providers.
+Run `make web-check` from the repository root for frontend lint, types and the production build. Run it sequentially with other Next.js builds and browser rehearsals. Use [.env.example](.env.example) for local configuration and keep credentials in their intended private stores. Use `PB_PROVIDER_MODE=preview` or `fake` for local work.
 
 On Ubuntu, make sync selects /usr/bin/python3.12 and checks Linux OFD file-lock support. Override PYTHON only with a compatible Linux interpreter. Some packaged Python builds omit F_OFD_SETLK and cannot safely run the ownership locks.
 

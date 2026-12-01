@@ -1,6 +1,6 @@
 # Claude project entry point
 
-Read [AGENTS.md](AGENTS.md) before working in this repository. It is the shared engineering workflow; apply any relevant nested instructions and the owner's current task.
+For the current transition, start with [HANDOFF.md](HANDOFF.md). Read [AGENTS.md](AGENTS.md) before working in this repository. It is the shared engineering workflow; apply any relevant nested instructions and the owner's current task.
 
 - Implement and verify directly as the active model. Automatic worker orchestration is not the project default.
 - Use targeted source reads and existing test commands. Keep plans proportional to the change and preserve unrelated work.

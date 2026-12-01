@@ -2,7 +2,7 @@
 No customer records, application stores, mail, payments or deployment are accessed.
 """
 from __future__ import annotations
-import argparse,base64,hashlib,io,json,os,time
+import argparse,base64,hashlib,json,os,time
 from dataclasses import asdict
 from datetime import UTC,datetime
 from pathlib import Path

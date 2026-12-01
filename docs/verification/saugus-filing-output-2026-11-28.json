@@ -2245,10 +2245,461 @@
       "fictional_tickets": 2,
       "max_sandbox_checkout_orders": 1,
       "public_capacity": 0,
-      "fresh_owner_approval_recorded": false
+      "fresh_owner_approval_recorded": true
     },
-    "hosted_window_armed": false,
-    "new_hosted_runs": 0,
-    "new_spend_cents": 0
+    "owner_approval_and_preflight": {
+      "observed_utc": "2026-12-01T00:31:22.949235+00:00",
+      "operational_receipt": "owner-approval-preflight.json",
+      "operational_receipt_sha256": "095a0513a29c3ab4434c6bd1542902a9b6b11230adc6e9f445f004b2a26c366e",
+      "target_prerequisites_passed": true,
+      "target_prerequisites_sha256": "aae056d9625396335a5b3f984e3b6757cda9e1cfb1051d651be504bd4163787b",
+      "conservative_headroom_before_cents": 582,
+      "conservative_headroom_after_full_cap_cents": 382,
+      "budget_preflight_sha256": "92319a2e7d17094bedbc46da2be61640300c373d0aa2063ccfabf912c786cd64",
+      "opus_access_probe": "Third-party quota exhausted (HTTP 429), with a reported reset in about two hours and thirteen minutes.",
+      "independent_review_completed": false
+    },
+    "hosted_window_armed_at_preflight": false,
+    "new_hosted_runs_at_preflight": 0,
+    "new_spend_cents_at_preflight": 0
+  },
+  "november_30_e324d66_hosted_rehearsal": {
+    "candidate": "e324d66376258d0831df77cc60681fb7e787a932",
+    "runner_manifest_sha256": "05b12835feb7ad7bc5a610e42354061e828397359514515975cde91368967880",
+    "review": {
+      "direct_supervisor_review_owner_directed": true,
+      "independent_review_completed": false,
+      "receipt_sha256": "b5b9fe77653b0f22922b8af3cff7d3e5401ac5537d390bcf7648f8083d84526b"
+    },
+    "window": {
+      "started_utc": "2026-12-01T00:40:56.876722+00:00",
+      "closure_verified_utc": "2026-12-01T01:02:26.306019+00:00",
+      "approved_window_max_minutes": 90,
+      "incremental_spend_cap_cents": 200,
+      "approval_consumed": true,
+      "public_paid_capacity_opened": false
+    },
+    "build": {
+      "private_cloud_build_id": "1d8e2bde-7492-4b41-bb8a-17360b449410",
+      "started_utc": "2026-12-01T00:42:15.691637499Z",
+      "finished_utc": "2026-12-01T00:48:30.292261Z",
+      "status": "SUCCESS",
+      "image_digests": {
+        "backend": "sha256:102b1b49b5c428b04d9cc09fc6e69d85aee8d50faa9d66d522a22a33a738a049",
+        "frontend": "sha256:2046a599273bcd90e733532e7b4e959f27e765641f34f1cbb25548394d1ff053"
+      }
+    },
+    "result": "FILING_PAIR_INCOMPLETE_SAFE_STOP",
+    "browser_access_passed": 2,
+    "confirmed_two_photo_readings": 2,
+    "post_run_local_verification": {
+      "provider_mode": "preview",
+      "focused_tests_passed": 133,
+      "suites": ["prehold", "issuer resolution", "research search", "Saugus filing and checkout"]
+    },
+    "owner_control": {
+      "passed": false,
+      "state": "STOPPED_NO_CHARGE",
+      "reason_key": "stop.not_yet_verified.not_yet_verified.s2",
+      "durable_filing_research_saved": false,
+      "observed_model_call_status": "FALLBACK_AFTER_FAILURE",
+      "failing_operation_and_cause_confirmed": false
+    },
+    "non_owner_control": {
+      "passed": false,
+      "state": "STOPPED_NO_CHARGE",
+      "reason_key": "filing_evidence_unverified",
+      "official_permission_letter_requirement_saved": true,
+      "hosted_faq_sha256": "4dfe049c945f17923724ace424a31c0e73d096ddb631ab7aba150e4a861ce2db",
+      "hosted_appeal_form_sha256": "aa33522df2ed4d5ee26e399f097178d538368c416d6814a5a717f013aa15c70c",
+      "deadline_findings_unknown": [
+        "DEADLINE_DAYS",
+        "DEADLINE_CLOCK_START",
+        "DEADLINE_RULE"
+      ],
+      "research_required_extraction_failed": false,
+      "intake_model_output_limit_warning": {
+        "input_tokens": 19018,
+        "output_tokens": 8188
+      },
+      "broadened_search_error": "Brave search HTTP 422",
+      "search_rejection_cause_confirmed": false,
+      "post_run_public_faq_check": {
+        "source": "https://www.saugus-ma.gov/m/faq?cat=21",
+        "sha256": "2b2348266df4de89921fa489cd6766f01c25ed1d59def469c013ce94efc03caf",
+        "matches_hosted_faq_bytes": false,
+        "deadline_quote_mentions": 2,
+        "local_quote_guard_stage": "first-level review"
+      },
+      "modeled_single_domain_query_bound": {
+        "input": "Tested with all answerable fact keys and the Saugus domain",
+        "characters": 376,
+        "words": 26,
+        "source": "https://api-dashboard.search.brave.com/api-reference/web/search/get"
+      }
+    },
+    "sandbox_effects": {
+      "selected_slot_bound": false,
+      "api_worker_restart_for_selected_intake_exercised": false,
+      "same_order_checkout_and_recovery_exercised": false,
+      "card_authorization_attempts": 0,
+      "payment_operations": 0,
+      "mail_attempts": 0
+    },
+    "new_run_cost": {
+      "model_ledger_estimated_cents": 15,
+      "model_reservation_unreconciled_cents": 24,
+      "billed_total_cents": null,
+      "note": "Cloud build and search charges are also unverified"
+    },
+    "teardown": {
+      "private_evidence_manifest": "completed-evidence.sha256",
+      "evidence_manifest_sha256": "a56552f0398e987352855e4564dc57341833127ed10465c418d9bf097f811b02",
+      "access_records": 110,
+      "dropped_log_counts": {
+        "invalid": 0,
+        "overflow": 0,
+        "warnings_overflow": 0
+      },
+      "containers_port_and_guest_directory_removed": true,
+      "temporary_image_tags_and_uploaded_source_removed": true,
+      "local_iap_socket_absent_and_expiry_timer_inactive": true
+    }
+  },
+  "november_30_local_filing_follow_up": {
+    "observed_utc": "2026-12-01T01:58:22.291342+00:00",
+    "working_tree_base_commit": "462a46cfe0b46a01c308cf454dbb509b4a2f3433",
+    "working_tree_patch_sha256": "350421ed96976844c35bd8d4d31225b48eb7528d4fbd66c735fa452c47905ae9",
+    "signed_replacement_candidate_created": false,
+    "application_fingerprint": "465c35ae8ce3e80deea2458558b2940e842def39ec0ac7a931ed80a8b84f160c",
+    "fixture_evidence": {
+      "injected_optional_link_connection_failure_preserved_verified_issuer_only": true,
+      "required_issuer_and_filing_errors_still_fail_closed": true,
+      "invalid_deadline_citation_rejected_then_recovered_from_archived_official_faq": true,
+      "ambiguous_cross_stage_and_secondary_deadline_references_refused": true,
+      "owner_filing_verified_under_closed_admission": true,
+      "non_owner_stopped_for_missing_permission_letter": true,
+      "authorization_and_mail_attempts": 0,
+      "prior_hosted_provider_failure_cause_confirmed": false
+    },
+    "local_verification": {
+      "ruff_and_format_passed": true,
+      "mypy_source_files": 529,
+      "backend_tests_passed": 14415,
+      "offline_qualification_self_tests_passed": 2,
+      "paid_browser_checks": 166,
+      "paid_ticket_reading_browser_checks": 17,
+      "controlled_free_beta_browser_checks": 244,
+      "controlled_free_beta_browser_projects": 4
+    },
+    "independent_review": {
+      "model": "Gemini 4 Carbon High",
+      "access_http_status": 429,
+      "completed": false
+    },
+    "public_health": {
+      "observed_utc": "2026-12-01T01:58:22.251081+00:00",
+      "commit": "908ac8007120e12748112fc4752809b51691358a",
+      "mode": "fake"
+    },
+    "new_private_hosted_rehearsals": 0,
+    "paid_intake_activated": false,
+    "private_evidence_directory": "~/Vault/Ops/runs/pb-saugus-filing-local-20261130.DnVeg4",
+    "qualification_evidence_manifest_sha256": "5fd55240312ee8072e4ef10c15a6d9b85ad1041c38d7d2274dc4e2c25eb4fe88"
+  },
+  "november_30_8f0fa8c_signed_review_candidate": {
+    "observed_utc": "2026-12-01T02:10:23.254978+00:00",
+    "review_candidate": "8f0fa8c0d8f4b81c1ef95b12d01354c6dd776381",
+    "signature_verified": true,
+    "local_review_ref": "qualification/saugus-filing-review-20261130",
+    "git_tree": "ab0b6a1b8cce55f010b59cdee274aa39a4183259",
+    "matches_pre_sign_tested_patch": true,
+    "application_fingerprint": "465c35ae8ce3e80deea2458558b2940e842def39ec0ac7a931ed80a8b84f160c",
+    "runner_directory": "~/Vault/Ops/runs/pb-saugus-component-124f4e5-retry1/linked-form-component1/hosted-runner-8f0fa8c",
+    "runner_manifest_sha256": "5bc938d77a9a3695e994454d5c854df06c17d1f12656a04f07443d1d2b991938",
+    "source_archive_sha256": "724fc6740eab6d88a2fa39e8240a97319eb1285d3c37a70f6213be3648ad63ff",
+    "source_archive_files": 464,
+    "post_sign_focused_tests": {
+      "initial_passes": 215,
+      "initial_missing_playwright_dependency": 1,
+      "browser_pass_after_restoring_dependency": 1
+    },
+    "offline_runner_controls": {
+      "missing_approval_refusals": 8,
+      "loopback_browser_cases": 5,
+      "registry_role_checks": 3,
+      "registry_refusals": 8,
+      "selected_intake_only_checkout": true,
+      "recovery_and_teardown_passed": true
+    },
+    "private_target_read_only_preflight": {
+      "observed_utc": "2026-12-01T02:07:56.318557+00:00",
+      "initial_ssh_exit": 255,
+      "initial_error_cause_confirmed": false,
+      "retry_passed": true,
+      "standing_api_revision": "a1496b1cead49432a21b77c045415a95a6a499f8",
+      "cloud_mutations": 0
+    },
+    "review": {
+      "last_carbon_access_http_status": 429,
+      "independent_review_completed": false,
+      "direct_review_approval_requested": true,
+      "direct_review_authorized": false
+    },
+    "requested_rehearsal": {
+      "target": "pb-qual-backend-01",
+      "max_window_minutes": 90,
+      "max_incremental_spend_cents": 200,
+      "fictional_tickets": 2,
+      "max_sandbox_checkout_orders": 1,
+      "public_paid_capacity": 0,
+      "owner_approval_recorded": false
+    },
+    "cloud_build_submitted": false,
+    "window_armed": false,
+    "provider_requests": 0,
+    "paid_intake_activated": false,
+    "private_evidence_directory": "~/Vault/Ops/runs/pb-saugus-filing-local-20261130.DnVeg4/signed-8f0fa8c",
+    "evidence_manifest_sha256": "66b7f403d58539f5eeb8396d36cd0c7dfd3a4ffa78ffcf7e43f98ec45d006312"
+  },
+  "november_30_8f0fa8c_hosted_rehearsal": {
+    "candidate": "8f0fa8c0d8f4b81c1ef95b12d01354c6dd776381",
+    "result": "HOSTED_FILING_PAIR_PASSED_CHECKOUT_STOPPED_BEFORE_AUTHORIZATION",
+    "review": {
+      "direct_review_passed": true,
+      "independent_review_completed": false,
+      "provider_test_readbacks_passed": true,
+      "target_preflight_checks_passed": 8,
+      "runner_manifest_sha256": "5bc938d77a9a3695e994454d5c854df06c17d1f12656a04f07443d1d2b991938",
+      "review_sha256": "00b11fbcecbdd22080e5eb8fc41048d203b381d1d66e3ab4fe5e3b74ceebf410"
+    },
+    "window": {
+      "approved_max_minutes": 90,
+      "max_incremental_cents": 200,
+      "started_utc": "2026-12-01T04:21:13.985341+00:00",
+      "closed_utc": "2026-12-01T04:43:00.101475+00:00",
+      "minutes_through_verified_closure": 21.77,
+      "approval_consumed": true,
+      "public_paid_capacity_opened": false
+    },
+    "build": {
+      "count": 1,
+      "id": "30dfbf37-3e88-4521-9f42-89164f77ddd8",
+      "status": "SUCCESS",
+      "start": "2026-12-01T04:22:25.637701693Z",
+      "finish": "2026-12-01T04:28:10.191381Z",
+      "image_digests": {
+        "backend": "sha256:df51dd1e4308ff34dc297c25388aa20b46d27b7030d1b0094e114cb35af4855f",
+        "frontend": "sha256:7516c8ddb537738dbecc7ca2736fd2aca6779c93e334d41e04d766af6d4b3751"
+      },
+      "registry_records": 17151
+    },
+    "browser_startup": {
+      "first_chrome_process_closed_at": "startup",
+      "original_browser_uploaded_ticket": false,
+      "checkout_or_intake_created": false,
+      "database_counts_reconciled_all_zero": true,
+      "health_read_reconfirmed_candidate": true,
+      "continued_in_same_deployment": true,
+      "cause_confirmed": false
+    },
+    "filing": {
+      "fictional_tickets": 2,
+      "confirmed_two_photo_readings": 2,
+      "owner_saved_offer": "Certified Mail",
+      "owner_price_cents": 1999,
+      "owner_initial_browser_state": "Admission was closed. The original owner order retained its verified offer.",
+      "jurisdiction": "MA:saugus-ma.gov",
+      "stage": "Initial appeal",
+      "official_deadline": "2026-12-21",
+      "latest_safe_send_date": "2026-12-08",
+      "control": "Non-owner missing the vehicle owner\u2019s permission letter. Browser returned S3, STOPPED_NO_CHARGE. Pinned guest verifier matched the exact quote to the official form.",
+      "pre_bind_authorization_payment_and_mail_counts_zero": true
+    },
+    "restart": {
+      "single_slot_bound_to_original_owner": true,
+      "combined_api_and_worker_restarted": true,
+      "owner_input_offer_and_price_matched_after_restart": true,
+      "api_process_started_utc": "2026-12-01T04:36:54.218950575Z",
+      "api_reported_startup_complete_utc": "2026-12-01T04:37:04.801838+00:00",
+      "api_startup_seconds": 10.58,
+      "frontend_connection_refused_utc_seconds": [
+        "2026-12-01T04:36:56",
+        "2026-12-01T04:36:58",
+        "2026-12-01T04:36:59"
+      ],
+      "health_probe_error": "JSONDecodeError",
+      "early_probe_http_status_observed": false,
+      "runner_ended_owner_session_before_reload": true,
+      "later_signed_test_health": {
+        "utc": "2026-12-01T04:37:23.844264+00:00",
+        "http": 200,
+        "build_commit": "8f0fa8c0d8f4b81c1ef95b12d01354c6dd776381",
+        "mode": "test",
+        "status": "ok"
+      }
+    },
+    "checkout": {
+      "owner_browser_showed_offer_after_restart": false,
+      "sandbox_authorization_attempts": 0,
+      "payment_operations": 0,
+      "mail_attempts": 0,
+      "packet_approval_exercised": false,
+      "same_order_capture_and_dispatch_proven": false
+    },
+    "cost": {
+      "model_calls": 12,
+      "model_ledger_estimated_cents": 20,
+      "this_run_unsettled_model_reservations_cents": 0,
+      "aggregate_billed_cost_cents": null,
+      "prior_unreconciled_model_reservations_cents": [
+        24,
+        48
+      ],
+      "conservative_remaining_aggregate_cents_reserving_full_window_maximum": 182
+    },
+    "teardown": {
+      "temporary_guest_containers_port_and_data_removed": true,
+      "candidate_registry_tags_and_source_generation_absent": true,
+      "local_tunnel_and_expiry_timer_inactive": true,
+      "sanitized_access_records": 135,
+      "dropped_log_counts": {
+        "invalid": 0,
+        "overflow": 0,
+        "warnings_overflow": 0
+      }
+    },
+    "evidence": {
+      "ops_directory": "~/Vault/Ops/runs/pb-saugus-component-124f4e5-retry1/linked-form-component1/hosted-runner-8f0fa8c",
+      "manifest": "completed-evidence.sha256",
+      "sha256": "c9be17b1ce1dc4be3b4ee65ce54a30157db36041b55fa308d56f60d8fcffdc85"
+    },
+    "local_runner_follow_up": {
+      "ops_directory": "~/Vault/Ops/runs/pb-saugus-filing-local-20261130.DnVeg4/post-hosted-readiness",
+      "patch": "post-restart-readiness.patch",
+      "utc": "2026-12-01T04:42:47.859572+00:00",
+      "base_runner_manifest_sha256": "5bc938d77a9a3695e994454d5c854df06c17d1f12656a04f07443d1d2b991938",
+      "patch_sha256": "03abc268634d0979bd2e86532ae36547b38d64eae9e10639dffa402187e08f83",
+      "signed_application_unchanged": true,
+      "applies_and_reconstructs_tested_files": true,
+      "loopback_tls_delayed_start_seconds": 10.6,
+      "post_restart_max_wait_seconds": 45,
+      "negative_readiness_controls": 5,
+      "saved_owner_offer_negative_controls": 4,
+      "routing": {
+        "paired_routes_checked": 3,
+        "authorization_negative_controls": 8,
+        "issuer_redaction_controls": 4,
+        "prehold_decisions_checked": 9,
+        "remote_steps_executed": 0
+      },
+      "hosted_with_this_patch": false
+    }
+  },
+  "november_30_8f0fa8c_checkout_runner_preparation": {
+    "observed_utc": "2026-12-01T07:24:07.154697+00:00",
+    "candidate": "8f0fa8c0d8f4b81c1ef95b12d01354c6dd776381",
+    "runner_manifest_sha256": "a315649f4d7e106c4af2b327eb498e12b6410f8e647c271ad0abd720d761994e",
+    "source_archive_sha256": "724fc6740eab6d88a2fa39e8240a97319eb1285d3c37a70f6213be3648ad63ff",
+    "new_window": {
+      "owner_approval_recorded": false,
+      "window_armed": false,
+      "max_minutes": 90,
+      "incremental_max_cents": 182,
+      "max_sandbox_captures": 1,
+      "max_test_letters": 1,
+      "public_paid_slots": 0
+    },
+    "private_target": {
+      "observed_utc": "2026-12-01T07:08:38.246099+00:00",
+      "checks_passed": 8,
+      "running_standing_revision": "a1496b1cead49432a21b77c045415a95a6a499f8",
+      "provider_requests": 0,
+      "cloud_mutations": 0
+    },
+    "local_qualification": {
+      "same_original_browser_and_case": true,
+      "saved_owner_offer_cents": 1999,
+      "checkout_enabled_before_card_entry": true,
+      "browser_payment_requests": 0,
+      "test_scope": "Signed frontend rendering against saved responses from the synthetic candidate API. A disk-backed replay passed after the initial browser closed.",
+      "closed_admission_tests": 2,
+      "checkout_and_refusal_tests": 5,
+      "post_restart_probe_seconds": 45,
+      "observed_startup_delay_replayed_seconds": 10.6,
+      "prior_approval_negative_controls": 3,
+      "runner_controls": "Owner filing, non-owner permission-letter refusal, paired browser, intake binding, budget, teardown and historical provider recovery replay."
+    },
+    "independent_review": "Carbon returned no completed review within the 55-second request timeout.",
+    "private_evidence": {
+      "directory": "~/Vault/Ops/runs/pb-saugus-component-124f4e5-retry1/linked-form-component1/hosted-runner-8f0fa8c-checkout2",
+      "receipt": "checkout-preparation.json",
+      "receipt_sha256": "8135191145acd83b48ea051e82a417429807865948dd00154d3dd1724efb8e54",
+      "local_verification_manifest": "local-verification.sha256",
+      "local_verification_manifest_sha256": "125c379b0db04c2310d2d127ef3693d4c4f716c607f95c33f9dd1ff76fa2439e"
+    },
+    "outstanding": "Owner approval for a separate private checkout run. Same-order hosted authorization, packet approval, recovery, capture and test letter remain open."
+  },
+  "november_30_8f0fa8c_local_browser_checkout_and_interrupted_recovery": {
+    "observed_utc": "2026-12-01T07:40:07.830241+00:00",
+    "candidate": "8f0fa8c0d8f4b81c1ef95b12d01354c6dd776381",
+    "scope": "Loopback HTTPS, Chromium, freshly built signed Next.js frontend, signed FastAPI customer and worker routes, real session cookies and CSRF, and persistent SQLite. Used signed test fixtures for intake and filing, a local card SDK stub and fake providers. No external payment, model, email or postal service exercised.",
+    "customer_path": {
+      "pair_passed_before_binding": true,
+      "owner_session_cookie_survived_process_restart": true,
+      "same_original_owner_case_and_workspace": true,
+      "exact_packet_approved_by_browser": true,
+      "uninterrupted_fixture_price_cents": 1999,
+      "final_interrupted_fixture_price_cents": 2999
+    },
+    "interrupted_after_simulated_mail_acceptance": {
+      "crashed_api_worker_exit_status": 75,
+      "fake_letters_before_restart": 1,
+      "captures_before_restart": 0,
+      "durable_uncertain_create": true,
+      "fixture_clock_advanced_seconds": 86400,
+      "original_letter_lookup": true,
+      "original_payment_captured": true,
+      "final_owner_state": "IN_TRANSIT",
+      "final_counts": {
+        "fake_authorizations": 1,
+        "fake_authorize_calls": 1,
+        "fake_captures": 1,
+        "fake_capture_calls": 1,
+        "fake_letters": 1,
+        "fake_letter_create_calls": 1,
+        "original_letter_lookup": true,
+        "original_payment_captured": true,
+        "fake_refunds": 0
+      },
+      "independent_sqlite_readback": {
+        "selected_owner_unique_approval": true,
+        "browser_and_database_packet_and_envelope_match": true,
+        "dispatched_pdf_matches_approved_pdf": true,
+        "matched_original_fake_letter": true,
+        "nonowner_never_converted_to_a_paid_case": true,
+        "sqlite_integrity": "ok"
+      }
+    },
+    "nonowner_return": {
+      "initial_filing_response": "S3 with the official permission-letter quote",
+      "after_binding_browser_stop": "paid_cohort_full",
+      "after_binding_authorization_http": 409,
+      "card_field_visible": false,
+      "converted_to_paid_case": false,
+      "observed_message": "Paid checkout is currently reserved for a selected appeal."
+    },
+    "limits": "This local case used a synthetic pre-filled intake. The fresh hosted filing pair and sandbox provider readbacks are outstanding. The new private hosted window is unopened.",
+    "completed_runs": {
+      "uninterrupted": 1,
+      "interrupted_after_lost_create_response": 2,
+      "provider_requests_outside_loopback": 0
+    },
+    "private_evidence": {
+      "directory": "~/Vault/Ops/runs/pb-saugus-local-browser-20261130.kitB6I",
+      "manifest": "local-evidence.sha256",
+      "manifest_sha256": "88a318fcff2b95245464b67a601c6325e4bafa00a972f6027caa76e0d7989252",
+      "receipt_sha256": "1f094b50a394afc8941cfcc2a17e82afb12255bb55ab051459578ae47809459b"
+    }
   }
 }
