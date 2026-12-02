@@ -174,6 +174,24 @@ class CustomerCheckout(CaseService):
                 return f"https://{agency.official_domains[0]}/"
         return None
 
+    def _incompatible_filing_stop(
+        self, case_id: str, research: ResearchResult, resolution: ResearchResolution
+    ) -> s.Stop | None:
+        event = resolution_event(resolution)
+        if not isinstance(event, Stopped) or event.reason is not StopReason.PROCESS_INCOMPATIBLE:
+            return None
+        detail = event.detail or None
+        message = stop_message(event.reason, event.hard_stop, official_quote=detail)
+        return s.Stop(
+            case_id=case_id,
+            family=stop_family(event.reason),
+            hard_stop=event.hard_stop,
+            reason_key=message.key,
+            message=message.text,
+            official_quote=detail,
+            official_url=self._official_url_for_stop(case_id, research.sources),
+        )
+
     def _prehold_question(self, case_id: str) -> s.CaseQuestion | None:
         if self.service_phase is not ServicePhase.PAID:
             return None
@@ -295,14 +313,18 @@ class CustomerCheckout(CaseService):
     def pre_hold(self, case_id: str, *, today: date | None = None) -> s.PreHoldResult:
         offer = super().pre_hold(case_id, today=today)
         filing_view = offer
-        if (
-            self._deps.sandbox_filing_with_closed_cap
-            and isinstance(offer, s.Stop)
-            and offer.reason_key == "paid_cohort_full"
-        ):
-            filing_view = self._filing_view(case_id, today=today)
-            if isinstance(filing_view, s.Stop):
-                return filing_view
+        if isinstance(offer, s.Stop) and offer.reason_key == "paid_cohort_full":
+            if self._deps.sandbox_filing_with_closed_cap:
+                filing_view = self._filing_view(case_id, today=today)
+                if isinstance(filing_view, s.Stop):
+                    return filing_view
+            elif self._deps.paid_intake_id not in (None, case_id):
+                # A different intake owns the slot. Show a verified saved refusal
+                # without running research or making an offer available.
+                saved = self._prehold_resolution(case_id)
+                if saved is not None and saved[0].evidence_current_at(self._deps.clock()):
+                    research, _answers, resolution = saved
+                    return self._incompatible_filing_stop(case_id, research, resolution) or offer
         if (
             isinstance(filing_view, s.Offer)
             and self.service_phase is ServicePhase.PAID
@@ -311,22 +333,11 @@ class CustomerCheckout(CaseService):
             and not self._filing_verified_for_reservation(case_id)
         ):
             evaluated = self._prehold_resolution(case_id)
-            sources = evaluated[0].sources if evaluated is not None else ()
-            official_url = self._official_url_for_stop(case_id, sources)
             if evaluated is not None and self._prehold_question(case_id) is None:
-                event = resolution_event(evaluated[2])
-                if isinstance(event, Stopped) and event.reason is StopReason.PROCESS_INCOMPATIBLE:
-                    detail = event.detail or None
-                    msg = stop_message(event.reason, event.hard_stop, official_quote=detail)
-                    return s.Stop(
-                        case_id=case_id,
-                        family=stop_family(event.reason),
-                        hard_stop=event.hard_stop,
-                        reason_key=msg.key,
-                        message=msg.text,
-                        official_quote=detail,
-                        official_url=official_url,
-                    )
+                research, _answers, resolution = evaluated
+                if refusal := self._incompatible_filing_stop(case_id, research, resolution):
+                    return refusal
+            sources = evaluated[0].sources if evaluated is not None else ()
             return s.Stop(
                 case_id=case_id,
                 family=StopFamily.NOT_YET_VERIFIED,
@@ -334,6 +345,6 @@ class CustomerCheckout(CaseService):
                 reason_key="filing_evidence_unverified",
                 message="We could not verify on-time filing at the correct office. "
                 "Check your ticket for the issuer's filing instructions.",
-                official_url=official_url,
+                official_url=self._official_url_for_stop(case_id, sources),
             )
         return offer

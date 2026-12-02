@@ -1558,6 +1558,7 @@ async def test_saugus_filing_pair_with_closed_sandbox_admission(
     svc, payments, lob = _build_saugus_checkout(
         tmp_path, paid_cohort_cap=0, directory_only=True, issuer_from_form=True
     )
+    case_ids: dict[str, str] = {}
     calls = []
     if provider_faults:
         prehold = svc._deps.prehold
@@ -1649,6 +1650,7 @@ async def test_saugus_filing_pair_with_closed_sandbox_admission(
                 assert submitted.status_code == 200, submitted.text
                 assert submitted.json()["state"] == CaseState.NEEDS_CUSTOMER.value
                 case = submitted.json()["case_id"]
+                case_ids[answer] = case
                 answered = await api.post(
                     f"/cases/{case}/answers",
                     headers=bearer,
@@ -1680,6 +1682,45 @@ async def test_saugus_filing_pair_with_closed_sandbox_admission(
                         "connection_error; http=None; retryable=True"
                     ) in caplog.messages
         assert "private provider detail" not in caplog.text
+        assert not payments.authorizations
+        assert not lob.calls
+
+        owner_case = case_ids["REGISTERED_OWNER"]
+        non_owner_case = case_ids["DRIVER_NOT_OWNER"]
+        saved_refusal = svc._store.get_research(non_owner_case)
+        assert saved_refusal is not None
+        svc._store.close()
+        svc, payments, lob = _build_saugus_checkout(
+            tmp_path, paid_cohort_cap=1, directory_only=True, issuer_from_form=True
+        )
+        svc._deps = replace(svc._deps, paid_intake_id=owner_case)
+        async with AsyncClient(
+            transport=ASGITransport(app=create_app(svc)), base_url="http://saugus-bound.test"
+        ) as api:
+            owner = await api.get(f"/cases/{owner_case}/pre-hold", headers=ALICE)
+            assert owner.status_code == 200, owner.text
+            assert owner.json()["kind"] == "offer"
+
+            bob = {"Authorization": "Bearer fake-bob"}
+            reopened = await api.get(f"/cases/{non_owner_case}/status", headers=bob)
+            assert reopened.status_code == 200, reopened.text
+            assert reopened.json()["state"] == CaseState.STOPPED_NO_CHARGE.value
+            stop = reopened.json()["stop"]
+            assert stop["hard_stop"] == HardStop.S3.value
+            assert "VEHICLE OWNER GIVING YOU PERMISSION" in stop["official_quote"]
+            authorization = await api.post(
+                f"/cases/{non_owner_case}/authorization",
+                headers=bob,
+                json={"payment_method_id": "pm_wrong_intake", "terms_accepted": True},
+            )
+            assert authorization.status_code == 409, authorization.text
+            assert svc._store.get_research(non_owner_case) == saved_refusal
+            assert svc._store.pending_authorization_attempt(non_owner_case) is None
+            svc._deps = replace(svc._deps, clock=lambda: NOW + timedelta(hours=24))
+            stale = await api.get(f"/cases/{non_owner_case}/pre-hold", headers=bob)
+            assert stale.status_code == 200, stale.text
+            assert stale.json()["reason_key"] == "paid_cohort_full"
+            assert svc._store.get_research(non_owner_case) == saved_refusal
         assert not payments.authorizations
         assert not lob.calls
     finally:
