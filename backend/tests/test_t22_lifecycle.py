@@ -266,6 +266,35 @@ def test_first_deploy_without_a_database_skips_the_snapshot_but_not_the_ordering
     assert any("SqliteTransactionStore" in line for line in commands(tmp_path))
 
 
+@pytest.mark.parametrize("action", ["deploy", "rollback"])
+@pytest.mark.parametrize(
+    ("step", "command"),
+    [("stop scheduler", "stop scheduler"), ("down old", "down --remove-orphans")],
+)
+def test_interrupted_old_stack_shutdown_marks_processing_blocked(
+    tmp_path: Path, action: str, step: str, command: str
+) -> None:
+    env, state = rehearsal(
+        tmp_path,
+        PB_DEPLOY_TOPOLOGY="cloudrun-private-vm",
+        PB_PUBLIC_ORIGIN="https://offline.example.invalid",
+        PB_PRIVATE_VM_IP="10.20.0.2",
+        PB_PRIVATE_API_HOST="pb.internal.example.invalid",
+        PB_PRIVATE_TLS_PATH=str(tmp_path / "tls"),
+        SHIM_FAIL_MATCH=command,
+    )
+    authority = tmp_path / "data/parkingbreaker.sqlite"
+    authority.write_bytes(b"existing authority")
+
+    result = run_script("lifecycle.sh", action, "--rehearse", str(state), env=env)
+
+    assert result.returncode == 1, result.stderr
+    assert (state / "events").read_text().splitlines()[-1] == step
+    assert (state / "PROCESSING_BLOCKED").is_file()
+    assert not any("run --rm" in line or "up -d" in line for line in commands(tmp_path))
+    assert authority.read_bytes() == b"existing authority"
+
+
 def test_a_running_api_container_blocks_migration_and_start(tmp_path: Path) -> None:
     """Never two SQLite owners: any API or scheduler container still alive stops the cutover."""
     ps_output = tmp_path / "ps-output"

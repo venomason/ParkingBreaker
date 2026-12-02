@@ -181,9 +181,10 @@ cleanup() {
 trap cleanup EXIT
 perform validate
 perform 'quarantine gate'
+# A failed shutdown can leave the old stack partly stopped.
+touch "$state/PROCESSING_BLOCKED"
 perform 'stop scheduler'
 perform 'down old'
-touch "$state/PROCESSING_BLOCKED"
 perform 'assert exclusive'
 perform snapshot
 if [[ $action == deploy ]]; then perform migrate; else perform 'compatibility check'; fi
