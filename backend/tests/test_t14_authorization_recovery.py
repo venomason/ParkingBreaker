@@ -229,6 +229,30 @@ def recovery(tmp_path: Path) -> Iterator[RecoveryCase]:
         (real if case is None else case.real)._store.close()
 
 
+@pytest.mark.anyio
+@pytest.mark.parametrize("stale_version", [None, "terms-2025-01-01"])
+async def test_new_durable_hold_requires_current_terms(
+    recovery: RecoveryCase, stale_version: str | None
+) -> None:
+    recovery.real._deps = replace(recovery.real._deps, require_paid_terms_version=True)
+    endpoint = f"/cases/{recovery.case_id}/authorization"
+    stale = BODY.model_copy(update={"terms_version": stale_version}).model_dump(exclude_none=True)
+    async with AsyncClient(
+        transport=ASGITransport(app=create_app(recovery.real)), base_url="http://real.test"
+    ) as client:
+        response = await client.post(endpoint, headers=ALICE, json=stale)
+        assert response.status_code == 409, response.text
+        assert response.json()["detail"] == "authorization_terms_changed"
+        assert recovery.real._store.pending_authorization_attempt(recovery.case_id) is None
+        assert recovery.payments.requests == []
+
+        current = {**stale, "terms_version": TERMS_VERSION}
+        accepted = await client.post(endpoint, headers=ALICE, json=current)
+        assert accepted.status_code == 200, accepted.text
+        recovery.assert_one_case(s.Authorization.model_validate(accepted.json()))
+        assert recovery.payments.requests == [(2999, PM, recovery.key, recovery.metadata)]
+
+
 @pytest.mark.parametrize("elapsed", [timedelta(), timedelta(hours=25)])
 def test_known_reference_retry_retrieves_and_completes_once(
     recovery: RecoveryCase, elapsed: timedelta
@@ -454,6 +478,7 @@ async def test_checkout_recovery_uses_only_the_saved_attempt_after_restart(
         assert PM not in json.dumps(pending)
 
     recovery.restart()
+    recovery.real._deps = replace(recovery.real._deps, require_paid_terms_version=True)
     async with AsyncClient(
         transport=ASGITransport(app=create_app(recovery.real)), base_url="http://real.test"
     ) as client:

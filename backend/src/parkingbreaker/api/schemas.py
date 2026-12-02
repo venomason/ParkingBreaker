@@ -346,6 +346,9 @@ class ChooseTier(Model):
 
 class StartAuthorization(Model):
     terms_accepted: Literal[True]
+    terms_version: str | None = Field(
+        default=None, max_length=64, description="Required for a new test or live card hold."
+    )
     # Created in the browser by Stripe.js with the publishable key; card data never
     # reaches our API (extra="forbid" rejects any other payment field).
     payment_method_id: str = Field(pattern=r"^pm_[A-Za-z0-9_]{1,250}$")

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { LEGAL_EFFECTIVE_DATE } from "../lib/legal";
 
 // UI-only mocks. These tests route /auth/pricing service_phase and the saved
 // case reads; they never route an authorization success to simulate the server
@@ -318,6 +319,25 @@ test("last paid place taken during checkout shows saved work and the issuer link
   await page.reload();
   await expect(page.locator("#liveStopMessage")).toHaveText(stop.message);
   expect(authorizationRequests).toBe(1);
+});
+
+test("a checkout with outdated terms prompts a refresh without starting hold recovery", async ({ page }) => {
+  await instrument(page, true);
+  await mockUnselectedIntake(page, "paid");
+  await page.route("**/api/cases/case_gate/tier", route => route.fulfill({ json: offer }));
+  await page.route("**/api/cases/case_gate/authorization", route => {
+    expect(route.request().postDataJSON()).toMatchObject({
+      terms_accepted: true,
+      terms_version: `terms-${LEGAL_EFFECTIVE_DATE}`,
+    });
+    return route.fulfill({ status: 409, json: { detail: "authorization_terms_changed" } });
+  });
+  await page.goto("/");
+  await page.locator('input[name="tier"][value="certified"]').check();
+  await page.locator("#termsAccepted").check();
+  await page.locator("#actAuthBtn").click();
+  await expect(page.locator("#liveActionError")).toContainText("Refresh this page and review the current payment terms.");
+  await expect(page.getByRole("button", { name: "Check card hold" })).toHaveCount(0);
 });
 
 test("an uncertain checkout uses the saved hold across reload without creating another card", async ({ page }) => {

@@ -1727,6 +1727,11 @@ export interface components {
              * @constant
              */
             terms_accepted: true;
+            /**
+             * Terms Version
+             * @description Required for a new test or live card hold.
+             */
+            terms_version?: string | null;
             /** Payment Method Id */
             payment_method_id: string;
         };

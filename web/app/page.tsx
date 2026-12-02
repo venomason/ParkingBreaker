@@ -85,6 +85,7 @@ function plainError(error: unknown): string {
     customer_contact_not_printable: "Check your name, email and mailing address for characters the letter cannot print. You can correct your details here or file directly with the issuer.",
     ticket_identifiers_not_printable: "Check the citation and plate against the ticket. If they require characters the letter cannot print, follow the issuer’s filing instructions.",
     authorization_outcome_unresolved: "We couldn’t confirm this card hold yet. Check the original authorization before trying another card.",
+    authorization_terms_changed: "Refresh this page and review the current payment terms. This request placed no new card hold.",
     card_not_authorized: "The card wasn't authorized. Nothing was charged. Try another card.",
     authorization_decline_limit: "Card attempts are temporarily paused for this appeal. No new hold was placed. Your appeal is saved. Wait up to 24 hours before trying again. If your deadline is sooner, follow the agency’s official appeal instructions.",
     choose_tier_first: "Choose how your letter should be mailed first.",
@@ -1235,7 +1236,7 @@ function Journey() {
           return;
         }
         const confirmedRefusal = error instanceof ApiError && error.status === 409 &&
-          ["card_not_authorized", "authorization_decline_limit"].includes(error.detail);
+          ["card_not_authorized", "authorization_decline_limit", "authorization_terms_changed"].includes(error.detail);
         if (requested && !confirmedRefusal) {
           setAuthorizationRecoveryCase(caseId);
           setLiveError(plainError(new ApiError(409, "authorization_outcome_unresolved")));

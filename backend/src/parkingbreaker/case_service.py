@@ -619,6 +619,7 @@ class CaseServiceDeps:
     support_codes_enabled: bool = False
     paid_intake_id: str | None = None
     sandbox_filing_with_closed_cap: bool = False
+    require_paid_terms_version: bool = False
 
 
 def prehold_view(
@@ -1561,6 +1562,10 @@ class CaseService:
             raise ServiceConflict("case_stopped")
         if record.case_token is not None:
             return self._authorization(case_id, record.case_token)
+        if body.terms_version != TERMS_VERSION and (
+            body.terms_version is not None or self._deps.require_paid_terms_version
+        ):
+            raise ServiceConflict("authorization_terms_changed")
         if record.selected_tier is None:
             raise ServiceConflict("choose_tier_first")
         tier = next(t for t in offer.tiers if t.tier.value == record.selected_tier)

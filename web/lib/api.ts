@@ -6,6 +6,7 @@
 
 import { CERTIFIED_CENTS } from "./prices";
 import { dispatchSettled } from "./fulfillment";
+import { LEGAL_EFFECTIVE_DATE } from "./legal";
 import type { components } from "./api-types";
 
 type Schemas = components["schemas"];
@@ -374,6 +375,7 @@ export const api = {
   authorize: (c: string, paymentMethodId: string, termsAccepted: boolean) =>
     call<Authorization>("POST", `/cases/${c}/authorization`, {
       terms_accepted: termsAccepted,
+      terms_version: `terms-${LEGAL_EFFECTIVE_DATE}`,
       payment_method_id: paymentMethodId,
     }, false, ACCESS_TIMEOUT_MS),
   recoverAuthorization: (c: string) =>

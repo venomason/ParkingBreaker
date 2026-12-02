@@ -556,6 +556,7 @@ def build_services(
             service_phase=service_phase,
             paid_cohort_cap=paid_cohort_cap,
             paid_intake_id=paid_intake_id,
+            require_paid_terms_version=settings.mode in {ProviderMode.TEST, ProviderMode.LIVE},
             sandbox_filing_with_closed_cap=(
                 paid_cohort_cap == 0
                 and paid_intake_id is None
