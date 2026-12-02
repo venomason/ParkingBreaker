@@ -573,7 +573,10 @@ function Journey() {
       if (!target.matches("input, textarea, select")) return;
       if (target.closest("dialog")) return;
       window.clearTimeout(focusTimer);
+      const scrollAtFocus = window.scrollY;
       focusTimer = window.setTimeout(() => {
+        // A checkbox opens no keyboard. Keep a subsequent scroll toward the packet or signature.
+        if (target.matches("input[type=checkbox]") && window.scrollY !== scrollAtFocus) return;
         const bar = document.getElementById("actionBar");
         const barTop = bar ? bar.getBoundingClientRect().top : (window.visualViewport?.height ?? window.innerHeight);
         const container = target.closest("label, .fcur, .composer") ?? target;

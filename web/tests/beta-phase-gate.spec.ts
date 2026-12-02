@@ -321,6 +321,22 @@ test("last paid place taken during checkout shows saved work and the issuer link
   expect(authorizationRequests).toBe(1);
 });
 
+test("a mobile review checkbox leaves the page where the customer scrolled", async ({ page }) => {
+  await instrument(page, true);
+  await mockUnselectedIntake(page, "paid");
+  await page.goto("/");
+  const terms = page.locator("#termsAccepted");
+  await expect(terms).toBeVisible();
+  await terms.scrollIntoViewIfNeeded();
+  await page.clock.install();
+  await terms.evaluate((checkbox) => {
+    checkbox.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  });
+  await page.clock.runFor(120);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
 test("a checkout with outdated terms prompts a refresh without starting hold recovery", async ({ page }) => {
   await instrument(page, true);
   await mockUnselectedIntake(page, "paid");
