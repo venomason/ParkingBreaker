@@ -78,20 +78,25 @@ test("legal effective date matches backend TERMS_VERSION", () => {
 });
 
 filingTest("PAPER-DISPLAY distinguishes unreadable, absent and stale dates in the customer form", async ({ filingPage: page }) => {
-  for (const [state, current, text] of [
-    ["unreadable", true, "Check the original ticket or upload a clearer photo"],
-    ["not_shown", true, "No date found in these photos"],
-    ["shown", true, "12/23/2026"],
-    ["shown", false, "No current reading"],
+  const dates = ["issue_date", "notice_date", "printed_deadline"] as const;
+  for (const [state, current, status, text] of [
+    ["unreadable", true, "success", "Check the original ticket or upload a clearer photo"],
+    ["not_shown", true, "success", "No date found in these photos"],
+    ["shown", true, "success", "12/23/2026"],
+    ["shown", false, "success", "No current reading"],
+    ["shown", true, "failed", "No current reading"],
   ] as const) {
     const props = {
       draft: {}, review: null, resolutions: {}, busy: false, locked: false, dirty: false, confirmed: false,
-      reading: { status: "success", current, synthetic: true, fields: [{
-        field: "printed_deadline", state, value: state === "shown" ? "12/23/2026" : null,
-      }] },
+      reading: { status, current, synthetic: true, fields: dates.map(field => ({
+        field, state, value: state === "shown" ? "12/23/2026" : null,
+      })) },
     };
     await page.setContent(render("TicketFactReview", props));
-    await expect(page.locator("label[for='fact-printed_deadline'] + span")).toContainText(text);
-    await expect(page.locator("#fact-printed_deadline-absent")).not.toBeChecked();
+    for (const field of dates) {
+      await expect(page.locator(`#fact-${field}-reading`)).toContainText(text);
+      await expect(page.locator(`#fact-${field}`)).toHaveAttribute("aria-describedby", new RegExp(`fact-${field}-reading`));
+      if (field !== "issue_date") await expect(page.locator(`#fact-${field}-absent`)).not.toBeChecked();
+    }
   }
 });
