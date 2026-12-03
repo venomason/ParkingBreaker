@@ -84,7 +84,8 @@ filingTest("PAPER-DISPLAY distinguishes unreadable, absent and stale dates in th
     ["not_shown", true, "success", "No date found in these photos"],
     ["shown", true, "success", "12/23/2026"],
     ["shown", false, "success", "No current reading"],
-    ["shown", true, "failed", "No current reading"],
+    ["shown", true, "refused", "No current reading"],
+    ["shown", true, "unknown", "No current reading"],
   ] as const) {
     const props = {
       draft: {}, review: null, resolutions: {}, busy: false, locked: false, dirty: false, confirmed: false,
