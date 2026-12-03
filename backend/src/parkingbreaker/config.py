@@ -451,7 +451,7 @@ def build_services(
             cap_cents=WORKER_CAPS_CENTS[AiWorker.INTAKE_READING],
         )
         if settings.mode is ProviderMode.FAKE:
-            return TicketVisionReader(gateway)
+            return TicketVisionReader(gateway, directions=True)
         secondary = None
         if secondary_llm is not None:
             secondary_gateway = CallLoggingLlmClient(
@@ -466,7 +466,7 @@ def build_services(
             )
             secondary = TicketVisionReader(secondary_gateway, confidence=True)
         return RoutedTicketReader(
-            TicketVisionReader(gateway, confidence=True),
+            TicketVisionReader(gateway, confidence=True, directions=True),
             vision_preset,
             secondary,
             policy,

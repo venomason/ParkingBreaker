@@ -20,7 +20,7 @@ from parkingbreaker.api.app import create_app
 from parkingbreaker.json_types import JsonValue
 from parkingbreaker.research.resolution import VehicleRelationship
 from parkingbreaker.research_records import answers_json, research_json
-from test_case_service import ALICE, PNG_B64
+from test_case_service import ALICE, BOB, PNG_B64
 from test_case_service import anyio_backend as anyio_backend
 from test_saugus_and_prehold_checkout import _build_saugus_checkout, _saugus_intake
 from test_saugus_and_prehold_checkout import _public_dns as _public_dns
@@ -36,6 +36,36 @@ ADDRESS = (
 CASES = [
     ("none", "NONE", "", "offer"),
     ("current", "TRANSCRIBED", PERIOD, "offer"),
+    (
+        "equivalent-receipt",
+        "TRANSCRIBED",
+        "YOUR APPEAL HAS TO BE RECEIVED WITHIN TWENTY-ONE DAYS OF THE DATE OF THE TICKET",
+        "offer",
+    ),
+    (
+        "date-of-notice",
+        "TRANSCRIBED",
+        PERIOD.replace("ticket date", "notice date"),
+        "printed_instructions_unverified",
+    ),
+    (
+        "negated-receipt",
+        "TRANSCRIBED",
+        PERIOD.replace("must be", "must not be"),
+        "printed_instructions_unverified",
+    ),
+    (
+        "business-days",
+        "TRANSCRIBED",
+        PERIOD.replace("21 days", "21 business days"),
+        "printed_instructions_unverified",
+    ),
+    (
+        "changed-unit",
+        "TRANSCRIBED",
+        PERIOD.replace("21 days", "21 hours"),
+        "printed_instructions_unverified",
+    ),
     ("line-wrap", "TRANSCRIBED", PERIOD.replace("21 days", "21\ndays"), "offer"),
     ("original-address", "TRANSCRIBED", ADDRESS, "offer"),
     ("combined", "TRANSCRIBED", ADDRESS + "\n" + PERIOD, "offer"),
@@ -223,6 +253,18 @@ async def test_reviewed_printed_instructions(
             base_url="http://local.test",
             headers=ALICE,
         ) as api:
+            foreign = await api.post(
+                f"/cases/{case}/authorization",
+                headers=BOB,
+                json={"payment_method_id": "pm_fictional", "terms_accepted": True},
+            )
+            assert foreign.status_code == 404, foreign.text
+            no_consent = await api.post(
+                f"/cases/{case}/authorization",
+                json={"payment_method_id": "pm_fictional", "terms_accepted": False},
+            )
+            assert no_consent.status_code == 422, no_consent.text
+            assert no_consent.json() == {"detail": "invalid_request"}
             view = (await api.get(f"/cases/{case}/pre-hold")).json()
             if expected == "offer":
                 assert view["kind"] == "offer", view
@@ -275,6 +317,8 @@ async def test_reviewed_printed_instructions(
                         "quote": view.get("official_quote"),
                         "reason": view.get("reason_key"),
                         "message": view.get("message"),
+                        "foreign_checkout_http": foreign.status_code,
+                        "no_consent_checkout_http": no_consent.status_code,
                         "persisted": counts,
                     }
                 ),

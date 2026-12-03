@@ -949,6 +949,7 @@ class TicketReadingSnapshot(Model):
     current: bool = False
     synthetic: bool = False
     fields: list[TicketReadingField] = Field(default_factory=list)
+    printed_direction_suggestion: Annotated[str, Field(max_length=4000)] | None = None
     primary_model: str | None = None
     escalation: (
         Literal[

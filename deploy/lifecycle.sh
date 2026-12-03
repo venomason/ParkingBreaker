@@ -140,9 +140,14 @@ perform() {
       "${backup_command[@]}" api python -m parkingbreaker.recovery_cli backup --data /data --output "/data/recovery/pre-$action-$(date -u +%Y%m%dT%H%M%SZ)" ;;
     migrate)
       compose run --rm --no-deps api python -c 'from pathlib import Path; from parkingbreaker.transaction_store import SqliteTransactionStore; s=SqliteTransactionStore(Path("/data/parkingbreaker.sqlite")); s.close()' ;;
-    'compatibility check')
-      # Never run old migrations against authority. Prove unchanged schema/data on a copy.
-      compose run --rm --no-deps api python -c 'import sqlite3; from pathlib import Path; from parkingbreaker.transaction_store import SqliteTransactionStore; a=sqlite3.connect("file:/data/parkingbreaker.sqlite?mode=ro", uri=True); b=sqlite3.connect("/tmp/compat.sqlite"); a.backup(b); before=list(b.iterdump()); b.close(); s=SqliteTransactionStore(Path("/tmp/compat.sqlite")); s.close(); b=sqlite3.connect("/tmp/compat.sqlite"); assert before == list(b.iterdump()), "old release changes schema/data; roll forward required"' ;;
+    'rollback preview'|'compatibility check')
+      # The target image supplies the actual serializers. Mount authority read-only,
+      # capture its WAL, and run target migrations and record round trips only on a copy.
+      local -a snapshot_options=()
+      if [[ $step == 'compatibility check' ]]; then snapshot_options+=(--fenced); fi
+      compose run --rm --no-deps -T -v "$PB_DATA_PATH:/data:ro" \
+        -v "$here/../tools/qualification/rollback_record_readback.py:/tmp/pb-readback.py:ro" \
+        api python /tmp/pb-readback.py --snapshot-of /data/parkingbreaker.sqlite "${snapshot_options[@]}" ;;
     'start api web caddy'|'start api private caddy')
       compose up -d --no-deps "${runtime_services[@]}" ;;
     health)
@@ -181,6 +186,7 @@ cleanup() {
 trap cleanup EXIT
 perform validate
 perform 'quarantine gate'
+if [[ $action == rollback ]]; then perform 'rollback preview'; fi
 # A failed shutdown can leave the old stack partly stopped.
 touch "$state/PROCESSING_BLOCKED"
 perform 'stop scheduler'

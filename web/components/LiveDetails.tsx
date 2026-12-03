@@ -41,6 +41,7 @@ export const EMPTY_CONTACT: LiveContactValues = {
 };
 
 interface LiveDetailsProps {
+  printedSuggestion?: string | null;
   printedDraft?: PrintedInstructionDraft;
   onPrintedDraft?: (draft: PrintedInstructionDraft) => void;
   instructionRefs?: string[];
@@ -97,7 +98,7 @@ export function LiveDetails({
   onAddEvidencePhotos,
   onRemoveEvidencePhoto,
   onMoveEvidencePhoto,
-  printedDraft = {state: "", text: ""}, onPrintedDraft, instructionRefs = [], instructionConfirmationId,
+  printedSuggestion, printedDraft = {state: "", text: ""}, onPrintedDraft, instructionRefs = [], instructionConfirmationId,
   instructionsCurrent = false, visionRequired = false,
   visionFacts = null,
 }: LiveDetailsProps) {
@@ -152,6 +153,13 @@ export function LiveDetails({
 
       {visionRequired && <fieldset className="field">
         <legend>Printed filing instructions</legend>
+        {printedSuggestion && !printedDraft.state && <div>
+          <p>Text read from your ticket photos. Compare it with the front, back and any separate notice.</p>
+          <blockquote style={{ whiteSpace: "pre-wrap" }}>{printedSuggestion}</blockquote>
+          <button type="button" id="usePrintedSuggestion" disabled={busy} onClick={() =>
+            onPrintedDraft?.({state: "TRANSCRIBED", text: printedSuggestion, review: null})
+          }>Use this text and review it</button>
+        </div>}
         <label htmlFor="livePrintedState">Check the front, back, and any separate notice. Besides a fixed date you already entered, does the paper say when, how or where to appeal? Include any deadline in days and any conditions.</label>
         <select id="livePrintedState" aria-required="true" {...field("livePrintedState")} value={printedDraft.state ?? ""} onChange={event => {
           setPrintedTooLong(false);

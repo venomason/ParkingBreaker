@@ -27,6 +27,10 @@ if [[ $(basename "$0") == gcloud ]]; then printf '{}\\n'; fi
 if [[ $line == "docker image inspect"* ]]; then
   printf '%s\\n' "${SHIM_IMAGE_COMMIT:-$PB_BUILD_COMMIT}"
 fi
+if [[ -n ${SHIM_FAIL_SECOND_READBACK:-} && $line == *"--snapshot-of"* ]]; then
+  if [[ -f $SHIM_STATE/first-readback ]]; then exit 1; fi
+  touch "$SHIM_STATE/first-readback"
+fi
 if [[ -n ${SHIM_FAIL_MATCH:-} && $line == *"$SHIM_FAIL_MATCH"* ]]; then exit 1; fi
 if [[ $(basename "$0") == curl ]]; then
   printf '%s\\n%s' "$SHIM_PUBLIC_HEALTH" "${SHIM_HTTP_STATUS:-200}"
@@ -291,7 +295,12 @@ def test_interrupted_old_stack_shutdown_marks_processing_blocked(
     assert result.returncode == 1, result.stderr
     assert (state / "events").read_text().splitlines()[-1] == step
     assert (state / "PROCESSING_BLOCKED").is_file()
-    assert not any("run --rm" in line or "up -d" in line for line in commands(tmp_path))
+    lines = commands(tmp_path)
+    launches = [line for line in lines if "run --rm" in line or "up -d" in line]
+    assert len(launches) == int(action == "rollback")
+    for line in launches:
+        assert "--snapshot-of /data/parkingbreaker.sqlite" in line
+        assert f"{env['PB_DATA_PATH']}:/data:ro" in line
     assert authority.read_bytes() == b"existing authority"
 
 
@@ -319,7 +328,12 @@ def test_cannot_cut_over_when_docker_cannot_list_old_owners(
     assert result.returncode != 0
     assert (state / "events").read_text().splitlines()[-1] == "assert exclusive"
     assert (state / "PROCESSING_BLOCKED").exists()
-    assert not any("run --rm" in line or "up -d" in line for line in commands(tmp_path))
+    lines = commands(tmp_path)
+    launches = [line for line in lines if "run --rm" in line or "up -d" in line]
+    assert len(launches) == int(action == "rollback")
+    for line in launches:
+        assert "--snapshot-of /data/parkingbreaker.sqlite" in line
+        assert f"{env['PB_DATA_PATH']}:/data:ro" in line
 
 
 @pytest.mark.parametrize("marker", ["RESTORE_QUARANTINE.json"])
@@ -366,7 +380,12 @@ def test_rollback_never_replaces_database_with_snapshot(tmp_path: Path) -> None:
     assert "migrate" not in events
     assert "restore snapshot" not in events
     lines = commands(tmp_path)
-    assert any("/tmp/compat.sqlite" in line for line in lines)  # old schema runs on a copy
+    assert sum("--snapshot-of /data/parkingbreaker.sqlite" in line for line in lines) == 2
+    assert (
+        events.index("rollback preview")
+        < events.index("down old")
+        < events.index("compatibility check")
+    )
     authority_open = 'SqliteTransactionStore(Path("/data/parkingbreaker.sqlite"))'
     assert not any(authority_open in line for line in lines)
     assert (tmp_path / "data" / "parkingbreaker.sqlite").read_bytes() == b"current authority"
@@ -542,9 +561,16 @@ def test_private_rollback_snapshots_with_outgoing_image_before_compatibility(
     lines = commands(tmp_path)
     snapshot = index(lines, "pb-previous", str(old_lock), "recovery_cli backup")
     assert "PYTHONPATH=/ops" not in lines[snapshot]
-    assert snapshot < index(
-        lines, str(Path(env["PB_RELEASE"]) / "deploy/private-images.json"), "compat.sqlite"
-    )
+    checks = [
+        i
+        for i, line in enumerate(lines)
+        if "--snapshot-of" in line
+        and str(Path(env["PB_RELEASE"]) / "deploy/private-images.json") in line
+    ]
+    assert len(checks) == 2
+    assert checks[0] < snapshot < checks[1]
+    assert "--fenced" not in lines[checks[0]]
+    assert "--fenced" in lines[checks[1]]
 
 
 @pytest.mark.parametrize(
@@ -678,3 +704,26 @@ def test_cloudbuild_executes_guard_with_substitutions_as_data(
         check=False,
     )
     assert result.returncode == expected
+
+
+def test_incompatible_rollback_leaves_serving_order_stack_running(tmp_path: Path) -> None:
+    env, state = rehearsal(tmp_path, SHIM_FAIL_MATCH="--snapshot-of")
+    result = run_script("lifecycle.sh", "rollback", "--rehearse", str(state), env=env)
+    assert result.returncode != 0
+    events = (state / "events").read_text().splitlines()
+    assert events[-1] == "rollback preview"
+    assert "stop scheduler" not in events
+    assert "down old" not in events
+    assert not (state / "PROCESSING_BLOCKED").exists()
+
+
+def test_incompatible_last_write_blocks_rollback_after_fencing(tmp_path: Path) -> None:
+    env, state = rehearsal(tmp_path, SHIM_FAIL_SECOND_READBACK="1")
+    (tmp_path / "data/parkingbreaker.sqlite").write_bytes(b"live authority")
+    result = run_script("lifecycle.sh", "rollback", "--rehearse", str(state), env=env)
+    assert result.returncode == 1
+    events = (state / "events").read_text().splitlines()
+    assert events.index("rollback preview") < events.index("down old") < events.index("snapshot")
+    assert events[-1] == "compatibility check"
+    assert (state / "PROCESSING_BLOCKED").is_file()
+    assert not any("up -d" in line for line in commands(tmp_path))

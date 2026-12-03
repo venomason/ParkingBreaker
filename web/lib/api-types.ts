@@ -2140,6 +2140,8 @@ export interface components {
             synthetic: boolean;
             /** Fields */
             fields?: components["schemas"]["TicketReadingField"][];
+            /** Printed Direction Suggestion */
+            printed_direction_suggestion?: string | null;
             /** Primary Model */
             primary_model?: string | null;
             /** Escalation */

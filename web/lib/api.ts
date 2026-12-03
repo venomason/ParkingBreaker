@@ -113,6 +113,7 @@ export type TicketReadingSnapshot = {
   current: boolean;
   synthetic: boolean;
   fields: TicketReadingField[];
+  printed_direction_suggestion?: string | null;
   primary_model?: string | null;
   escalation?: "not_needed" | "manual" | "unavailable" | "budget_exhausted" | "failed" | "refused" | "completed" | null;
   confidence_basis?: "uncalibrated model estimate";

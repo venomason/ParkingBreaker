@@ -19,6 +19,7 @@ from parkingbreaker.case_service import CaseService
 from parkingbreaker.case_state import CaseState
 from parkingbreaker.lob_fakes import FakeLobClient
 from parkingbreaker.lob_submission import (
+    VERIFIED_IDEMPOTENCY_WINDOW,
     Accepted,
     LetterEvidence,
     LobResponse,
@@ -291,8 +292,14 @@ def test_legacy_case_with_unknown_stage_of_enrolled_issuer_cannot_create(tmp_pat
 
 
 @pytest.mark.parametrize("free_beta", [False, True])
+@pytest.mark.parametrize("route_after_send", ["revoked", "new-address", "current"])
+@pytest.mark.parametrize("reopen", [False, True])
 async def test_revoked_route_looks_up_the_original_intent_with_no_second_create(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, free_beta: bool
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    free_beta: bool,
+    route_after_send: str,
+    reopen: bool,
 ) -> None:
     async with ready_case(tmp_path, monkeypatch, free_beta=free_beta) as ready:
         change_route(ready.store, SCOPE, 0, ready.clock(), address=ready.recipient)
@@ -311,18 +318,29 @@ async def test_revoked_route_looks_up_the_original_intent_with_no_second_create(
         assert cursor is not None
         assert isinstance(cursor.outcome, Uncertain)
         assert lob.calls == [(prepared.key, prepared.request)]
-        change_route(ready.store, SCOPE, 1, ready.clock(), status="revoked")
-        ready.restart()
-        ready.clock.now = cursor.next_at
+        frozen_manifest = ready.store.get_approval_manifest(ready.token, 1)
+        assert frozen_manifest is not None
+        if route_after_send == "revoked":
+            change_route(ready.store, SCOPE, 1, ready.clock(), status="revoked")
+        elif route_after_send == "new-address":
+            moved = replace(ready.recipient, line1="987 Separate Example Avenue")
+            change_route(ready.store, SCOPE, 1, ready.clock(), address=moved)
+        if reopen:
+            ready.restart()
+        # An unchanged, free order can replay its original key while it is valid.
+        # Exercise the uncertain interval after that contractual window instead.
+        if route_after_send == "current" and free_beta:
+            ready.clock.now += VERIFIED_IDEMPOTENCY_WINDOW + timedelta(seconds=1)
+        else:
+            ready.clock.now = cursor.next_at
 
         def inconclusive_lookup(token: str) -> MetadataLookup:
             lob.lookups.append(token)
             return MetadataLookup(authoritative=False)
 
         with monkeypatch.context() as lookup_patch:
-            if not free_beta:
-                # The paid fixture is already in its capture fallback interval.
-                lookup_patch.setattr(lob, "find_by_metadata", inconclusive_lookup)
+            # No reliable answer about the original create. Another send is forbidden.
+            lookup_patch.setattr(lob, "find_by_metadata", inconclusive_lookup)
             ready.dispatch()
         cursor = ready.store.submission_cursor(ready.token, 1)
         assert cursor is not None
@@ -343,6 +361,17 @@ async def test_revoked_route_looks_up_the_original_intent_with_no_second_create(
         cursor = ready.store.submission_cursor(ready.token, 1)
         assert cursor is not None
         assert cursor.outcome == Accepted("ltr_original")
+        delivered = ready.store.get_approval_manifest(ready.token, 1)
+        assert delivered is not None
+        assert delivered.manifest_sha256 == frozen_manifest.manifest_sha256
+        assert (
+            delivered.packet_pdf_sha256
+            == delivered.dispatched_pdf_sha256
+            == frozen_manifest.packet_pdf_sha256
+        )
+        assert delivered.envelope_sha256 == frozen_manifest.envelope_sha256
+        assert delivered.provider_letter_id == "ltr_original"
+        assert ready.store.get(ready.token, 1) == prepared
         assert lob.calls == [(prepared.key, prepared.request)]
         assert lob.lookups == [prepared.request.submission_token] * 2
         assert sum(call[1].endswith("/capture") for call in transport.calls) == int(not free_beta)

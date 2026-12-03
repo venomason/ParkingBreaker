@@ -176,6 +176,7 @@ def _reading_result_json(
     synthetic: bool,
     primary_model: str | None = None,
     escalation: str | None = None,
+    printed_direction_suggestion: str | None = None,
 ) -> str:
     return json.dumps(
         {
@@ -186,6 +187,7 @@ def _reading_result_json(
             "input_hash": input_hash,
             "primary_model": primary_model,
             "escalation": escalation,
+            "printed_direction_suggestion": printed_direction_suggestion,
             "fields": {
                 item.field.value: {
                     "state": item.state.value,
@@ -680,6 +682,7 @@ class TicketIntakeCoordinator:
                     synthetic=self._deps.synthetic,
                     primary_model=reading.primary_model,
                     escalation=reading.escalation,
+                    printed_direction_suggestion=reading.printed_direction_suggestion,
                 ),
                 _usage_json(reading.usage),
                 ocr_observation=obs,
@@ -744,6 +747,9 @@ class TicketIntakeCoordinator:
                 "fields": list(fields),
                 "primary_model": metadata.get("primary_model"),
                 "escalation": metadata.get("escalation"),
+                "printed_direction_suggestion": metadata.get("printed_direction_suggestion")
+                if is_current
+                else None,
             }
         )
 

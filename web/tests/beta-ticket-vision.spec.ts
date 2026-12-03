@@ -592,6 +592,37 @@ if (paid) test("unprintable customer wording stays editable before any hold and 
   expect(providerMutations).toEqual([]);
 });
 
+if (paid) test("a photo-bound OCR suggestion needs the customer's review and preserves their correction", async ({ page }) => {
+  const suggestion = "Appeals must be received within 21 days.";
+  await page.route("**/api/workspaces/*/ticket-reading", async route => {
+    const response = await route.fetch();
+    const body = await response.json();
+    if (response.ok() && body.extraction?.current) body.extraction.printed_direction_suggestion = suggestion;
+    if (response.ok() && body.current) body.printed_direction_suggestion = suggestion;
+    await route.fulfill({response, json: body});
+  });
+  await beginVision(page);
+  await uploadAndRead(page);
+  await fillFacts(page);
+  await reviewFacts(page);
+  await resolveEveryDifference(page);
+  await confirmFacts(page);
+  await fillDetails(page);
+  const consent = page.locator("#livePrintedConfirmed");
+  const text = page.locator("#livePrintedText");
+  await expect(page.locator("#livePrintedState")).toHaveValue("");
+  await expect(page.getByText(suggestion, {exact: true})).toBeVisible();
+  await page.locator("#usePrintedSuggestion").click();
+  await expect(text).toHaveValue(suggestion);
+  await expect(consent).not.toBeChecked();
+  await consent.check();
+  const correction = suggestion + " See reverse for delivery instructions.";
+  await text.fill(correction);
+  await expect(consent).not.toBeChecked();
+  await expect.poll(async () => ((await appeal(page))?.intake_form as IntakeForm)?.printed_instruction_draft?.text).toBe(correction);
+  expect((await appeal(page))?.case_id).toBeFalsy();
+});
+
 if (paid) test("a reviewed printed direction survives reload, requires a new check on edit, and refuses checkout", async ({ page }) => {
   await beginVision(page);
   await uploadAndRead(page);

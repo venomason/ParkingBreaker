@@ -148,6 +148,7 @@ class TicketReading:
     refused: bool = False
     primary_model: str | None = None
     escalation: str | None = None
+    printed_direction_suggestion: str | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.usage, Usage):
@@ -295,7 +296,9 @@ document titles, example/test-case labels, identifiers and fixture labels do not
 - Return JSON only, matching the schema, with exactly the supplied fields and no extra keys."""
 
 
-def _field_reading_schema(*, confidence: bool = False) -> dict[str, JsonValue]:
+def _field_reading_schema(
+    *, confidence: bool = False, directions: bool = False
+) -> dict[str, JsonValue]:
     properties: dict[str, JsonValue] = {}
     for field in FIELD_ORDER:
         field_properties: dict[str, JsonValue] = {
@@ -314,9 +317,22 @@ def _field_reading_schema(*, confidence: bool = False) -> dict[str, JsonValue]:
             "additionalProperties": False,
             "properties": field_properties,
         }
+    if directions:
+        properties["printed_directions"] = {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": False,
+                "required": ["state", "text"],
+                "properties": {
+                    "state": {"type": "string", "enum": [s.value for s in ReadingState]},
+                    "text": {"type": ["string", "null"]},
+                },
+            },
+        }
     return {
         "type": "object",
-        "required": [field.value for field in FIELD_ORDER],
+        "required": list(properties),
         "additionalProperties": False,
         "properties": properties,
     }
@@ -438,6 +454,26 @@ def parse_review(data: JsonValue, confirmed: Mapping[str, str]) -> tuple[FieldRe
         return _parse_review(data, confirmed)
     except _RefusedSchema:
         return None
+
+
+def printed_suggestion(pages: JsonValue, image_count: int) -> str | None:
+    """Only suggest complete, bounded text. A missing page cannot mean no directions."""
+    if not isinstance(pages, list) or len(pages) != image_count:
+        return None
+    parts: list[str] = []
+    for page in pages:
+        if not isinstance(page, dict) or set(page) != {"state", "text"}:
+            return None
+        text = page["text"]
+        if page["state"] == "not_shown" and text is None:
+            continue
+        if page["state"] != "shown" or not isinstance(text, str) or not text.strip():
+            return None
+        if any(ord(c) < 32 and c not in "\r\n\t" for c in text):
+            return None
+        parts.append(text)
+    combined = "\n".join(parts)
+    return combined if 0 < len(combined) <= 4000 else None
 
 
 def _parse_reading(data: JsonValue) -> tuple[FieldReading, ...]:
@@ -609,10 +645,12 @@ class TicketVisionReader:
         client: MultimodalLlmClient,
         *,
         confidence: bool = False,
+        directions: bool = False,
         monotonic: Callable[[], float] | None = None,
     ) -> None:
         self._client = client
         self._confidence = confidence
+        self._directions = directions
         self._monotonic = time.monotonic if monotonic is None else monotonic
         self._last_extract_trace: ExtractTrace | None = None
 
@@ -629,9 +667,25 @@ class TicketVisionReader:
             validated = _preflight_images(images)
             binding = input_binding_hash(EXTRACT_OPERATION, validated)
             data, usage = self._client.complete_json(
-                EXTRACT_SYSTEM + (CONFIDENCE_INSTRUCTION if self._confidence else ""),
-                extract_user_prompt(),
-                CONFIDENCE_READING_SCHEMA if self._confidence else READING_SCHEMA,
+                EXTRACT_SYSTEM
+                + (CONFIDENCE_INSTRUCTION if self._confidence else "")
+                + (
+                    " For printed_directions, copy multiline text up to 4000 characters in total."
+                    if self._directions
+                    else ""
+                ),
+                (
+                    "Read every attached image. Return the listed ticket fields and "
+                    "printed_directions. For printed_directions return one item per photo in "
+                    "the supplied order. Copy every visible filing direction verbatim, "
+                    "including all exceptions, dates, addresses, submission methods and "
+                    "conditions. Use shown with the complete text. Use unreadable with null if"
+                    " any direction is cut off or cannot be read in full. Use not_shown with "
+                    "null only if no direction appears. Never summarize or infer."
+                    if self._directions
+                    else extract_user_prompt()
+                ),
+                _field_reading_schema(confidence=self._confidence, directions=self._directions),
                 max_cost_cents=ceiling,
                 images=validated,
             )
@@ -652,6 +706,11 @@ class TicketVisionReader:
             )
             raise
         ended = self._monotonic()
+        suggestion = None
+        if self._directions and isinstance(data, dict):
+            fields = dict(data)
+            suggestion = printed_suggestion(fields.pop("printed_directions", None), len(validated))
+            data = fields
         parsed = parse_reading(data)
         if parsed is None:
             result = TicketReading((), usage, binding, refused=True)
@@ -662,7 +721,7 @@ class TicketVisionReader:
                 reading=result,
             )
             return result
-        result = TicketReading(parsed, usage, binding)
+        result = TicketReading(parsed, usage, binding, printed_direction_suggestion=suggestion)
         self._last_extract_trace = ExtractTrace(
             started_monotonic=started,
             ended_monotonic=ended,

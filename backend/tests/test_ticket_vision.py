@@ -892,3 +892,47 @@ def test_refused_output_still_binds_the_exact_input() -> None:
 
     assert reading.refused is True
     assert reading.input_hash == input_binding_hash("extract", [image])
+
+
+@pytest.mark.parametrize(
+    ("pages", "expected"),
+    [
+        (
+            [
+                {"state": "not_shown", "text": None},
+                {"state": "shown", "text": "Appeal within 21 days."},
+            ],
+            "Appeal within 21 days.",
+        ),
+        (
+            [
+                {"state": "shown", "text": "Front clause."},
+                {"state": "shown", "text": "Except for late notices."},
+            ],
+            "Front clause.\nExcept for late notices.",
+        ),
+        (
+            [{"state": "shown", "text": "Front clause."}, {"state": "unreadable", "text": None}],
+            None,
+        ),
+        ([{"state": "shown", "text": "Only front returned."}], None),
+        ([{"state": "not_shown", "text": None}, {"state": "shown", "text": "x" * 4001}], None),
+        ([{"state": "not_shown", "text": None}, {"state": "shown", "text": "a\x00b"}], None),
+        (None, None),
+    ],
+)
+def test_optional_ticket_directions_require_complete_ordered_photos(
+    pages: JsonValue, expected: str | None
+) -> None:
+    payload = reading_payload()
+    if pages is not None:
+        payload["printed_directions"] = pages
+    client = FakeVisionClient((payload, Usage()))
+    read = TicketVisionReader(client, directions=True).extract(
+        [attachment(), attachment(media_type="image/jpeg")], max_cost_cents=10
+    )
+    assert len(client.calls) == 1
+    assert not read.refused
+    assert read.printed_direction_suggestion == expected
+    assert all(field.value is None for field in read.fields)
+    assert "printed_directions" in str(client.calls[0].schema)
