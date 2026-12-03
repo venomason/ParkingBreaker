@@ -51,9 +51,13 @@ def provider_fields() -> dict[str, object]:
             key = None
             if isinstance(node, ast.Subscript):
                 key = node.slice
-            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
-                if node.func.attr == "get" and node.args:
-                    key = node.args[0]
+            if (
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Attribute)
+                and node.func.attr == "get"
+                and node.args
+            ):
+                key = node.args[0]
             if isinstance(key, ast.Constant) and isinstance(key.value, str):
                 fields.setdefault(key.value, set()).add(node.lineno)
         output[relative] = {

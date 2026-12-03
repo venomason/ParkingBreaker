@@ -1,6 +1,6 @@
 # Controlled-beta readiness
 
-**December 3 local qualification.** Start with the [ticket field audit and decision rehearsals](verification/ticket-scenarios/README.md). The December 2 hosted owner stopped before checkout. The signed correction and subsequent local tests have separate evidence. Public paid intake remains closed.
+**December 3 local qualification.** The Saugus decision and recovery suite passed 100/100 on signed `bef5926`. The latest application correction is `fc51b7f`. A full local browser run on `fff3e13` passed 17/17, including date confirmation after photo replacement. Hosted evidence still ends at the December 2 refusal. [Covered cases, source records and remaining gaps](verification/ticket-scenarios/coverage.md)
 
 Updated November 30, 2026 (Pacific). **NO-GO for live paid beta.**
 Paid activation requires the `R07` owner activation packet; [docs/ROADMAP.md](ROADMAP.md) owns remaining tasks and acceptance criteria, this page owns the release decision and source-specific evidence, and [controlled-beta.md](operations/controlled-beta.md) owns the activation, monitoring and recovery runbooks.

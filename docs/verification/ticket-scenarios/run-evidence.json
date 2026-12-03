@@ -1,0 +1,125 @@
+{
+  "date": "2026-12-03",
+  "environment": "Offline local fictional cases, archived sources, no new billable model call, cloud deployment, provider contact, paid intake or actual mail.",
+  "original_hosted_application": "9e5813859436300fe5ec7044fe45a0b5cbc0c581",
+  "original_signed_correction": "ba9653655bfbc68b44c17c3a0299033c97ef9231",
+  "audited_application": "fc51b7ffa9651121dbc1d2892d804e65d182d67e",
+  "final_test_source": "f7ad9d8d39c0aa3968e22f8e57bd75719278bb9e",
+  "same_backend_source_as_focused_suite": true,
+  "focused": {
+    "revision": "bef59263db752d3fb12ef90987765d66a0eed301",
+    "clean_code_and_tests": true,
+    "passed": 100,
+    "all_have_actual_observations": true,
+    "report": "observations.json",
+    "sha256": "d4b11235eb14222c1e05756a6617d31c48bab508520538b07ea2f014163386f0",
+    "checkout_pairs": 88,
+    "journey_pairs": 180
+  },
+  "regression": {
+    "coverage": "The first five signed shards partition the collected baseline exactly once. Later named runs supersede matching identities. One new binding node joined the union. This is cross-revision evidence.",
+    "baseline_distinct_tests": 14522,
+    "baseline_passed": 14518,
+    "baseline_failed": 4,
+    "final_union": {
+      "passed": 14523
+    },
+    "reports": [
+      {
+        "receipt": "shard-0.xml",
+        "source_revision": "1fe57d4254bbc71163ed43cbbc66d88f36985faf",
+        "sha256": "9a654b283e388b7896e652df86e68a91a01910e842422687855aa0e26bb64602",
+        "counts": {
+          "passed": 2196
+        },
+        "nonpassing_test_ids": []
+      },
+      {
+        "receipt": "shard-1.xml",
+        "source_revision": "1fe57d4254bbc71163ed43cbbc66d88f36985faf",
+        "sha256": "3dd7b77a578d5e63b3f58eb4b6479d96b6d369c76abc8404358bf43e451a5b47",
+        "counts": {
+          "passed": 1633,
+          "failure": 2
+        },
+        "nonpassing_test_ids": [
+          "tests.test_t15_recovery::test_scheduler_no_fault_control_advances_cases_and_calls_lob",
+          "tests.test_t15_recovery::test_scheduler_isolates_failed_case_and_still_processes_b_and_dispatches"
+        ]
+      },
+      {
+        "receipt": "shard-2.xml",
+        "source_revision": "1fe57d4254bbc71163ed43cbbc66d88f36985faf",
+        "sha256": "16760b74bdee35c5d47bde03cbd8c9d36695bbf1518ba00f390a628dfd0aa98c",
+        "counts": {
+          "passed": 6372,
+          "failure": 1
+        },
+        "nonpassing_test_ids": [
+          "tests.test_t15_review_regressions::test_malformed_case_row_is_isolated_and_other_cases_still_advance"
+        ]
+      },
+      {
+        "receipt": "shard-3.xml",
+        "source_revision": "1fe57d4254bbc71163ed43cbbc66d88f36985faf",
+        "sha256": "fb61fcecb8155fda3aeb5b2e2a68f0fc15bf9ba0b7ed76b43b9412e2c65c4c22",
+        "counts": {
+          "passed": 2344
+        },
+        "nonpassing_test_ids": []
+      },
+      {
+        "receipt": "shard-4.xml",
+        "source_revision": "1fe57d4254bbc71163ed43cbbc66d88f36985faf",
+        "sha256": "d081899b44deb43585c1f58eea94443ee74c29f38ff087a550870e5ae5892953",
+        "counts": {
+          "passed": 1973,
+          "failure": 1
+        },
+        "nonpassing_test_ids": [
+          "tests.test_saugus_and_prehold_checkout::test_saugus_browser_runner_records_auth_failures_and_enforces_mandatory_photo_gate"
+        ]
+      },
+      {
+        "receipt": "scheduler-fixtures.xml",
+        "source_revision": "bef59263db752d3fb12ef90987765d66a0eed301",
+        "sha256": "207ae4bfa15106d45b78a2b3ed162e6c37978561c166b23c277566829ae07e55",
+        "counts": {
+          "passed": 16
+        },
+        "nonpassing_test_ids": []
+      },
+      {
+        "receipt": "corrected-harness.xml",
+        "source_revision": "ab20133cacd24c6170b1e0606056c28eb7f1eb79",
+        "sha256": "f9d6165985d126bd161bb6b194c6cc8374d9008573fb261fac4ab5fc6db45137",
+        "counts": {
+          "passed": 1
+        },
+        "nonpassing_test_ids": []
+      },
+      {
+        "receipt": "binding.xml",
+        "source_revision": "bef59263db752d3fb12ef90987765d66a0eed301",
+        "sha256": "38768d4d3a6ce366bf3f3f4fb9f825ebb392823a2746cf7b39406a649ad042e5",
+        "counts": {
+          "passed": 57
+        },
+        "nonpassing_test_ids": []
+      }
+    ]
+  },
+  "ui": "ui-observations.json",
+  "quality": {
+    "backend_lint_format_strict_types": "535 source and test files; clean",
+    "offline_qualification_checks": 2,
+    "research_guard_errors": [],
+    "frontend_lint_types_production_build": "fc51b7ffa9651121dbc1d2892d804e65d182d67e"
+  },
+  "independent_review": {
+    "design": "completed",
+    "backend_fallback_and_remail": "reviewed and patched; bounded review passed",
+    "optional_dates": "reviewed at fc51b7f; full interactive replacement coverage was still open at that point",
+    "supplement": "Full browser result independently inspected locally. Subsequent Carbon review hit quota."
+  }
+}

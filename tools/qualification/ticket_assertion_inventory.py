@@ -19,6 +19,51 @@ from mypy.server.subexpr import get_subexpressions
 from mypy.types import CallableType, Instance, TypeType, get_proper_type
 
 
+def explicitly_compared_dataclasses(root: Path) -> dict[str, set[str]]:
+    result = {}
+    for path in (root / "backend/src/parkingbreaker").rglob("*.py"):
+        module = ".".join(
+            path.relative_to(root / "backend/src/parkingbreaker").with_suffix("").parts
+        )
+        for cls in ast.parse(path.read_text()).body:
+            if not isinstance(cls, ast.ClassDef) or any(
+                getattr(item, "name", "") == "__eq__" for item in cls.body
+            ):
+                continue
+            for decorator in cls.decorator_list:
+                name = decorator.func if isinstance(decorator, ast.Call) else decorator
+                if not isinstance(name, ast.Name) or name.id != "dataclass":
+                    continue
+                options = decorator.keywords if isinstance(decorator, ast.Call) else []
+                if any(
+                    option.arg == "eq"
+                    and not (
+                        isinstance(option.value, ast.Constant)
+                        and option.value.value is True
+                    )
+                    for option in options
+                ):
+                    continue
+                fields = set()
+                for item in cls.body:
+                    if not isinstance(item, ast.AnnAssign) or not isinstance(
+                        item.target, ast.Name
+                    ):
+                        continue
+                    if isinstance(item.value, ast.Call) and any(
+                        option.arg == "compare"
+                        and not (
+                            isinstance(option.value, ast.Constant)
+                            and option.value.value is True
+                        )
+                        for option in item.value.keywords
+                    ):
+                        continue
+                    fields.add(item.target.id)
+                result[f"{module}.{cls.name}"] = fields
+    return result
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True, type=Path)
@@ -50,6 +95,7 @@ def main() -> None:
         raise ValueError(snapshot.errors[:3])
     members: dict[str, dict[str, set[int]]] = {}
     decisions: dict[str, dict[str, set[int]]] = {}
+    equality_fields = explicitly_compared_dataclasses(root)
     for state in snapshot.graph.values():
         path = Path(state.path)
         if state.tree is None or not path.is_file() or path.suffix != ".py":
@@ -64,6 +110,15 @@ def main() -> None:
         filename = path.relative_to(root).as_posix()
         spans = {}
         if is_test:
+            imports = {
+                item.asname
+                or item.name: f"{node.module.removeprefix('parkingbreaker.')}.{item.name}"
+                for node in tree.body
+                if isinstance(node, ast.ImportFrom)
+                and node.module
+                and node.module.startswith("parkingbreaker.")
+                for item in node.names
+            }
             for fn in tree.body:
                 if not isinstance(
                     fn, (ast.FunctionDef, ast.AsyncFunctionDef)
@@ -71,6 +126,30 @@ def main() -> None:
                     continue
                 for stmt in ast.walk(fn):
                     if isinstance(stmt, ast.Assert):
+                        # Explicit expected values in a direct dataclass equality assertion.
+                        comparison = stmt.test
+                        if (
+                            isinstance(comparison, ast.Compare)
+                            and len(comparison.ops) == 1
+                            and isinstance(comparison.ops[0], ast.Eq)
+                        ):
+                            for value in (comparison.left, comparison.comparators[0]):
+                                if not isinstance(value, ast.Call) or not isinstance(
+                                    value.func, ast.Name
+                                ):
+                                    continue
+                                cls = imports.get(value.func.id, "")
+                                for arg in value.keywords:
+                                    if arg.arg in equality_fields.get(
+                                        cls, ()
+                                    ) and arg.arg in contracts.get(cls, {}).get(
+                                        "fields", {}
+                                    ):
+                                        members.setdefault(
+                                            f"{cls}.{arg.arg}", {}
+                                        ).setdefault(
+                                            f"{filename}::{fn.name}", set()
+                                        ).add(stmt.lineno)
                         for attr in ast.walk(stmt.test):
                             if isinstance(attr, ast.Attribute):
                                 spans[(attr.lineno, attr.col_offset, attr.attr)] = (
@@ -114,7 +193,7 @@ def main() -> None:
             dest = members if is_test else decisions
             dest.setdefault(key, {}).setdefault(where, set()).add(line)
     data = {
-        "scope": "The index links qualified member types to top-level pytest assertions. The production map links the same members to if/elif, conditional expressions, while and match subjects. Line numbers refer to the audited source. These are static pointers, not branch coverage, and omit dynamic JSON/SQL and decisions made inside untraced calls.",
+        "scope": "The index links qualified member types to top-level pytest assertions and explicit keyword values in direct dataclass equality comparisons. The production map links the same members to if/elif, conditional expressions, while and match subjects. Line numbers refer to the audited source. These are static pointers, not branch coverage, and omit dynamic JSON/SQL and decisions made inside untraced calls.",
         "production_decisions": {
             field: {file: sorted(lines) for file, lines in sorted(refs.items())}
             for field, refs in sorted(decisions.items())

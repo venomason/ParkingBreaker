@@ -81,7 +81,10 @@ def main() -> None:
             *SUITES,
         ]
         outcome = subprocess.run(
-            cmd, check=False, cwd=ROOT, env={**os.environ, "PB_PROVIDER_MODE": "preview"}
+            cmd,
+            check=False,
+            cwd=ROOT,
+            env={**os.environ, "PB_PROVIDER_MODE": "preview"},
         )
         if not xml.exists():
             raise SystemExit(outcome.returncode or "pytest did not return a report")

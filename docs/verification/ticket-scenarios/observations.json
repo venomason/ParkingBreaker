@@ -1,0 +1,1473 @@
+{
+  "revision": "bef59263db752d3fb12ef90987765d66a0eed301",
+  "code_or_tests_modified_since_revision": false,
+  "environment": "local, synthetic providers, archived sources, no new model calls",
+  "checkout_input_pairs": 88,
+  "journey_input_pairs": 180,
+  "scenarios": [
+    {
+      "id": "SG-1",
+      "test": "test_saugus_checkout[SG-1]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "We could not verify on-time filing at the correct office. Check your ticket for the issuer's filing instructions.",
+        "quote": null,
+        "reason": "filing_evidence_unverified",
+        "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+        "persisted": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        }
+      }
+    },
+    {
+      "id": "SG-2",
+      "test": "test_saugus_checkout[SG-2]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "The agency requires a condition for this review that our mailed letter cannot meet. The official instructions say: \"IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.\" Nothing was charged. Your work is saved. You can check the agency's official instructions for other ways to proceed.",
+        "quote": "IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.",
+        "reason": "stop.process_incompatible.process_incompatible.s3",
+        "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+        "persisted": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        }
+      }
+    },
+    {
+      "id": "SG-3",
+      "test": "test_saugus_checkout[SG-3]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "We could not verify on-time filing at the correct office. Check your ticket for the issuer's filing instructions.",
+        "quote": null,
+        "reason": "filing_evidence_unverified",
+        "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+        "persisted": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        }
+      }
+    },
+    {
+      "id": "SG-4",
+      "test": "test_saugus_checkout[SG-4]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "The agency requires a condition for this review that our mailed letter cannot meet. The official instructions say: \"IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.\" Nothing was charged. Your work is saved. You can check the agency's official instructions for other ways to proceed.",
+        "quote": "IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.",
+        "reason": "stop.process_incompatible.process_incompatible.s3",
+        "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+        "persisted": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        }
+      }
+    },
+    {
+      "id": "SG-5",
+      "test": "test_saugus_checkout[SG-5]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "We could not verify on-time filing at the correct office. Check your ticket for the issuer's filing instructions.",
+        "quote": null,
+        "reason": "filing_evidence_unverified",
+        "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+        "persisted": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        }
+      }
+    },
+    {
+      "id": "SG-6",
+      "test": "test_saugus_checkout[SG-6]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "The agency requires a condition for this review that our mailed letter cannot meet. The official instructions say: \"IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.\" Nothing was charged. Your work is saved. You can check the agency's official instructions for other ways to proceed.",
+        "quote": "IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.",
+        "reason": "stop.process_incompatible.process_incompatible.s3",
+        "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+        "persisted": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        }
+      }
+    },
+    {
+      "id": "SG-7",
+      "test": "test_saugus_checkout[SG-7]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "We could not verify on-time filing at the correct office. Check your ticket for the issuer's filing instructions.",
+        "quote": null,
+        "reason": "filing_evidence_unverified",
+        "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+        "persisted": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        }
+      }
+    },
+    {
+      "id": "SG-8",
+      "test": "test_saugus_checkout[SG-8]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "The agency requires a condition for this review that our mailed letter cannot meet. The official instructions say: \"IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.\" Nothing was charged. Your work is saved. You can check the agency's official instructions for other ways to proceed.",
+        "quote": "IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.",
+        "reason": "stop.process_incompatible.process_incompatible.s3",
+        "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+        "persisted": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        }
+      }
+    },
+    {
+      "id": "SG-9",
+      "test": "test_saugus_checkout[SG-9]",
+      "result": "passed",
+      "observed": {
+        "decision": "offer",
+        "message": null,
+        "quote": null,
+        "reason": null,
+        "url": null,
+        "persisted": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        }
+      }
+    },
+    {
+      "id": "SG-10",
+      "test": "test_saugus_checkout[SG-10]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "The agency requires a condition for this review that our mailed letter cannot meet. The official instructions say: \"IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.\" Nothing was charged. Your work is saved. You can check the agency's official instructions for other ways to proceed.",
+        "quote": "IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.",
+        "reason": "stop.process_incompatible.process_incompatible.s3",
+        "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+        "persisted": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        }
+      }
+    },
+    {
+      "id": "SG-11",
+      "test": "test_saugus_checkout[SG-11]",
+      "result": "passed",
+      "observed": {
+        "decision": "offer",
+        "message": null,
+        "quote": null,
+        "reason": null,
+        "url": null,
+        "persisted": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        }
+      }
+    },
+    {
+      "id": "SG-12",
+      "test": "test_saugus_checkout[SG-12]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "The agency requires a condition for this review that our mailed letter cannot meet. The official instructions say: \"IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.\" Nothing was charged. Your work is saved. You can check the agency's official instructions for other ways to proceed.",
+        "quote": "IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.",
+        "reason": "stop.process_incompatible.process_incompatible.s3",
+        "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+        "persisted": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        }
+      }
+    },
+    {
+      "id": "SG-13",
+      "test": "test_saugus_checkout[SG-13]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "Your ticket and the official instructions give different deadlines. Check your dates or contact the issuer to confirm which applies.",
+        "quote": null,
+        "reason": "filing_evidence_unverified",
+        "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+        "persisted": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        }
+      }
+    },
+    {
+      "id": "SG-14",
+      "test": "test_saugus_checkout[SG-14]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "The agency requires a condition for this review that our mailed letter cannot meet. The official instructions say: \"IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.\" Nothing was charged. Your work is saved. You can check the agency's official instructions for other ways to proceed.",
+        "quote": "IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.",
+        "reason": "stop.process_incompatible.process_incompatible.s3",
+        "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+        "persisted": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        }
+      }
+    },
+    {
+      "id": "SG-15",
+      "test": "test_saugus_checkout[SG-15]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "Your ticket and the official instructions give different deadlines. Check your dates or contact the issuer to confirm which applies.",
+        "quote": null,
+        "reason": "filing_evidence_unverified",
+        "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+        "persisted": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        }
+      }
+    },
+    {
+      "id": "SG-16",
+      "test": "test_saugus_checkout[SG-16]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "The agency requires a condition for this review that our mailed letter cannot meet. The official instructions say: \"IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.\" Nothing was charged. Your work is saved. You can check the agency's official instructions for other ways to proceed.",
+        "quote": "IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.",
+        "reason": "stop.process_incompatible.process_incompatible.s3",
+        "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+        "persisted": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        }
+      }
+    },
+    {
+      "id": "SG-17",
+      "test": "test_saugus_checkout[SG-17]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "We could not verify on-time filing at the correct office. Check your ticket for the issuer's filing instructions.",
+        "quote": null,
+        "reason": "filing_evidence_unverified",
+        "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+        "persisted": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        }
+      }
+    },
+    {
+      "id": "SG-18",
+      "test": "test_saugus_checkout[SG-18]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "The agency requires a condition for this review that our mailed letter cannot meet. The official instructions say: \"IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.\" Nothing was charged. Your work is saved. You can check the agency's official instructions for other ways to proceed.",
+        "quote": "IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.",
+        "reason": "stop.process_incompatible.process_incompatible.s3",
+        "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+        "persisted": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        }
+      }
+    },
+    {
+      "id": "SG-19",
+      "test": "test_saugus_checkout[SG-19]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "We could not verify on-time filing at the correct office. Check your ticket for the issuer's filing instructions.",
+        "quote": null,
+        "reason": "filing_evidence_unverified",
+        "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+        "persisted": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        }
+      }
+    },
+    {
+      "id": "SG-20",
+      "test": "test_saugus_checkout[SG-20]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "The agency requires a condition for this review that our mailed letter cannot meet. The official instructions say: \"IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.\" Nothing was charged. Your work is saved. You can check the agency's official instructions for other ways to proceed.",
+        "quote": "IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.",
+        "reason": "stop.process_incompatible.process_incompatible.s3",
+        "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+        "persisted": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        }
+      }
+    },
+    {
+      "id": "SG-21",
+      "test": "test_saugus_checkout[SG-21]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "We could not verify on-time filing at the correct office. Check your ticket for the issuer's filing instructions.",
+        "quote": null,
+        "reason": "filing_evidence_unverified",
+        "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+        "persisted": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        }
+      }
+    },
+    {
+      "id": "SG-22",
+      "test": "test_saugus_checkout[SG-22]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "The agency requires a condition for this review that our mailed letter cannot meet. The official instructions say: \"IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.\" Nothing was charged. Your work is saved. You can check the agency's official instructions for other ways to proceed.",
+        "quote": "IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.",
+        "reason": "stop.process_incompatible.process_incompatible.s3",
+        "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+        "persisted": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        }
+      }
+    },
+    {
+      "id": "SG-23",
+      "test": "test_saugus_checkout[SG-23]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "We could not verify on-time filing at the correct office. Check your ticket for the issuer's filing instructions.",
+        "quote": null,
+        "reason": "filing_evidence_unverified",
+        "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+        "persisted": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        }
+      }
+    },
+    {
+      "id": "SG-24",
+      "test": "test_saugus_checkout[SG-24]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "The agency requires a condition for this review that our mailed letter cannot meet. The official instructions say: \"IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.\" Nothing was charged. Your work is saved. You can check the agency's official instructions for other ways to proceed.",
+        "quote": "IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.",
+        "reason": "stop.process_incompatible.process_incompatible.s3",
+        "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+        "persisted": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        }
+      }
+    },
+    {
+      "id": "SG-25",
+      "test": "test_saugus_checkout[SG-25]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "We could not verify on-time filing at the correct office. Check your ticket for the issuer's filing instructions.",
+        "quote": null,
+        "reason": "filing_evidence_unverified",
+        "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+        "persisted": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        }
+      }
+    },
+    {
+      "id": "SG-26",
+      "test": "test_saugus_checkout[SG-26]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "The agency requires a condition for this review that our mailed letter cannot meet. The official instructions say: \"IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.\" Nothing was charged. Your work is saved. You can check the agency's official instructions for other ways to proceed.",
+        "quote": "IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.",
+        "reason": "stop.process_incompatible.process_incompatible.s3",
+        "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+        "persisted": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        }
+      }
+    },
+    {
+      "id": "SG-27",
+      "test": "test_saugus_checkout[SG-27]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "We could not verify on-time filing at the correct office. Check your ticket for the issuer's filing instructions.",
+        "quote": null,
+        "reason": "filing_evidence_unverified",
+        "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+        "persisted": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        }
+      }
+    },
+    {
+      "id": "SG-28",
+      "test": "test_saugus_checkout[SG-28]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "The agency requires a condition for this review that our mailed letter cannot meet. The official instructions say: \"IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.\" Nothing was charged. Your work is saved. You can check the agency's official instructions for other ways to proceed.",
+        "quote": "IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.",
+        "reason": "stop.process_incompatible.process_incompatible.s3",
+        "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+        "persisted": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        }
+      }
+    },
+    {
+      "id": "SG-29",
+      "test": "test_saugus_checkout[SG-29]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "We could not verify on-time filing at the correct office. Check your ticket for the issuer's filing instructions.",
+        "quote": null,
+        "reason": "filing_evidence_unverified",
+        "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+        "persisted": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        }
+      }
+    },
+    {
+      "id": "SG-30",
+      "test": "test_saugus_checkout[SG-30]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "The agency requires a condition for this review that our mailed letter cannot meet. The official instructions say: \"IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.\" Nothing was charged. Your work is saved. You can check the agency's official instructions for other ways to proceed.",
+        "quote": "IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.",
+        "reason": "stop.process_incompatible.process_incompatible.s3",
+        "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+        "persisted": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        }
+      }
+    },
+    {
+      "id": "SG-31",
+      "test": "test_saugus_checkout[SG-31]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "We could not verify on-time filing at the correct office. Check your ticket for the issuer's filing instructions.",
+        "quote": null,
+        "reason": "filing_evidence_unverified",
+        "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+        "persisted": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        }
+      }
+    },
+    {
+      "id": "SG-32",
+      "test": "test_saugus_checkout[SG-32]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "The agency requires a condition for this review that our mailed letter cannot meet. The official instructions say: \"IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.\" Nothing was charged. Your work is saved. You can check the agency's official instructions for other ways to proceed.",
+        "quote": "IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.",
+        "reason": "stop.process_incompatible.process_incompatible.s3",
+        "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+        "persisted": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        }
+      }
+    },
+    {
+      "id": "SG-X1",
+      "test": "test_saugus_checkout[SG-X1]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "We could not verify on-time filing at the correct office. Check your ticket for the issuer's filing instructions.",
+        "quote": null,
+        "reason": "filing_evidence_unverified",
+        "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+        "persisted": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        }
+      }
+    },
+    {
+      "id": "SG-X2",
+      "test": "test_saugus_checkout[SG-X2]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "We could not verify on-time filing at the correct office. Check your ticket for the issuer's filing instructions.",
+        "quote": null,
+        "reason": "filing_evidence_unverified",
+        "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+        "persisted": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        }
+      }
+    },
+    {
+      "id": "SG-X3",
+      "test": "test_saugus_checkout[SG-X3]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "We could not verify on-time filing at the correct office. Check your ticket for the issuer's filing instructions.",
+        "quote": null,
+        "reason": "filing_evidence_unverified",
+        "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+        "persisted": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        }
+      }
+    },
+    {
+      "id": "SG-P36",
+      "test": "test_saugus_checkout[SG-P36]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "We could not verify on-time filing at the correct office. Check your ticket for the issuer's filing instructions.",
+        "quote": null,
+        "reason": "filing_evidence_unverified",
+        "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+        "persisted": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        }
+      }
+    },
+    {
+      "id": "SG-P37",
+      "test": "test_saugus_checkout[SG-P37]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "We could not verify on-time filing at the correct office. Check your ticket for the issuer's filing instructions.",
+        "quote": null,
+        "reason": "filing_evidence_unverified",
+        "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+        "persisted": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        }
+      }
+    },
+    {
+      "id": "SG-P38",
+      "test": "test_saugus_checkout[SG-P38]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "We could not verify on-time filing at the correct office. Check your ticket for the issuer's filing instructions.",
+        "quote": null,
+        "reason": "filing_evidence_unverified",
+        "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+        "persisted": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        }
+      }
+    },
+    {
+      "id": "SG-P39",
+      "test": "test_saugus_checkout[SG-P39]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "We could not verify on-time filing at the correct office. Check your ticket for the issuer's filing instructions.",
+        "quote": null,
+        "reason": "filing_evidence_unverified",
+        "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+        "persisted": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        }
+      }
+    },
+    {
+      "id": "SG-P40",
+      "test": "test_saugus_checkout[SG-P40]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "We could not verify on-time filing at the correct office. Check your ticket for the issuer's filing instructions.",
+        "quote": null,
+        "reason": "filing_evidence_unverified",
+        "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+        "persisted": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        }
+      }
+    },
+    {
+      "id": "SG-P41",
+      "test": "test_saugus_checkout[SG-P41]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "We could not verify on-time filing at the correct office. Check your ticket for the issuer's filing instructions.",
+        "quote": null,
+        "reason": "filing_evidence_unverified",
+        "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+        "persisted": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        }
+      }
+    },
+    {
+      "id": "BIND-ALL",
+      "test": "test_combined_edits_never_reuse_confirmation",
+      "result": "passed",
+      "observed": {
+        "field_states_tested": 8192,
+        "unchanged": 1,
+        "fresh_confirmation_required": 8191
+      }
+    },
+    {
+      "id": "AGE-25",
+      "test": "test_same_case_evidence_age_boundary[before]",
+      "result": "passed",
+      "observed": {
+        "age_offset_microseconds": -1,
+        "evidence_current": true
+      }
+    },
+    {
+      "id": "AGE-26",
+      "test": "test_same_case_evidence_age_boundary[equal]",
+      "result": "passed",
+      "observed": {
+        "age_offset_microseconds": 0,
+        "evidence_current": false
+      }
+    },
+    {
+      "id": "AGE-27",
+      "test": "test_same_case_evidence_age_boundary[after]",
+      "result": "passed",
+      "observed": {
+        "age_offset_microseconds": 1,
+        "evidence_current": false
+      }
+    },
+    {
+      "id": "RULE-1",
+      "test": "test_competing_rule_priority[absent-fixed_only-earlier]",
+      "result": "passed",
+      "observed": {
+        "official_dates": [
+          "2026-10-21"
+        ],
+        "research_complete": true,
+        "verified_filing_date": true
+      }
+    },
+    {
+      "id": "RULE-2",
+      "test": "test_competing_rule_priority[absent-fixed_only-later]",
+      "result": "passed",
+      "observed": {
+        "official_dates": [
+          "2026-10-23"
+        ],
+        "research_complete": true,
+        "verified_filing_date": true
+      }
+    },
+    {
+      "id": "RULE-3",
+      "test": "test_competing_rule_priority[absent-explicit_stage_rule-earlier]",
+      "result": "passed",
+      "observed": {
+        "official_dates": [
+          "2026-10-21"
+        ],
+        "research_complete": true,
+        "verified_filing_date": true
+      }
+    },
+    {
+      "id": "RULE-4",
+      "test": "test_competing_rule_priority[absent-explicit_stage_rule-later]",
+      "result": "passed",
+      "observed": {
+        "official_dates": [
+          "2026-10-23"
+        ],
+        "research_complete": true,
+        "verified_filing_date": true
+      }
+    },
+    {
+      "id": "RULE-5",
+      "test": "test_competing_rule_priority[absent-both_current-earlier]",
+      "result": "passed",
+      "observed": {
+        "official_dates": [
+          "2026-10-21",
+          "2026-10-22"
+        ],
+        "research_complete": false,
+        "verified_filing_date": false
+      }
+    },
+    {
+      "id": "RULE-6",
+      "test": "test_competing_rule_priority[absent-both_current-later]",
+      "result": "passed",
+      "observed": {
+        "official_dates": [
+          "2026-10-22",
+          "2026-10-23"
+        ],
+        "research_complete": false,
+        "verified_filing_date": false
+      }
+    },
+    {
+      "id": "RULE-7",
+      "test": "test_competing_rule_priority[absent-other_stage-earlier]",
+      "result": "passed",
+      "observed": {
+        "official_dates": [
+          "2026-10-22"
+        ],
+        "research_complete": false,
+        "verified_filing_date": true
+      }
+    },
+    {
+      "id": "RULE-8",
+      "test": "test_competing_rule_priority[absent-other_stage-later]",
+      "result": "passed",
+      "observed": {
+        "official_dates": [
+          "2026-10-22"
+        ],
+        "research_complete": false,
+        "verified_filing_date": true
+      }
+    },
+    {
+      "id": "RULE-9",
+      "test": "test_competing_rule_priority[fixed-fixed_only-earlier]",
+      "result": "passed",
+      "observed": {
+        "official_dates": [
+          "2026-10-21"
+        ],
+        "research_complete": true,
+        "verified_filing_date": true
+      }
+    },
+    {
+      "id": "RULE-10",
+      "test": "test_competing_rule_priority[fixed-fixed_only-later]",
+      "result": "passed",
+      "observed": {
+        "official_dates": [
+          "2026-10-23"
+        ],
+        "research_complete": true,
+        "verified_filing_date": true
+      }
+    },
+    {
+      "id": "RULE-11",
+      "test": "test_competing_rule_priority[fixed-explicit_stage_rule-earlier]",
+      "result": "passed",
+      "observed": {
+        "official_dates": [
+          "2026-10-21"
+        ],
+        "research_complete": true,
+        "verified_filing_date": true
+      }
+    },
+    {
+      "id": "RULE-12",
+      "test": "test_competing_rule_priority[fixed-explicit_stage_rule-later]",
+      "result": "passed",
+      "observed": {
+        "official_dates": [
+          "2026-10-23"
+        ],
+        "research_complete": true,
+        "verified_filing_date": true
+      }
+    },
+    {
+      "id": "RULE-13",
+      "test": "test_competing_rule_priority[fixed-both_current-earlier]",
+      "result": "passed",
+      "observed": {
+        "official_dates": [
+          "2026-10-21",
+          "2026-10-22"
+        ],
+        "research_complete": true,
+        "verified_filing_date": false
+      }
+    },
+    {
+      "id": "RULE-14",
+      "test": "test_competing_rule_priority[fixed-both_current-later]",
+      "result": "passed",
+      "observed": {
+        "official_dates": [
+          "2026-10-22",
+          "2026-10-23"
+        ],
+        "research_complete": true,
+        "verified_filing_date": false
+      }
+    },
+    {
+      "id": "RULE-15",
+      "test": "test_competing_rule_priority[fixed-other_stage-earlier]",
+      "result": "passed",
+      "observed": {
+        "official_dates": [
+          "2026-10-22"
+        ],
+        "research_complete": false,
+        "verified_filing_date": false
+      }
+    },
+    {
+      "id": "RULE-16",
+      "test": "test_competing_rule_priority[fixed-other_stage-later]",
+      "result": "passed",
+      "observed": {
+        "official_dates": [
+          "2026-10-22"
+        ],
+        "research_complete": false,
+        "verified_filing_date": false
+      }
+    },
+    {
+      "id": "RULE-17",
+      "test": "test_competing_rule_priority[period-fixed_only-earlier]",
+      "result": "passed",
+      "observed": {
+        "official_dates": [
+          "2026-10-21"
+        ],
+        "research_complete": true,
+        "verified_filing_date": false
+      }
+    },
+    {
+      "id": "RULE-18",
+      "test": "test_competing_rule_priority[period-fixed_only-later]",
+      "result": "passed",
+      "observed": {
+        "official_dates": [
+          "2026-10-23"
+        ],
+        "research_complete": true,
+        "verified_filing_date": false
+      }
+    },
+    {
+      "id": "RULE-19",
+      "test": "test_competing_rule_priority[period-explicit_stage_rule-earlier]",
+      "result": "passed",
+      "observed": {
+        "official_dates": [
+          "2026-10-21"
+        ],
+        "research_complete": true,
+        "verified_filing_date": false
+      }
+    },
+    {
+      "id": "RULE-20",
+      "test": "test_competing_rule_priority[period-explicit_stage_rule-later]",
+      "result": "passed",
+      "observed": {
+        "official_dates": [
+          "2026-10-23"
+        ],
+        "research_complete": true,
+        "verified_filing_date": false
+      }
+    },
+    {
+      "id": "RULE-21",
+      "test": "test_competing_rule_priority[period-both_current-earlier]",
+      "result": "passed",
+      "observed": {
+        "official_dates": [
+          "2026-10-21",
+          "2026-10-22"
+        ],
+        "research_complete": true,
+        "verified_filing_date": false
+      }
+    },
+    {
+      "id": "RULE-22",
+      "test": "test_competing_rule_priority[period-both_current-later]",
+      "result": "passed",
+      "observed": {
+        "official_dates": [
+          "2026-10-22",
+          "2026-10-23"
+        ],
+        "research_complete": true,
+        "verified_filing_date": false
+      }
+    },
+    {
+      "id": "RULE-23",
+      "test": "test_competing_rule_priority[period-other_stage-earlier]",
+      "result": "passed",
+      "observed": {
+        "official_dates": [
+          "2026-10-22"
+        ],
+        "research_complete": false,
+        "verified_filing_date": true
+      }
+    },
+    {
+      "id": "RULE-24",
+      "test": "test_competing_rule_priority[period-other_stage-later]",
+      "result": "passed",
+      "observed": {
+        "official_dates": [
+          "2026-10-22"
+        ],
+        "research_complete": false,
+        "verified_filing_date": true
+      }
+    },
+    {
+      "id": "UNSEEN-40",
+      "test": "test_uncatalogued_mandatory_item[translation-owner]",
+      "result": "passed",
+      "observed": {
+        "ready": false,
+        "event": "Stopped",
+        "pending": [
+          "REQUIRED_ITEMS",
+          "REQUIRED_ITEMS"
+        ]
+      }
+    },
+    {
+      "id": "UNSEEN-41",
+      "test": "test_uncatalogued_mandatory_item[translation-driver]",
+      "result": "passed",
+      "observed": {
+        "ready": false,
+        "event": "Stopped",
+        "pending": [
+          "REQUIRED_ITEMS",
+          "REQUIRED_ITEMS"
+        ]
+      }
+    },
+    {
+      "id": "UNSEEN-42",
+      "test": "test_uncatalogued_mandatory_item[access-certificate-owner]",
+      "result": "passed",
+      "observed": {
+        "ready": false,
+        "event": "Stopped",
+        "pending": [
+          "REQUIRED_ITEMS",
+          "REQUIRED_ITEMS"
+        ]
+      }
+    },
+    {
+      "id": "UNSEEN-43",
+      "test": "test_uncatalogued_mandatory_item[access-certificate-driver]",
+      "result": "passed",
+      "observed": {
+        "ready": false,
+        "event": "Stopped",
+        "pending": [
+          "REQUIRED_ITEMS",
+          "REQUIRED_ITEMS"
+        ]
+      }
+    },
+    {
+      "id": "UNSEEN-44",
+      "test": "test_uncatalogued_mandatory_item[unseen-slip-owner]",
+      "result": "passed",
+      "observed": {
+        "ready": false,
+        "event": "Stopped",
+        "pending": [
+          "REQUIRED_ITEMS",
+          "REQUIRED_ITEMS"
+        ]
+      }
+    },
+    {
+      "id": "UNSEEN-45",
+      "test": "test_uncatalogued_mandatory_item[unseen-slip-driver]",
+      "result": "passed",
+      "observed": {
+        "ready": false,
+        "event": "Stopped",
+        "pending": [
+          "REQUIRED_ITEMS",
+          "REQUIRED_ITEMS"
+        ]
+      }
+    },
+    {
+      "id": "PACKET-RETRY",
+      "test": "test_frozen_edit_and_checkout_retry",
+      "result": "passed",
+      "observed": {
+        "checkout_status": 200,
+        "approved_manifest_preserved": true,
+        "original_request_preserved": true,
+        "authorization_attempts": 1,
+        "submission_operations": 0,
+        "payment_operations": 0
+      }
+    },
+    {
+      "id": "JOURNEY-01",
+      "test": "test_saugus_variations_through_dispatch[JOURNEY-01]",
+      "result": "passed",
+      "observed": {
+        "customer_state": "IN_TRANSIT",
+        "payment_state": "CAPTURED",
+        "restored_letter_state": "IN_TRANSIT",
+        "authorizations": 1,
+        "captures": 1,
+        "letter_creates": 1,
+        "letters": 1,
+        "original_lookups": 0,
+        "office": "Town of Saugus",
+        "attention": "Parking Hearings Officer",
+        "envelope_verified": true
+      }
+    },
+    {
+      "id": "JOURNEY-02",
+      "test": "test_saugus_variations_through_dispatch[JOURNEY-02]",
+      "result": "passed",
+      "observed": {
+        "customer_state": "IN_TRANSIT",
+        "payment_state": "CAPTURED",
+        "restored_letter_state": "IN_TRANSIT",
+        "authorizations": 1,
+        "captures": 1,
+        "letter_creates": 1,
+        "letters": 1,
+        "original_lookups": 1,
+        "office": "Town of Saugus",
+        "attention": "Parking Hearings Officer",
+        "envelope_verified": true
+      }
+    },
+    {
+      "id": "JOURNEY-03",
+      "test": "test_saugus_variations_through_dispatch[JOURNEY-03]",
+      "result": "passed",
+      "observed": {
+        "customer_state": "IN_TRANSIT",
+        "payment_state": "CAPTURED",
+        "restored_letter_state": "IN_TRANSIT",
+        "authorizations": 1,
+        "captures": 1,
+        "letter_creates": 1,
+        "letters": 1,
+        "original_lookups": 1,
+        "office": "Town of Saugus",
+        "attention": "Parking Hearings Officer",
+        "envelope_verified": true
+      }
+    },
+    {
+      "id": "JOURNEY-04",
+      "test": "test_saugus_variations_through_dispatch[JOURNEY-04]",
+      "result": "passed",
+      "observed": {
+        "customer_state": "IN_TRANSIT",
+        "payment_state": "CAPTURED",
+        "restored_letter_state": "IN_TRANSIT",
+        "authorizations": 1,
+        "captures": 1,
+        "letter_creates": 1,
+        "letters": 1,
+        "original_lookups": 0,
+        "office": "Town of Saugus",
+        "attention": "Parking Hearings Officer",
+        "envelope_verified": true
+      }
+    },
+    {
+      "id": "JOURNEY-05",
+      "test": "test_saugus_variations_through_dispatch[JOURNEY-05]",
+      "result": "passed",
+      "observed": {
+        "customer_state": "IN_TRANSIT",
+        "payment_state": "CAPTURED",
+        "restored_letter_state": "IN_TRANSIT",
+        "authorizations": 1,
+        "captures": 1,
+        "letter_creates": 1,
+        "letters": 1,
+        "original_lookups": 1,
+        "office": "Town of Saugus",
+        "attention": "Parking Hearings Officer",
+        "envelope_verified": true
+      }
+    },
+    {
+      "id": "JOURNEY-06",
+      "test": "test_saugus_variations_through_dispatch[JOURNEY-06]",
+      "result": "passed",
+      "observed": {
+        "customer_state": "IN_TRANSIT",
+        "payment_state": "CAPTURED",
+        "restored_letter_state": "IN_TRANSIT",
+        "authorizations": 1,
+        "captures": 1,
+        "letter_creates": 1,
+        "letters": 1,
+        "original_lookups": 0,
+        "office": "Town of Saugus",
+        "attention": "Parking Hearings Officer",
+        "envelope_verified": true
+      }
+    },
+    {
+      "id": "JOURNEY-07",
+      "test": "test_saugus_variations_through_dispatch[JOURNEY-07]",
+      "result": "passed",
+      "observed": {
+        "customer_state": "IN_TRANSIT",
+        "payment_state": "CAPTURED",
+        "restored_letter_state": "IN_TRANSIT",
+        "authorizations": 1,
+        "captures": 1,
+        "letter_creates": 1,
+        "letters": 1,
+        "original_lookups": 1,
+        "office": "Town of Saugus",
+        "attention": "Parking Hearings Officer",
+        "envelope_verified": true
+      }
+    },
+    {
+      "id": "JOURNEY-08",
+      "test": "test_saugus_variations_through_dispatch[JOURNEY-08]",
+      "result": "passed",
+      "observed": {
+        "customer_state": "IN_TRANSIT",
+        "payment_state": "CAPTURED",
+        "restored_letter_state": "IN_TRANSIT",
+        "authorizations": 1,
+        "captures": 1,
+        "letter_creates": 1,
+        "letters": 1,
+        "original_lookups": 0,
+        "office": "Town of Saugus",
+        "attention": "Parking Hearings Officer",
+        "envelope_verified": true
+      }
+    },
+    {
+      "id": "JOURNEY-09",
+      "test": "test_saugus_variations_through_dispatch[JOURNEY-09]",
+      "result": "passed",
+      "observed": {
+        "customer_state": "IN_TRANSIT",
+        "payment_state": "CAPTURED",
+        "restored_letter_state": "IN_TRANSIT",
+        "authorizations": 1,
+        "captures": 1,
+        "letter_creates": 1,
+        "letters": 1,
+        "original_lookups": 0,
+        "office": "Town of Saugus",
+        "attention": "Parking Hearings Officer",
+        "envelope_verified": true
+      }
+    },
+    {
+      "id": "NOTICE-28",
+      "test": "test_legacy_notice_at_checkout[absent]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "Check your notice for its issue date and update your details. If the date is missing, contact the issuer for its filing instructions.",
+        "url": "https://www.sfmta.com/synthetic-j-contracts/procedure",
+        "reason": "filing_evidence_unverified"
+      }
+    },
+    {
+      "id": "NOTICE-29",
+      "test": "test_legacy_notice_at_checkout[before-issue]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "The notice date is before the ticket issue date. Check both dates and update your details, or contact the issuer for filing instructions.",
+        "url": "https://www.sfmta.com/synthetic-j-contracts/procedure",
+        "reason": "filing_evidence_unverified"
+      }
+    },
+    {
+      "id": "NOTICE-30",
+      "test": "test_legacy_notice_at_checkout[same-day]",
+      "result": "passed",
+      "observed": {
+        "decision": "offer",
+        "message": null,
+        "url": null,
+        "reason": null
+      }
+    },
+    {
+      "id": "NOTICE-31",
+      "test": "test_legacy_notice_at_checkout[later]",
+      "result": "passed",
+      "observed": {
+        "decision": "offer",
+        "message": null,
+        "url": null,
+        "reason": null
+      }
+    },
+    {
+      "id": "NOTICE-AND-OFFICE",
+      "test": "test_legacy_notice_at_checkout[address-and-date]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "We could not verify on-time filing at the correct office. Check your ticket for the issuer's filing instructions.",
+        "url": "https://www.sfmta.com/synthetic-j-contracts/procedure",
+        "reason": "filing_evidence_unverified"
+      }
+    },
+    {
+      "id": "NOTICE-UNSUPPORTED",
+      "test": "test_legacy_notice_at_checkout[unverified-clock]",
+      "result": "passed",
+      "observed": {
+        "decision": "stop",
+        "message": "We could not verify on-time filing at the correct office. Check your ticket for the issuer's filing instructions.",
+        "url": "https://www.sfmta.com/synthetic-j-contracts/procedure",
+        "reason": "filing_evidence_unverified"
+      }
+    },
+    {
+      "id": "LOST-32",
+      "test": "test_accepted_lost_reopened_after_key_expiry[review]",
+      "result": "passed",
+      "observed": {
+        "result": "Uncertain",
+        "lookup_only": true,
+        "lookups": 1,
+        "create_attempts": 1,
+        "accepted_letters": 1
+      }
+    },
+    {
+      "id": "LOST-33",
+      "test": "test_accepted_lost_reopened_after_key_expiry[reconciled]",
+      "result": "passed",
+      "observed": {
+        "result": "Accepted",
+        "lookup_only": true,
+        "lookups": 1,
+        "create_attempts": 1,
+        "accepted_letters": 1
+      }
+    },
+    {
+      "id": "REMAIL-DISPUTED",
+      "test": "test_returned_letter_with_disputed_deadline",
+      "result": "passed",
+      "observed": {
+        "remail_available": false,
+        "refund_status": "completed",
+        "refund_cents": 2999,
+        "message": "Your letter was returned. Your full refund is confirmed.",
+        "letter_creates": 1,
+        "second_attempt": false
+      }
+    },
+    {
+      "id": "TRIGGER-34",
+      "test": "test_j14_explicit_intake_dates_and_earlier_printed_date_are_durable[None-later]",
+      "result": "passed",
+      "observed": {
+        "saved_notice": "2026-10-06",
+        "saved_printed_date": null,
+        "official_candidates": [
+          "2026-10-27"
+        ],
+        "filing_date_verified": true,
+        "letter_creates": 0
+      }
+    },
+    {
+      "id": "TRIGGER-35",
+      "test": "test_j14_explicit_intake_dates_and_earlier_printed_date_are_durable[None-same-day]",
+      "result": "passed",
+      "observed": {
+        "saved_notice": "2026-10-01",
+        "saved_printed_date": null,
+        "official_candidates": [
+          "2026-10-22"
+        ],
+        "filing_date_verified": true,
+        "letter_creates": 0
+      }
+    },
+    {
+      "id": "TRIGGER-36",
+      "test": "test_j14_explicit_intake_dates_and_earlier_printed_date_are_durable[None-absent]",
+      "result": "passed",
+      "observed": {
+        "saved_notice": null,
+        "saved_printed_date": null,
+        "official_candidates": [],
+        "filing_date_verified": false,
+        "letter_creates": 0
+      }
+    },
+    {
+      "id": "TRIGGER-37",
+      "test": "test_j14_explicit_intake_dates_and_earlier_printed_date_are_durable[printed1-later]",
+      "result": "passed",
+      "observed": {
+        "saved_notice": "2026-10-06",
+        "saved_printed_date": "2026-10-21",
+        "official_candidates": [
+          "2026-10-27"
+        ],
+        "filing_date_verified": false,
+        "letter_creates": 0
+      }
+    },
+    {
+      "id": "TRIGGER-38",
+      "test": "test_j14_explicit_intake_dates_and_earlier_printed_date_are_durable[printed1-same-day]",
+      "result": "passed",
+      "observed": {
+        "saved_notice": "2026-10-01",
+        "saved_printed_date": "2026-10-21",
+        "official_candidates": [
+          "2026-10-22"
+        ],
+        "filing_date_verified": false,
+        "letter_creates": 0
+      }
+    },
+    {
+      "id": "TRIGGER-39",
+      "test": "test_j14_explicit_intake_dates_and_earlier_printed_date_are_durable[printed1-absent]",
+      "result": "passed",
+      "observed": {
+        "saved_notice": null,
+        "saved_printed_date": "2026-10-21",
+        "official_candidates": [],
+        "filing_date_verified": false,
+        "letter_creates": 0
+      }
+    }
+  ]
+}

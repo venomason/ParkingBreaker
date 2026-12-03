@@ -1,0 +1,774 @@
+{
+  "rule_basis": "Only a current successful reading can be displayed as a suggestion. Customer choice binds the adopted date; changed image invalidates absence confirmation. Test code at the per-layer revision supplies fixtures and assertions.",
+  "suites": {
+    "saved_stops_desktop": {
+      "revision": "c389399c0301c51e70fb1d3a22db25f402c87182",
+      "environment": "Production Next frontend, local routed case responses in desktop Chromium. Three stops, reload, edit, no card entry. Device adapter subsequently committed at bef5926.",
+      "receipt_sha256": "4bd390c92969e0663c384cb11ef3e5377d0dcec1d5d834da062f5738435f4407",
+      "start": "2026-12-03T10:16:21.759Z",
+      "tests": [
+        {
+          "file": "ticket-field-stops.spec.ts",
+          "line": 35,
+          "case": "saved filing stop renders and survives reload: test_saugus_checkout[SG-13]",
+          "outcome": "passed"
+        },
+        {
+          "file": "ticket-field-stops.spec.ts",
+          "line": 35,
+          "case": "saved filing stop renders and survives reload: test_saugus_checkout[SG-2]",
+          "outcome": "passed"
+        },
+        {
+          "file": "ticket-field-stops.spec.ts",
+          "line": 35,
+          "case": "saved filing stop renders and survives reload: test_legacy_notice_at_checkout[absent]",
+          "outcome": "passed"
+        }
+      ]
+    },
+    "saved_stops_android": {
+      "revision": "c389399c0301c51e70fb1d3a22db25f402c87182",
+      "environment": "Physical A56, Android 13, Chrome 158.0.8127.92 over local USB debugging. Same three local saved-API stops. Source application unchanged through bef5926; adapter then checked in.",
+      "receipt_sha256": "3b5149d7d14e45340dbd1aa36d033584e927d056c072db6b2a5cf8044f6b66d8",
+      "start": "2026-12-03T10:14:31.090Z",
+      "tests": [
+        {
+          "file": "ticket-field-stops.spec.ts",
+          "line": 35,
+          "case": "saved filing stop renders and survives reload: test_saugus_checkout[SG-13]",
+          "outcome": "passed"
+        },
+        {
+          "file": "ticket-field-stops.spec.ts",
+          "line": 35,
+          "case": "saved filing stop renders and survives reload: test_saugus_checkout[SG-2]",
+          "outcome": "passed"
+        },
+        {
+          "file": "ticket-field-stops.spec.ts",
+          "line": 35,
+          "case": "saved filing stop renders and survives reload: test_legacy_notice_at_checkout[absent]",
+          "outcome": "passed"
+        }
+      ]
+    },
+    "paper_dates_desktop": {
+      "revision": "f7ad9d8d39c0aa3968e22f8e57bd75719278bb9e",
+      "environment": "Local Playwright runner. Four other launch tests, 20 pure input or recovery rows and one Chromium component render.",
+      "receipt_sha256": "0d5f343c1b7a9767bb0f86aa2c4d726b19cd5a884c5c34635e314f8240fbe8b5",
+      "start": "2026-12-03T10:42:34.354Z",
+      "tests": [
+        {
+          "file": "launch1.spec.ts",
+          "line": 35,
+          "case": "rental payment question appears in intake with no default answer and restores unknown",
+          "outcome": "passed"
+        },
+        {
+          "file": "launch1.spec.ts",
+          "line": 46,
+          "case": "pre-payment stop shows recorded message and official link without a payment control",
+          "outcome": "passed"
+        },
+        {
+          "file": "launch1.spec.ts",
+          "line": 57,
+          "case": "generated prototype and live price is $29",
+          "outcome": "passed"
+        },
+        {
+          "file": "launch1.spec.ts",
+          "line": 70,
+          "case": "legal effective date matches backend TERMS_VERSION",
+          "outcome": "passed"
+        },
+        {
+          "file": "launch1.spec.ts",
+          "line": 80,
+          "case": "PAPER-DISPLAY distinguishes unreadable, absent and stale dates in the customer form",
+          "outcome": "passed"
+        },
+        {
+          "file": "ticket-paper-dates.spec.ts",
+          "line": 19,
+          "case": "PAPER-printed_deadline-unreadable-undecided",
+          "outcome": "passed"
+        },
+        {
+          "file": "ticket-paper-dates.spec.ts",
+          "line": 19,
+          "case": "PAPER-printed_deadline-unreadable-human-date",
+          "outcome": "passed"
+        },
+        {
+          "file": "ticket-paper-dates.spec.ts",
+          "line": 19,
+          "case": "PAPER-printed_deadline-unreadable-confirmed-absent",
+          "outcome": "passed"
+        },
+        {
+          "file": "ticket-paper-dates.spec.ts",
+          "line": 19,
+          "case": "PAPER-printed_deadline-unreadable-contradictory",
+          "outcome": "passed"
+        },
+        {
+          "file": "ticket-paper-dates.spec.ts",
+          "line": 19,
+          "case": "PAPER-printed_deadline-not_shown-undecided",
+          "outcome": "passed"
+        },
+        {
+          "file": "ticket-paper-dates.spec.ts",
+          "line": 19,
+          "case": "PAPER-printed_deadline-not_shown-human-date",
+          "outcome": "passed"
+        },
+        {
+          "file": "ticket-paper-dates.spec.ts",
+          "line": 19,
+          "case": "PAPER-printed_deadline-not_shown-confirmed-absent",
+          "outcome": "passed"
+        },
+        {
+          "file": "ticket-paper-dates.spec.ts",
+          "line": 19,
+          "case": "PAPER-printed_deadline-not_shown-contradictory",
+          "outcome": "passed"
+        },
+        {
+          "file": "ticket-paper-dates.spec.ts",
+          "line": 19,
+          "case": "PAPER-notice_date-unreadable-undecided",
+          "outcome": "passed"
+        },
+        {
+          "file": "ticket-paper-dates.spec.ts",
+          "line": 19,
+          "case": "PAPER-notice_date-unreadable-human-date",
+          "outcome": "passed"
+        },
+        {
+          "file": "ticket-paper-dates.spec.ts",
+          "line": 19,
+          "case": "PAPER-notice_date-unreadable-confirmed-absent",
+          "outcome": "passed"
+        },
+        {
+          "file": "ticket-paper-dates.spec.ts",
+          "line": 19,
+          "case": "PAPER-notice_date-unreadable-contradictory",
+          "outcome": "passed"
+        },
+        {
+          "file": "ticket-paper-dates.spec.ts",
+          "line": 19,
+          "case": "PAPER-notice_date-not_shown-undecided",
+          "outcome": "passed"
+        },
+        {
+          "file": "ticket-paper-dates.spec.ts",
+          "line": 19,
+          "case": "PAPER-notice_date-not_shown-human-date",
+          "outcome": "passed"
+        },
+        {
+          "file": "ticket-paper-dates.spec.ts",
+          "line": 19,
+          "case": "PAPER-notice_date-not_shown-confirmed-absent",
+          "outcome": "passed"
+        },
+        {
+          "file": "ticket-paper-dates.spec.ts",
+          "line": 19,
+          "case": "PAPER-notice_date-not_shown-contradictory",
+          "outcome": "passed"
+        },
+        {
+          "file": "ticket-paper-dates.spec.ts",
+          "line": 49,
+          "case": "PAPER-REPLACE-notice-false-deadline-false",
+          "outcome": "passed"
+        },
+        {
+          "file": "ticket-paper-dates.spec.ts",
+          "line": 49,
+          "case": "PAPER-REPLACE-notice-false-deadline-true",
+          "outcome": "passed"
+        },
+        {
+          "file": "ticket-paper-dates.spec.ts",
+          "line": 49,
+          "case": "PAPER-REPLACE-notice-true-deadline-false",
+          "outcome": "passed"
+        },
+        {
+          "file": "ticket-paper-dates.spec.ts",
+          "line": 49,
+          "case": "PAPER-REPLACE-notice-true-deadline-true",
+          "outcome": "passed"
+        }
+      ]
+    },
+    "paper_dates_android": {
+      "revision": "f7ad9d8d39c0aa3968e22f8e57bd75719278bb9e",
+      "environment": "Physical A56, Android 13, Chrome 158.0.8127.92 over local USB debugging. Chromium displays real component HTML locally. No API calls, camera, or generated OCR.",
+      "receipt_sha256": "5f50eac26af734dad981175864c8387cd9851e884c5f04b48e493ffce3d09051",
+      "start": "2026-12-03T10:42:41.948Z",
+      "tests": [
+        {
+          "file": "launch1.spec.ts",
+          "line": 80,
+          "case": "PAPER-DISPLAY distinguishes unreadable, absent and stale dates in the customer form",
+          "outcome": "passed"
+        }
+      ]
+    },
+    "interactive_ticket_reading": {
+      "revision": "fff3e13de1ff1cee27f68e1eda757eafd1608953",
+      "environment": "Full local browser, real HTTPS proxy, API and SQLite, prepared synthetic OCR and simulated providers; 17 cases.",
+      "receipt_sha256": "75361ef72533f88cbc291f402ed79cf90550c9689b2c17d088ff7ecd39a05abb",
+      "start": "2026-12-03T10:38:43.905Z",
+      "tests": [
+        {
+          "file": "beta-ticket-vision.spec.ts",
+          "line": 855,
+          "case": "ticket fact cards keep edits while switching with keyboard and reduced motion",
+          "outcome": "passed"
+        },
+        {
+          "file": "beta-ticket-vision.spec.ts",
+          "line": 212,
+          "case": "unsupported and corrupt files cannot start work; JPEG/PNG recovery succeeds",
+          "outcome": "passed"
+        },
+        {
+          "file": "beta-ticket-vision.spec.ts",
+          "line": 280,
+          "case": "autosave and flush stay within 30 values while preserving every draft and binding value",
+          "outcome": "passed"
+        },
+        {
+          "file": "beta-ticket-vision.spec.ts",
+          "line": 307,
+          "case": "notice_date stays unconfirmed after reload until explicitly chosen",
+          "outcome": "passed"
+        },
+        {
+          "file": "beta-ticket-vision.spec.ts",
+          "line": 307,
+          "case": "printed_deadline stays unconfirmed after reload until explicitly chosen",
+          "outcome": "passed"
+        },
+        {
+          "file": "beta-ticket-vision.spec.ts",
+          "line": 327,
+          "case": "required saved Step 2 needs fresh current confirmation proof",
+          "outcome": "passed"
+        },
+        {
+          "file": "beta-ticket-vision.spec.ts",
+          "line": 368,
+          "case": "required OCR, corrected facts and confirmed intake through the paid mailing record",
+          "outcome": "passed"
+        },
+        {
+          "file": "beta-ticket-vision.spec.ts",
+          "line": 535,
+          "case": "required OCR with an unverified destination releases the hold without preparing mail",
+          "outcome": "passed"
+        },
+        {
+          "file": "beta-ticket-vision.spec.ts",
+          "line": 554,
+          "case": "missing confirmation cannot advance and the required intake is refused",
+          "outcome": "passed"
+        },
+        {
+          "file": "beta-ticket-vision.spec.ts",
+          "line": 583,
+          "case": "fact edits invalidate comparison/confirmation and a lost confirmation response replays the same command",
+          "outcome": "passed"
+        },
+        {
+          "file": "beta-ticket-vision.spec.ts",
+          "line": 638,
+          "case": "a lost reading response replays the exact request id and never starts a second reading",
+          "outcome": "passed"
+        },
+        {
+          "file": "beta-ticket-vision.spec.ts",
+          "line": 665,
+          "case": "a stale tab cannot overwrite a newer saved draft when comparing ticket facts",
+          "outcome": "passed"
+        },
+        {
+          "file": "beta-ticket-vision.spec.ts",
+          "line": 692,
+          "case": "reloading after replacing a photo starts a new exact-photo reading",
+          "outcome": "passed"
+        },
+        {
+          "file": "beta-ticket-vision.spec.ts",
+          "line": 723,
+          "case": "a restored review reuses its request id for the same review basis",
+          "outcome": "passed"
+        },
+        {
+          "file": "beta-ticket-vision.spec.ts",
+          "line": 741,
+          "case": "optional dates stay unconfirmed through draft autosave and reload",
+          "outcome": "passed"
+        },
+        {
+          "file": "beta-ticket-vision.spec.ts",
+          "line": 776,
+          "case": "required saved Step 2 stays at ticket confirmation when status discovery fails",
+          "outcome": "passed"
+        },
+        {
+          "file": "beta-ticket-vision.spec.ts",
+          "line": 819,
+          "case": "short pipeline notice opens full rules without submitting or losing entered facts",
+          "outcome": "passed"
+        }
+      ],
+      "application_fingerprint": "0ba3a554947e6fa261b20593218bad4055996a971e5c5577a07012c6f3eedb8e",
+      "owned_services_stopped": true,
+      "browser_report_sha256": "9f7da63f47596befed7f970da0c67561c86d4a359a87db3188b710b812ac5274"
+    }
+  },
+  "date_cases": [
+    {
+      "id": "PAPER-notice_date-unreadable-undecided",
+      "fixture": {
+        "field": "notice_date",
+        "ocr_state": "unreadable",
+        "customer_choice": "undecided"
+      },
+      "expected": "No adopted facts. Ask for date or positive confirmation it is not printed.",
+      "test": {
+        "file": "ticket-paper-dates.spec.ts",
+        "line": 19,
+        "case": "PAPER-notice_date-unreadable-undecided",
+        "outcome": "passed"
+      },
+      "layer": "paper_dates_desktop",
+      "allowed_side_effects": "In-memory form-value serialization and validation only.",
+      "actual": "Expected assertions passed on the recorded run."
+    },
+    {
+      "id": "PAPER-notice_date-unreadable-human-date",
+      "fixture": {
+        "field": "notice_date",
+        "ocr_state": "unreadable",
+        "customer_choice": "human-date"
+      },
+      "expected": "Preserve the human-entered calendar date through saved form reload and adopted facts.",
+      "test": {
+        "file": "ticket-paper-dates.spec.ts",
+        "line": 19,
+        "case": "PAPER-notice_date-unreadable-human-date",
+        "outcome": "passed"
+      },
+      "layer": "paper_dates_desktop",
+      "allowed_side_effects": "In-memory form-value serialization and validation only.",
+      "actual": "Expected assertions passed on the recorded run."
+    },
+    {
+      "id": "PAPER-notice_date-unreadable-confirmed-absent",
+      "fixture": {
+        "field": "notice_date",
+        "ocr_state": "unreadable",
+        "customer_choice": "confirmed-absent"
+      },
+      "expected": "Persist explicit absence as an adopted null and restore the corresponding checked flag.",
+      "test": {
+        "file": "ticket-paper-dates.spec.ts",
+        "line": 19,
+        "case": "PAPER-notice_date-unreadable-confirmed-absent",
+        "outcome": "passed"
+      },
+      "layer": "paper_dates_desktop",
+      "allowed_side_effects": "In-memory form-value serialization and validation only.",
+      "actual": "Expected assertions passed on the recorded run."
+    },
+    {
+      "id": "PAPER-notice_date-unreadable-contradictory",
+      "fixture": {
+        "field": "notice_date",
+        "ocr_state": "unreadable",
+        "customer_choice": "contradictory"
+      },
+      "expected": "No adopted facts. Tell the customer a date and not printed were both saved and how to resolve the conflict.",
+      "test": {
+        "file": "ticket-paper-dates.spec.ts",
+        "line": 19,
+        "case": "PAPER-notice_date-unreadable-contradictory",
+        "outcome": "passed"
+      },
+      "layer": "paper_dates_desktop",
+      "allowed_side_effects": "In-memory form-value serialization and validation only.",
+      "actual": "Expected assertions passed on the recorded run."
+    },
+    {
+      "id": "PAPER-notice_date-not_shown-undecided",
+      "fixture": {
+        "field": "notice_date",
+        "ocr_state": "not_shown",
+        "customer_choice": "undecided"
+      },
+      "expected": "No adopted facts. Ask for date or positive confirmation it is not printed.",
+      "test": {
+        "file": "ticket-paper-dates.spec.ts",
+        "line": 19,
+        "case": "PAPER-notice_date-not_shown-undecided",
+        "outcome": "passed"
+      },
+      "layer": "paper_dates_desktop",
+      "allowed_side_effects": "In-memory form-value serialization and validation only.",
+      "actual": "Expected assertions passed on the recorded run."
+    },
+    {
+      "id": "PAPER-notice_date-not_shown-human-date",
+      "fixture": {
+        "field": "notice_date",
+        "ocr_state": "not_shown",
+        "customer_choice": "human-date"
+      },
+      "expected": "Preserve the human-entered calendar date through saved form reload and adopted facts.",
+      "test": {
+        "file": "ticket-paper-dates.spec.ts",
+        "line": 19,
+        "case": "PAPER-notice_date-not_shown-human-date",
+        "outcome": "passed"
+      },
+      "layer": "paper_dates_desktop",
+      "allowed_side_effects": "In-memory form-value serialization and validation only.",
+      "actual": "Expected assertions passed on the recorded run."
+    },
+    {
+      "id": "PAPER-notice_date-not_shown-confirmed-absent",
+      "fixture": {
+        "field": "notice_date",
+        "ocr_state": "not_shown",
+        "customer_choice": "confirmed-absent"
+      },
+      "expected": "Persist explicit absence as an adopted null and restore the corresponding checked flag.",
+      "test": {
+        "file": "ticket-paper-dates.spec.ts",
+        "line": 19,
+        "case": "PAPER-notice_date-not_shown-confirmed-absent",
+        "outcome": "passed"
+      },
+      "layer": "paper_dates_desktop",
+      "allowed_side_effects": "In-memory form-value serialization and validation only.",
+      "actual": "Expected assertions passed on the recorded run."
+    },
+    {
+      "id": "PAPER-notice_date-not_shown-contradictory",
+      "fixture": {
+        "field": "notice_date",
+        "ocr_state": "not_shown",
+        "customer_choice": "contradictory"
+      },
+      "expected": "No adopted facts. Tell the customer a date and not printed were both saved and how to resolve the conflict.",
+      "test": {
+        "file": "ticket-paper-dates.spec.ts",
+        "line": 19,
+        "case": "PAPER-notice_date-not_shown-contradictory",
+        "outcome": "passed"
+      },
+      "layer": "paper_dates_desktop",
+      "allowed_side_effects": "In-memory form-value serialization and validation only.",
+      "actual": "Expected assertions passed on the recorded run."
+    },
+    {
+      "id": "PAPER-printed_deadline-unreadable-undecided",
+      "fixture": {
+        "field": "printed_deadline",
+        "ocr_state": "unreadable",
+        "customer_choice": "undecided"
+      },
+      "expected": "No adopted facts. Ask for date or positive confirmation it is not printed.",
+      "test": {
+        "file": "ticket-paper-dates.spec.ts",
+        "line": 19,
+        "case": "PAPER-printed_deadline-unreadable-undecided",
+        "outcome": "passed"
+      },
+      "layer": "paper_dates_desktop",
+      "allowed_side_effects": "In-memory form-value serialization and validation only.",
+      "actual": "Expected assertions passed on the recorded run."
+    },
+    {
+      "id": "PAPER-printed_deadline-unreadable-human-date",
+      "fixture": {
+        "field": "printed_deadline",
+        "ocr_state": "unreadable",
+        "customer_choice": "human-date"
+      },
+      "expected": "Preserve the human-entered calendar date through saved form reload and adopted facts.",
+      "test": {
+        "file": "ticket-paper-dates.spec.ts",
+        "line": 19,
+        "case": "PAPER-printed_deadline-unreadable-human-date",
+        "outcome": "passed"
+      },
+      "layer": "paper_dates_desktop",
+      "allowed_side_effects": "In-memory form-value serialization and validation only.",
+      "actual": "Expected assertions passed on the recorded run."
+    },
+    {
+      "id": "PAPER-printed_deadline-unreadable-confirmed-absent",
+      "fixture": {
+        "field": "printed_deadline",
+        "ocr_state": "unreadable",
+        "customer_choice": "confirmed-absent"
+      },
+      "expected": "Persist explicit absence as an adopted null and restore the corresponding checked flag.",
+      "test": {
+        "file": "ticket-paper-dates.spec.ts",
+        "line": 19,
+        "case": "PAPER-printed_deadline-unreadable-confirmed-absent",
+        "outcome": "passed"
+      },
+      "layer": "paper_dates_desktop",
+      "allowed_side_effects": "In-memory form-value serialization and validation only.",
+      "actual": "Expected assertions passed on the recorded run."
+    },
+    {
+      "id": "PAPER-printed_deadline-unreadable-contradictory",
+      "fixture": {
+        "field": "printed_deadline",
+        "ocr_state": "unreadable",
+        "customer_choice": "contradictory"
+      },
+      "expected": "No adopted facts. Tell the customer a date and not printed were both saved and how to resolve the conflict.",
+      "test": {
+        "file": "ticket-paper-dates.spec.ts",
+        "line": 19,
+        "case": "PAPER-printed_deadline-unreadable-contradictory",
+        "outcome": "passed"
+      },
+      "layer": "paper_dates_desktop",
+      "allowed_side_effects": "In-memory form-value serialization and validation only.",
+      "actual": "Expected assertions passed on the recorded run."
+    },
+    {
+      "id": "PAPER-printed_deadline-not_shown-undecided",
+      "fixture": {
+        "field": "printed_deadline",
+        "ocr_state": "not_shown",
+        "customer_choice": "undecided"
+      },
+      "expected": "No adopted facts. Ask for date or positive confirmation it is not printed.",
+      "test": {
+        "file": "ticket-paper-dates.spec.ts",
+        "line": 19,
+        "case": "PAPER-printed_deadline-not_shown-undecided",
+        "outcome": "passed"
+      },
+      "layer": "paper_dates_desktop",
+      "allowed_side_effects": "In-memory form-value serialization and validation only.",
+      "actual": "Expected assertions passed on the recorded run."
+    },
+    {
+      "id": "PAPER-printed_deadline-not_shown-human-date",
+      "fixture": {
+        "field": "printed_deadline",
+        "ocr_state": "not_shown",
+        "customer_choice": "human-date"
+      },
+      "expected": "Preserve the human-entered calendar date through saved form reload and adopted facts.",
+      "test": {
+        "file": "ticket-paper-dates.spec.ts",
+        "line": 19,
+        "case": "PAPER-printed_deadline-not_shown-human-date",
+        "outcome": "passed"
+      },
+      "layer": "paper_dates_desktop",
+      "allowed_side_effects": "In-memory form-value serialization and validation only.",
+      "actual": "Expected assertions passed on the recorded run."
+    },
+    {
+      "id": "PAPER-printed_deadline-not_shown-confirmed-absent",
+      "fixture": {
+        "field": "printed_deadline",
+        "ocr_state": "not_shown",
+        "customer_choice": "confirmed-absent"
+      },
+      "expected": "Persist explicit absence as an adopted null and restore the corresponding checked flag.",
+      "test": {
+        "file": "ticket-paper-dates.spec.ts",
+        "line": 19,
+        "case": "PAPER-printed_deadline-not_shown-confirmed-absent",
+        "outcome": "passed"
+      },
+      "layer": "paper_dates_desktop",
+      "allowed_side_effects": "In-memory form-value serialization and validation only.",
+      "actual": "Expected assertions passed on the recorded run."
+    },
+    {
+      "id": "PAPER-printed_deadline-not_shown-contradictory",
+      "fixture": {
+        "field": "printed_deadline",
+        "ocr_state": "not_shown",
+        "customer_choice": "contradictory"
+      },
+      "expected": "No adopted facts. Tell the customer a date and not printed were both saved and how to resolve the conflict.",
+      "test": {
+        "file": "ticket-paper-dates.spec.ts",
+        "line": 19,
+        "case": "PAPER-printed_deadline-not_shown-contradictory",
+        "outcome": "passed"
+      },
+      "layer": "paper_dates_desktop",
+      "allowed_side_effects": "In-memory form-value serialization and validation only.",
+      "actual": "Expected assertions passed on the recorded run."
+    },
+    {
+      "id": "PAPER-REPLACE-notice-false-deadline-false",
+      "fixture": {
+        "notice_previously_absent": false,
+        "deadline_previously_absent": false
+      },
+      "expected": "Clear previous photo absence claims, preserve typed dates, and request only newly unconfirmed dates.",
+      "test": {
+        "file": "ticket-paper-dates.spec.ts",
+        "line": 49,
+        "case": "PAPER-REPLACE-notice-false-deadline-false",
+        "outcome": "passed"
+      },
+      "layer": "paper_dates_desktop",
+      "allowed_side_effects": "In-memory saved form round-trip.",
+      "actual": "Expected assertions passed on the recorded run."
+    },
+    {
+      "id": "PAPER-REPLACE-notice-false-deadline-true",
+      "fixture": {
+        "notice_previously_absent": false,
+        "deadline_previously_absent": true
+      },
+      "expected": "Clear previous photo absence claims, preserve typed dates, and request only newly unconfirmed dates.",
+      "test": {
+        "file": "ticket-paper-dates.spec.ts",
+        "line": 49,
+        "case": "PAPER-REPLACE-notice-false-deadline-true",
+        "outcome": "passed"
+      },
+      "layer": "paper_dates_desktop",
+      "allowed_side_effects": "In-memory saved form round-trip.",
+      "actual": "Expected assertions passed on the recorded run."
+    },
+    {
+      "id": "PAPER-REPLACE-notice-true-deadline-false",
+      "fixture": {
+        "notice_previously_absent": true,
+        "deadline_previously_absent": false
+      },
+      "expected": "Clear previous photo absence claims, preserve typed dates, and request only newly unconfirmed dates.",
+      "test": {
+        "file": "ticket-paper-dates.spec.ts",
+        "line": 49,
+        "case": "PAPER-REPLACE-notice-true-deadline-false",
+        "outcome": "passed"
+      },
+      "layer": "paper_dates_desktop",
+      "allowed_side_effects": "In-memory saved form round-trip.",
+      "actual": "Expected assertions passed on the recorded run."
+    },
+    {
+      "id": "PAPER-REPLACE-notice-true-deadline-true",
+      "fixture": {
+        "notice_previously_absent": true,
+        "deadline_previously_absent": true
+      },
+      "expected": "Clear previous photo absence claims, preserve typed dates, and request only newly unconfirmed dates.",
+      "test": {
+        "file": "ticket-paper-dates.spec.ts",
+        "line": 49,
+        "case": "PAPER-REPLACE-notice-true-deadline-true",
+        "outcome": "passed"
+      },
+      "layer": "paper_dates_desktop",
+      "allowed_side_effects": "In-memory saved form round-trip.",
+      "actual": "Expected assertions passed on the recorded run."
+    },
+    {
+      "id": "PAPER-DISPLAY-desktop",
+      "fixture": {
+        "fields": [
+          "issue_date",
+          "notice_date",
+          "printed_deadline"
+        ],
+        "ocr_states": [
+          "unreadable/current",
+          "not_shown/current",
+          "shown/current",
+          "shown/stale",
+          "refused/current",
+          "unknown/current"
+        ]
+      },
+      "expected": "Offer a clearer image for unreadable text, ask the customer to check the original if nothing was found, show a current suggestion or report no current reading. Connect each hint to its input. Do not precheck either absence flag.",
+      "test": {
+        "file": "launch1.spec.ts",
+        "line": 80,
+        "case": "PAPER-DISPLAY distinguishes unreadable, absent and stale dates in the customer form",
+        "outcome": "passed"
+      },
+      "layer": "paper_dates_desktop",
+      "allowed_side_effects": "Render the component in a local test tab only.",
+      "actual": "Expected assertions passed on the recorded run."
+    },
+    {
+      "id": "PAPER-DISPLAY-android",
+      "fixture": {
+        "fields": [
+          "issue_date",
+          "notice_date",
+          "printed_deadline"
+        ],
+        "ocr_states": [
+          "unreadable/current",
+          "not_shown/current",
+          "shown/current",
+          "shown/stale",
+          "refused/current",
+          "unknown/current"
+        ]
+      },
+      "expected": "Offer a clearer image for unreadable text, ask the customer to check the original if nothing was found, show a current suggestion or report no current reading. Connect each hint to its input. Do not precheck either absence flag.",
+      "test": {
+        "file": "launch1.spec.ts",
+        "line": 80,
+        "case": "PAPER-DISPLAY distinguishes unreadable, absent and stale dates in the customer form",
+        "outcome": "passed"
+      },
+      "layer": "paper_dates_android",
+      "allowed_side_effects": "Render the component in a local test tab only.",
+      "actual": "Expected assertions passed on the recorded run."
+    },
+    {
+      "id": "PAPER-UPLOAD-RELOAD",
+      "fixture": {
+        "original_notice_marked_absent": true,
+        "customer_entered_printed_date": true,
+        "replacement": "different PNG front, same back"
+      },
+      "expected": "Persist cleared notice-absence flag before reload, retain customer date; old extraction goes stale, new reading ID and confirmed UI on reread.",
+      "test": {
+        "file": "beta-ticket-vision.spec.ts",
+        "line": 692,
+        "case": "reloading after replacing a photo starts a new exact-photo reading",
+        "outcome": "passed"
+      },
+      "layer": "interactive_ticket_reading",
+      "allowed_side_effects": "Workspace autosave, local file upload, one initial and one replacement synthetic reading.",
+      "actual": "Expected assertions passed on the recorded run."
+    }
+  ]
+}
