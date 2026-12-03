@@ -790,7 +790,8 @@
         "fields": [],
         "primary_model": null,
         "escalation": null,
-        "confidence_basis": "uncalibrated model estimate"
+        "confidence_basis": "uncalibrated model estimate",
+        "printed_direction_suggestion": null
       },
       "review": {
         "request_id": null,
