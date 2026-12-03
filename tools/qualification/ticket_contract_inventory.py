@@ -31,6 +31,17 @@ GROUPS = {
     "scope": "unserviceable stop_reasons",
 }
 
+PRINTED_REVIEW_CONTRACTS = {
+    "api.schemas.PrintedInstructionDraft",
+    "api.schemas.PrintedInstructionReview",
+}
+PRINTED_REVIEW_MEMBERS = {
+    "api.schemas.IntakeForm.printed_instruction_draft": "reading",
+    "api.schemas.SubmitIntake.printed_instructions": "reading",
+    "research.resolution.ResearchAnswers.printed_instruction_check": "scope",
+    "research.resolution.ResearchResolution.printed_instructions_unverified": "scope",
+}
+
 EXTRA_FAMILIES = {
     "configuration": "Operator-selected mode, credentials presence, caps, health or feature selection. A configured dependency or positive health read is not evidence of a successful customer operation.",
     "privacy": "Retention gate, case closure, purge or preserved evidence. An unverified identity, hold, inventory or digest must block deletion. A retained row is not proof of a charge.",
@@ -85,7 +96,11 @@ def run() -> dict:
                     continue
                 if member in prior.get(name, {}).get("fields", {}):
                     continue
-                if module in groups:
+                if name in PRINTED_REVIEW_CONTRACTS:
+                    family = "reading"
+                elif (qualified_member := f"{name}.{member}") in PRINTED_REVIEW_MEMBERS:
+                    family = PRINTED_REVIEW_MEMBERS[qualified_member]
+                elif module in groups:
                     family = groups[module]
                 elif name in prior:
                     family = next(iter(prior[name]["fields"].values()))["decision"]

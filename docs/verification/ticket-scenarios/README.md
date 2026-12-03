@@ -1,5 +1,20 @@
 # Ticket decision and fallback rehearsal
 
+For signed candidate `10818ff`, start with the [printed-direction matrix and provider status](../saugus-printed-instructions-2026-12-03.json). Each of the 30 rows has an executable test ID, chosen inputs, expected result, observed customer message and database counts. Eleven new declared fields are classified in the updated indexes. The inherited typed-assertion index and trial counts retain the revisions that produced them.
+
+```sh
+(cd backend && PB_PROVIDER_MODE=preview uv run pytest -q tests/test_printed_instruction_intake.py)
+python3 build-kit/scripts/synthetic_rehearsal.py --ticket-reading-preview --service-phase paid --out /tmp/pb-new-desktop
+(set -e
+for check in printed-refusal packet-approval text-fidelity; do
+  python3 tools/qualification/printed_instructions_android.py --case "$check" \
+    --desktop-receipt /tmp/pb-new-desktop/rehearsal.json --out "/tmp/pb-phone-$check"
+done
+)
+```
+
+Use a fresh output directory for each run. On the verification branch the phone runner supports all three cases. It expects an authorized USB Android device running Chrome. The case results distinguish customer refusal, simulated dispatch and draft text fidelity.
+
 The hosted Saugus ticket explicitly had no separate deadline or notice date. Its governing source said the appeal must be received within 21 days of the ticket date. The guard retained no verified answer about a separate fixed deadline. The real owner stopped before checkout. The hosted evidence ends there. [Original ticket, excerpts and receipts](saugus-origin.json)
 
 Start with the [measured results and remaining risks](coverage.md). The [per-field classification](field-status.tsv), [typed assertion index](field-assertions.json), [additional declared fields](additional-contracts.json) and [SQL and provider evidence](hidden-field-status.tsv) extend the original contract map. The [family interaction ledger](family-interactions.json) and [existing parameter tables](existing-tables.json) identify which pairs actually ran.

@@ -558,6 +558,40 @@ if (paid) test("required OCR with an unverified destination releases the hold wi
   expect(await proof(page, caseId)).toMatchObject({ prepared_attempts: 0, dispatch_manifest: null });
 });
 
+if (paid) test("unprintable customer wording stays editable before any hold and corrected accents survive", async ({ page }) => {
+  await beginVision(page);
+  await uploadAndRead(page);
+  await fillFacts(page);
+  await reviewFacts(page);
+  await resolveEveryDifference(page);
+  await confirmFacts(page);
+  await page.locator("#actContinueTicket").click();
+  const story = page.locator("#story");
+  const providerMutations: string[] = [];
+  page.on("request", request => {
+    const path = new URL(request.url()).pathname;
+    if (request.method() === "POST" && /\/(intake|authorization|approve|dispatch)$/.test(path)) providerMutations.push(path);
+  });
+  for (const invalid of ["I didn’t see the sign.", "The meter showed 🅿.", "A zero\u200bwidth mark."]) {
+    await story.fill(invalid);
+    await page.locator("#actSendStory").click();
+    await expect(story).toHaveValue(invalid);
+    await expect(page.locator("#storyErr")).toContainText("Replace characters the letter cannot print");
+    await expect(page.locator("#liveDetails")).toHaveCount(0);
+  }
+  expect(providerMutations).toEqual([]);
+  const corrected = "I paid at Café José.\nThe receipt says 8:41.";
+  await story.fill(corrected);
+  await page.locator("#actSendStory").click();
+  await page.getByRole("button", {name: /^Yes/}).first().click();
+  await expect(page.locator("#liveDetails")).toBeVisible();
+  await expect.poll(async () => ((await appeal(page))?.intake_form as IntakeForm)?.values?.story).toBe(corrected);
+  await page.reload();
+  await page.getByRole("button", {name: "Edit my account or ownership answer"}).click();
+  await expect(story).toHaveValue(corrected);
+  expect(providerMutations).toEqual([]);
+});
+
 if (paid) test("a reviewed printed direction survives reload, requires a new check on edit, and refuses checkout", async ({ page }) => {
   await beginVision(page);
   await uploadAndRead(page);

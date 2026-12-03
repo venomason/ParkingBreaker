@@ -28,6 +28,75 @@
       "line": 10,
       "source": "backend/src/parkingbreaker/api/auth.py"
     },
+    "api.schemas.IntakeForm": {
+      "fields": {
+        "printed_instruction_draft": {
+          "decision": "reading",
+          "line": 293,
+          "type": "PrintedInstructionDraft | None"
+        }
+      },
+      "line": 277,
+      "source": "backend/src/parkingbreaker/api/schemas.py"
+    },
+    "api.schemas.PrintedInstructionDraft": {
+      "fields": {
+        "review": {
+          "decision": "reading",
+          "line": 197,
+          "type": "PrintedInstructionReview | None"
+        },
+        "state": {
+          "decision": "reading",
+          "line": 195,
+          "type": "Literal['', 'NONE', 'TRANSCRIBED', 'UNREADABLE']"
+        },
+        "text": {
+          "decision": "reading",
+          "line": 196,
+          "type": "Annotated[str, Field(max_length=4000)]"
+        }
+      },
+      "line": 194,
+      "source": "backend/src/parkingbreaker/api/schemas.py"
+    },
+    "api.schemas.PrintedInstructionReview": {
+      "fields": {
+        "confirmation_id": {
+          "decision": "reading",
+          "line": 183,
+          "type": "TicketOperationId | None"
+        },
+        "photo_refs": {
+          "decision": "reading",
+          "line": 182,
+          "type": "list[Annotated[str, Field(pattern='^photo_[a-f0-9]{64}$')]]"
+        },
+        "state": {
+          "decision": "reading",
+          "line": 180,
+          "type": "Literal['NONE', 'TRANSCRIBED', 'UNREADABLE']"
+        },
+        "text": {
+          "decision": "reading",
+          "line": 181,
+          "type": "Annotated[str, Field(max_length=4000)]"
+        }
+      },
+      "line": 177,
+      "source": "backend/src/parkingbreaker/api/schemas.py"
+    },
+    "api.schemas.SubmitIntake": {
+      "fields": {
+        "printed_instructions": {
+          "decision": "reading",
+          "line": 204,
+          "type": "PrintedInstructionReview | None"
+        }
+      },
+      "line": 200,
+      "source": "backend/src/parkingbreaker/api/schemas.py"
+    },
     "api.service.SweepFailure": {
       "fields": {
         "case_id": {
@@ -5025,6 +5094,28 @@
       },
       "line": 113,
       "source": "backend/src/parkingbreaker/research/letter_identifiers.py"
+    },
+    "research.resolution.ResearchAnswers": {
+      "fields": {
+        "printed_instruction_check": {
+          "decision": "scope",
+          "line": 482,
+          "type": "str | None"
+        }
+      },
+      "line": 460,
+      "source": "backend/src/parkingbreaker/research/resolution.py"
+    },
+    "research.resolution.ResearchResolution": {
+      "fields": {
+        "printed_instructions_unverified": {
+          "decision": "scope",
+          "line": 586,
+          "type": "bool"
+        }
+      },
+      "line": 573,
+      "source": "backend/src/parkingbreaker/research/resolution.py"
     },
     "research.trap_catalog.TrapClass": {
       "fields": {

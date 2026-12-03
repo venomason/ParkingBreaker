@@ -1,0 +1,1197 @@
+{
+  "date": "2026-12-03",
+  "release_decision": "NO-GO for public paid activation",
+  "candidate": "10818ff4ff252db2509df7e893f21e7b62dd8237",
+  "application_change": "61a2c41b1c7297b92a22be08afd87389492c83ff",
+  "candidate_branch": "codex/printed-evidence-20261203",
+  "private_evidence_directory": "/home/ghostmonday/Vault/Ops/runs/pb-instructions-20261203.HeJ1eMmm",
+  "inherited_evidence": {
+    "audit_branch": "codex/ticket-scenarios-20261203",
+    "revision": "e92eb53ef70f5a576d97406cf358a69db69bc5be",
+    "map": "docs/verification/ticket-scenarios/README.md",
+    "original_ticket": "docs/verification/ticket-scenarios/saugus-origin.json",
+    "scope": "100 local scenarios with individual evidence and nine simulated completed orders. Original hosted run stopped on owner before checkout. Its raw model reply was not retained."
+  },
+  "source_basis": "Archived first-stage Saugus sources. The synthetic ticket explicitly prints no notice date or fixed deadline. The official rule required receipt within 21 days from issue; owner permission applies to non-owners. Conflicting prose is a distinct controlled fixture.",
+  "implementation_fields": [
+    {
+      "field": "SubmitIntake.printed_instructions",
+      "authority": "Submitted from customer review of all current photos. Required on normal live/test OCR submission.",
+      "states": "missing, explicit review, legacy accepted intake",
+      "fallback": "For new required-OCR submissions ask for review. For legacy cases revalidate before a new hold or initial send; existing uncertain operations use their original anchors."
+    },
+    {
+      "field": "PrintedInstructionReview.state",
+      "authority": "Customer explicitly selects NONE, TRANSCRIBED or UNREADABLE. NONE is a customer attestation.",
+      "states": "unselected, none on all photos, text copied, illegible, conflicting state/text",
+      "fallback": "Prompt for a missing selection. Unreadable directions get a photo-specific stop; independently verified missing permission can control the message."
+    },
+    {
+      "field": "PrintedInstructionReview.text",
+      "authority": "Verbatim customer entry; compared against official section and immutable submitted copy.",
+      "states": "empty, whitespace, complete official clause(s), wrapped whitespace, extra or altered text, excessive length, forbidden control character",
+      "fallback": "Matching complete supported clauses can proceed; altered or unverified instructions require issuer verification. Never discard appended qualifications."
+    },
+    {
+      "field": "PrintedInstructionReview.photo_refs",
+      "authority": "Ordered content-addressed references from upload.",
+      "states": "current front/back and attachments, different images or ordering, added/removed attachment",
+      "fallback": "Require the exact submitted set. Replacing a photo invalidates the old review."
+    },
+    {
+      "field": "PrintedInstructionReview.confirmation_id",
+      "authority": "Current ticket confirmation operation in required-OCR flow.",
+      "states": "current, obsolete, missing, different command",
+      "fallback": "Bind match to the submitted OCR confirmation. Old confirmation cannot authorize a changed ticket."
+    },
+    {
+      "field": "IntakeForm.printed_instruction_draft",
+      "authority": "Customer form autosaved to SQLite workspace.",
+      "states": "empty draft, typed, reviewed, edited, reloaded, images or confirmation changed",
+      "fallback": "Preserve editable wording. Require fresh review after relevant change."
+    },
+    {
+      "field": "ResearchAnswers.printed_instruction_check",
+      "authority": "Derived from immutable intake on read, never taken as authority from a saved answer.",
+      "states": "none, unreadable sentinel, complete text digest, legacy absent, stale answer",
+      "fallback": "Re-establish digest for the current order. Preserve only whitespace equivalence; a saved answer cannot waive the guard."
+    },
+    {
+      "field": "ResearchResolution.printed_instructions_unverified",
+      "authority": "Scoped confirmed findings for the same ticket stage, jurisdiction, hosted source hash and section.",
+      "states": "exact, unmatched, unavailable, stale source, wrong source, conflicting stage, other established refusal",
+      "fallback": "Require official support for the complete direction. Block unverifiable cases before a new authorization or initial mail creation and provide the available official next step."
+    },
+    {
+      "field": "PrintedInstructionDraft.state",
+      "authority": "Saved customer form on the local workspace; current submission and its ordered photos govern.",
+      "states": "empty draft, NONE, TRANSCRIBED, UNREADABLE",
+      "fallback": "Restore editable text on reload. Require an explicit current review before submission."
+    },
+    {
+      "field": "PrintedInstructionDraft.text",
+      "authority": "Saved customer form on the local workspace; current submission and its ordered photos govern.",
+      "states": "empty, newly typed, edited, reloaded, oversized",
+      "fallback": "Restore editable text on reload. Require an explicit current review before submission."
+    },
+    {
+      "field": "PrintedInstructionDraft.review",
+      "authority": "Saved customer form on the local workspace; current submission and its ordered photos govern.",
+      "states": "absent, current confirmation, stale photo set or superseded review",
+      "fallback": "Restore editable text on reload. Require an explicit current review before submission."
+    }
+  ],
+  "decisions": {
+    "environment": "Synthetic photos plus normal upload and intake API, controlled archived research written to SQLite, database close and reopen, customer pre-hold/status/authorization routes. Photo review and OCR confirmation binding also tested through the real local browser.",
+    "allowed_effects": "No hold, capture or mail for any matrix row. The five offer cases stop the test at the offer. Every refusal attempts authorization, observes HTTP 409, checks saved STOPPED_NO_CHARGE, empty provider calls and zero operation rows.",
+    "coverage": "13 printed variants crossed with both customer relationships, plus four cases varying official source, freshness, fixed-date evidence and stage. Excludes Cartesian combinations in which research lacks required evidence and checkout is unreachable. Other issuers, languages and arbitrary paraphrases have no hosted qualification.",
+    "cases": [
+      {
+        "id": "owner-none",
+        "test": "backend/tests/test_printed_instruction_intake.py::test_reviewed_printed_instructions[owner-none]",
+        "expected_before_run": "offer",
+        "actual_and_fixture": {
+          "fixture": "none",
+          "owner": true,
+          "photo_state": "NONE",
+          "text": "",
+          "source_fixture": "grounded",
+          "source_age": "current",
+          "stage": "Initial appeal",
+          "decision": "offer",
+          "url": null,
+          "quote": null,
+          "reason": null,
+          "message": null,
+          "persisted": {
+            "pb_intake_authorization_attempts": 0,
+            "pb_payment_operations": 0,
+            "pb_mail_attempts": 0
+          }
+        }
+      },
+      {
+        "id": "owner-current",
+        "test": "backend/tests/test_printed_instruction_intake.py::test_reviewed_printed_instructions[owner-current]",
+        "expected_before_run": "offer",
+        "actual_and_fixture": {
+          "fixture": "current",
+          "owner": true,
+          "photo_state": "TRANSCRIBED",
+          "text": "Your appeal must be received within 21 days of the ticket date.",
+          "source_fixture": "grounded",
+          "source_age": "current",
+          "stage": "Initial appeal",
+          "decision": "offer",
+          "url": null,
+          "quote": null,
+          "reason": null,
+          "message": null,
+          "persisted": {
+            "pb_intake_authorization_attempts": 0,
+            "pb_payment_operations": 0,
+            "pb_mail_attempts": 0
+          }
+        }
+      },
+      {
+        "id": "owner-line-wrap",
+        "test": "backend/tests/test_printed_instruction_intake.py::test_reviewed_printed_instructions[owner-line-wrap]",
+        "expected_before_run": "offer",
+        "actual_and_fixture": {
+          "fixture": "line-wrap",
+          "owner": true,
+          "photo_state": "TRANSCRIBED",
+          "text": "Your appeal must be received within 21\ndays of the ticket date.",
+          "source_fixture": "grounded",
+          "source_age": "current",
+          "stage": "Initial appeal",
+          "decision": "offer",
+          "url": null,
+          "quote": null,
+          "reason": null,
+          "message": null,
+          "persisted": {
+            "pb_intake_authorization_attempts": 0,
+            "pb_payment_operations": 0,
+            "pb_mail_attempts": 0
+          }
+        }
+      },
+      {
+        "id": "owner-original-address",
+        "test": "backend/tests/test_printed_instruction_intake.py::test_reviewed_printed_instructions[owner-original-address]",
+        "expected_before_run": "offer",
+        "actual_and_fixture": {
+          "fixture": "original-address",
+          "owner": true,
+          "photo_state": "TRANSCRIBED",
+          "text": "You can mail your appeal letter with a copy of your ticket - and a copy of your HP placard (if applicable) to Town of Saugus, Parking Hearings Officer, 298 Central Street, Suite 5, Saugus, MA 01906.",
+          "source_fixture": "grounded",
+          "source_age": "current",
+          "stage": "Initial appeal",
+          "decision": "offer",
+          "url": null,
+          "quote": null,
+          "reason": null,
+          "message": null,
+          "persisted": {
+            "pb_intake_authorization_attempts": 0,
+            "pb_payment_operations": 0,
+            "pb_mail_attempts": 0
+          }
+        }
+      },
+      {
+        "id": "owner-combined",
+        "test": "backend/tests/test_printed_instruction_intake.py::test_reviewed_printed_instructions[owner-combined]",
+        "expected_before_run": "offer",
+        "actual_and_fixture": {
+          "fixture": "combined",
+          "owner": true,
+          "photo_state": "TRANSCRIBED",
+          "text": "You can mail your appeal letter with a copy of your ticket - and a copy of your HP placard (if applicable) to Town of Saugus, Parking Hearings Officer, 298 Central Street, Suite 5, Saugus, MA 01906.\nYour appeal must be received within 21 days of the ticket date.",
+          "source_fixture": "grounded",
+          "source_age": "current",
+          "stage": "Initial appeal",
+          "decision": "offer",
+          "url": null,
+          "quote": null,
+          "reason": null,
+          "message": null,
+          "persisted": {
+            "pb_intake_authorization_attempts": 0,
+            "pb_payment_operations": 0,
+            "pb_mail_attempts": 0
+          }
+        }
+      },
+      {
+        "id": "owner-changed-combined",
+        "test": "backend/tests/test_printed_instruction_intake.py::test_reviewed_printed_instructions[owner-changed-combined]",
+        "expected_before_run": "printed_instructions_unverified",
+        "actual_and_fixture": {
+          "fixture": "changed-combined",
+          "owner": true,
+          "photo_state": "TRANSCRIBED",
+          "text": "Your appeal must be received within 21 days of the ticket date. You can mail your appeal letter with a copy of your ticket - and a copy of your HP placard (if applicable) to Town of Saugus, Parking Hearings Officer, 298 Central Street, Suite 8, Saugus, MA 01906.",
+          "source_fixture": "grounded",
+          "source_age": "current",
+          "stage": "Initial appeal",
+          "decision": "stop",
+          "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+          "quote": null,
+          "reason": "printed_instructions_unverified",
+          "message": "We could not verify every printed filing instruction for this ticket and stage. Check the wording you copied, or ask the issuer which directions apply. Your work is saved. No card hold was placed.",
+          "persisted": {
+            "pb_intake_authorization_attempts": 0,
+            "pb_payment_operations": 0,
+            "pb_mail_attempts": 0
+          }
+        }
+      },
+      {
+        "id": "owner-earlier",
+        "test": "backend/tests/test_printed_instruction_intake.py::test_reviewed_printed_instructions[owner-earlier]",
+        "expected_before_run": "printed_instructions_unverified",
+        "actual_and_fixture": {
+          "fixture": "earlier",
+          "owner": true,
+          "photo_state": "TRANSCRIBED",
+          "text": "Your appeal must be received within 14 days of the ticket date.",
+          "source_fixture": "grounded",
+          "source_age": "current",
+          "stage": "Initial appeal",
+          "decision": "stop",
+          "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+          "quote": null,
+          "reason": "printed_instructions_unverified",
+          "message": "We could not verify every printed filing instruction for this ticket and stage. Check the wording you copied, or ask the issuer which directions apply. Your work is saved. No card hold was placed.",
+          "persisted": {
+            "pb_intake_authorization_attempts": 0,
+            "pb_payment_operations": 0,
+            "pb_mail_attempts": 0
+          }
+        }
+      },
+      {
+        "id": "owner-later",
+        "test": "backend/tests/test_printed_instruction_intake.py::test_reviewed_printed_instructions[owner-later]",
+        "expected_before_run": "printed_instructions_unverified",
+        "actual_and_fixture": {
+          "fixture": "later",
+          "owner": true,
+          "photo_state": "TRANSCRIBED",
+          "text": "Your appeal must be received within 30 days of the ticket date.",
+          "source_fixture": "grounded",
+          "source_age": "current",
+          "stage": "Initial appeal",
+          "decision": "stop",
+          "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+          "quote": null,
+          "reason": "printed_instructions_unverified",
+          "message": "We could not verify every printed filing instruction for this ticket and stage. Check the wording you copied, or ask the issuer which directions apply. Your work is saved. No card hold was placed.",
+          "persisted": {
+            "pb_intake_authorization_attempts": 0,
+            "pb_payment_operations": 0,
+            "pb_mail_attempts": 0
+          }
+        }
+      },
+      {
+        "id": "owner-superseding-stage",
+        "test": "backend/tests/test_printed_instruction_intake.py::test_reviewed_printed_instructions[owner-superseding-stage]",
+        "expected_before_run": "printed_instructions_unverified",
+        "actual_and_fixture": {
+          "fixture": "superseding-stage",
+          "owner": true,
+          "photo_state": "TRANSCRIBED",
+          "text": "Second notice. Appeal within 21 days of this notice.",
+          "source_fixture": "grounded",
+          "source_age": "current",
+          "stage": "Initial appeal",
+          "decision": "stop",
+          "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+          "quote": null,
+          "reason": "printed_instructions_unverified",
+          "message": "We could not verify every printed filing instruction for this ticket and stage. Check the wording you copied, or ask the issuer which directions apply. Your work is saved. No card hold was placed.",
+          "persisted": {
+            "pb_intake_authorization_attempts": 0,
+            "pb_payment_operations": 0,
+            "pb_mail_attempts": 0
+          }
+        }
+      },
+      {
+        "id": "owner-other-office",
+        "test": "backend/tests/test_printed_instruction_intake.py::test_reviewed_printed_instructions[owner-other-office]",
+        "expected_before_run": "printed_instructions_unverified",
+        "actual_and_fixture": {
+          "fixture": "other-office",
+          "owner": true,
+          "photo_state": "TRANSCRIBED",
+          "text": "You can mail your appeal letter with a copy of your ticket - and a copy of your HP placard (if applicable) to Town of Saugus, Parking Hearings Officer, 1 Example Lane, Suite 5, Saugus, MA 01906.",
+          "source_fixture": "grounded",
+          "source_age": "current",
+          "stage": "Initial appeal",
+          "decision": "stop",
+          "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+          "quote": null,
+          "reason": "printed_instructions_unverified",
+          "message": "We could not verify every printed filing instruction for this ticket and stage. Check the wording you copied, or ask the issuer which directions apply. Your work is saved. No card hold was placed.",
+          "persisted": {
+            "pb_intake_authorization_attempts": 0,
+            "pb_payment_operations": 0,
+            "pb_mail_attempts": 0
+          }
+        }
+      },
+      {
+        "id": "owner-individual-extension",
+        "test": "backend/tests/test_printed_instruction_intake.py::test_reviewed_printed_instructions[owner-individual-extension]",
+        "expected_before_run": "printed_instructions_unverified",
+        "actual_and_fixture": {
+          "fixture": "individual-extension",
+          "owner": true,
+          "photo_state": "TRANSCRIBED",
+          "text": "Your appeal must be received within 21 days of the ticket date. The issuer grants this driver seven additional days.",
+          "source_fixture": "grounded",
+          "source_age": "current",
+          "stage": "Initial appeal",
+          "decision": "stop",
+          "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+          "quote": null,
+          "reason": "printed_instructions_unverified",
+          "message": "We could not verify every printed filing instruction for this ticket and stage. Check the wording you copied, or ask the issuer which directions apply. Your work is saved. No card hold was placed.",
+          "persisted": {
+            "pb_intake_authorization_attempts": 0,
+            "pb_payment_operations": 0,
+            "pb_mail_attempts": 0
+          }
+        }
+      },
+      {
+        "id": "owner-postmark",
+        "test": "backend/tests/test_printed_instruction_intake.py::test_reviewed_printed_instructions[owner-postmark]",
+        "expected_before_run": "printed_instructions_unverified",
+        "actual_and_fixture": {
+          "fixture": "postmark",
+          "owner": true,
+          "photo_state": "TRANSCRIBED",
+          "text": "Your appeal must be postmarked within 21 days of the ticket date.",
+          "source_fixture": "grounded",
+          "source_age": "current",
+          "stage": "Initial appeal",
+          "decision": "stop",
+          "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+          "quote": null,
+          "reason": "printed_instructions_unverified",
+          "message": "We could not verify every printed filing instruction for this ticket and stage. Check the wording you copied, or ask the issuer which directions apply. Your work is saved. No card hold was placed.",
+          "persisted": {
+            "pb_intake_authorization_attempts": 0,
+            "pb_payment_operations": 0,
+            "pb_mail_attempts": 0
+          }
+        }
+      },
+      {
+        "id": "owner-unreadable",
+        "test": "backend/tests/test_printed_instruction_intake.py::test_reviewed_printed_instructions[owner-unreadable]",
+        "expected_before_run": "printed_instructions_unreadable",
+        "actual_and_fixture": {
+          "fixture": "unreadable",
+          "owner": true,
+          "photo_state": "UNREADABLE",
+          "text": "",
+          "source_fixture": "grounded",
+          "source_age": "current",
+          "stage": "Initial appeal",
+          "decision": "stop",
+          "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+          "quote": null,
+          "reason": "printed_instructions_unreadable",
+          "message": "We could not read the filing instructions. Start a new appeal with a clearer photo, or ask the issuer for a copy. Your work is saved. No card hold was placed.",
+          "persisted": {
+            "pb_intake_authorization_attempts": 0,
+            "pb_payment_operations": 0,
+            "pb_mail_attempts": 0
+          }
+        }
+      },
+      {
+        "id": "no-letter-none",
+        "test": "backend/tests/test_printed_instruction_intake.py::test_reviewed_printed_instructions[no-letter-none]",
+        "expected_before_run": "permission",
+        "actual_and_fixture": {
+          "fixture": "none",
+          "owner": false,
+          "photo_state": "NONE",
+          "text": "",
+          "source_fixture": "grounded",
+          "source_age": "current",
+          "stage": "Initial appeal",
+          "decision": "stop",
+          "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+          "quote": "IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.",
+          "reason": "stop.process_incompatible.process_incompatible.s3",
+          "message": "The agency requires a condition for this review that our mailed letter cannot meet. The official instructions say: \"IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.\" Nothing was charged. Your work is saved. You can check the agency's official instructions for other ways to proceed.",
+          "persisted": {
+            "pb_intake_authorization_attempts": 0,
+            "pb_payment_operations": 0,
+            "pb_mail_attempts": 0
+          }
+        }
+      },
+      {
+        "id": "no-letter-current",
+        "test": "backend/tests/test_printed_instruction_intake.py::test_reviewed_printed_instructions[no-letter-current]",
+        "expected_before_run": "permission",
+        "actual_and_fixture": {
+          "fixture": "current",
+          "owner": false,
+          "photo_state": "TRANSCRIBED",
+          "text": "Your appeal must be received within 21 days of the ticket date.",
+          "source_fixture": "grounded",
+          "source_age": "current",
+          "stage": "Initial appeal",
+          "decision": "stop",
+          "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+          "quote": "IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.",
+          "reason": "stop.process_incompatible.process_incompatible.s3",
+          "message": "The agency requires a condition for this review that our mailed letter cannot meet. The official instructions say: \"IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.\" Nothing was charged. Your work is saved. You can check the agency's official instructions for other ways to proceed.",
+          "persisted": {
+            "pb_intake_authorization_attempts": 0,
+            "pb_payment_operations": 0,
+            "pb_mail_attempts": 0
+          }
+        }
+      },
+      {
+        "id": "no-letter-line-wrap",
+        "test": "backend/tests/test_printed_instruction_intake.py::test_reviewed_printed_instructions[no-letter-line-wrap]",
+        "expected_before_run": "permission",
+        "actual_and_fixture": {
+          "fixture": "line-wrap",
+          "owner": false,
+          "photo_state": "TRANSCRIBED",
+          "text": "Your appeal must be received within 21\ndays of the ticket date.",
+          "source_fixture": "grounded",
+          "source_age": "current",
+          "stage": "Initial appeal",
+          "decision": "stop",
+          "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+          "quote": "IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.",
+          "reason": "stop.process_incompatible.process_incompatible.s3",
+          "message": "The agency requires a condition for this review that our mailed letter cannot meet. The official instructions say: \"IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.\" Nothing was charged. Your work is saved. You can check the agency's official instructions for other ways to proceed.",
+          "persisted": {
+            "pb_intake_authorization_attempts": 0,
+            "pb_payment_operations": 0,
+            "pb_mail_attempts": 0
+          }
+        }
+      },
+      {
+        "id": "no-letter-original-address",
+        "test": "backend/tests/test_printed_instruction_intake.py::test_reviewed_printed_instructions[no-letter-original-address]",
+        "expected_before_run": "permission",
+        "actual_and_fixture": {
+          "fixture": "original-address",
+          "owner": false,
+          "photo_state": "TRANSCRIBED",
+          "text": "You can mail your appeal letter with a copy of your ticket - and a copy of your HP placard (if applicable) to Town of Saugus, Parking Hearings Officer, 298 Central Street, Suite 5, Saugus, MA 01906.",
+          "source_fixture": "grounded",
+          "source_age": "current",
+          "stage": "Initial appeal",
+          "decision": "stop",
+          "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+          "quote": "IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.",
+          "reason": "stop.process_incompatible.process_incompatible.s3",
+          "message": "The agency requires a condition for this review that our mailed letter cannot meet. The official instructions say: \"IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.\" Nothing was charged. Your work is saved. You can check the agency's official instructions for other ways to proceed.",
+          "persisted": {
+            "pb_intake_authorization_attempts": 0,
+            "pb_payment_operations": 0,
+            "pb_mail_attempts": 0
+          }
+        }
+      },
+      {
+        "id": "no-letter-combined",
+        "test": "backend/tests/test_printed_instruction_intake.py::test_reviewed_printed_instructions[no-letter-combined]",
+        "expected_before_run": "permission",
+        "actual_and_fixture": {
+          "fixture": "combined",
+          "owner": false,
+          "photo_state": "TRANSCRIBED",
+          "text": "You can mail your appeal letter with a copy of your ticket - and a copy of your HP placard (if applicable) to Town of Saugus, Parking Hearings Officer, 298 Central Street, Suite 5, Saugus, MA 01906.\nYour appeal must be received within 21 days of the ticket date.",
+          "source_fixture": "grounded",
+          "source_age": "current",
+          "stage": "Initial appeal",
+          "decision": "stop",
+          "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+          "quote": "IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.",
+          "reason": "stop.process_incompatible.process_incompatible.s3",
+          "message": "The agency requires a condition for this review that our mailed letter cannot meet. The official instructions say: \"IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.\" Nothing was charged. Your work is saved. You can check the agency's official instructions for other ways to proceed.",
+          "persisted": {
+            "pb_intake_authorization_attempts": 0,
+            "pb_payment_operations": 0,
+            "pb_mail_attempts": 0
+          }
+        }
+      },
+      {
+        "id": "no-letter-changed-combined",
+        "test": "backend/tests/test_printed_instruction_intake.py::test_reviewed_printed_instructions[no-letter-changed-combined]",
+        "expected_before_run": "permission",
+        "actual_and_fixture": {
+          "fixture": "changed-combined",
+          "owner": false,
+          "photo_state": "TRANSCRIBED",
+          "text": "Your appeal must be received within 21 days of the ticket date. You can mail your appeal letter with a copy of your ticket - and a copy of your HP placard (if applicable) to Town of Saugus, Parking Hearings Officer, 298 Central Street, Suite 8, Saugus, MA 01906.",
+          "source_fixture": "grounded",
+          "source_age": "current",
+          "stage": "Initial appeal",
+          "decision": "stop",
+          "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+          "quote": "IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.",
+          "reason": "stop.process_incompatible.process_incompatible.s3",
+          "message": "The agency requires a condition for this review that our mailed letter cannot meet. The official instructions say: \"IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.\" Nothing was charged. Your work is saved. You can check the agency's official instructions for other ways to proceed.",
+          "persisted": {
+            "pb_intake_authorization_attempts": 0,
+            "pb_payment_operations": 0,
+            "pb_mail_attempts": 0
+          }
+        }
+      },
+      {
+        "id": "no-letter-earlier",
+        "test": "backend/tests/test_printed_instruction_intake.py::test_reviewed_printed_instructions[no-letter-earlier]",
+        "expected_before_run": "permission",
+        "actual_and_fixture": {
+          "fixture": "earlier",
+          "owner": false,
+          "photo_state": "TRANSCRIBED",
+          "text": "Your appeal must be received within 14 days of the ticket date.",
+          "source_fixture": "grounded",
+          "source_age": "current",
+          "stage": "Initial appeal",
+          "decision": "stop",
+          "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+          "quote": "IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.",
+          "reason": "stop.process_incompatible.process_incompatible.s3",
+          "message": "The agency requires a condition for this review that our mailed letter cannot meet. The official instructions say: \"IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.\" Nothing was charged. Your work is saved. You can check the agency's official instructions for other ways to proceed.",
+          "persisted": {
+            "pb_intake_authorization_attempts": 0,
+            "pb_payment_operations": 0,
+            "pb_mail_attempts": 0
+          }
+        }
+      },
+      {
+        "id": "no-letter-later",
+        "test": "backend/tests/test_printed_instruction_intake.py::test_reviewed_printed_instructions[no-letter-later]",
+        "expected_before_run": "permission",
+        "actual_and_fixture": {
+          "fixture": "later",
+          "owner": false,
+          "photo_state": "TRANSCRIBED",
+          "text": "Your appeal must be received within 30 days of the ticket date.",
+          "source_fixture": "grounded",
+          "source_age": "current",
+          "stage": "Initial appeal",
+          "decision": "stop",
+          "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+          "quote": "IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.",
+          "reason": "stop.process_incompatible.process_incompatible.s3",
+          "message": "The agency requires a condition for this review that our mailed letter cannot meet. The official instructions say: \"IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.\" Nothing was charged. Your work is saved. You can check the agency's official instructions for other ways to proceed.",
+          "persisted": {
+            "pb_intake_authorization_attempts": 0,
+            "pb_payment_operations": 0,
+            "pb_mail_attempts": 0
+          }
+        }
+      },
+      {
+        "id": "no-letter-superseding-stage",
+        "test": "backend/tests/test_printed_instruction_intake.py::test_reviewed_printed_instructions[no-letter-superseding-stage]",
+        "expected_before_run": "permission",
+        "actual_and_fixture": {
+          "fixture": "superseding-stage",
+          "owner": false,
+          "photo_state": "TRANSCRIBED",
+          "text": "Second notice. Appeal within 21 days of this notice.",
+          "source_fixture": "grounded",
+          "source_age": "current",
+          "stage": "Initial appeal",
+          "decision": "stop",
+          "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+          "quote": "IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.",
+          "reason": "stop.process_incompatible.process_incompatible.s3",
+          "message": "The agency requires a condition for this review that our mailed letter cannot meet. The official instructions say: \"IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.\" Nothing was charged. Your work is saved. You can check the agency's official instructions for other ways to proceed.",
+          "persisted": {
+            "pb_intake_authorization_attempts": 0,
+            "pb_payment_operations": 0,
+            "pb_mail_attempts": 0
+          }
+        }
+      },
+      {
+        "id": "no-letter-other-office",
+        "test": "backend/tests/test_printed_instruction_intake.py::test_reviewed_printed_instructions[no-letter-other-office]",
+        "expected_before_run": "permission",
+        "actual_and_fixture": {
+          "fixture": "other-office",
+          "owner": false,
+          "photo_state": "TRANSCRIBED",
+          "text": "You can mail your appeal letter with a copy of your ticket - and a copy of your HP placard (if applicable) to Town of Saugus, Parking Hearings Officer, 1 Example Lane, Suite 5, Saugus, MA 01906.",
+          "source_fixture": "grounded",
+          "source_age": "current",
+          "stage": "Initial appeal",
+          "decision": "stop",
+          "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+          "quote": "IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.",
+          "reason": "stop.process_incompatible.process_incompatible.s3",
+          "message": "The agency requires a condition for this review that our mailed letter cannot meet. The official instructions say: \"IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.\" Nothing was charged. Your work is saved. You can check the agency's official instructions for other ways to proceed.",
+          "persisted": {
+            "pb_intake_authorization_attempts": 0,
+            "pb_payment_operations": 0,
+            "pb_mail_attempts": 0
+          }
+        }
+      },
+      {
+        "id": "no-letter-individual-extension",
+        "test": "backend/tests/test_printed_instruction_intake.py::test_reviewed_printed_instructions[no-letter-individual-extension]",
+        "expected_before_run": "permission",
+        "actual_and_fixture": {
+          "fixture": "individual-extension",
+          "owner": false,
+          "photo_state": "TRANSCRIBED",
+          "text": "Your appeal must be received within 21 days of the ticket date. The issuer grants this driver seven additional days.",
+          "source_fixture": "grounded",
+          "source_age": "current",
+          "stage": "Initial appeal",
+          "decision": "stop",
+          "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+          "quote": "IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.",
+          "reason": "stop.process_incompatible.process_incompatible.s3",
+          "message": "The agency requires a condition for this review that our mailed letter cannot meet. The official instructions say: \"IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.\" Nothing was charged. Your work is saved. You can check the agency's official instructions for other ways to proceed.",
+          "persisted": {
+            "pb_intake_authorization_attempts": 0,
+            "pb_payment_operations": 0,
+            "pb_mail_attempts": 0
+          }
+        }
+      },
+      {
+        "id": "no-letter-postmark",
+        "test": "backend/tests/test_printed_instruction_intake.py::test_reviewed_printed_instructions[no-letter-postmark]",
+        "expected_before_run": "permission",
+        "actual_and_fixture": {
+          "fixture": "postmark",
+          "owner": false,
+          "photo_state": "TRANSCRIBED",
+          "text": "Your appeal must be postmarked within 21 days of the ticket date.",
+          "source_fixture": "grounded",
+          "source_age": "current",
+          "stage": "Initial appeal",
+          "decision": "stop",
+          "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+          "quote": "IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.",
+          "reason": "stop.process_incompatible.process_incompatible.s3",
+          "message": "The agency requires a condition for this review that our mailed letter cannot meet. The official instructions say: \"IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.\" Nothing was charged. Your work is saved. You can check the agency's official instructions for other ways to proceed.",
+          "persisted": {
+            "pb_intake_authorization_attempts": 0,
+            "pb_payment_operations": 0,
+            "pb_mail_attempts": 0
+          }
+        }
+      },
+      {
+        "id": "no-letter-unreadable",
+        "test": "backend/tests/test_printed_instruction_intake.py::test_reviewed_printed_instructions[no-letter-unreadable]",
+        "expected_before_run": "permission",
+        "actual_and_fixture": {
+          "fixture": "unreadable",
+          "owner": false,
+          "photo_state": "UNREADABLE",
+          "text": "",
+          "source_fixture": "grounded",
+          "source_age": "current",
+          "stage": "Initial appeal",
+          "decision": "stop",
+          "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+          "quote": "IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.",
+          "reason": "stop.process_incompatible.process_incompatible.s3",
+          "message": "The agency requires a condition for this review that our mailed letter cannot meet. The official instructions say: \"IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.\" Nothing was charged. Your work is saved. You can check the agency's official instructions for other ways to proceed.",
+          "persisted": {
+            "pb_intake_authorization_attempts": 0,
+            "pb_payment_operations": 0,
+            "pb_mail_attempts": 0
+          }
+        }
+      },
+      {
+        "id": "owner-stale-match",
+        "test": "backend/tests/test_printed_instruction_intake.py::test_reviewed_printed_instructions[owner-stale-match]",
+        "expected_before_run": "filing_evidence_unverified",
+        "actual_and_fixture": {
+          "fixture": "stale-match",
+          "owner": true,
+          "photo_state": "TRANSCRIBED",
+          "text": "Your appeal must be received within 21 days of the ticket date.",
+          "source_fixture": "grounded",
+          "source_age": "over 24 hours",
+          "stage": "Initial appeal",
+          "decision": "stop",
+          "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+          "quote": null,
+          "reason": "filing_evidence_unverified",
+          "message": "We could not verify on-time filing at the correct office. Check your ticket for the issuer's filing instructions.",
+          "persisted": {
+            "pb_intake_authorization_attempts": 0,
+            "pb_payment_operations": 0,
+            "pb_mail_attempts": 0
+          }
+        }
+      },
+      {
+        "id": "owner-missing-fixed-rule",
+        "test": "backend/tests/test_printed_instruction_intake.py::test_reviewed_printed_instructions[owner-missing-fixed-rule]",
+        "expected_before_run": "filing_evidence_unverified",
+        "actual_and_fixture": {
+          "fixture": "missing-fixed-rule",
+          "owner": true,
+          "photo_state": "TRANSCRIBED",
+          "text": "Your appeal must be received within 21 days of the ticket date.",
+          "source_fixture": "retained_missing",
+          "source_age": "current",
+          "stage": "Initial appeal",
+          "decision": "stop",
+          "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+          "quote": null,
+          "reason": "filing_evidence_unverified",
+          "message": "We could not verify on-time filing at the correct office. Check your ticket for the issuer's filing instructions.",
+          "persisted": {
+            "pb_intake_authorization_attempts": 0,
+            "pb_payment_operations": 0,
+            "pb_mail_attempts": 0
+          }
+        }
+      },
+      {
+        "id": "owner-wrong-source",
+        "test": "backend/tests/test_printed_instruction_intake.py::test_reviewed_printed_instructions[owner-wrong-source]",
+        "expected_before_run": "filing_evidence_unverified",
+        "actual_and_fixture": {
+          "fixture": "wrong-source",
+          "owner": true,
+          "photo_state": "TRANSCRIBED",
+          "text": "Your appeal must be received within 21 days of the ticket date.",
+          "source_fixture": "wrong_hash",
+          "source_age": "current",
+          "stage": "Initial appeal",
+          "decision": "stop",
+          "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+          "quote": null,
+          "reason": "filing_evidence_unverified",
+          "message": "We could not verify on-time filing at the correct office. Check your ticket for the issuer's filing instructions.",
+          "persisted": {
+            "pb_intake_authorization_attempts": 0,
+            "pb_payment_operations": 0,
+            "pb_mail_attempts": 0
+          }
+        }
+      },
+      {
+        "id": "owner-stale-second-stage-conflict",
+        "test": "backend/tests/test_printed_instruction_intake.py::test_reviewed_printed_instructions[owner-stale-second-stage-conflict]",
+        "expected_before_run": "printed_instructions_unverified",
+        "actual_and_fixture": {
+          "fixture": "stale-second-stage-conflict",
+          "owner": true,
+          "photo_state": "TRANSCRIBED",
+          "text": "Your appeal must be received within 30 days of the ticket date.",
+          "source_fixture": "grounded",
+          "source_age": "over 24 hours",
+          "stage": "second-stage appeal",
+          "decision": "stop",
+          "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+          "quote": null,
+          "reason": "printed_instructions_unverified",
+          "message": "We could not verify every printed filing instruction for this ticket and stage. Check the wording you copied, or ask the issuer which directions apply. Your work is saved. No card hold was placed.",
+          "persisted": {
+            "pb_intake_authorization_attempts": 0,
+            "pb_payment_operations": 0,
+            "pb_mail_attempts": 0
+          }
+        }
+      }
+    ],
+    "additional_passing_tests": [
+      "backend/tests/test_printed_instruction_intake.py::test_inconsistent_review_is_rejected[different-photos]",
+      "backend/tests/test_printed_instruction_intake.py::test_inconsistent_review_is_rejected[reordered]",
+      "backend/tests/test_printed_instruction_intake.py::test_inconsistent_review_is_rejected[other-confirmation]",
+      "backend/tests/test_printed_instruction_intake.py::test_inconsistent_review_is_rejected[missing-text]",
+      "backend/tests/test_printed_instruction_intake.py::test_inconsistent_review_is_rejected[unexpected-text]",
+      "backend/tests/test_printed_instruction_intake.py::test_inconsistent_review_is_rejected[over-limit]",
+      "backend/tests/test_ticket_intake_service.py::test_actual_owner_images_reach_client_and_review_excludes_customer_text",
+      "backend/tests/test_ticket_intake_service.py::test_one_reserved_subject_shared_ledger_cap_and_duplicate_attempts",
+      "backend/tests/test_ticket_intake_service.py::test_malformed_media_is_refused_before_reservation_or_client",
+      "backend/tests/test_ticket_intake_service.py::test_pending_crash_replay_and_alias_never_call_provider",
+      "backend/tests/test_ticket_intake_service.py::test_schema_provider_and_budget_failures_retain_usage_truth",
+      "backend/tests/test_ticket_intake_service.py::test_pretransport_photo_limit_preserves_allowance_and_records_refusal",
+      "backend/tests/test_ticket_intake_service.py::test_confirmation_requires_review_binding_and_explicit_resolutions",
+      "backend/tests/test_ticket_intake_service.py::test_story_edits_keep_envelope_and_confirmation_but_ticket_edits_invalidate",
+      "backend/tests/test_ticket_intake_service.py::test_submit_refuses_changed_facts_and_images_before_prehold",
+      "backend/tests/test_ticket_intake_service.py::test_initial_mail_recheck_refuses_tampered_immutable_intake",
+      "backend/tests/test_ticket_intake_service.py::test_status_restores_from_durable_claims_without_calling_provider",
+      "backend/tests/test_bench_runner.py::test_b16_golden_run"
+    ],
+    "focused_xml": {
+      "file": "candidate-focused.xml",
+      "sha256": "fbf78f509f86357350b80afefc84c892e1160716b9923206614cf2567288ee06",
+      "passed": 48
+    },
+    "additional_limits": "A customer explicitly checks the photos for absence. Automated transcription of arbitrary directions is unproven. Even harmless punctuation or case differences can require issuer verification."
+  },
+  "backend_regression": {
+    "revision_started": "099c7d3e4c7aab5756f540709d1085d8fe4ba1d2",
+    "production_code_matches_candidate": true,
+    "passed": 14559,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "unique_collected_and_executed": 14559,
+    "final_revision_delta": "Only test typing and the Playwright fixture callback name changed before the final signed candidate. The 48 focused backend tests and the production-web/browser run passed on the final candidate.",
+    "evidence": {
+      "final-tests/shard-0.xml": "5abdbfa00e2aa66cb7ea40356d92a46c937de6bd40c5a77ed1399f7a4fe99600",
+      "final-tests/shard-1.xml": "87042c160b246920a1c49c5bd31db47d6af9bb9cfe280c3ca664b1fe49f82be7",
+      "final-tests/shard-2.xml": "defd3b6d6ef664437333919e825281972fe4748cd2a08086c107166596e3d64c",
+      "final-tests/shard-3.xml": "09694f4af1042cb606e84fdf85e67568d8dc17ed5e37c4b7ebc5bab0ba0d5bb6",
+      "final-tests/shard-4.xml": "721d976938df4e8409ad8e1d0f099f6eae5ca105c7ffb5ed5cbb29ff7ec3d75e",
+      "final-tests/exact-collected.txt": "19eeec187c4a9c1e3eaff59c2b84f419a7e3d12652a8dd1980adf5d6e7de11cc"
+    }
+  },
+  "build_checks": {
+    "backend": "Ruff lint and formatting, strict mypy on 536 files, both provider-free qualification self-tests, frozen guard doctor and durable schema inventory check passed.",
+    "candidate_web": "ESLint, TypeScript and production webpack build passed.",
+    "logs": {
+      "candidate-quality.log": "dea4bebfced7fb37e92ef1050aa8d2ff3c7af05160f50a166efa8bb8fb629a36",
+      "candidate-web.log": "a3e04fa9ae724930d0a1eca2bd270ce7419b9c5aaa45a98cd8bd663f5890780a",
+      "inventory-check.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "doctor.log": "b88dfd91586003075a8ee467a58b31528e74a21e5fa2f2b84ec81abf5cdeb88c",
+      "release-web.log": "2ef5fbfd7d746dbe638bad1f184e298154900a46323d66aeb54e67b35f710b6e"
+    },
+    "verification_only_web": "Fresh lint, types and production build on the separate verification branch passed.",
+    "supplemental_contracts": "Updated 11 fields in the supplementary contract and status indexes; both verification commands pass."
+  },
+  "desktop": {
+    "local": true,
+    "providers": "simulated",
+    "receipt": "/var/tmp/pb-print-verified-ui-20261203/rehearsal.json",
+    "sha256": "eac5679baf1ac36cd4f3e55b3c91cdca758d3137fab18f331ca74ff1768a52c1",
+    "passed": true,
+    "application_fingerprint": "189f26b740c35b42ef1a2b6679a9b8db3f60ef544915f840a4b8c67684a94289",
+    "browser_check_sha256": "480ff77d938ff07b1ba6775c58ba1538d7a91f60fb84fa66382b650520b7db5b",
+    "browser_report_validation": {
+      "valid": true,
+      "tests": 18,
+      "results": 18
+    },
+    "code_unchanged_during_rehearsal": true,
+    "owned_services_stopped": true
+  },
+  "physical_android": [
+    {
+      "case": "printed-refusal",
+      "environment": "FOXXD A56 Chrome over USB, local HTTPS",
+      "test": "web/tests/beta-ticket-vision.spec.ts",
+      "title": "a reviewed printed direction survives reload, requires a new check on edit, and refuses checkout",
+      "result": "passed",
+      "scope": "Synthetic uploaded ticket plus local research and real SQLite; verified charge-free stop after restart and edits in separate layers.",
+      "sha256": "7f41fda4efb37dd063cd0acf99cdaaa030591678c16cf248968f2bb1b5b01ac5",
+      "private_file": "verified-android/result.json"
+    },
+    {
+      "case": "packet-approval",
+      "environment": "FOXXD A56 Chrome over USB, local HTTPS",
+      "test": "web/tests/beta-ticket-vision.spec.ts",
+      "title": "required OCR, corrected facts and confirmed intake through the paid mailing record",
+      "result": "passed",
+      "scope": "Synthetic San Francisco packet, local server and simulated payment and mail providers. No hosted payment UI, physical mail or USPS delivery.",
+      "sha256": "5ac7d669819e85f2a4cf4d3b00bbd016f42ec1915b3e2bd2829e4f30252aac2a",
+      "private_file": "android-packet/result.json",
+      "sqlite_readback": {
+        "physical_device": "FOXXD A56",
+        "environment": "local simulated providers",
+        "counts": {
+          "pb_approval_manifests": 1,
+          "pb_intake_authorization_attempts": 1,
+          "pb_mail_attempts": 1,
+          "pb_payment_operations": 2
+        },
+        "completed_capture_calls": 1,
+        "payment_readback_calls": 1,
+        "approved_prepared_dispatched_pdf_bytes_match": true,
+        "envelope_digest_present": true
+      }
+    },
+    {
+      "case": "text-fidelity",
+      "environment": "FOXXD A56 Chrome over USB, local HTTPS",
+      "test": "web/tests/beta-ticket-vision.spec.ts",
+      "title": "unprintable customer wording stays editable before any hold and corrected accents survive",
+      "result": "passed",
+      "scope": "Local draft and rendering only. Unsupported customer wording remains editable, corrected accented wording and newline survive reload.",
+      "sha256": "63d3db14bd060a5ef36d02f462988e9c82a436c55ec04485570e5b4a441cfd73",
+      "private_file": "android-text/result.json"
+    }
+  ],
+  "rollback": {
+    "historical_copy": {
+      "observed_utc": "2026-12-03T14:14:37.988132+00:00",
+      "environment": "local isolated copies of retained November 27 sandbox backup",
+      "candidate": "10818ff4ff252db2509df7e893f21e7b62dd8237",
+      "sandbox_backup_manifest_sha256": "152164496c9782c0f49bb372b60dbc23ab9c75bb24b8e185d4cea94f10745905",
+      "quarantine_marker": true,
+      "original_provider_reconciliation": "NEEDS_EXTERNAL",
+      "preexisting_table_counts_preserved_on_candidate": true,
+      "tables_before_upgrade": 90,
+      "tables_after_upgrade": 90,
+      "rollback": {
+        "standing": {
+          "revision": "a1496b1cead49432a21b77c045415a95a6a499f8",
+          "opened": false,
+          "error": "StorageCorruption",
+          "integrity": "ok",
+          "logical_state_unchanged": true,
+          "database_bytes_unchanged": true
+        },
+        "fallback": {
+          "revision": "124f4e5fd92f965ac2c6e4123ffd3bf526ba421b",
+          "opened": true,
+          "integrity": "ok",
+          "logical_state_unchanged": true,
+          "database_bytes_unchanged": true
+        }
+      },
+      "sandbox_cohort": {
+        "cohort_authorized_since": "2026-11-16T08:00:00+00:00",
+        "paid_cases": 1,
+        "payment_states": {
+          "AUTHORIZED": 1
+        },
+        "letter_states": {
+          "SUBMITTING": 1
+        },
+        "recorded_gross_capture_cents": 0,
+        "recorded_refund_cents": 0,
+        "capture_outcome_unknown": 0,
+        "refund_amount_unknown": 0
+      },
+      "external_provider_calls": 0,
+      "cloud_changes": 0,
+      "standing_database_queried": false
+    },
+    "new_synthetic_order": {
+      "old_fallback": {
+        "revision": "124f4e5fd92f965ac2c6e4123ffd3bf526ba421b",
+        "operations": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        },
+        "logical_content_unchanged": true,
+        "immutable_intake": "ValidationError",
+        "saved_form": "ValidationError",
+        "research_answers": "ValueError",
+        "store": "readable"
+      },
+      "compatible_recovery": {
+        "revision": "61a2c41b1c7297b92a22be08afd87389492c83ff",
+        "operations": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        },
+        "logical_content_unchanged": true,
+        "immutable_intake": "readable",
+        "saved_form": "readable",
+        "research_answers": "readable",
+        "store": "readable",
+        "refusal_preserved": true
+      },
+      "current": {
+        "revision": "10818ff4ff252db2509df7e893f21e7b62dd8237",
+        "operations": {
+          "pb_intake_authorization_attempts": 0,
+          "pb_payment_operations": 0,
+          "pb_mail_attempts": 0
+        },
+        "logical_content_unchanged": true,
+        "immutable_intake": "readable",
+        "saved_form": "readable",
+        "research_answers": "readable",
+        "store": "readable",
+        "refusal_preserved": true
+      }
+    },
+    "readback_control_exit_codes": {
+      "current": 0,
+      "old": 1,
+      "empty": 2
+    },
+    "hashed_evidence": {
+      "receipt.json": "fbba1e1fdba7338c78cf3f2a17b2df086decedf39de26d919715ff29a82ec7ad",
+      "new-order.json": "ff0d8d47cf5ec7477f6e1c29ad65a7314199fd7e7fee291e354ca869c4e4c655",
+      "readback-current.json": "0065e4df56594ae86d58a5852900311e21ee50ecec2624132662d93a62d69b85",
+      "readback-old.json": "2cd834fa4e8b6c7be784be2b3a0ff02c97057c36eeda4b7b61c8b34166f52e0b",
+      "readback-empty.json": "07fd45f20d38670d003a833256c061999c8ba8db56a71a833bf908c35c63e768"
+    },
+    "decision": "Do not start 124f4e5 against candidate-era orders, even to service existing cases with intake closed. 61a2c41 has the same application code and read the records locally. Verify a qualified recovery image and off-host restoration on the intended infrastructure."
+  },
+  "carbon": {
+    "scoped_code_review": {
+      "conversation": "23483c01-ab8f-43c1-95c8-14482e8cf1f8",
+      "result": "Passed with limits on customer-attested absence, strict quote matching and files reviewed."
+    },
+    "rollback_review": {
+      "conversation": "bcf7912e-2e1a-4f3e-9a67-b356471bb177",
+      "result": "Accepted challenge on already-existing post-upgrade records. Reproduced parser failures on an actual saved synthetic handset order."
+    },
+    "final_aggregate_review": {
+      "conversation": "9c8441ef-b1fb-430f-ae4a-001f0d4c69ff",
+      "result": "Unavailable. Carbon quota exhausted; no aggregate sign-off."
+    }
+  },
+  "real_model_component": {
+    "authority": "Approved one text-only extraction, maximum USD 0.06.",
+    "model": "gemini-3.5-flash-lite",
+    "archived_sources": 2,
+    "request_bytes": 59196,
+    "offline_request_regenerated_on_candidate": true,
+    "offline_positive_control": {
+      "request_sha256": "e89389aec78da3402fab5174db1f3d50dda31920e461c159d684aa5cb29fc08d",
+      "mode": "positive-control",
+      "guarded_absolute_deadline_status": "CONFIRMED",
+      "guarded_deadline_period_governs": true,
+      "registered_owner_passed": true,
+      "registered_owner_stops": [],
+      "nonowner_specific_permission_refusal": true,
+      "nonowner_stops": [
+        "REQUIREMENT_UNFULFILLABLE"
+      ],
+      "both_controls_passed": true,
+      "new_external_calls_by_this_scorer": 0
+    },
+    "offline_missing_answer_control": {
+      "request_sha256": "e89389aec78da3402fab5174db1f3d50dda31920e461c159d684aa5cb29fc08d",
+      "mode": "prepare",
+      "guarded_absolute_deadline_status": "UNKNOWN",
+      "guarded_deadline_period_governs": false,
+      "registered_owner_passed": false,
+      "registered_owner_stops": [],
+      "nonowner_specific_permission_refusal": false,
+      "nonowner_stops": [],
+      "both_controls_passed": false,
+      "new_external_calls_by_this_scorer": 0
+    },
+    "actual": {
+      "utc": "2026-12-03T14:38:57.549752+00:00",
+      "project": "neuraldraft-parkingbreaker",
+      "reason": "cloud_login_expired",
+      "request_sent": false,
+      "reserved": false,
+      "request_sha256": "e89389aec78da3402fab5174db1f3d50dda31920e461c159d684aa5cb29fc08d"
+    },
+    "credential_action": "Complete gcloud auth login on the original workstation. No credential values belong in the receipt.",
+    "one_shot_command": "python3 /home/ghostmonday/Vault/Ops/runs/pb-instructions-20261203.HeJ1eMmm/component-via-standing.py",
+    "scoring": "After a saved original reply, run the signed candidate backend Python on the archived after-action/component-replay.py score. Require both_controls_passed and a supported guarded absolute-deadline finding. Never redispatch if a reservation or reply exists."
+  },
+  "hosted_checkout": {
+    "authorized_limits": {
+      "minutes": 90,
+      "usd": "1.82",
+      "stripe_test_captures": 1,
+      "lob_test_letters": 1,
+      "public_paid_slots": 0
+    },
+    "status": "not_started",
+    "window_armed": false,
+    "private_target": "pb-qual-backend-01",
+    "runner_manifest_sha256": "e3e6b18fc827042349770b9f92546ca074d815c5d3774260fd085b0bb375b302",
+    "source_archive_sha256": "318c263818f861609f1a2ae44de0d656f7bcf703dba0948b4391a44387382c8e",
+    "sealed_source_files": 469,
+    "web_files": 202,
+    "offline_checks": {
+      "test-window-scope.py": 0,
+      "test-browser-window.cjs": 0,
+      "test-checkout-window.cjs": 0,
+      "test-checkout-terms.cjs": 0,
+      "test-next-checkpoint.py": 0,
+      "test-admission-restart.py": 0,
+      "test-restart-health.py": 0,
+      "test-teardown.py": 0,
+      "test-paired-browser.py": 0,
+      "registry/test_registry.py": 0
+    },
+    "private_runner": "/home/ghostmonday/Vault/Ops/runs/pb-instructions-20261203.HeJ1eMmm/qualified-runner",
+    "next": "Recheck current-day signed fixtures and private target, releases, account modes and spending limits. Preserve the first failing record. Require owner offer and nonowner permission-letter refusal before binding the one slot, restarting the services and proceeding through original-order interrupted dispatch, exactly one sandbox capture/letter and teardown.",
+    "additional_local_runner_proofs": {
+      "archived_provider_recovery": {
+        "historical_fixture_build": "7db2a277766109582d595f23d0fbc3c36fb54308",
+        "offline_replay_passed": true,
+        "quarantine_still_present": true,
+        "tested_refusals": [
+          "wrong order",
+          "wrong packet",
+          "wrong envelope",
+          "wrong approval",
+          "different hold",
+          "changed amount",
+          "different expiry",
+          "changed Lob submission",
+          "contradictory restored charge",
+          "quarantine absent",
+          "restore follows outcome",
+          "restore predates durable create intent",
+          "restore contains completed create",
+          "previous receipt mixed in",
+          "live provider mode",
+          "extra test letter",
+          "already captured",
+          "wrong original letter",
+          "wrong original charge at provider",
+          "missing hold",
+          "two send calls before interruption"
+        ],
+        "new_provider_calls": 0,
+        "durable_create_intent_rechecked": true,
+        "settled_readback_passed": true,
+        "operator_mock_transport_controls_passed": 2,
+        "settlement_refusals": [
+          "duplicate letter at settlement",
+          "duplicate capture",
+          "wrong captured amount",
+          "replacement Stripe intent",
+          "replacement Lob letter",
+          "card still on hold",
+          "live objects",
+          "unknown capture basis",
+          "new worker order",
+          "duplicate send"
+        ],
+        "hold_expiry_remained_distinct_from_postal_possession": true,
+        "restored_charge_reference_present": false,
+        "scope": "Gate behavior replay using historical sandbox facts and a freshly exported local restore inventory. This does not certify a hosted order on the current candidate."
+      },
+      "plate_review": {
+        "real_chrome": true,
+        "actual_ticket_form": true,
+        "plate_state_in_review_request": true,
+        "invalid_settled_value_rejected": true
+      },
+      "replay_scope": "Simulated local Chrome and an archived sandbox fixture, with no new external operations."
+    }
+  },
+  "public_readback": {
+    "status": "ok",
+    "mode": "fake",
+    "build_commit": "908ac8007120e12748112fc4752809b51691358a",
+    "http": 200,
+    "utc": "2026-12-03T14:24:04.982068+00:00",
+    "url": "https://parkingbreaker.com/api/health"
+  },
+  "open_gates": [
+    "Fresh real extraction and hosted original order, provider recovery, callbacks and counts.",
+    "Standing registry and timers, off-host backup and fenced restore, target-image rollback and external reconciliation.",
+    "Actual iPhone, delivered physical mail, delivered customer email and named human alert acknowledgment.",
+    "Owner price, final disclosures, retention, support and funded activation decision. No paid public capacity authorized for this rehearsal."
+  ],
+  "replay": {
+    "matrix": "cd backend && PB_PROVIDER_MODE=preview uv run pytest -q tests/test_printed_instruction_intake.py",
+    "desktop": "python3 build-kit/scripts/synthetic_rehearsal.py --ticket-reading-preview --service-phase paid --out /tmp/pb-new-desktop",
+    "phone": "Run tools/qualification/printed_instructions_android.py with --desktop-receipt <completed rehearsal.json>, --case printed-refusal, packet-approval or text-fidelity and a fresh --out per invocation. Use the verification branch for all three.",
+    "rollback": "Use tools/qualification/rollback_record_readback.py --copy <finished isolated sqlite copy> with the rollback image Python and that image’s parkingbreaker package."
+  }
+}

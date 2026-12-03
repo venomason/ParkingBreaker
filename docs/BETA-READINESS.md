@@ -1,8 +1,12 @@
 # Controlled-beta readiness
 
-**December 3 local qualification.** The Saugus decision and recovery suite passed 100/100 on signed `bef5926`. The latest application correction is `fc51b7f`. A full local browser run on `fff3e13` passed 17/17, including date confirmation after photo replacement. Hosted evidence still ends at the December 2 refusal. [Covered cases, source records and remaining gaps](verification/ticket-scenarios/coverage.md)
+**December 3 signed candidate.** `10818ff4ff252db2509df7e893f21e7b62dd8237` requires an explicit review of printed filing directions on the current ticket photos. The registered-owner fixture received five verified offers. The 25 stops preserved their specific reason after reopening the database. Attempting checkout on each refusal returned HTTP 409 and left zero authorization, payment and mail records. The desktop browser passed 18/18 checks. A physical Android phone exercised the printed refusal, eligible packet approval through simulated dispatch and preservation of corrected wording. Hosted qualification remains open. [Candidate results, 30 cases, signed runner and resume commands](verification/saugus-printed-instructions-2026-12-03.json)
 
-Updated November 30, 2026 (Pacific). **NO-GO for live paid beta.**
+**Next executable step.** The owner approved the single $0.06 archived-source model request and one 90-minute private checkout rehearsal capped at $1.82, one Stripe test capture, one Lob test letter and zero public paid slots. The Google Cloud CLI requires interactive sign-in on the workstation (`gcloud auth login`). The request exactly matches the sealed archive. No request was sent or window opened. Score the actual reply first. An eligible owner offer and the specific non-owner refusal are required before hosted slot binding. Capture the first failure and complete teardown.
+
+**Recovery constraint.** Fallback `124f4e5` opens SQLite but cannot read three types of candidate-era records, including an existing customer’s intake. Keep it out of service for those orders. Signed `61a2c41` and the candidate recovered the refusal locally. Target-image validation, independent restore and external provider reconciliation remain open.
+
+Updated December 3, 2026 (Pacific). **NO-GO for live paid beta.** The November records below describe earlier candidates.
 Paid activation requires the `R07` owner activation packet; [docs/ROADMAP.md](ROADMAP.md) owns remaining tasks and acceptance criteria, this page owns the release decision and source-specific evidence, and [controlled-beta.md](operations/controlled-beta.md) owns the activation, monitoring and recovery runbooks.
 
 **Implementation, tests, configuration, live activation and measured outcomes are separate states.** No source export, test run, GitHub publication, environment template or roadmap entry is itself deployment, charging, mailing or ad-spend authority.

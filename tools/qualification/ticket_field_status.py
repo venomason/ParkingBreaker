@@ -6,6 +6,8 @@ import json
 from collections import Counter
 from pathlib import Path
 
+from ticket_contract_inventory import PRINTED_REVIEW_CONTRACTS, PRINTED_REVIEW_MEMBERS
+
 
 def main() -> None:
     r = Path(__file__).resolve().parents[2] / "docs/verification/ticket-scenarios"
@@ -55,7 +57,13 @@ def main() -> None:
                         else "No independent behavioral proof identified in this audit. The family gives controlling authority and fallback."
                     )
                 )
-                if cls == "api.schemas.TicketFacts":
+                if cls in PRINTED_REVIEW_CONTRACTS or ident in PRINTED_REVIEW_MEMBERS:
+                    status, ref, claim = (
+                        "partially covered",
+                        "saugus-printed-instructions-2026-12-03.json; backend/tests/test_printed_instruction_intake.py",
+                        "Local intake/SQLite decision matrix, invalid review controls and Android form checks. See field-level scope in the receipt. Hosted attribution remains open.",
+                    )
+                elif cls == "api.schemas.TicketFacts":
                     status, ref, claim = (
                         "covered",
                         "BIND-ALL",

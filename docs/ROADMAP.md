@@ -1,12 +1,16 @@
 # ParkingBreaker launch roadmap
 
-**December 3 local qualification.** The Saugus decision and recovery suite passed 100/100 on signed `bef5926`. The latest application correction is `fc51b7f`. A full local browser run on `fff3e13` passed 17/17, including date confirmation after photo replacement. Hosted evidence still ends at the December 2 refusal. [Covered cases, source records and remaining gaps](verification/ticket-scenarios/coverage.md)
+**December 3 signed candidate.** `10818ff4ff252db2509df7e893f21e7b62dd8237` requires an explicit review of printed filing directions on the current ticket photos. The registered-owner fixture received five verified offers. The 25 stops preserved their specific reason after reopening the database. Attempting checkout on each refusal returned HTTP 409 and left zero authorization, payment and mail records. [Candidate results, 30 cases, signed runner and resume commands](verification/saugus-printed-instructions-2026-12-03.json)
+
+**Next executable step.** The owner approved the single $0.06 archived-source model request and one 90-minute private checkout rehearsal capped at $1.82, one Stripe test capture, one Lob test letter and zero public paid slots. The Google Cloud CLI requires interactive sign-in on the workstation (`gcloud auth login`). The request exactly matches the sealed archive. No request was sent or window opened. Score the actual reply first. An eligible owner offer and the specific non-owner refusal are required before hosted slot binding. Capture the first failure and complete teardown.
+
+**Recovery constraint.** Fallback `124f4e5` opens SQLite but cannot read three types of candidate-era records, including an existing customer’s intake. Keep it out of service for those orders. Signed `61a2c41` and the candidate recovered the refusal locally. Target-image validation, independent restore and external provider reconciliation remain open.
 
 November 30, 2026 · **Public preview only. Paid intake is closed.** [Release decision](BETA-READINESS.md)
 
 At launch, a driver anywhere in the U.S. should be able to bring a first-stage municipal parking ticket. The driver confirms their facts and wording. ParkingBreaker offers Certified Mail only when official instructions establish where, how and by when that appeal can be filed. If the route cannot be verified, the driver gets an explanation before a card hold.
 
-## Now — prove the filing decision on the Google-hosted preview
+## November 29 baseline for the Google-hosted filing decision
 
 **Where the customer path stops.** In the November 29 private rehearsal, signed `316bbe8` used the full issuer registry and offered the registered owner Certified Mail after two-photo confirmation and official filing research. The separate non-owner browser could not open private appeal access and stopped before uploading. The paired gate blocked checkout. The database confirmed zero authorization, payment and mail attempts. [Hosted timings, decisions and money counts](verification/saugus-filing-output-2026-11-28.json)
 
@@ -16,7 +20,7 @@ At launch, a driver anywhere in the U.S. should be able to bring a first-stage m
 
 The Carbon follow-up on signed `316bbe8` passed the truncation, issuer mismatch, plate-state, paired checkout gate and teardown regressions locally. A truncated required reply records its original outcome and known usage without a second extraction. The restricted intake evidence records scrubbed names and verified citation spans. The pinned runner waits for both controls and preserves stopped-case evidence at teardown. [Local regression and runner receipt](verification/saugus-filing-output-2026-11-28.json)
 
-**Next milestone.** Qualify signed `e324d66` with its pinned hosted runner under one fresh private sandbox approval. It includes selected-intake admission, the pre-hold packet-character check and a sandbox-only filing path while the paid cap is zero. The runner verifies the registered owner's saved Saugus offer and the non-owner's permission-letter refusal before binding the single slot. It restarts the combined API and worker against the same database and rechecks the saved owner case and price before checkout. The hosted run must then prove same-order interruption, recovery, one capture and one test mailpiece. [Candidate and runner evidence](verification/saugus-filing-output-2026-11-28.json)
+**Superseded November proposal.** Qualify signed `e324d66` with its pinned hosted runner under one fresh private sandbox approval. It includes selected-intake admission, the pre-hold packet-character check and a sandbox-only filing path while the paid cap is zero. The runner verifies the registered owner's saved Saugus offer and the non-owner's permission-letter refusal before binding the single slot. It restarts the combined API and worker against the same database and rechecks the saved owner case and price before checkout. The hosted run must then prove same-order interruption, recovery, one capture and one test mailpiece. [Candidate and runner evidence](verification/saugus-filing-output-2026-11-28.json)
 
 On `316bbe8`, the non-owner's navigation and early requests took 20.7–57.2 seconds, and two auth requests exceeded the 12-second client timeout. Shared IAP SSH tunnel contention remains probable but unproven. The owner's long intake request had finished before the second browser started. The runner reuses the SSH connection and records browser timings alongside bounded, sanitized backend access logs to help distinguish transport delays from backend work.
 

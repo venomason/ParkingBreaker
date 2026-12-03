@@ -530,6 +530,14 @@ Record target observations and the primary/backup human response separately.
 
 ## Recovery and rollback
 
+Before switching to a rollback image, verify that its application can read an existing case written by the newer build. Keep admission closed. Use a finished, isolated backup that includes a reviewed ticket, its saved form and the associated research answers. Run the following with the proposed image’s Python and installed application package. A source-only rehearsal must import the proposed revision’s package.
+
+```sh
+python /path/to/rollback_record_readback.py --copy /path/to/restored/parkingbreaker.sqlite
+```
+
+The check reads immutable SQLite, prints counts and reader-module hashes, and makes zero provider calls. Exit 0 requires integrity, readable records and at least one representative reviewed order. Exit 1 reports unreadable records. Exit 2 can indicate missing representative data or invalid inputs. Require an actual saved-case readback with the original customer outcome as well. In the December 3 fixture, `124f4e5` rejected the joined submitted intake, saved form and research answers despite a successful SQLite integrity check. Keep that build away from existing candidate-era orders. Preserve quarantine and reconcile ambiguous external effects from the original provider anchors. [Readback tool](../../tools/qualification/rollback_record_readback.py) · [Candidate rollback evidence](../verification/saugus-printed-instructions-2026-12-03.json)
+
 The executed local recovery rehearsal uses only synthetic storage and fake providers.
 It proves backup/restore record and artifact equality, quarantine, original-intent
 reconciliation, and no second fake mailing after three dispatch attempts. It is not

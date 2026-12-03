@@ -58,7 +58,17 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--desktop-receipt", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument(
+        "--case",
+        choices=("printed-refusal", "packet-approval", "text-fidelity"),
+        default="printed-refusal",
+    )
     args = parser.parse_args()
+    title = {
+        "printed-refusal": "reviewed printed direction",
+        "packet-approval": "required OCR, corrected facts and confirmed intake through the paid mailing record",
+        "text-fidelity": "unprintable customer wording stays editable",
+    }[args.case]
     web, api_port = verified_web(args.desktop_receipt)
     output = rehearsal.new_evidence_directory(args.out)
     runtime = Path(tempfile.mkdtemp(prefix="pb-a56-", dir="/var/tmp"))
@@ -191,7 +201,7 @@ def main() -> int:
                         "test",
                         "tests/beta-ticket-vision.spec.ts",
                         "-g",
-                        "reviewed printed direction",
+                        title,
                         "--reporter=json",
                     ],
                     cwd=ROOT / "web",
@@ -205,7 +215,7 @@ def main() -> int:
                 stats[k] for k in ("unexpected", "flaky", "skipped")
             )
             print(
-                "One physical Android case passed using local HTTPS and simulated providers."
+                f"Physical Android {args.case} passed with local HTTPS and simulated providers."
             )
         finally:
             subprocess.run(["adb", "forward", "--remove", "tcp:" + port], check=True)
