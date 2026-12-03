@@ -594,13 +594,17 @@ if (paid) test("unprintable customer wording stays editable before any hold and 
 
 if (paid) test("a photo-bound OCR suggestion needs the customer's review and preserves their correction", async ({ page }) => {
   const suggestion = "Appeals must be received within 21 days.";
-  await page.route("**/api/workspaces/*/ticket-reading", async route => {
-    const response = await route.fetch();
-    const body = await response.json();
-    if (response.ok() && body.extraction?.current) body.extraction.printed_direction_suggestion = suggestion;
-    if (response.ok() && body.current) body.printed_direction_suggestion = suggestion;
-    await route.fulfill({response, json: body});
-  });
+  await page.addInitScript((fixture: string) => {
+    const original = window.fetch.bind(window);
+    window.fetch = async (...args) => {
+      const response = await original(...args);
+      if (!response.ok || !new URL(response.url).pathname.endsWith("/ticket-reading")) return response;
+      const body = await response.json();
+      if (body.extraction?.current) body.extraction.printed_direction_suggestion = fixture;
+      if (body.current) body.printed_direction_suggestion = fixture;
+      return Response.json(body, {status: response.status});
+    };
+  }, suggestion);
   await beginVision(page);
   await uploadAndRead(page);
   await fillFacts(page);
