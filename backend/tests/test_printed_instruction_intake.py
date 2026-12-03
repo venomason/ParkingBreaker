@@ -85,24 +85,78 @@ def notice_png(text: str) -> str:
     return base64.b64encode(encoded.getvalue()).decode()
 
 
+CONTEXT_CASES = [
+    (
+        "stale-match",
+        "TRANSCRIBED",
+        PERIOD,
+        "filing_evidence_unverified",
+        True,
+        "grounded",
+        None,
+        True,
+    ),
+    (
+        "missing-fixed-rule",
+        "TRANSCRIBED",
+        PERIOD,
+        "filing_evidence_unverified",
+        True,
+        "retained_missing",
+        None,
+        False,
+    ),
+    (
+        "wrong-source",
+        "TRANSCRIBED",
+        PERIOD,
+        "filing_evidence_unverified",
+        True,
+        "wrong_hash",
+        None,
+        False,
+    ),
+    (
+        "stale-second-stage-conflict",
+        "TRANSCRIBED",
+        PERIOD.replace("21", "30"),
+        "printed_instructions_unverified",
+        True,
+        "grounded",
+        "second-stage appeal",
+        True,
+    ),
+]
+
+BASE_CASES = [
+    (label, state, text, decision if owner else "permission", owner, "grounded", None, False)
+    for owner in (True, False)
+    for label, state, text, decision in CASES
+]
+
+
 @pytest.mark.anyio
 @pytest.mark.parametrize(
-    ("label", "state", "prose", "owner_expected"), CASES, ids=[r[0] for r in CASES]
+    ("label", "state", "prose", "expected", "owner", "evidence", "stage", "stale"),
+    BASE_CASES + CONTEXT_CASES,
+    ids=[f"{'owner' if row[4] else 'no-letter'}-{row[0]}" for row in BASE_CASES + CONTEXT_CASES],
 )
-@pytest.mark.parametrize("owner", [True, False], ids=["owner", "no-letter"])
 async def test_reviewed_printed_instructions(
     tmp_path: Path,
     label: str,
     state: str,
     prose: str,
-    owner_expected: str,
+    expected: str,
     owner: bool,
+    evidence: str,
+    stage: str | None,
+    stale: bool,
     record_property: Callable[[str, str], None],
 ) -> None:
     record, answers = archived()
     assert record.ticket.stage
     clock = [record.finished_at + timedelta(seconds=1)]
-    research = research_for("grounded", None)
+    research = research_for(evidence, stage)
     answers = replace(
         answers,
         vehicle_relationship=VehicleRelationship.REGISTERED_OWNER
@@ -132,7 +186,7 @@ async def test_reviewed_printed_instructions(
                     },
                 )
             ).json()["photo_ref"]
-            body = _saugus_intake(front, stage=record.ticket.stage)
+            body = _saugus_intake(front, stage=stage or record.ticket.stage)
             ticket = body["ticket"]
             assert isinstance(ticket, dict)
             ticket.update(issue_date="2026-12-02", printed_deadline=None)
@@ -155,6 +209,8 @@ async def test_reviewed_printed_instructions(
     finally:
         svc._store.close()
     svc, payments, lob = _build_saugus_checkout(tmp_path, clock_ref=clock, paid_cohort_cap=1)
+    if stale:
+        clock[0] += timedelta(hours=24)
     try:
         stored = svc._store.get_intake(case)
         assert stored is not None
@@ -165,7 +221,6 @@ async def test_reviewed_printed_instructions(
             headers=ALICE,
         ) as api:
             view = (await api.get(f"/cases/{case}/pre-hold")).json()
-            expected = owner_expected if owner else "permission"
             if expected == "offer":
                 assert view["kind"] == "offer", view
             else:
@@ -180,6 +235,9 @@ async def test_reviewed_printed_instructions(
                         else "issuer" in view["message"]
                     )
                 assert view["official_url"].startswith("https://www.saugus-ma.gov/")
+                status = (await api.get(f"/cases/{case}/status")).json()
+                assert status["state"] == "STOPPED_NO_CHARGE", status
+                assert status["stop"]["reason_key"] == view["reason_key"], status
                 denied = await api.post(
                     f"/cases/{case}/authorization",
                     json={"payment_method_id": "pm_fictional", "terms_accepted": True},
@@ -203,7 +261,15 @@ async def test_reviewed_printed_instructions(
                     {
                         "fixture": label,
                         "owner": owner,
+                        "photo_state": state,
+                        "text": prose,
+                        "expected": expected,
+                        "source_fixture": evidence,
+                        "source_age": "over 24 hours" if stale else "current",
+                        "stage": stage or record.ticket.stage,
                         "decision": view["kind"],
+                        "url": view.get("official_url"),
+                        "quote": view.get("official_quote"),
                         "reason": view.get("reason_key"),
                         "message": view.get("message"),
                         "persisted": counts,

@@ -1,4 +1,5 @@
-import { expect, test, type Page, type Route } from "@playwright/test";
+import { test } from "./support/printedHandset";
+import { expect, type Page, type Route } from "@playwright/test";
 import { deflateSync } from "node:zlib";
 import { createHash } from "node:crypto";
 import { writeFile } from "node:fs/promises";

@@ -355,6 +355,7 @@ def test_b16_golden_run() -> None:
     ]
     expected["resolution"]["notice_conflicts"] = []
     expected["resolution"]["awaiting_packet"] = False
+    expected["resolution"]["printed_instructions_unverified"] = False
     expected["brave_requests"] = 2
     expected["digest"]["research_status"] = "TIER1_PASSED"
     expected["digest"]["research_counts"]["findings"] = len(expected["findings"])
