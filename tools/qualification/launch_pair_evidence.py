@@ -114,6 +114,19 @@ def collect(receipts, inventory):
         add(name, axes, rows, scope)
     for name, file, prefix, module, axes, labels, scope in [
         (
+            "return_date",
+            "return-date-final.xml",
+            "test_returned_original_and_printed_date",
+            "test_launch_return_deadline",
+            {"process": "recovery", "responsibility": "remedy", "printed": "dates"},
+            [
+                ["current", "reopened"],
+                ["original-unknown", "verified-system-error"],
+                ["matching", "earlier", "later"],
+            ],
+            "Reopened or current returned paid order with a verified alternate destination. Conflicting dates block replacement and preserve an exact original refund. The verified system error refunds even with a matching date. A matching date and unknown responsibility permit corrected-packet review only; no second send or charge without fresh approval.",
+        ),
+        (
             "payment_scope",
             "prior-payment.xml",
             "test_only_matching_prior_action_changes_review",
