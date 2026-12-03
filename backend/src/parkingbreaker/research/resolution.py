@@ -603,6 +603,8 @@ def only_missing_notice_date(
     if (
         resolution.customer_answers.notice_issue_date is not None
         or resolution.official_deadline_candidates
+        or resolution.notice_conflicts
+        or resolution.timing_disclosures
         or not resolution.pending
         or any(p.keys != (FactKey.DEADLINE_CLOCK_START,) for p in resolution.pending)
         or resolution.mailing_address is None
@@ -610,10 +612,17 @@ def only_missing_notice_date(
         or resolution.counting.disclose
     ):
         return False
-    clock_findings = tuple(f for f in candidates if f.key is FactKey.DEADLINE_CLOCK_START)
-    guarded = apply_value_bounds(apply_quote_guard(clock_findings, sources, ticket_context=ticket))
+    timing = tuple(
+        f for f in candidates if f.key in {FactKey.DEADLINE_CLOCK_START, FactKey.DEADLINE_DAYS}
+    )
+    guarded = apply_value_bounds(apply_quote_guard(timing, sources, ticket_context=ticket))
     starts = _official_values(FactKey.DEADLINE_CLOCK_START, guarded, sources, ticket)
-    return bool(starts) and all(f.value == "NOTICE_DATE" for f in starts)
+    periods = {
+        period
+        for f in _official_values(FactKey.DEADLINE_DAYS, guarded, sources, ticket)
+        if (period := parse_deadline_period(f.value)) is not None
+    }
+    return len(periods) == 1 and bool(starts) and all(f.value == "NOTICE_DATE" for f in starts)
 
 
 def _address_label(finding: Finding) -> str:

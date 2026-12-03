@@ -29,6 +29,11 @@ from parkingbreaker.lob_submission import (
 from parkingbreaker.payment_state import PaymentState
 from parkingbreaker.research.extractor import LlmExtractor
 from parkingbreaker.research.fakes import FakeSearcher
+from parkingbreaker.research.resolution import (
+    NoticeFact,
+    TicketNoticeFacts,
+    only_missing_notice_date,
+)
 from parkingbreaker.research_records import answers_json, decode_answers
 from parkingbreaker.transaction_store import SqliteTransactionStore
 from test_case_service import ALICE, INTAKE, PM, Clock, service, stripe, submit
@@ -129,6 +134,22 @@ async def test_legacy_notice_at_checkout(
                     assert "notice for its issue date" not in view["message"]
                 elif notice is None:
                     assert "notice for its issue date" in view["message"]
+                    current = checkout._prehold_resolution(case)
+                    assert current is not None
+                    research, effective_answers, _ = current
+                    instructions = "Your notice gives 30 calendar days."
+                    with_conflict = research.resolve(
+                        effective_answers,
+                        ticket_notice_facts=TicketNoticeFacts(
+                            instructions,
+                            confirmed=True,
+                            deadline_days=NoticeFact(30, "30 calendar days"),
+                        ),
+                    )
+                    assert with_conflict.notice_conflicts
+                    assert not only_missing_notice_date(
+                        with_conflict, research.ticket, research.candidates, research.sources
+                    )
                 else:
                     assert "before the ticket issue date" in view["message"]
                 assert view["official_url"].startswith("https://")
