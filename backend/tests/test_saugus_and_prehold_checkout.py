@@ -1567,7 +1567,12 @@ async def test_saugus_filing_pair_with_closed_sandbox_admission(
         assert research is not None
         _, faq_text, _ = _saugus_sources()
         baseline, _ = _saugus_model_reply(faq_text)
-        deadline_keys = {FactKey.DEADLINE_DAYS, FactKey.DEADLINE_CLOCK_START, FactKey.DEADLINE_RULE}
+        deadline_keys = {
+            FactKey.DEADLINE_DAYS,
+            FactKey.DEADLINE_CLOCK_START,
+            FactKey.DEADLINE_RULE,
+            FactKey.DEADLINE_ABSOLUTE,
+        }
         link_client = FakeLlmClient(None)
 
         def link_failure(*_args: object, **_kwargs: object) -> None:
@@ -1609,6 +1614,8 @@ async def test_saugus_filing_pair_with_closed_sandbox_admission(
                         )
                         assert reference["source_sha256"] == SAUGUS_FAQ_SHA
                         assert reference["source_stage"] == "first-level review"
+                        if item["key"] == FactKey.DEADLINE_ABSOLUTE:
+                            assert reference["explicit_day_period"] is True
                         item["scope_quote"] = reference["scope_quote"]
                 return reply, Usage()
 

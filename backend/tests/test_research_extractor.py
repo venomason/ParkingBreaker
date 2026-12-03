@@ -92,9 +92,62 @@ def test_deadline_references_require_an_attributable_procedure() -> None:
         "source_stage": "first-level review",
         "verbatim_quote": quote,
         "scope_quote": quote,
+        "explicit_day_period": True,
     }
     assert heading not in build_prompt(QUESTIONS, [ambiguous]).user
     assert heading not in build_prompt(QUESTIONS, [secondary]).user
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        "Your appeal must be received by December 23, 2026.",
+        "Your appeal must not be received within 21 days of the ticket date.",
+        "Your appeal must be received within 21 business days of the ticket date.",
+        "Your appeal must be received by 5:00 PM within 21 days of the ticket date.",
+    ],
+)
+def test_deadline_hint_does_not_label_unsupported_relative_periods(sentence: str) -> None:
+    page = source(f"Parking Citation Initial Review\n\n{sentence}")
+    prompt = build_prompt(QUESTIONS, [page])
+    assert '"explicit_day_period": true' not in prompt.user
+
+
+def test_competing_fixed_and_relative_deadlines_keep_both_references_and_conflict() -> None:
+    period = "Your appeal must be received within 21 days of the ticket date."
+    fixed = "Your appeal must be received by December 23, 2026."
+    pages = [
+        source(f"Parking Citation Initial Review\n\n{sentence}") for sentence in (period, fixed)
+    ]
+    prompt = build_prompt(QUESTIONS, pages)
+    block = prompt.user.split("Deadline references copied from the pages above:\n")[1]
+    references = [json.loads(line) for line in block.splitlines()]
+    assert [(ref["verbatim_quote"], ref["explicit_day_period"]) for ref in references] == [
+        (period, True),
+        (fixed, False),
+    ]
+    reply: JsonValue = {
+        "findings": [
+            {
+                "key": "DEADLINE_ABSOLUTE",
+                "value": {"applicable": is_fixed, "date": "2026-12-23" if is_fixed else None},
+                "status": "CONFIRMED",
+                "verbatim_quote": ref["verbatim_quote"],
+                "source_sha256s": [ref["source_sha256"]],
+            }
+            for ref, is_fixed in zip(references, (False, True), strict=True)
+        ]
+    }
+    answer = next(f for f in parse_findings(reply, QUESTIONS) if f.key is FactKey.DEADLINE_ABSOLUTE)
+    assert answer.status is FindingStatus.CONFLICTED
+
+
+def test_explicit_day_period_requests_a_separate_finding_and_keeps_omissions_unknown() -> None:
+    assert "DEADLINE_ABSOLUTE as a separate finding" in SYSTEM_PROMPT
+    assert "all official pages for an overriding date" in SYSTEM_PROMPT
+    omitted = parse_findings({"findings": []}, QUESTIONS)
+    absolute = next(f for f in omitted if f.key is FactKey.DEADLINE_ABSOLUTE)
+    assert absolute.status is FindingStatus.UNKNOWN
 
 
 def test_page_text_cannot_forge_or_close_a_block() -> None:

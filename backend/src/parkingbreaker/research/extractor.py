@@ -117,6 +117,15 @@ identifies one answer. Never borrow scope from an answer that does not contain t
     When an applicable deadline reference is supplied below, copy its verbatim_quote, \
 scope_quote and source_sha256 exactly. Confirm that the reference answers this question \
 for the requested issuer and stage and report any conflict with the full pages.
+    Return DEADLINE_ABSOLUTE as a separate finding. Check all official pages \
+for an overriding date for this ticket and stage. If a fixed date replaces the period, cite \
+the date with {"applicable": true, "date": "YYYY-MM-DD"}. Use the actual date. Report \
+{"applicable": false, "date": null} only when a contest sentence states the governing \
+calendar-day period. Cite that sentence and its scope. An explicit_day_period reference \
+identifies supporting wording. Check whether the full pages qualify or contradict it. \
+Business or working days, time cutoffs, negations, notification or hold periods, and silence \
+about fixed dates do not support this false value. Report competing rules as CONFLICTED \
+unless the official source establishes which supersedes the other. Leave uncertainty UNKNOWN.
   - For non-empty list values (REQUIRED_ITEMS, CONTEST_ELIGIBILITY, MANDATORY_FORMS, \
 SIGNATURE_REQUIREMENT, PRIOR_STEP_REQUIREMENT, TICKET_SPECIFIC_REQUIREMENTS, \
 REQUIRED_DECLARATIONS), every string in "value" must appear character for character \
@@ -477,6 +486,11 @@ def _deadline_references(pages: Mapping[str, SourceRecord]) -> list[str]:
                         {
                             "source_sha256": artifact,
                             "source_stage": section.stage,
+                            "explicit_day_period": value_supported_by_quote(
+                                FactKey.DEADLINE_ABSOLUTE,
+                                {"applicable": False, "date": None},
+                                quote,
+                            ),
                             "verbatim_quote": quote,
                             "scope_quote": scope,
                         },
