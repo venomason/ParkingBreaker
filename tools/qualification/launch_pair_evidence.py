@@ -1,0 +1,434 @@
+"""Attribute passing decision tables to the 156 previously unmeasured family pairs."""
+
+import argparse
+import ast
+import json
+from collections import Counter
+from itertools import combinations, product
+from pathlib import Path
+from xml.etree import ElementTree as ET
+
+
+def read(path):
+    return json.loads(path.read_bytes())
+
+
+def passed(path):
+    return [
+        t
+        for t in ET.parse(path).iter("testcase")
+        if all(t.find(tag) is None for tag in ("failure", "error", "skipped"))
+    ]
+
+
+def collect(receipts, inventory):
+    original = read(inventory / "family-interactions.json")["pairs"]
+    families = read(inventory / "fields.json")["families"]
+    debt = {
+        tuple(row["families"]): []
+        for row in original
+        if row["status"].startswith("unproven")
+    }
+    assert len(debt) == 156
+    tables = {}
+
+    def add(name, axes, rows, scope):
+        assert rows and len({(r["test"], r.get("observation")) for r in rows}) == len(
+            rows
+        )
+        tables[name] = {"axes": axes, "cases": rows, "scope": scope}
+        for a, b in combinations(axes, 2):
+            fa, fb = axes[a], axes[b]
+            key = tuple(sorted((fa, fb)))
+            if key not in debt:
+                continue
+            seen = {(r["levels"][a], r["levels"][b]) for r in rows}
+            expected = set(
+                product({r["levels"][a] for r in rows}, {r["levels"][b] for r in rows})
+            )
+            if (
+                len({pair[0] for pair in seen}) > 1
+                and len({pair[1] for pair in seen}) > 1
+                and seen == expected
+            ):
+                debt[key].append(
+                    {
+                        "table": name,
+                        "axes": [a, b],
+                        "all_declared_state_pairs": len(seen),
+                    }
+                )
+
+    shardnodes = {
+        t.get("file") + "::" + t.get("name")
+        for path in receipts.glob("full/shard-*.xml")
+        for t in passed(path)
+    }
+    assert len(shardnodes) > 14000
+    obs = {
+        r["id"]
+        for r in read(inventory / "observations.json")["scenarios"]
+        if r["result"] == "passed"
+    }
+    for name, axes, default, scope in [
+        (
+            "journeys",
+            {
+                "directory_referral": "source",
+                "out_of_state_plate": "identity",
+                "matching_printed": "dates",
+                "separate_notice": "dates",
+                "address_unit": "customer",
+                "alternate_statement": "customer",
+                "reload_offer": "session",
+                "retry_authorization": "hold",
+                "reinspect_packet": "packet",
+                "lost_acceptance": "recovery",
+            },
+            {},
+            "Eligible Saugus owner only. The original nine archived-source journeys and their simulated checkout and mailing outcomes ran again on the candidate application.",
+        ),
+        (
+            "matrix",
+            {
+                "evidence": "source",
+                "printed": "dates",
+                "relation": "standing",
+                "stage": "scope",
+                "stale": "source",
+            },
+            {"stage": "Initial appeal", "stale": False},
+            "Saugus filing decision and attempted authorization on each refusal. Saved research output and source snapshots.",
+        ),
+    ]:
+        dataset = read(inventory / (name + ".json"))
+        rows = []
+        for case in dataset["cases"]:
+            assert (
+                case["test"].removeprefix("backend/") in shardnodes
+                and case["id"] in obs
+            )
+            levels = default | case["fixture"]
+            assert all(levels[k] in vals for k, vals in dataset["factors"].items())
+            rows.append({"test": case["test"], "levels": levels})
+        add(name, axes, rows, scope)
+    for name, file, prefix, module, axes, labels, scope in [
+        (
+            "payment_scope",
+            "prior-payment.xml",
+            "test_only_matching_prior_action_changes_review",
+            "test_launch_prior_payment_scope",
+            {
+                "issuer": "identity",
+                "stage": "scope",
+                "source": "source",
+                "answer": "prior_payment",
+                "action": "prior_payment",
+            },
+            [
+                ["same-issuer", "other-issuer"],
+                ["same-stage", "other-stage"],
+                ["official", "secondary", "unmatched-bytes"],
+                ["unanswered", "unknown", "yes", "no"],
+                ["fine", "deposit", "installments"],
+            ],
+            "Synthetic policy fixtures only. Missing or foreign official evidence cannot waive review. Correct finite questions, unresolved outcomes and the exact quote for an explicit bar are asserted. No provider effects at this layer.",
+        ),
+        (
+            "form_packet",
+            "forms.xml",
+            "test_exact_form_in_customer_packet",
+            "test_launch_form_combinations",
+            {
+                "exhibits": "copies",
+                "filled_form": "forms",
+                "source": "source",
+                "stage": "scope",
+                "jurisdiction": "identity",
+            },
+            [
+                ["ticket-only", "with-exhibits"],
+                ["complete", "blank", "different-citation"],
+                ["verified", "secondary", "changed-hash"],
+                ["initial", "later"],
+                ["matched", "other"],
+            ],
+            "Local packet builder and approval for a synthetic required form. Wrong issuer, stage, untrusted or changed source, or incorrect customer fields reject the packet. Valid packets retain the selected number of exhibit pages. No HTTP or providers.",
+        ),
+        (
+            "original_callbacks",
+            "callback-expanded.xml",
+            "test_original_delivery_survives_changed_filing_rules",
+            "test_launch_callback_interactions",
+            {
+                "arrival": "callback",
+                "route": "route",
+                "phase": "terms",
+                "approved_text": "packet",
+            },
+            [
+                ["ordered", "newest-first"],
+                ["original", "changed-address", "revoked"],
+                ["no-charge", "paid"],
+                ["original-text", "edited-text"],
+            ],
+            "Authenticated local callbacks after original acceptance, repeated across a restart. One original letter, exact frozen artifact, single paid capture or no charge.",
+        ),
+        (
+            "interrupted_dispatch",
+            "cross-final.xml",
+            "test_revoked_route_looks_up_the_original_intent_with_no_second_create",
+            "test_route_revocation_dispatch",
+            {"reopen": "recovery", "route": "route", "free": "terms"},
+            [
+                ["False", "True"],
+                ["revoked", "new-address", "current"],
+                ["False", "True"],
+            ],
+            "Lost reply, inconclusive lookup, then original production evidence. Same packet and one original send. Paid/free is the service phase. The free/current arm also runs past the original provider retry window.",
+        ),
+    ]:
+        tests = {t.get("name") for t in passed(receipts / file)}
+        rows = []
+        for vals in product(*labels):
+            ident = prefix + "[" + "-".join(vals) + "]"
+            assert ident in tests, ident
+            rows.append(
+                {
+                    "test": "backend/tests/" + module + ".py::" + ident,
+                    "levels": dict(zip(axes, vals, strict=True)),
+                }
+            )
+        add(name, axes, rows, scope)
+    boundary_axes = {
+        "process": "recovery",
+        "provider_lookup": "mail",
+        "filing_feasible": "clock",
+        "retry_offset": "recovery",
+    }
+    boundary_levels = (
+        ["same-process", "reopened"],
+        ["original-found", "lookup-incomplete"],
+        ["can-file", "past-filing-cutoff"],
+        ["before", "at", "after"],
+    )
+    verified_boundary = {x.get("name") for x in passed(receipts / "retry-boundary.xml")}
+    rows = []
+    for values in product(*boundary_levels):
+        test = "test_filing_clock_and_original_attempt_cutoff[" + "-".join(values) + "]"
+        assert test in verified_boundary
+        rows.append(
+            {
+                "test": "backend/tests/test_launch_retry_boundary.py::" + test,
+                "levels": dict(zip(boundary_axes, values, strict=True)),
+            }
+        )
+    add(
+        "two_cutoffs",
+        boundary_axes,
+        rows,
+        "Paid operations forbidden on this free synthetic order. One second before, exactly at and one second after the safe retry cutoff, with a reverted process or reopened SQLite, independently changing filing feasibility and original metadata availability. Assert exact request identity, count, customer state and no new letter.",
+    )
+    payment_axes = {
+        "acting_customer": "session",
+        "question": "prior_payment",
+        "answer": "prior_payment",
+    }
+    rows = []
+    for question, answer in product(
+        ("PAID_FINE", "PAID_HEARING_DEPOSIT", "ENTERED_PLAN"), ("True", "False", "None")
+    ):
+        test = (
+            "backend/tests/test_t21_payment_questions_api.py::test_payment_question_answers_are_explicit_and_persisted["
+            + answer
+            + "-"
+            + question
+            + "]"
+        )
+        assert test.removeprefix("backend/") in shardnodes
+        for actor in ("owner", "other user"):
+            rows.append(
+                {
+                    "test": test,
+                    "observation": actor,
+                    "levels": {
+                        "acting_customer": actor,
+                        "question": question,
+                        "answer": answer,
+                    },
+                }
+            )
+    add(
+        "prior_payment_answers",
+        payment_axes,
+        rows,
+        "Each of nine passing API tests calls the same answer endpoint as a different customer and the owner. Foreign attempt returns 404 and preserves the original record. Owner gets drafting or a specific no-charge stop, and the literal answer is persisted.",
+    )
+    module = "backend/tests/test_returned_mail.py"
+    syntax = ast.parse((inventory.parents[2] / module).read_text())
+    table = next(
+        node.value
+        for node in syntax.body
+        if isinstance(node, ast.AnnAssign) and node.target.id == "TABLE"
+    )
+    axes = {
+        "cause": "remedy",
+        "feasible": "clock",
+        "alternate": "route",
+        "prior_remails": "mail",
+    }
+    rows = []
+    for i, key in enumerate(table.keys):
+        ident = f"{module}::test_remedy_table[key{i}-expected{i}]"
+        assert ident.removeprefix("backend/") in shardnodes
+        cause, feasible, alternate, attempt = key.elts
+        rows.append(
+            {
+                "test": ident,
+                "levels": dict(
+                    zip(
+                        axes,
+                        [cause.attr, feasible.value, alternate.value, attempt.value],
+                        strict=True,
+                    )
+                ),
+            }
+        )
+    assert len(rows) == 24
+    add(
+        "return_remedy",
+        axes,
+        rows,
+        "All 24 cells in the existing synthetic returned-mail policy table. Original cause, verified feasibility, alternate address and exhausted replacement attempt. This policy test checks the selected remedy, without calling a payment or print provider.",
+    )
+    obs = []
+    reviewed = passed(receipts / "filing.xml")
+    for test in reviewed:
+        if not test.get("name").startswith("test_reviewed_printed_instructions["):
+            continue
+        data = json.loads(
+            test.find("properties/property[@name='observed']").get("value")
+        )
+        assert (
+            data["foreign_checkout_http"] == 404
+            and data["no_consent_checkout_http"] == 422
+            and not any(data["persisted"].values())
+        )
+        if (
+            data["source_fixture"] == "grounded"
+            and data["stage"] == "Initial appeal"
+            and data["source_age"] == "current"
+        ):
+            obs.append(
+                {
+                    "test": "backend/" + test.get("file") + "::" + test.get("name"),
+                    "levels": {
+                        "instruction": data["fixture"],
+                        "relationship": "owner" if data["owner"] else "non-owner",
+                    },
+                }
+            )
+    assert len(reviewed) == 46
+    # Each of these cases also exercises the same refusal for foreign ownership and malformed consent.
+    add(
+        "printed_filing",
+        {"instruction": "reading", "relationship": "standing"},
+        obs,
+        "Same-photo reviewed directions. Customer confirmation and protected authorization after reopen. Both forbidden requests create zero authorization, payment or mailing records. OCR suggestions are separately tested in the UI.",
+    )
+
+    for extra, family, levels in (
+        ("actor", "session", ("other user", "owner")),
+        ("consent", "terms", ("refused", "accepted")),
+    ):
+        rows = []
+        for test in reviewed:
+            if not test.get("name").startswith("test_reviewed_printed_instructions["):
+                continue
+            data = json.loads(
+                test.find("properties/property[@name='observed']").get("value")
+            )
+            if data["decision"] != "stop":
+                continue
+            for state in levels:
+                rows.append(
+                    {
+                        "test": "backend/" + test.get("file") + "::" + test.get("name"),
+                        "observation": state,
+                        "levels": {
+                            "printed": data["fixture"],
+                            "relationship": "owner" if data["owner"] else "non-owner",
+                            "source": data["source_fixture"],
+                            "stage": data["stage"],
+                            extra: state,
+                        },
+                    }
+                )
+        add(
+            "denied_checkout_" + extra,
+            {
+                "printed": "reading",
+                "relationship": "standing",
+                "source": "source",
+                "stage": "scope",
+                extra: family,
+            },
+            rows,
+            "Retried only the saved filing refusals. Foreign valid-consent requests returned 404, owner false-consent 422, owner valid-consent 409. No authorization, payment or mailing rows. The two controls are measured independently; their cross-product was not tested.",
+        )
+
+    def priority(pair):
+        financial = {"hold", "mail", "packet", "callback", "recovery", "remedy"}
+        eligibility = {
+            "source",
+            "clock",
+            "dates",
+            "scope",
+            "standing",
+            "prior_payment",
+            "forms",
+            "route",
+        }
+        a, b = pair
+        if a in financial and b in financial:
+            return "original order and financial effects"
+        if a in eligibility or b in eligibility:
+            return "filing eligibility or deadline"
+        return "upstream state preservation"
+
+    pairs = []
+    for pair, linked in debt.items():
+        row = {
+            "families": list(pair),
+            "status": "verified for listed state axes"
+            if linked
+            else "independent sweep open",
+            "risk": priority(pair),
+            "tables": linked,
+        }
+        if not linked:
+            a, b = (families[f] for f in pair)
+            row["next_local_case"] = {
+                "first_condition": a["subject"],
+                "second_condition": b["subject"],
+                "expected_fallbacks": [a["fallback"], b["fallback"]],
+                "test_basis": "Select independent valid and adverse states at the first shared decision. Verify the customer result, saved record and permitted operations. If the first decision terminates the journey, prove the downstream operation cannot start.",
+            }
+        pairs.append(row)
+    return {
+        "candidate": "95eafc51ab9e2045b062156f27360ebecac2d38b",
+        "scope": "Local evidence, independently varied named axes only. The original 54 named interactions retain their scope. This audit enumerates the other 156. No nationwide or hosted inference.",
+        "totals": dict(Counter(row["status"] for row in pairs)),
+        "tables": tables,
+        "pairs": pairs,
+    }
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("receipts", type=Path)
+    args = parser.parse_args()
+    directory = (
+        Path(__file__).resolve().parents[2] / "docs/verification/ticket-scenarios"
+    )
+    print(json.dumps(collect(args.receipts, directory), indent=2))

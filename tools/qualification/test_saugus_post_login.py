@@ -1,0 +1,536 @@
+"""Offline qualification of the fixed post-login command. No cloud calls or private credentials."""
+
+import hashlib
+import json
+import shutil
+import sys
+from datetime import UTC, datetime, timedelta
+from unittest.mock import Mock
+
+import pytest
+import saugus_cutover as cutover
+import saugus_post_login as launch
+
+
+@pytest.fixture
+def isolated(tmp_path, monkeypatch):
+    runner = tmp_path / "runner"
+    runner.mkdir()
+    (runner / "callbacks").mkdir()
+    monkeypatch.setattr(launch, "RUNNER", runner)
+    monkeypatch.setattr(launch, "STATE", tmp_path)
+    monkeypatch.setattr(launch, "verify_local", lambda: None)
+    monkeypatch.setattr(launch, "authenticate", lambda: None)
+    monkeypatch.setattr(launch, "stopped", lambda: None)
+    return runner
+
+
+def test_expired_login_cannot_reserve_or_start(isolated, monkeypatch):
+    def expired():
+        raise launch.Stop("expired")
+
+    monkeypatch.setattr(launch, "authenticate", expired)
+    transport = Mock()
+    monkeypatch.setattr(launch, "score_component", transport)
+    with pytest.raises(launch.Stop, match="expired"):
+        launch.run("run")
+    transport.assert_not_called()
+    assert not (isolated / "window.json").exists()
+
+
+@pytest.mark.parametrize("failure", ["model", "target", "after-reservation"])
+def test_only_an_open_window_runs_teardown_and_never_runs_twice(
+    isolated, monkeypatch, failure
+):
+    calls = []
+
+    def stage(name):
+        calls.append(name)
+        if name == failure:
+            raise launch.Stop(failure)
+
+    monkeypatch.setattr(launch, "score_component", lambda: stage("model"))
+    monkeypatch.setattr(launch, "preflight_target", lambda: stage("target"))
+
+    def simulated(name, *args, **kwargs):
+        stage(name)
+
+    monkeypatch.setattr(launch, "script", simulated)
+
+    def private(cutoff):
+        window = launch.read(isolated / "window.json")
+        start = datetime.fromisoformat(window["started_utc"])
+        end = datetime.fromisoformat(window["not_after_utc"])
+        assert start < cutoff < end <= start + timedelta(minutes=90)
+        assert window["public_capacity"] == 0
+        assert window["incremental_max_cents"] == 182
+        assert (
+            window["lob_test_letter_limit"] == window["stripe_test_capture_limit"] == 1
+        )
+        stage("after-reservation")
+
+    monkeypatch.setattr(launch, "run_private", private)
+    with pytest.raises(launch.Stop, match=failure):
+        launch.run("run")
+    if failure == "after-reservation":
+        assert calls == [
+            "model",
+            "target",
+            "arm-expiry.py",
+            "after-reservation",
+            "cleanup.py",
+        ]
+        with pytest.raises(launch.Stop, match="already started"):
+            launch.run("run")
+        assert calls.count("arm-expiry.py") == 1
+    else:
+        assert calls == (["model"] if failure == "model" else ["model", "target"])
+        assert not (isolated / "window.json").exists()
+
+
+def test_reserved_component_cannot_send_again(tmp_path, monkeypatch):
+    monkeypatch.setattr(launch, "ARCHIVE", tmp_path)
+    (tmp_path / "component-call-20261203.reserved.json").touch()
+    send = Mock()
+    monkeypatch.setattr(launch, "execute", send)
+    with pytest.raises(launch.Stop, match="reserved"):
+        launch.score_component()
+    send.assert_not_called()
+
+
+def test_real_response_requires_both_scores(tmp_path, monkeypatch):
+    archive = tmp_path / "archive"
+    archive.mkdir()
+    monkeypatch.setattr(launch, "ARCHIVE", archive)
+    monkeypatch.setattr(launch, "STATE", tmp_path)
+    monkeypatch.setattr(launch, "TRANSPORT", tmp_path / "one.py")
+    wire = archive / "component-request.private.json"
+    monkeypatch.setattr(launch, "PINNED", {wire: "a" * 64})
+    reply = archive / "component-reply.private.json"
+    reply.write_bytes(b"synthetic reply for scorer interface test")
+    launch.record(
+        archive / "component-call-20261203.reserved.json", {"request_sha256": "a" * 64}
+    )
+    launch.record(
+        tmp_path / "component-call.json",
+        {"state": "reply_saved", "reply_sha256": launch.digest(reply)},
+    )
+    score = {
+        "mode": "score",
+        "request_sha256": "a" * 64,
+        "registered_owner_passed": True,
+        "nonowner_specific_permission_refusal": False,
+        "guarded_deadline_period_governs": True,
+        "both_controls_passed": False,
+    }
+    monkeypatch.setattr(
+        launch, "execute", lambda *args, **kwargs: json.dumps(score).encode()
+    )
+    with pytest.raises(launch.Stop, match="failed a filing control"):
+        launch.score_component()
+    assert launch.read(tmp_path / "real-component-score.json") == score
+
+
+def test_passing_private_receipts_cannot_open_public_intake(isolated, monkeypatch):
+    receipt = isolated / "callbacks/settled-readback.json"
+    launch.record(receipt, {"mode": "test", "letters": 1, "captured_count": 1})
+    launch.record(isolated / "cleanup.json", {"observed": True})
+    launch.record(
+        launch.STATE / "private-pass.json",
+        {
+            "candidate": launch.CANDIDATE,
+            "runner": launch.MANIFEST,
+            "settled_sha256": launch.digest(receipt),
+            "cleanup_sha256": launch.digest(isolated / "cleanup.json"),
+        },
+    )
+    action = Mock()
+    monkeypatch.setattr(cutover.subprocess, "run", action)
+    launch.run("run")
+    with pytest.raises(RuntimeError, match="Missing owner"):
+        launch.run("cutover")
+    action.assert_not_called()
+    receipt.write_text("{}")
+    with pytest.raises(launch.Stop, match="mismatch"):
+        launch.run("cutover")
+
+
+def packet_fixture(tmp_path):
+    d = tmp_path / "release-evidence"
+    d.mkdir()
+    now = datetime.now(UTC)
+    packet = {
+        "action": "activate-one-live-saugus-order",
+        "candidate": launch.CANDIDATE,
+        "project": launch.PROJECT,
+        "host": "staged-vm",
+        "zone": "us-west1-a",
+        "public_origin": "https://parkingbreaker.com",
+        "starts_at": (now - timedelta(seconds=5)).isoformat(),
+        "ends_at": (now + timedelta(minutes=5)).isoformat(),
+        "cap": 1,
+        "price_cents": 2499,
+        "funded_postage_cents": 1000,
+        "cash_refund_reserve_cents": 2499,
+        "stop_owner": "fictional owner",
+        "gates": {},
+    }
+    for k in (
+        "intake_sha256",
+        "offer_sha256",
+        "host_descriptor_sha256",
+        "environment_sha256",
+    ):
+        packet[k] = "a" * 64
+    (d / "artifacts").mkdir()
+    for k in cutover.GATES:
+        attachment = d / "artifacts" / (k + ".txt")
+        attachment.write_text("synthetic evidence for the operator test " + k)
+        path = d / (k + ".json")
+        launch.record(
+            path,
+            {
+                "candidate": launch.CANDIDATE,
+                "passed": True,
+                "environment": cutover.GATE_ENVIRONMENTS[k],
+                "observation": "Controlled example",
+                "artifacts": {attachment.name: cutover.sha(attachment)},
+            },
+        )
+        packet["gates"][k] = cutover.sha(path)
+    launch.record(tmp_path / "private-pass.json", {"synthetic": True})
+    packet["private_qualification_sha256"] = cutover.sha(tmp_path / "private-pass.json")
+    return now, packet
+
+
+@pytest.mark.parametrize(
+    "wrong",
+    [
+        "candidate",
+        "host",
+        "public_origin",
+        "cap",
+        "ends_at",
+        "funded_postage_cents",
+        "gates",
+        "changed-proof",
+        "missing-original",
+    ],
+)
+def test_cutover_requires_correct_authority_time_target_and_evidence(tmp_path, wrong):
+    now, packet = packet_fixture(tmp_path)
+    cutover.decision(packet, launch.CANDIDATE, tmp_path, now)
+    mutations = {
+        "candidate": "0" * 40,
+        "host": "pb-qual-backend-01",
+        "public_origin": "https://example.test",
+        "cap": 2,
+        "ends_at": now.isoformat(),
+        "funded_postage_cents": 0,
+        "gates": {},
+    }
+    if wrong == "missing-original":
+        (tmp_path / "release-evidence/artifacts/human_alert.txt").unlink()
+    elif wrong == "changed-proof":
+        (tmp_path / "release-evidence/standing_target.json").write_text("{}")
+    else:
+        packet[wrong] = mutations[wrong]
+    with pytest.raises(RuntimeError):
+        cutover.decision(packet, launch.CANDIDATE, tmp_path, now)
+
+
+def test_private_packet_machine_review_requires_all_optical_pages(
+    tmp_path, monkeypatch
+):
+    """Render an actual ParkingBreaker PDF from current fictional photos; reject visible changes."""
+    from parkingbreaker.appeal.packet import build_packet
+    from PIL import Image
+
+    original = launch.RUNNER
+    monkeypatch.setattr(launch, "RUNNER", tmp_path)
+    shutil.copyfile(original / "packet-inspect.py", tmp_path / "packet-inspect.py")
+    import subprocess
+
+    subprocess.run(
+        [
+            sys.executable,
+            str(original / "saugus_ticket.py"),
+            str(tmp_path / "owner-fixture"),
+        ],
+        check=True,
+    )
+    fixture = tmp_path / "owner-fixture"
+    ticket = launch.read(fixture / "manifest.json")["ticket"]
+    cover = f"Jordan Sample\nParking Hearings Officer\n298 Central Street\nSaugus, MA 01906\nTicket {ticket}\nThe meter display showed time remaining when I parked."
+    from parkingbreaker.appeal.letter import enclosure_line
+
+    cover += "\n\n" + str(enclosure_line(True, 0, encloses_citation_back=True))
+    packet = build_packet(
+        cover,
+        (fixture / "front.png").read_bytes(),
+        [],
+        datetime.now(UTC),
+        citation_back_image=(fixture / "back.png").read_bytes(),
+        citation_number=ticket,
+    )
+    evidence = tmp_path / "browser.json.evidence"
+    evidence.mkdir()
+    (evidence / "packet.pdf").write_bytes(packet.pdf)
+    launch.record(
+        tmp_path / "browser.json",
+        {
+            "events": [
+                {
+                    "event": "frozen-preview",
+                    "case_id_sha256": "a" * 64,
+                    "packet_sha256": hashlib.sha256(packet.pdf).hexdigest(),
+                    "envelope_sha256": "b" * 64,
+                }
+            ]
+        },
+    )
+    # Use the actual fixture scripts under test, routed to the isolated test directory.
+    monkeypatch.setattr(
+        launch,
+        "script",
+        lambda name, *args: subprocess.run(
+            [sys.executable, str(tmp_path / name), *args], check=True
+        ),
+    )
+    launch.inspect_render()
+    assert launch.read(tmp_path / "inspected-packet.json")[
+        "packet_sha256"
+    ] == launch.digest(evidence / "packet.pdf")
+    (tmp_path / "inspected-packet.json").unlink()
+    monkeypatch.setattr(launch, "script", lambda *args: None)
+    Image.new("RGB", (1100, 850), "white").save(tmp_path / "packet-render/page-3.png")
+    with pytest.raises(launch.Stop, match="page 3"):
+        launch.inspect_render()
+    assert not (tmp_path / "inspected-packet.json").exists()
+
+
+@pytest.mark.parametrize("breakpoint", ["none", "filing", "inspection", "after-create"])
+def test_qualified_choreography_preserves_original_operation(
+    isolated, monkeypatch, breakpoint
+):
+    """Run the actual sequence with local provider/host doubles and verify stop boundaries."""
+    calls = []
+    gate = {"opened": False}
+
+    def step(name, *args, **kwargs):
+        calls.append((name, *args))
+        if (name, *args) == ("order-op.py", "crash"):
+            (isolated / "worker-create-started").touch()
+            if breakpoint == "after-create":
+                raise launch.Stop("uncertain original create")
+        elif (name, *args) == ("callbacks/readback.py", "settled"):
+            launch.record(
+                isolated / "callbacks/settled-readback.json",
+                {
+                    "candidate": launch.CANDIDATE,
+                    "mode": "test",
+                    "captured_count": 1,
+                    "letters": 1,
+                    "original_objects": True,
+                },
+            )
+        elif (name, *args) == ("build-site.py", "submit"):
+            launch.record(isolated / "submission.json", {"id": "test-build"})
+        elif (name, *args) == ("vm-operation.py", "runtime"):
+            launch.record(
+                isolated / "runtime.json",
+                {
+                    "PB_BUILD_COMMIT": launch.CANDIDATE,
+                    "PB_PROVIDER_MODE": "test",
+                    "PB_ALLOW_LIVE": "0",
+                },
+            )
+
+    def child(stack, name, *args):
+        calls.append((name, *args))
+        proc = Mock()
+        proc.poll.return_value = None
+        proc.wait.return_value = 0
+        if name == "callbacks/transport.py":
+            for f in [
+                "ready.json",
+                "lob-event.private.json",
+                "stripe-event.private.json",
+            ]:
+                (isolated / "callbacks" / f).touch()
+            launch.record(
+                isolated / "callbacks/endpoint-teardown.json",
+                {"sandbox_subscriptions_absent": {"stripe": True, "lob": True}},
+            )
+        return proc
+
+    def observe(name):
+        if name == "frozen-preview":
+            if breakpoint == "filing":
+                raise launch.Stop("filing pair refused")
+            gate["opened"] = True
+        return gate["opened"]
+
+    def inspect():
+        calls.append(("verify exact print",))
+        if breakpoint == "inspection":
+            raise launch.Stop("different print")
+
+    monkeypatch.setattr(launch, "script", step)
+    monkeypatch.setattr(launch, "execute", lambda *_a, **_k: b"SUCCESS")
+    monkeypatch.setattr(launch, "child", child)
+    monkeypatch.setattr(launch, "inspect_render", inspect)
+    monkeypatch.setattr(launch, "event", observe)
+    monkeypatch.setattr(launch, "rendered_letter", lambda _: True)
+    monkeypatch.setattr(
+        launch.runpy,
+        "run_path",
+        lambda _: {"verify_tunnel_ready": lambda *a, **k: None},
+    )
+    deadline = datetime.now(UTC) + timedelta(minutes=2)
+    if breakpoint == "none":
+        assert launch.run_private(deadline)["captured_count"] == 1
+        expected = [
+            ("verify exact print",),
+            ("order-op.py", "anchors"),
+            ("order-op.py", "crash"),
+            ("vm-operation.py", "restart"),
+            ("read-durable.py", "interrupted"),
+            ("recovery/check.py",),
+            ("order-op.py", "replay"),
+            ("order-op.py", "fallback"),
+            ("callbacks/hosted-ingest.py", "lob"),
+            ("callbacks/hosted-ingest.py", "stripe"),
+            ("read-durable.py", "final"),
+            ("vm-operation.py", "rollback"),
+        ]
+        assert [call for call in calls if call in expected] == expected
+        assert ("order-op.py", "release") not in calls
+    else:
+        with pytest.raises(launch.Stop):
+            launch.run_private(deadline)
+        assert ("order-op.py", "fallback") not in calls
+        assert calls.count(("order-op.py", "crash")) == int(
+            breakpoint == "after-create"
+        )
+        assert calls.count(("order-op.py", "release")) == int(
+            breakpoint == "inspection"
+        )
+
+
+@pytest.mark.parametrize(
+    "fault", ["none", "split", "drift", "not-ready", "wrong-service"]
+)
+def test_frontend_promotion_moves_only_the_qualified_revision(monkeypatch, fault):
+    name = "parkingbreaker-frontend"
+    old, new = name + "-00001-old", name + "-00002-new"
+    images = {
+        role: f"us-west1-docker.pkg.dev/{cutover.PROJECT}/parkingbreaker/{role}@sha256:"
+        + digit * 64
+        for role, digit in [("web", "a"), ("ingress", "b")]
+    }
+    current = [old]
+    calls = []
+
+    def read(command, **options):
+        if "revisions" in command:
+            containers = [
+                {"name": role, "image": digest} for role, digest in images.items()
+            ]
+            if fault == "drift":
+                containers[0]["image"] += "a"
+            result = {
+                "metadata": {
+                    "name": new,
+                    "labels": {
+                        "serving.knative.dev/service": name
+                        if fault != "wrong-service"
+                        else "other"
+                    },
+                },
+                "spec": {"containers": containers},
+                "status": {
+                    "conditions": [
+                        {
+                            "type": "Ready",
+                            "status": "False" if fault == "not-ready" else "True",
+                        }
+                    ]
+                },
+            }
+        else:
+            result = {
+                "status": {"traffic": [{"revisionName": current[0], "percent": 100}]}
+            }
+            if fault == "split":
+                result["status"]["traffic"] = [
+                    {"revisionName": old, "percent": 50},
+                    {"revisionName": new, "percent": 50},
+                ]
+        return json.dumps(result).encode()
+
+    def move(command, **options):
+        assert "--to-revisions=" + new + "=100" in command
+        calls.append(command)
+        current[0] = new
+
+    monkeypatch.setattr(cutover.subprocess, "check_output", read)
+    monkeypatch.setattr(cutover.subprocess, "run", move)
+    route = {"images": images, "from_revision": old, "to_revision": new}
+    if fault == "none":
+        cutover.front_route(route)
+        assert not calls
+        cutover.front_route(route, apply=True)
+        assert len(calls) == 1
+    else:
+        with pytest.raises(RuntimeError):
+            cutover.front_route(route, apply=True)
+        assert not calls
+
+
+def test_restart_after_verified_order_only_finishes_teardown(isolated, monkeypatch):
+    launch.record(isolated / "window.json", {"synthetic_window": True})
+    settled = isolated / "callbacks/settled-readback.json"
+    launch.record(
+        settled,
+        {
+            "candidate": launch.CANDIDATE,
+            "mode": "test",
+            "captured_count": 1,
+            "letters": 1,
+            "original_objects": True,
+        },
+    )
+    launch.record(
+        launch.STATE / "private-before-cleanup.json",
+        {
+            "candidate": launch.CANDIDATE,
+            "runner": launch.MANIFEST,
+            "settled_sha256": launch.digest(settled),
+            "window_sha256": launch.digest(isolated / "window.json"),
+        },
+    )
+
+    def cleanup(name, **kwargs):
+        assert name == "cleanup.py"
+        launch.record(
+            isolated / "cleanup.json",
+            {
+                k: True
+                for k in (
+                    "isolated_guest_directory_removed",
+                    "created_source_generation_absent",
+                    "backend_tag_absent",
+                    "frontend_tag_absent",
+                )
+            },
+        )
+
+    monkeypatch.setattr(launch, "script", cleanup)
+    send = Mock(side_effect=AssertionError("Cannot spend a second allowance"))
+    for fn in ("arm", "run_private", "score_component"):
+        monkeypatch.setattr(launch, fn, send)
+    launch.run("run")
+    assert launch.read(launch.STATE / "private-pass.json")["test_captures"] == 1
+    launch.run("run")
+    send.assert_not_called()

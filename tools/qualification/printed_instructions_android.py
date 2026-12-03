@@ -60,11 +60,12 @@ def main() -> int:
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument(
         "--case",
-        choices=("printed-refusal", "packet-approval", "text-fidelity"),
+        choices=("ocr-suggestion", "printed-refusal", "packet-approval", "text-fidelity"),
         default="printed-refusal",
     )
     args = parser.parse_args()
     title = {
+        "ocr-suggestion": "a photo-bound OCR suggestion",
         "printed-refusal": "reviewed printed direction",
         "packet-approval": "required OCR, corrected facts and confirmed intake through the paid mailing record",
         "text-fidelity": "unprintable customer wording stays editable",

@@ -1,0 +1,296 @@
+"""Host half of an R07 single-order cutover. Invoked on stdin with the apply flag."""
+
+import hashlib
+import json
+import os
+import re
+import socket
+import sqlite3
+import stat
+import subprocess
+import sys
+from datetime import UTC, datetime
+from pathlib import Path
+
+
+def check(ok, reason):
+    if not ok:
+        raise SystemExit(reason)
+
+
+def controlled(path, expected):
+    item = path.lstat()
+    check(
+        stat.S_ISREG(item.st_mode) and item.st_uid == 0 and not (item.st_mode & 0o077),
+        "The operational descriptor and environment must be root-owned private files.",
+    )
+    data = path.read_bytes()
+    check(
+        hashlib.sha256(data).hexdigest() == expected, "Staged production input changed."
+    )
+    return data
+
+
+def command(*args):
+    return (
+        subprocess.check_output(args, stderr=subprocess.DEVNULL, timeout=20)
+        .decode()
+        .strip()
+    )
+
+
+def main(apply_release):
+    host, revision, descriptor, env_digest, intake_hash, offer_hash, price, expiry = (
+        sys.argv[1:]
+    )
+    check(
+        os.geteuid() == 0 and socket.gethostname().split(".")[0] == host,
+        "Wrong target.",
+    )
+    expires = datetime.fromisoformat(expiry)
+    descriptor_data = json.loads(
+        controlled(
+            Path("/etc/parkingbreaker") / ("launch-" + revision + ".json"), descriptor
+        )
+    )
+    plan = descriptor_data["environment"]
+    # Read all facts again on the target immediately before applying the reviewed transition.
+    # This existing timer must have been proven to close new intake without dropping active orders.
+    closing = descriptor_data["scheduled_close"]
+    timer, unit = closing["timer"], closing["service"]
+    check(
+        re.fullmatch(r"parkingbreaker-[a-z0-9-]+\.timer", timer)
+        and re.fullmatch(r"parkingbreaker-[a-z0-9-]+\.service", unit),
+        "Unrecognized close timer.",
+    )
+    check(
+        command("systemctl", "is-active", timer) == "active"
+        and command("systemctl", "show", timer, "-p", "Triggers", "--value") == unit,
+        "The qualified closing timer is not armed.",
+    )
+    for name, key in ((timer, "timer_sha256"), (unit, "service_sha256")):
+        definition = subprocess.check_output(["systemctl", "cat", name], timeout=15)
+        check(
+            hashlib.sha256(definition).hexdigest() == closing[key],
+            "Scheduled closing action changed.",
+        )
+    next_tick = command(
+        "systemctl", "show", timer, "-p", "NextElapseUSecRealtime", "--value"
+    )
+    closes_at = int(command("date", "-d", next_tick, "+%s"))
+    check(
+        datetime.now(UTC).timestamp() < closes_at <= expires.timestamp(),
+        "Close timer is outside the activation window.",
+    )
+    required = {
+        "PB_RELEASE",
+        "PB_OLD_RELEASE",
+        "PB_OLD_PROJECT",
+        "PB_ENV_FILE",
+        "PB_DATA_PATH",
+        "PB_TLS_PATH",
+        "PB_DOMAIN",
+        "PB_DISK_NAME",
+        "PB_VM_ID",
+        "PB_DISK_MOUNT",
+        "PB_DISK_DEVICE",
+        "PB_DEPLOY_TOPOLOGY",
+        "PB_BUILD_COMMIT",
+        "PB_PROVIDER_MODE",
+    }
+    extra = {
+        "PB_OLD_DEPLOY_TOPOLOGY",
+        "PB_PUBLIC_ORIGIN",
+        "PB_PRIVATE_VM_IP",
+        "PB_PRIVATE_API_HOST",
+        "PB_PRIVATE_TLS_PATH",
+        "PB_FRONTEND_SUBNET_CIDR",
+    }
+    check(
+        required <= set(plan) <= required | extra
+        and all(isinstance(v, str) and v for v in plan.values()),
+        "Incomplete or unsupported deployment settings.",
+    )
+    check(
+        plan["PB_DOMAIN"] == "parkingbreaker.com"
+        and plan["PB_BUILD_COMMIT"] == revision
+        and plan["PB_PROVIDER_MODE"] == "live",
+        "Release, origin or mode mismatch.",
+    )
+    check(
+        plan["PB_DEPLOY_TOPOLOGY"] in {"single-vm", "cloudrun-private-vm"},
+        "Unknown topology.",
+    )
+    root = Path(plan["PB_RELEASE"]).resolve(strict=True)
+    check(
+        command("git", "-C", str(root), "rev-parse", "HEAD") == revision
+        and not command(
+            "git", "-C", str(root), "status", "--porcelain", "--untracked-files=no"
+        ),
+        "The target must stage the exact signed release tree.",
+    )
+    if plan["PB_DEPLOY_TOPOLOGY"] == "cloudrun-private-vm":
+        locked = root / "deploy/private-images.json"
+        check(
+            not locked.is_symlink()
+            and hashlib.sha256(locked.read_bytes()).hexdigest()
+            == descriptor_data["image_lock_sha256"],
+            "Backend image lock differs from the qualified release.",
+        )
+    current = descriptor_data["serving_api_container"]
+    check(
+        re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,100}", current),
+        "Unrecognized standing API.",
+    )
+    mount = command(
+        "docker",
+        "inspect",
+        "-f",
+        '{{range .Mounts}}{{if eq .Destination "/data"}}{{.Source}}{{end}}{{end}}',
+        current,
+    )
+    check(
+        Path(mount).resolve(strict=True)
+        == Path(plan["PB_DATA_PATH"]).resolve(strict=True),
+        "Standing order authority differs.",
+    )
+    subprocess.run(
+        [
+            "docker",
+            "exec",
+            current,
+            "python",
+            "-c",
+            "import os,sys;sys.exit(0 if os.getenv('PB_PAID_COHORT_CAP')=='0' else 1)",
+        ],
+        check=True,
+        timeout=12,
+    )
+    check(
+        command(
+            "docker",
+            "inspect",
+            "-f",
+            '{{index .Config.Labels "com.docker.compose.service"}}',
+            current,
+        )
+        == "api",
+        "Standing container is not the customer API.",
+    )
+    data = controlled(Path(plan["PB_ENV_FILE"]), env_digest)
+    # Accept only unambiguous, plain staged values for the five consequential runtime settings.
+    keys = {
+        "PB_PROVIDER_MODE",
+        "PB_ALLOW_LIVE",
+        "PB_PAID_COHORT_CAP",
+        "PB_PAID_INTAKE_ID",
+        "PB_SERVICE_PHASE",
+    }
+    settings = {}
+    for raw in data.decode().splitlines():
+        key, _, value = raw.partition("=")
+        if key in keys:
+            check(key not in settings, "Duplicate admission setting.")
+            settings[key] = value
+    check(
+        settings.get("PB_PROVIDER_MODE") == "live"
+        and settings.get("PB_ALLOW_LIVE") == "1"
+        and settings.get("PB_PAID_COHORT_CAP") == "1"
+        and settings.get("PB_SERVICE_PHASE") == "paid",
+        "The provisioned environment does not enforce one live paid slot.",
+    )
+    selected = settings.get("PB_PAID_INTAKE_ID", "")
+    check(
+        selected and hashlib.sha256(selected.encode()).hexdigest() == intake_hash,
+        "Wrong selected order.",
+    )
+    directory = Path(plan["PB_DATA_PATH"]).resolve(strict=True)
+    check(
+        not (directory / "RESTORE_QUARANTINE.json").exists(),
+        "Original authority requires reconciliation.",
+    )
+    with sqlite3.connect(
+        (directory / "parkingbreaker.sqlite").as_uri() + "?mode=ro", uri=True
+    ) as db:
+        row = db.execute(
+            "SELECT prehold_json FROM pb_intake_records WHERE intake_id=?", (selected,)
+        ).fetchone()
+        check(
+            row and hashlib.sha256(row[0].encode()).hexdigest() == offer_hash,
+            "Selected offer changed.",
+        )
+        check(
+            db.execute(
+                "SELECT count(*) FROM pb_intake_authorization_attempts WHERE intake_id=?",
+                (selected,),
+            ).fetchone()
+            == (0,),
+            "The selected order has a prior authorization attempt and needs reconciliation.",
+        )
+        override = db.execute(
+            "SELECT phase FROM pb_runtime_service_phase ORDER BY revision DESC LIMIT 1"
+        ).fetchone()
+        check(
+            override in (None, ("paid",)),
+            "The durable phase requires reconciliation before paid activation.",
+        )
+        slots = db.execute(
+            "SELECT (SELECT count(*) FROM pb_cases WHERE amount_cents > 0) + (SELECT count(DISTINCT a.intake_id) FROM pb_intake_authorization_attempts a JOIN pb_intake_records r ON r.intake_id=a.intake_id WHERE r.case_token IS NULL)"
+        ).fetchone()
+        check(
+            slots == (0,), "The single approved paid place has already been consumed."
+        )
+        offer = json.loads(row[0])
+        check(
+            offer["kind"] == "offer"
+            and offer["issuer"]["issuer_id"] == "MA:saugus-ma.gov"
+            and offer["issuer"]["stage"] == "Initial appeal"
+            and [(t["tier"], t["amount_cents"]) for t in offer["tiers"]]
+            == [("CERTIFIED", int(price))],
+            "The selected order has no matching Saugus offer.",
+        )
+    check(datetime.now(UTC) < expires, "Activation window expired.")
+    env = {
+        **plan,
+        "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin",
+        "HOME": "/root",
+    }
+    program = ["bash", str(root / "deploy/lifecycle.sh"), "deploy"]
+    subprocess.run([*program, "--dry-run"], cwd=root, env=env, check=True)
+    if apply_release:
+        # The prequalified release's existing lifecycle owns the host lock and health readback.
+        subprocess.run(
+            [*program, "--apply"], cwd=root, env=env, check=True, timeout=550
+        )
+
+        # Verify effective settings in both running processes without returning the selected ID.
+        probe = (
+            "import hashlib,os,sys; e=os.environ; "
+            "sys.exit(0 if (e.get('PB_BUILD_COMMIT'),e.get('PB_PROVIDER_MODE'),e.get('PB_ALLOW_LIVE'),e.get('PB_SERVICE_PHASE'),e.get('PB_PAID_COHORT_CAP'),hashlib.sha256(e.get('PB_PAID_INTAKE_ID','').encode()).hexdigest()) == "
+            + repr((revision, "live", "1", "paid", "1", intake_hash))
+            + " else 1)"
+        )
+        for role in ("api", "worker"):
+            running = command(
+                "docker",
+                "ps",
+                "--filter",
+                "label=com.docker.compose.project=parkingbreaker",
+                "--filter",
+                "label=com.docker.compose.service=" + role,
+                "--format",
+                "{{.ID}}",
+            )
+            check(
+                re.fullmatch("[0-9a-f]{12,64}", running),
+                "Expected exactly one running " + role,
+            )
+            subprocess.run(
+                ["docker", "exec", running, "python", "-c", probe],
+                check=True,
+                timeout=15,
+            )
+
+
+if __name__ == "__main__":
+    main(globals().get("apply", False))

@@ -1,0 +1,23 @@
+#!/bin/bash
+# Execute the three operator modules from one signed commit. No editable checkout is imported.
+set -euo pipefail
+umask 077
+revision=${1:?signed operator revision required}
+mode=${2:-cutover}
+[[ $revision =~ ^[a-f0-9]{40}$ && ( $mode == offline || $mode == run || $mode == cutover ) && $# -le 2 ]]
+repo=$(git -C "$(dirname -- "$(realpath -- "$0")")" rev-parse --show-toplevel)
+git -C "$repo" verify-commit "$revision" >/dev/null
+root=${HOME}/Workspace/pb-launch-continuation-20261203
+python="$root/backend/.venv/bin/python"
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
+for module in saugus_post_login saugus_cutover saugus_cutover_target; do
+    git -C "$repo" show "$revision:tools/qualification/$module.py" >"$tmp/$module.py"
+done
+"$python" -IB -c '
+import runpy, sys
+directory, mode = sys.argv[1:]
+sys.path.insert(0, directory)
+sys.argv = [directory + "/saugus_post_login.py", mode]
+runpy.run_path(sys.argv[0], run_name="__main__")
+' "$tmp" "$mode"
