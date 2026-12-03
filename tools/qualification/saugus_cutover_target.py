@@ -185,6 +185,7 @@ def main(apply_release):
         "PB_PAID_COHORT_CAP",
         "PB_PAID_INTAKE_ID",
         "PB_SERVICE_PHASE",
+        "PB_BUILD_COMMIT",
     }
     settings = {}
     for raw in data.decode().splitlines():
@@ -199,6 +200,11 @@ def main(apply_release):
         and settings.get("PB_SERVICE_PHASE") == "paid",
         "The provisioned environment does not enforce one live paid slot.",
     )
+    if plan["PB_DEPLOY_TOPOLOGY"] == "single-vm":
+        check(
+            settings.get("PB_BUILD_COMMIT") == revision,
+            "Single-VM runtime must report the approved revision.",
+        )
     selected = settings.get("PB_PAID_INTAKE_ID", "")
     check(
         selected and hashlib.sha256(selected.encode()).hexdigest() == intake_hash,
@@ -259,8 +265,18 @@ def main(apply_release):
     subprocess.run([*program, "--dry-run"], cwd=root, env=env, check=True)
     if apply_release:
         # The prequalified release's existing lifecycle owns the host lock and health readback.
+        # The expiry job must close an already-started stack. Bound the whole lifecycle
+        # process group so a delayed Compose child cannot later reopen the cohort.
+        check(
+            closes_at - datetime.now(UTC).timestamp() > 570,
+            "Insufficient time to finish or fence deployment before the close timer.",
+        )
         subprocess.run(
-            [*program, "--apply"], cwd=root, env=env, check=True, timeout=550
+            ["/usr/bin/timeout", "--kill-after=5s", "550s", *program, "--apply"],
+            cwd=root,
+            env=env,
+            check=True,
+            timeout=560,
         )
 
         # Verify effective settings in both running processes without returning the selected ID.

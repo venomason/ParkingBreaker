@@ -23,6 +23,7 @@ import saugus_post_login as launch
         "quarantined",
         "wrong-volume",
         "late-close",
+        "close-during-deploy",
     ],
 )
 def test_host_applies_only_the_qualified_offer(tmp_path, monkeypatch, fault):
@@ -64,6 +65,7 @@ def test_host_applies_only_the_qualified_offer(tmp_path, monkeypatch, fault):
     timer = "parkingbreaker-test.timer"
     closer = "parkingbreaker-test.service"
     env = b"PB_ALLOW_LIVE=1\nPB_SERVICE_PHASE=paid\nPB_PAID_COHORT_CAP=1\nPB_PROVIDER_MODE=live\nPB_PAID_INTAKE_ID=fictional\n"
+    env += ("PB_BUILD_COMMIT=" + revision + "\n").encode()
     conf = {
         k: str(tmp_path)
         for k in (
@@ -128,7 +130,11 @@ def test_host_applies_only_the_qualified_offer(tmp_path, monkeypatch, fault):
         if args[0] == "systemctl":
             return closer if "Triggers" in args else "synthetic time"
         if args[0] == "date":
-            return str(int(future.timestamp()) + (5 if fault == "late-close" else -60))
+            return str(
+                int(datetime.now(UTC).timestamp() + 30)
+                if fault == "close-during-deploy"
+                else int(future.timestamp()) + (5 if fault == "late-close" else -60)
+            )
         if args[0] == "git":
             return revision if "rev-parse" in args else ""
         if args[:2] == ("docker", "inspect"):
