@@ -409,9 +409,25 @@ def detect_notice_conflicts(
     return tuple(conflict for i, conflict in enumerate(conflicts) if conflict not in conflicts[:i])
 
 
+_RECEIPT_CLAUSE = re.compile(
+    r"(?<!\S)your appeal (?:must be received|has to be received) within "
+    r"(?P<days>[1-9][0-9]?|twenty[- ]one) days of (?:the ticket date|the date of the ticket)"
+    r"\.?(?=\s|$)",
+    re.IGNORECASE | re.ASCII,
+)
+
+
 def printed_instruction_digest(text: str) -> str:
-    """Ignore line wrapping, while preserving words, numbers, punctuation and their order."""
-    return hashlib.sha256(" ".join(text.split()).encode()).hexdigest()
+    """Normalize an equivalent receipt clause without rewriting other ticket text."""
+
+    def receipt(match: re.Match[str]) -> str:
+        days = match["days"]
+        if not days.isascii() or not days.isdigit():
+            days = "21"
+        return f"Your appeal must be received within {days} days of the ticket date."
+
+    normalized = _RECEIPT_CLAUSE.sub(receipt, " ".join(text.split()))
+    return hashlib.sha256(normalized.encode()).hexdigest()
 
 
 def _printed_instructions_verified(

@@ -36,6 +36,36 @@ ADDRESS = (
 CASES = [
     ("none", "NONE", "", "offer"),
     ("current", "TRANSCRIBED", PERIOD, "offer"),
+    (
+        "equivalent-receipt",
+        "TRANSCRIBED",
+        "YOUR APPEAL HAS TO BE RECEIVED WITHIN TWENTY-ONE DAYS OF THE DATE OF THE TICKET",
+        "offer",
+    ),
+    (
+        "date-of-notice",
+        "TRANSCRIBED",
+        PERIOD.replace("ticket date", "notice date"),
+        "printed_instructions_unverified",
+    ),
+    (
+        "negated-receipt",
+        "TRANSCRIBED",
+        PERIOD.replace("must be", "must not be"),
+        "printed_instructions_unverified",
+    ),
+    (
+        "business-days",
+        "TRANSCRIBED",
+        PERIOD.replace("21 days", "21 business days"),
+        "printed_instructions_unverified",
+    ),
+    (
+        "changed-unit",
+        "TRANSCRIBED",
+        PERIOD.replace("21 days", "21 hours"),
+        "printed_instructions_unverified",
+    ),
     ("line-wrap", "TRANSCRIBED", PERIOD.replace("21 days", "21\ndays"), "offer"),
     ("original-address", "TRANSCRIBED", ADDRESS, "offer"),
     ("combined", "TRANSCRIBED", ADDRESS + "\n" + PERIOD, "offer"),
