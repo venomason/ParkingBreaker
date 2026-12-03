@@ -85,7 +85,10 @@ def notice_png(text: str) -> str:
     return base64.b64encode(encoded.getvalue()).decode()
 
 
-CONTEXT_CASES = [
+type InstructionCase = tuple[str, str, str, str, bool, str, str | None, bool]
+
+
+CONTEXT_CASES: list[InstructionCase] = [
     (
         "stale-match",
         "TRANSCRIBED",
@@ -128,7 +131,7 @@ CONTEXT_CASES = [
     ),
 ]
 
-BASE_CASES = [
+BASE_CASES: list[InstructionCase] = [
     (label, state, text, decision if owner else "permission", owner, "grounded", None, False)
     for owner in (True, False)
     for label, state, text, decision in CASES

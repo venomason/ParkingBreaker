@@ -2,8 +2,8 @@ import { expect, test as baseTest } from "@playwright/test";
 
 // Run the ordinary browser test on a connected phone through a local synthetic HTTPS relay.
 export const test = baseTest.extend({
-  page: async ({ page, playwright }, use) => {
-    if (process.env.PB_ANDROID_PRINTED !== "1") return use(page);
+  page: async ({ page, playwright }, runTest) => {
+    if (process.env.PB_ANDROID_PRINTED !== "1") return runTest(page);
     const origin = new URL(process.env.SECURE_BASE!);
     const transport = new URL(process.env.SECURE_TRANSPORT_BASE!);
     const cdp = new URL(process.env.PB_ANDROID_CDP!);
@@ -34,7 +34,7 @@ export const test = baseTest.extend({
         });
         await route.fulfill({response});
       });
-      await use(phone);
+      await runTest(phone);
     } finally {
       await phone.close();
       await relay.dispose();
