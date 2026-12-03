@@ -148,6 +148,7 @@ from parkingbreaker.draft_ownership_store import (
     DraftRunRefused,
 )
 from parkingbreaker.effect_dispatch import dispatch_once
+from parkingbreaker.filing_answers import filing_answers
 from parkingbreaker.intake_store import (
     IntakeConflict,
     IntakeRecord,
@@ -236,7 +237,6 @@ from parkingbreaker.research_records import (
     agency_json,
     answers_json,
     decode_agency,
-    decode_answers,
     decode_intake_agency,
     decode_research,
     research_json,
@@ -423,7 +423,7 @@ def intake_answers(intake: s.SubmitIntake) -> ResearchAnswers:
     ticket = intake.ticket
     answers = ResearchAnswers()
     for question, value in (
-        (CustomerQuestion.NOTICE_ISSUE_DATE, ticket.notice_date or ticket.issue_date),
+        (CustomerQuestion.NOTICE_ISSUE_DATE, ticket.notice_date),
         (CustomerQuestion.NOTICE_PRINTED_DEADLINE, ticket.printed_deadline),
         (CustomerQuestion.NOTICE_ISSUING_AGENCY, ticket.issuer_hint),
         (CustomerQuestion.NOTICE_STAGE, ticket.stage),
@@ -2479,7 +2479,7 @@ class CaseService:
                 case_id,
                 case.case_token,
                 decode_research(saved_research.research_json),
-                decode_answers(saved_research.answers_json),
+                filing_answers(saved_research, record),
                 saved_research.revision,
             )
             return
@@ -2718,7 +2718,7 @@ class CaseService:
         current_question = self._open_question(case.case_token)
         if current_question is None or current_question.question_id != body.question_id:
             raise ServiceConflict("question_mismatch")
-        previous_answers = decode_answers(saved.answers_json)
+        previous_answers = filing_answers(saved, record)
         question = CustomerQuestion(body.question_id)
         answers = answer_question(previous_answers, question, body.answer)
         if question in previous_answers.answered and answers != previous_answers:
@@ -2963,7 +2963,7 @@ class CaseService:
             return None
         result = decode_research(research.research_json)
         if case.letter_state in {CaseState.RESEARCHING, CaseState.NEEDS_CUSTOMER}:
-            return _without_mailing_stops(result.resolve(decode_answers(research.answers_json)))[1]
+            return _without_mailing_stops(result.resolve(filing_answers(research, record)))[1]
         try:
             self._mailing_address(result)
         except ServiceConflict as exc:
@@ -3684,10 +3684,12 @@ class CaseService:
         research = self._store.get_research(record.intake_id)
         if research is None:
             raise ServiceConflict("research_not_ready")
-        timing = decode_research(research.research_json).resolve(
-            decode_answers(research.answers_json)
-        )
-        if timing.deadline is None or timing.counting is None or timing.counting.disclose:
+        timing = decode_research(research.research_json).resolve(filing_answers(research, record))
+        if (
+            not timing.filing_deadline_verified
+            or timing.counting is None
+            or timing.counting.disclose
+        ):
             raise ServiceConflict("research_not_ready")
         mail_class = self._packet_mail_class(record.intake_id)
         if not timing.deadline_feasible(production_date(self._deps.clock()), mail_class):
@@ -3723,7 +3725,7 @@ class CaseService:
                 adoption,
                 packet,
                 research=result,
-                answers=decode_answers(research.answers_json),
+                answers=filing_answers(research, record),
                 citation_number=intake.ticket.citation_number,
                 packet_plan=form_plan,
                 required_copies=self._required_copy_state(record, research)[1],
@@ -4152,7 +4154,7 @@ class CaseService:
         saved_research = self._store.get_research(case_id)
         if other_address and case.attempt == 1 and saved_research is not None:
             resolution = decode_research(saved_research.research_json).resolve(
-                decode_answers(saved_research.answers_json)
+                filing_answers(saved_research, record)
             )
             if resolution.deadline is not None and resolution.counting is not None:
                 feasible = production_date(self._deps.clock()) <= latest_safe_send_date(
@@ -4251,7 +4253,7 @@ class CaseService:
                     Adoption(saved.adopted_by, saved.adopted_at, text_sha256(redirected)),
                     packet,
                     research=result,
-                    answers=decode_answers(saved_research.answers_json),
+                    answers=filing_answers(saved_research, record),
                     packet_plan=plan,
                     citation_number=s.SubmitIntake.model_validate_json(
                         record.intake_json
@@ -5160,7 +5162,7 @@ class CaseService:
             Adoption(saved.adopted_by, saved.adopted_at, packet_text_hash),
             packet,
             research=result,
-            answers=decode_answers(research.answers_json),
+            answers=filing_answers(research, record),
             packet_plan=plan,
             citation_number=intake.ticket.citation_number,
             required_copies=copies,
@@ -5284,12 +5286,14 @@ class CaseService:
         if saved is None or prepared is None:
             raise ServiceConflict("research_not_ready")
         try:
-            timing = decode_research(saved.research_json).resolve(
-                decode_answers(saved.answers_json)
-            )
+            timing = decode_research(saved.research_json).resolve(filing_answers(saved, record))
         except (ValueError, StorageCorruption):
             raise ServiceConflict("research_not_ready") from None
-        if timing.deadline is None or timing.counting is None or timing.counting.disclose:
+        if (
+            not timing.filing_deadline_verified
+            or timing.counting is None
+            or timing.counting.disclose
+        ):
             raise ServiceConflict("research_not_ready")
         return timing.deadline_feasible(production_date(now), prepared.request.options.mail_class)
 

@@ -1,0 +1,32 @@
+{
+  "test_saugus_checkout[SG-13]": {
+    "decision": "stop",
+    "message": "Your ticket and the official instructions give different deadlines. Check your dates or contact the issuer to confirm which applies.",
+    "quote": null,
+    "reason": "filing_evidence_unverified",
+    "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+    "persisted": {
+      "pb_intake_authorization_attempts": 0,
+      "pb_payment_operations": 0,
+      "pb_mail_attempts": 0
+    }
+  },
+  "test_saugus_checkout[SG-2]": {
+    "decision": "stop",
+    "message": "The agency requires a condition for this review that our mailed letter cannot meet. The official instructions say: \"IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.\" Nothing was charged. Your work is saved. You can check the agency's official instructions for other ways to proceed.",
+    "quote": "IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM.",
+    "reason": "stop.process_incompatible.process_incompatible.s3",
+    "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+    "persisted": {
+      "pb_intake_authorization_attempts": 0,
+      "pb_payment_operations": 0,
+      "pb_mail_attempts": 0
+    }
+  },
+  "test_legacy_notice_at_checkout[absent]": {
+    "decision": "stop",
+    "message": "Check your notice for its issue date and update your details. If the date is missing, contact the issuer for its filing instructions.",
+    "url": "https://www.sfmta.com/synthetic-j-contracts/procedure",
+    "reason": "filing_evidence_unverified"
+  }
+}

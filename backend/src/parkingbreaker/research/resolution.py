@@ -523,6 +523,18 @@ class ResearchResolution:
     notice_conflicts: tuple[NoticeConflict, ...] = ()
     awaiting_packet: bool = False
 
+    @property
+    def filing_deadline_verified(self) -> bool:
+        """A planning fallback can display a date without authorizing paid filing."""
+        return (
+            self.deadline is not None
+            and self.deadline.official is not None
+            and not self.deadline.disclose
+            and not self.timing_disclosures
+            and not self.notice_conflicts
+            and self.official_deadline_candidates == (self.deadline.official,)
+        )
+
     def deadline_feasible(self, send_date: date, mail_class: MailClass) -> bool:
         """Recompute against an explicit civil date, using the guarded deadline/rule."""
         return (
@@ -729,8 +741,11 @@ def resolve_research(
         )
     )
     if absolute_date is not None:
-        official_dates = (absolute_date,)
-        missing_trigger = False
+        # A supported fixed date may be the only applicable rule. When another
+        # verified rule produces a different date, retain both for reconciliation.
+        official_dates = tuple(sorted({*official_dates, absolute_date}))
+        if not periods or "NOTICE_DATE" not in starts:
+            missing_trigger = False
     deadline: DeadlineChoice | None = None
     deadline_keys = {FactKey.DEADLINE_DAYS, FactKey.DEADLINE_CLOCK_START}
     timing_recovery_complete = (

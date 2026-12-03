@@ -1244,7 +1244,41 @@ async def test_denied_issuer_emits_only_evidence_fingerprints(
 async def test_saugus_customer_checkout_end_to_end_and_backup_parity(
     tmp_path: Path, directory_only: bool, issuer_from_form: bool, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    clock = [NOW]
+    options = frozenset({"lost_acceptance"}) if directory_only else frozenset()
+    await _assert_saugus_dispatch(tmp_path, directory_only, issuer_from_form, monkeypatch, options)
+
+
+_JOURNEYS = json.loads((ROOT / "docs/verification/ticket-scenarios/journeys.json").read_text())[
+    "cases"
+]
+
+
+@pytest.mark.parametrize(
+    "options",
+    [
+        pytest.param(frozenset(name for name, on in row["fixture"].items() if on), id=row["id"])
+        for row in _JOURNEYS
+    ],
+)
+async def test_saugus_variations_through_dispatch(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, options: frozenset[str]
+) -> None:
+    referral = "directory_referral" in options
+    await _assert_saugus_dispatch(
+        tmp_path, referral, referral, monkeypatch, options, now=NOW + timedelta(days=1)
+    )
+
+
+async def _assert_saugus_dispatch(
+    tmp_path: Path,
+    directory_only: bool,
+    issuer_from_form: bool,
+    monkeypatch: pytest.MonkeyPatch,
+    options: frozenset[str],
+    *,
+    now: datetime = NOW,
+) -> None:
+    clock = [now]
     svc, payments, lob = _build_saugus_checkout(
         tmp_path, directory_only=directory_only, issuer_from_form=issuer_from_form, clock_ref=clock
     )
@@ -1266,12 +1300,29 @@ async def test_saugus_customer_checkout_end_to_end_and_backup_parity(
                 )
             ).json()["photo_ref"]
 
+            body = _saugus_intake(
+                photo, stage="Initial appeal" if issuer_from_form else "first-level review"
+            )
+            ticket = body["ticket"]
+            contact = body["contact"]
+            assert isinstance(ticket, dict)
+            assert isinstance(contact, dict)
+            address = contact["mailing_address"]
+            assert isinstance(address, dict)
+            if "out_of_state_plate" in options:
+                ticket["license_plate_state"] = "RI"
+            if "matching_printed" in options:
+                ticket["printed_deadline"] = "2026-12-18"
+            if "separate_notice" in options:
+                ticket["notice_date"] = "2026-11-28"
+            if "address_unit" in options:
+                address["line2"] = "Unit 2"
+            if "alternate_statement" in options:
+                body["customer_position"] = {"statement": "I photographed the meter display."}
             submitted = await api.post(
                 f"/workspaces/{ws_id}/intake",
                 headers=ALICE,
-                json=_saugus_intake(
-                    photo, stage="Initial appeal" if issuer_from_form else "first-level review"
-                ),
+                json=body,
             )
             assert submitted.status_code == 200, submitted.text
             receipt = submitted.json()
@@ -1312,6 +1363,8 @@ async def test_saugus_customer_checkout_end_to_end_and_backup_parity(
             )
             assert any(tier["tier"] == "CERTIFIED" for tier in offer["tiers"])
 
+            if "reload_offer" in options:
+                assert (await api.get(f"/cases/{case_id}/pre-hold", headers=ALICE)).json() == offer
             chosen = await api.put(
                 f"/cases/{case_id}/tier", headers=ALICE, json={"tier": "CERTIFIED"}
             )
@@ -1323,6 +1376,14 @@ async def test_saugus_customer_checkout_end_to_end_and_backup_parity(
             )
             assert authorized.status_code == 200, authorized.text
             assert len(payments.authorizations) == 1
+
+            if "retry_authorization" in options:
+                retry = await api.post(
+                    f"/cases/{case_id}/authorization",
+                    headers=ALICE,
+                    json={"terms_accepted": True, "payment_method_id": "pm_saugus_ok"},
+                )
+                assert retry.json() == authorized.json()
 
             # Post-hold research reuses the saved answer and transitions straight to DRAFTING.
             step_res = await api.post(
@@ -1359,6 +1420,14 @@ async def test_saugus_customer_checkout_end_to_end_and_backup_parity(
             pdf_bytes = base64.b64decode(preview["pdf_base64"])
             assert hashlib.sha256(pdf_bytes).hexdigest() == preview["packet_sha256"]
 
+            if "reinspect_packet" in options:
+                repeated = await api.post(
+                    f"/cases/{case_id}/packet-preview",
+                    headers=ALICE,
+                    json={"adopted_sha256": draft["text_sha256"]},
+                )
+                for key in ("pdf_base64", "packet_sha256", "envelope_sha256"):
+                    assert repeated.json()[key] == preview[key]
             approved = await api.post(
                 f"/cases/{case_id}/approval",
                 headers=ALICE,
@@ -1371,7 +1440,7 @@ async def test_saugus_customer_checkout_end_to_end_and_backup_parity(
             )
             assert approved.status_code == 200, approved.text
 
-            if directory_only:
+            if "lost_acceptance" in options:
                 # Lose the create response after the provider has durably accepted the letter.
                 create = lob.create_letter
 
@@ -1425,7 +1494,7 @@ async def test_saugus_customer_checkout_end_to_end_and_backup_parity(
             assert payments.captures == 1
             assert len(lob.calls) == 1
             assert len(lob.letters) == 1
-            if directory_only:
+            if "lost_acceptance" in options:
                 assert lob.lookups == [lob.calls[0][1].submission_token]
                 assert lob.letters[lob.lookups[0]] == "ltr_saugus_01"
             recipient = lob.calls[0][1].recipient

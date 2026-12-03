@@ -72,7 +72,7 @@ from prepared_packet_support import fetched_at
 from samples import SAN_FRANCISCO
 from test_beta_admission import NOW as BETA_NOW
 from test_beta_admission import campaign, candidate
-from test_case_service import approve_with_preview
+from test_case_service import INTAKE, approve_with_preview
 from test_stripe_payment import Transport, fixture
 from test_ticket_intake_service import (
     ALICE,
@@ -245,6 +245,8 @@ def _seed_store(path: Path, token: str = "ws_1", owner: str = "alice") -> Sqlite
 def test_full_five_hook_funnel_replays_and_privacy_projection(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    # The synthetic official rule runs from a customer-confirmed notice date.
+    monkeypatch.setitem(INTAKE["ticket"], "notice_date", INTAKE["ticket"]["issue_date"])
     clock = _MutableClock(NOW)
     binding = binding_for()
     client = ScriptedVisionClient(

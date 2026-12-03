@@ -22,10 +22,13 @@ from parkingbreaker.case_state import (
     StopReason,
     stop_family,
 )
+from parkingbreaker.filing_answers import filing_answers
 from parkingbreaker.lob_run import production_date
 from parkingbreaker.mail_config import MailClass
 from parkingbreaker.prehold import PROVIDER_ERRORS
+from parkingbreaker.research.findings import FindingStatus, finding_in_scope
 from parkingbreaker.research.ladder import CustomerQuestion
+from parkingbreaker.research.questions import FactKey
 from parkingbreaker.research.resolution import (
     ResearchAnswers,
     ResearchResolution,
@@ -158,7 +161,7 @@ class CustomerCheckout(CaseService):
         research = decode_research(saved.research_json)
         if research.required_extraction_failed:
             return None
-        answers = _advance_unasked_questions(research, decode_answers(saved.answers_json))
+        answers = _advance_unasked_questions(research, filing_answers(saved, self._intake(case_id)))
         return research, answers, research.resolve(answers)
 
     def _official_url_for_stop(
@@ -212,8 +215,7 @@ class CustomerCheckout(CaseService):
         if not (
             research.evidence_current_at(now)
             and resolution.mailing_address is not None
-            and resolution.deadline is not None
-            and resolution.deadline.official is not None
+            and resolution.filing_deadline_verified
             and not resolution.notice_conflicts
             and resolution.deadline_feasible(production_date(now), MailClass.CERTIFIED)
             and not resolution.stops
@@ -233,8 +235,7 @@ class CustomerCheckout(CaseService):
         return (
             research.evidence_current_at(now)
             and resolution.research_complete
-            and resolution.deadline is not None
-            and resolution.deadline.official is not None
+            and resolution.filing_deadline_verified
             and not resolution.notice_conflicts
             and resolution.deadline_feasible(production_date(now), MailClass.CERTIFIED)
         )
@@ -294,7 +295,7 @@ class CustomerCheckout(CaseService):
         if current_question.question_id != body.question_id:
             raise ServiceConflict("question_mismatch")
         result = decode_research(saved.research_json)
-        previous_answers = _advance_unasked_questions(result, decode_answers(saved.answers_json))
+        previous_answers = _advance_unasked_questions(result, filing_answers(saved, record))
         question = CustomerQuestion(body.question_id)
         answers = answer_question(previous_answers, question, body.answer)
         if question in previous_answers.answered and answers != previous_answers:
@@ -335,16 +336,55 @@ class CustomerCheckout(CaseService):
             evaluated = self._prehold_resolution(case_id)
             if evaluated is not None and self._prehold_question(case_id) is None:
                 research, _answers, resolution = evaluated
-                if refusal := self._incompatible_filing_stop(case_id, research, resolution):
+                if research.evidence_current_at(self._deps.clock()) and (
+                    refusal := self._incompatible_filing_stop(case_id, research, resolution)
+                ):
                     return refusal
             sources = evaluated[0].sources if evaluated is not None else ()
+            message = (
+                "We could not verify on-time filing at the correct office. "
+                "Check your ticket for the issuer's filing instructions."
+            )
+            if evaluated is not None and evaluated[0].evidence_current_at(self._deps.clock()):
+                research, answers, resolution = evaluated
+                if (
+                    resolution.research_complete
+                    and resolution.deadline is not None
+                    and resolution.deadline.disclose
+                ):
+                    message = (
+                        "Your ticket and the official instructions give different deadlines. "
+                        "Check your dates or contact the issuer to confirm which applies."
+                    )
+                elif (
+                    resolution.customer_answers.notice_issue_date is None
+                    and any(
+                        f.key is FactKey.DEADLINE_CLOCK_START
+                        and f.value == "NOTICE_DATE"
+                        and f.status is FindingStatus.CONFIRMED
+                        and finding_in_scope(f, research.ticket)
+                        for f in research.findings
+                    )
+                    and not resolution.official_deadline_candidates
+                ):
+                    if answers.notice_issue_date is not None:
+                        message = (
+                            "The notice date is before the ticket issue date. Check both dates "
+                            "and update your details, or contact the issuer for "
+                            "filing instructions."
+                        )
+                    else:
+                        message = (
+                            "Check your notice for its issue date and update your details. "
+                            "If the date is missing, contact the issuer for its "
+                            "filing instructions."
+                        )
             return s.Stop(
                 case_id=case_id,
                 family=StopFamily.NOT_YET_VERIFIED,
                 hard_stop=HardStop.S2,
                 reason_key="filing_evidence_unverified",
-                message="We could not verify on-time filing at the correct office. "
-                "Check your ticket for the issuer's filing instructions.",
+                message=message,
                 official_url=self._official_url_for_stop(case_id, sources),
             )
         return offer

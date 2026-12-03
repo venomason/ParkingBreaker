@@ -19,6 +19,7 @@ from parkingbreaker.approval_manifest import (
     verify_remail_approval,
 )
 from parkingbreaker.case_state import CaseState
+from parkingbreaker.filing_answers import filing_answers
 from parkingbreaker.intake_store import IntakeConflict, IntakeRecord
 from parkingbreaker.lob_submission import (
     FALLBACK_LEAD,
@@ -46,7 +47,7 @@ from parkingbreaker.lob_submission import (
 from parkingbreaker.mail_attempt_store import PreparedMailAttempt, StorageCorruption
 from parkingbreaker.payment_state import EXPIRY_MARGIN, PaymentState
 from parkingbreaker.research.run import ResearchResult
-from parkingbreaker.research_records import decode_agency, decode_answers, decode_research
+from parkingbreaker.research_records import decode_agency, decode_research
 from parkingbreaker.submission_records import SubmissionCursor
 from parkingbreaker.transaction_store import (
     GATE_REFUSED_REASON,
@@ -296,11 +297,13 @@ def run_submission_step(
                     research_record = (
                         None if intake is None else store.get_research(intake.intake_id)
                     )
-                    if research_record is not None:
+                    if research_record is not None and intake is not None:
                         research = decode_research(research_record.research_json)
-                        resolution = research.resolve(decode_answers(research_record.answers_json))
-                        if not resolution.research_complete or not research.evidence_current_at(
-                            now
+                        resolution = research.resolve(filing_answers(research_record, intake))
+                        if not (
+                            resolution.research_complete
+                            and resolution.filing_deadline_verified
+                            and research.evidence_current_at(now)
                         ):
                             raise ValueError("current research is unresolved or stale")
                     if validate_prepared is not None:

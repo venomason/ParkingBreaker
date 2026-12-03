@@ -1,0 +1,2710 @@
+{
+  "application": "ba9653655bfbc68b44c17c3a0299033c97ef9231",
+  "receipt_commit": "085691220cfe75f5977189cd4172a7349c190a90",
+  "receipt": "docs/verification/saugus-deadline-followup-2026-12-02.json#/checks/make_check",
+  "environment": "local Python, synthetic fixtures and injected provider I/O. Earlier named assertions counted via the signed complete 14,427-test baseline; the separate new receipts record observed reruns. Assertion text does not imply direct UI or provider delivery proof.",
+  "scenarios": {
+    "backend/tests/test_photo_upload_boundary.py::test_refused_upload_has_no_persistence_or_downstream_work": {
+      "decision_families": [
+        "photo"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize(('media', 'data', 'status'), [('application/pdf', b'%PDF-1.4\\nsynthetic', 422), ('image/heic', b'synthetic HEIC', 422), ('image/gif', image_bytes('GIF'), 422), ('image/svg+xml', b\"<svg xmlns='http://www.w3.org/2000/svg'/>\", 422), ('application/octet-stream', image_bytes('PNG'), 422), ('image/jpeg', b'%PDF-1.4\\nsynthetic disguised PDF', 409), ('image/png', image_bytes('GIF'), 409), ('image/png', b'\\x89PNG\\r\\n\\x1a\\ncorrupt', 409), ('image/jpeg', image_bytes('JPEG')[:100], 409), ('image/png', b'', 422), ('image/jpeg', b'x' * 10000001, 409)], ids=['pdf', 'heic', 'gif', 'svg', 'unknown-type', 'disguised-pdf', 'disguised-gif', 'corrupt-png', 'truncated-jpeg', 'empty', 'oversize'])"
+      ],
+      "fixture_arguments": [
+        "tmp_path",
+        "media",
+        "data",
+        "status"
+      ],
+      "expected_assertions": [
+        "response.status_code == status",
+        "'photo_ref' not in response.json()",
+        "harnessed.photos.items == {}",
+        "provider.calls == []",
+        "row_counts(tmp_path / 'api.sqlite') == before",
+        "saved.json() == initial"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_citation_back.py::test_back_ownership_autosave_removal_intake_retry_and_reload": {
+      "decision_families": [
+        "photo"
+      ],
+      "parameters": [],
+      "fixture_arguments": [
+        "tmp_path"
+      ],
+      "expected_assertions": [
+        "bad.status_code == 409",
+        "saved.status_code == 200",
+        "saved.json()['intake_form']['ticket_back_photo_ref'] == back",
+        "(await client.get(f'/workspaces/{workspace}', headers=BOB)).status_code == 404",
+        "removed.status_code == 200",
+        "'ticket_back_photo_ref' not in removed.json()['intake_form']",
+        "(await client.post(url, headers=ALICE, json=body)).status_code == 409",
+        "real._store.intake_for_workspace(workspace) is None",
+        "first.status_code == 200",
+        "repeated.json() == first.json()",
+        "view['intake']['citation_back_photo_ref'] == back",
+        "(await client.post(url, headers=ALICE, json=body)).status_code == 409",
+        "response.status_code == 201"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_ticket_intake_service.py::test_submit_refuses_changed_facts_and_images_before_prehold": {
+      "decision_families": [
+        "photo"
+      ],
+      "parameters": [],
+      "fixture_arguments": [
+        "tmp_path",
+        "fake_resolution"
+      ],
+      "expected_assertions": [
+        "fake_resolution == []",
+        "fake_resolution == []",
+        "fake_resolution == []",
+        "receipt.case_id == reserved_id",
+        "len(fake_resolution) == 1",
+        "record is not None",
+        "persisted.customer_position.statement == 'my exact words'",
+        "persisted.ticket_confirmation_command_id == 'cmd-confirm'",
+        "workspace_record is not None",
+        "workspace_record.workspace.position == 'my exact words'",
+        "replay == receipt",
+        "len(fake_resolution) == 1"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_ticket_recovery.py::test_partial_O_zero_correction_keeps_both_provenances": {
+      "decision_families": [
+        "reading"
+      ],
+      "parameters": [],
+      "fixture_arguments": [
+        "tmp_path"
+      ],
+      "expected_assertions": [
+        "'license_plate: DEM0926' in client.calls[-1].user",
+        "'DEMO926' not in client.calls[-1].user",
+        "saved is not None",
+        "saved.ticket_fact_binding is not None",
+        "saved.ticket_fact_binding.literal['license_plate'] == 'DEM0926'",
+        "saved.ticket_fact_binding.adopted['license_plate'] == 'DEMO926'"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_ticket_recovery.py::test_pending_reading_cannot_be_bypassed_by_customer_supplied_facts": {
+      "decision_families": [
+        "reading"
+      ],
+      "parameters": [],
+      "fixture_arguments": [
+        "tmp_path"
+      ],
+      "expected_assertions": [
+        "fixture.coordinator.status(workspace).extraction.status == 'pending'",
+        "tuple(db.iterdump()) == before",
+        "isinstance(fixture.client, h.ScriptedVisionClient)",
+        "len(fixture.client.calls) == 1"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_ticket_intake_service.py::test_confirmation_requires_review_binding_and_explicit_resolutions": {
+      "decision_families": [
+        "reading"
+      ],
+      "parameters": [],
+      "fixture_arguments": [
+        "tmp_path"
+      ],
+      "expected_assertions": [
+        "reviewed.status == 'success'",
+        "{item.field.value for item in reviewed.fields} == set(confirmations)",
+        "receipt.generation == 1",
+        "receipt.discrepancy_status == 'resolved'",
+        "replay == receipt",
+        "second.generation == 2",
+        "form is not None"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_ticket_fact_binding.py::test_every_one_of_the_thirteen_adopted_properties_binds": {
+      "decision_families": [
+        "reading"
+      ],
+      "parameters": [],
+      "fixture_arguments": [],
+      "expected_assertions": [
+        "len(ADOPTED_FIELD_ORDER) == 13",
+        "set(ADOPTED_FIELD_ORDER) == set(MUTATIONS)",
+        "binding.matches(facts)",
+        "not binding.matches(facts.model_copy(update={key: MUTATIONS[key]}))"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t21_issuer_scenarios.py::test_nearby_city_deciding_body_cannot_borrow_another_issuer_quote": {
+      "decision_families": [
+        "identity"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('subject', SUBJECTS, ids=lambda s: s.scenario + '-' + s.slug)"
+      ],
+      "fixture_arguments": [
+        "tmp_path",
+        "subject"
+      ],
+      "expected_assertions": [
+        "record.agency_json is None",
+        "current.real.status(current.case).state == 'STOPPED_NO_CHARGE'",
+        "len(current.issuer.calls) == 1",
+        "not current.link.calls",
+        "not current.model.calls",
+        "not current.transport.calls",
+        "current.real._store.get_research(current.case) is None",
+        "offer.status_code == 200",
+        "offer.json()['kind'] == 'stop'",
+        "offer.json()['family'] == 'NOT_YET_VERIFIED'"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t21_issuer_scenarios.py::test_public_hospital_private_collector_is_not_the_deciding_body": {
+      "decision_families": [
+        "identity"
+      ],
+      "parameters": [],
+      "fixture_arguments": [
+        "tmp_path"
+      ],
+      "expected_assertions": [
+        "current.real._intake(current.case).agency_json is None",
+        "status.state == 'STOPPED_NO_CHARGE'",
+        "status.stop is not None",
+        "status.stop.family == 'NOT_YET_VERIFIED'",
+        "not current.model.calls",
+        "not current.transport.calls"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_ticket_fact_binding.py::test_defaults_are_never_filled_for_stage_issuer_kind_or_violation_code": {
+      "decision_families": [
+        "identity"
+      ],
+      "parameters": [],
+      "fixture_arguments": [],
+      "expected_assertions": [
+        "TicketFacts.model_validate(defaulted).stage == 'first-level review'"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_unfamiliar_issuers_api.py::test_cambridge_driver_plate_correction_and_unresolved_deadline_pause_through_api": {
+      "decision_families": [
+        "identity"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('checkout', [CaseService, CustomerCheckout], ids=['existing-workflow', 'new-checkout'])"
+      ],
+      "fixture_arguments": [
+        "tmp_path",
+        "checkout"
+      ],
+      "expected_assertions": [
+        "isinstance(fetched_cam, SourceRecord)",
+        "'license_plate' not in cam_binding.review_fields()",
+        "saved_initial.status_code == 200",
+        "reading.status_code == 200",
+        "reading_fields['license_plate']['state'] == 'not_shown'",
+        "reading_fields['license_plate']['value'] is None",
+        "reading_fields['citation_number']['value'] == 'SYN-CAM-1402'",
+        "reading_fields['issuer_name']['value'] == 'City of Cambridge'",
+        "saved_corrected.status_code == 200",
+        "saved_binding['literal']['license_plate'] is None",
+        "saved_binding['adopted']['license_plate'] == 'DEMO417'",
+        "review.status_code == 200",
+        "review.json()['status'] == 'success'",
+        "confirm.status_code == 200",
+        "confirm.json()['generation'] == 1",
+        "rb_fields['license_plate']['state'] == 'not_shown'",
+        "rb_fields['license_plate']['value'] is None",
+        "readback['confirmation']['state'] == 'current'",
+        "submitted.status_code == 200",
+        "submitted.json()['state'] == CaseState.INTAKE.value",
+        "prehold_resp.status_code == 200",
+        "offer['issuer']['issuer_id'] == 'MA:cambridgema.gov'",
+        "offer['issuer']['issuer_name'] == 'City of Cambridge'",
+        "tier_resp.status_code == 200",
+        "auth_resp.status_code == 200",
+        "len(payments.authorizations) == 1",
+        "step_resp.status_code == 200",
+        "findings['MAIL_IN_ACCEPTED']['status'] == 'CONFIRMED'",
+        "any((p['source_url'] == CAMBRIDGE_URL for p in findings['MAIL_IN_ACCEPTED']['passages']))",
+        "findings['MAILING_ADDRESS']['status'] == 'CONFIRMED'",
+        "any((p['source_url'] == CAMBRIDGE_URL and '344 Broadway' in p['quote'] for p in findings['MAILING_ADDRESS']['passages']))",
+        "findings['DEADLINE_RULE']['status'] == 'UNKNOWN'",
+        "findings['DEADLINE_CLOCK_START']['status'] == 'UNKNOWN'",
+        "findings['DEADLINE_DAYS']['status'] == 'UNKNOWN'",
+        "status['state'] in {CaseState.NEEDS_CUSTOMER.value, CaseState.STOPPED_NO_CHARGE.value}",
+        "status['state'] != CaseState.DRAFTING.value",
+        "status['state'] == CaseState.STOPPED_NO_CHARGE.value",
+        "status['stop']['no_charge'] is True",
+        "final_status['state'] == CaseState.STOPPED_NO_CHARGE.value",
+        "final_status['payment_state'] == PaymentState.RELEASED.value",
+        "record is not None",
+        "store.get_draft(case_id) is None",
+        "store.get(record.case_token or '', 1) is None",
+        "store.get_approval_manifest(record.case_token or '', 1) is None",
+        "lob.calls == []",
+        "payments.captures == 0",
+        "submitted.json()['state'] == CaseState.STOPPED_NO_CHARGE.value",
+        "saved is not None",
+        "guard['reason_key'] == 'filing_evidence_unverified'",
+        "refused.status_code == 409",
+        "not payments.authorizations",
+        "not lob.calls",
+        "store.pending_authorization_attempt(case_id) is None",
+        "ans.status_code == 200"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t21_route_scenarios.py::test_required_route_cannot_borrow_another_stage_heading": {
+      "decision_families": [
+        "scope"
+      ],
+      "parameters": [],
+      "fixture_arguments": [],
+      "expected_assertions": [
+        "not (isinstance(event, case_state.Stopped) and event.reason is case_state.StopReason.PROCESS_INCOMPATIBLE)"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t21_source_scope_regressions.py::test_complete_local_procedure_cannot_authorize_a_foreign_sections_fact": {
+      "decision_families": [
+        "scope"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('scope', ['absent', 'foreign', 'local'])"
+      ],
+      "fixture_arguments": [
+        "tmp_path",
+        "scope"
+      ],
+      "expected_assertions": [
+        "isinstance(reply, dict)",
+        "isinstance(findings, list)",
+        "isinstance(finding, dict)",
+        "saved is not None",
+        "not result.resolve().ready",
+        "status.state == 'STOPPED_NO_CHARGE'",
+        "status.stop is not None",
+        "status.stop.family == 'NOT_YET_VERIFIED'",
+        "research_json(result) == saved.research_json",
+        "all(('capture' not in path for _, path, *_ in current.transport.calls))"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_saugus_and_prehold_checkout.py::test_saugus_non_owner_and_hp_violation_stop_without_charge_and_allow_restart": {
+      "decision_families": [
+        "scope",
+        "standing"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('printed_case', [False, True], ids=['faq', 'printed-stage-form'])"
+      ],
+      "fixture_arguments": [
+        "tmp_path",
+        "printed_case"
+      ],
+      "expected_assertions": [
+        "sub1['state'] == CaseState.NEEDS_CUSTOMER.value",
+        "ans.status_code == 200",
+        "stopped['state'] == CaseState.STOPPED_NO_CHARGE.value",
+        "stopped['stop']['family'] == StopFamily.PROCESS_INCOMPATIBLE.value",
+        "stopped['stop']['hard_stop'] == HardStop.S3.value",
+        "'VEHICLE OWNER GIVING YOU PERMISSION' in stopped['stop']['official_quote']",
+        "stopped['stop']['official_url'] == SAUGUS_URL",
+        "not payments.authorizations",
+        "not lob.calls",
+        "restarted.status_code == 201",
+        "ws2['workspace_id'] != ws1",
+        "ws2['notes'] == 'Keep my story'",
+        "ws2['intake_form']['ticket_photo_ref'] == photo",
+        "sub_hp['state'] == CaseState.STOPPED_NO_CHARGE.value",
+        "pre_hp['kind'] == 'stop'",
+        "pre_hp['family'] == StopFamily.PROCESS_INCOMPATIBLE.value",
+        "pre_hp['hard_stop'] == HardStop.S3.value",
+        "'HP placard' in pre_hp['official_quote']",
+        "not payments.authorizations"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_unfamiliar_issuers_api.py::test_gatech_prehold_stop_and_online_only_guard_zero_authorizations_and_letters": {
+      "decision_families": [
+        "scope",
+        "route"
+      ],
+      "parameters": [],
+      "fixture_arguments": [
+        "tmp_path"
+      ],
+      "expected_assertions": [
+        "isinstance(fetched_gt, SourceRecord)",
+        "isinstance(fetched_ga_root, SourceRecord)",
+        "(await api.put(f'/workspaces/{ws_id}/intake-form', headers=ALICE, json={'expected_revision': 1, 'form': s.IntakeForm(values={'story': 'Meter timer showed paid time remaining.'}, ticket_photo_ref=photo_ref, ticket_fact_binding=payload(gt_binding)).model_dump(mode='json')})).status_code == 200",
+        "(await api.post(f'/workspaces/{ws_id}/ticket-reading', headers=ALICE, json={'request_id': 'req-gt-extract', 'expected_revision': 2})).status_code == 200",
+        "(await api.post(f'/workspaces/{ws_id}/ticket-review', headers=ALICE, json={'request_id': 'req-gt-review', 'expected_revision': 2})).status_code == 200",
+        "(await api.post(f'/workspaces/{ws_id}/ticket-confirmation', headers=ALICE, json={'command_id': 'cmd-gt-confirm', 'expected_revision': 2, 'review_request_id': 'req-gt-review', 'expected_confirmation_generation': 0, 'accuracy_acknowledged': True, 'resolved_fields': {}})).status_code == 200",
+        "submitted.status_code == 200",
+        "submitted.json()['state'] == CaseState.STOPPED_NO_CHARGE.value",
+        "stop['family'] == 'NOT_YET_VERIFIED'",
+        "stop['hard_stop'] == HardStop.S2.value",
+        "stop['no_charge'] is True",
+        "(await api.put(f'/cases/{case_id}/tier', headers=ALICE, json={'tier': 'CERTIFIED'})).status_code == 409",
+        "(await api.post(f'/cases/{case_id}/authorization', headers=ALICE, json={'terms_accepted': True, 'payment_method_id': 'pm_gt_must_not_run'})).status_code == 409",
+        "payments_a.authorizations == {}",
+        "payments_a.captures == 0",
+        "lob_a.calls == []",
+        "(await api.put(f'/workspaces/{ws_id}/intake-form', headers=ALICE, json={'expected_revision': 1, 'form': s.IntakeForm(values={'story': 'Meter timer showed paid time remaining.'}, ticket_photo_ref=photo_ref, ticket_fact_binding=payload(gt_binding)).model_dump(mode='json')})).status_code == 200",
+        "(await api.post(f'/workspaces/{ws_id}/ticket-reading', headers=ALICE, json={'request_id': 'req-gt-b-extract', 'expected_revision': 2})).status_code == 200",
+        "(await api.post(f'/workspaces/{ws_id}/ticket-review', headers=ALICE, json={'request_id': 'req-gt-b-review', 'expected_revision': 2})).status_code == 200",
+        "(await api.post(f'/workspaces/{ws_id}/ticket-confirmation', headers=ALICE, json={'command_id': 'cmd-gt-b-confirm', 'expected_revision': 2, 'review_request_id': 'req-gt-b-review', 'expected_confirmation_generation': 0, 'accuracy_acknowledged': True, 'resolved_fields': {}})).status_code == 200",
+        "submitted.status_code == 200",
+        "offer['issuer']['issuer_id'] == 'GA:georgia.gov'",
+        "offer['issuer']['delegated_tenant'] == GATECH_HOST",
+        "(await api.put(f'/cases/{case_id}/tier', headers=ALICE, json={'tier': 'CERTIFIED'})).status_code == 200",
+        "accept.status_code == 200",
+        "step_resp.status_code == 200",
+        "GATECH_URL in source_urls",
+        "findings['MAIL_IN_ACCEPTED']['status'] != 'CONFIRMED'",
+        "any((p['source_url'] == GATECH_URL and 'submitted online' in p['quote'] and ('My Parking Account' in p['quote']) for p in findings['MAIL_IN_ACCEPTED']['passages']))",
+        "findings['MAILING_ADDRESS']['status'] == 'UNKNOWN'",
+        "status['state'] == CaseState.STOPPED_NO_CHARGE.value",
+        "status['stop']['hard_stop'] == HardStop.S1.value",
+        "status['stop']['no_charge'] is True",
+        "record_b is not None",
+        "store_b.get_draft(case_id) is None",
+        "store_b.get(record_b.case_token or '', 1) is None",
+        "store_b.get_approval_manifest(record_b.case_token or '', 1) is None",
+        "payments_b.authorizations == {}",
+        "payments_b.captures == 0",
+        "lob_b.calls == []"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t21_route_scenarios.py::test_j27_j30_optional_route_conditions_do_not_refuse_mail": {
+      "decision_families": [
+        "scope"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('quote', OPTIONAL)"
+      ],
+      "fixture_arguments": [
+        "tmp_path",
+        "quote"
+      ],
+      "expected_assertions": [
+        "status.state == 'DRAFTING'",
+        "saved is not None",
+        "research.resolve().research_complete",
+        "len(research.findings) == len(ANSWERABLE_KEYS)",
+        "len(current.model.calls) == 1"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t21_route_scenarios.py::test_optional_channel_cannot_erase_a_global_mail_form": {
+      "decision_families": [
+        "scope"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('quote', ['For online submissions, uploads must be under two megabytes. You must include agency form A.', 'Online submissions must include PDF evidence, and mailed reviews must include agency form A.'])"
+      ],
+      "fixture_arguments": [
+        "tmp_path",
+        "quote"
+      ],
+      "expected_assertions": [
+        "saved is not None",
+        "form.status is FindingStatus.CONFIRMED",
+        "'agency form A' in str(form.value)",
+        "not research.resolve().ready"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t21_route_scenarios.py::test_j06_blocked_website_stays_unverified_without_incompatibility_claim": {
+      "decision_families": [
+        "scope"
+      ],
+      "parameters": [],
+      "fixture_arguments": [],
+      "expected_assertions": [
+        "isinstance(event, case_state.Stopped)",
+        "event.reason is case_state.StopReason.NOT_YET_VERIFIED",
+        "saved.failures",
+        "not saved.resolve().ready"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_research_issuer_resolution.py::test_stale_snapshot_stops_before_any_external_call": {
+      "decision_families": [
+        "source"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('age', [32, -1])"
+      ],
+      "fixture_arguments": [
+        "harness",
+        "age"
+      ],
+      "expected_assertions": [
+        "result.reason == 'DotGov snapshot is stale'",
+        "result.code is VetoCode.SNAPSHOT_STALE",
+        "result.candidates == ()",
+        "result.pages == ()",
+        "result.delegations == ()",
+        "result.usage == Usage()",
+        "result.attempts[0].error == result.reason",
+        "harness.fetcher.calls == []",
+        "harness.issuer.calls == harness.link.calls == []",
+        "harness.searcher is not None",
+        "harness.searcher.calls == []"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t21_issuer_scenarios.py::test_wrong_tenant_cannot_lend_complete_procedure_despite_truthful_model_quotes": {
+      "decision_families": [
+        "source"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('subject', SUBJECTS, ids=lambda s: s.scenario + '-' + s.slug)",
+        "pytest.mark.parametrize('damage', ['wrong_tenant', 'case_changed', 'prefix_sibling', 'redirect'])"
+      ],
+      "fixture_arguments": [
+        "tmp_path",
+        "subject",
+        "damage"
+      ],
+      "expected_assertions": [
+        "current.real._intake(current.case).agency_json is not None",
+        "saved is not None",
+        "not result.resolve().ready",
+        "status.state == 'STOPPED_NO_CHARGE'",
+        "status.payment_state == 'RELEASED'",
+        "status.stop is not None",
+        "status.stop.family == 'NOT_YET_VERIFIED'",
+        "all((url.startswith(f'https://{subject.domain}/') or url == subject.portal for url in current.fetcher.calls))",
+        "result.failures",
+        "research_json(result) == saved.research_json",
+        "all(('capture' not in path for _, path, *_ in current.transport.calls))"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t21_reuse_safety.py::test_research_expiring_during_refetch_is_rejected": {
+      "decision_families": [
+        "source"
+      ],
+      "parameters": [],
+      "fixture_arguments": [],
+      "expected_assertions": [
+        "reused is None"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_research_recovery.py::test_re_extraction_does_not_erase_verified_conflicting_evidence": {
+      "decision_families": [
+        "source"
+      ],
+      "parameters": [],
+      "fixture_arguments": [],
+      "expected_assertions": [
+        "result.decision.ok",
+        "next((f for f in result.findings if f.key is FactKey.DEADLINE_DAYS)).value == 21"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_saugus_and_prehold_checkout.py::test_prehold_provider_failure_saves_evidence_and_replays_without_io": {
+      "decision_families": [
+        "source"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('failure_call', [1, 2, 'truncated'])"
+      ],
+      "fixture_arguments": [
+        "tmp_path",
+        "failure_call",
+        "monkeypatch"
+      ],
+      "expected_assertions": [
+        "research is not None",
+        "form.status_code == 200",
+        "response.status_code == 200",
+        "receipt['state'] == CaseState.STOPPED_NO_CHARGE.value",
+        "saved is not None",
+        "'private diagnostic detail' not in saved.research_json",
+        "result.required_extraction_failed",
+        "not result.decision.ok",
+        "{source.sha256 for source in result.sources} >= {SAUGUS_FAQ_SHA, SAUGUS_FORM_SHA}",
+        "not result.resolve().research_complete",
+        "not result.reassess().decision.ok",
+        "not result.evidence_current_at(NOW)",
+        "not result.reusable_across(result.ticket, NOW)",
+        "bool(result.candidates) is (failure_call == 2)",
+        "calls == expected_calls",
+        "replayed.status_code == 200",
+        "replayed.json() == receipt",
+        "decision['no_charge']",
+        "decision['reason_key'] == 'filing_evidence_unverified'",
+        "auth.status_code == 409",
+        "svc._store.get_research(case_id) == saved",
+        "restarted.status_code == 201",
+        "restarted.json()['workspace_id'] != ws",
+        "restarted.json()['intake_form']['ticket_photo_ref'] == photo",
+        "calls == expected_calls",
+        "not payments.authorizations",
+        "not lob.calls",
+        "result.attempts[-1].error == f'unusable_response:output_limit; input_tokens=18868; output_tokens=8188; cost_cents=3; pages={len(result.sources)}'",
+        "not any((a.stage in {'broadened_search', 're_extract'} for a in result.attempts))",
+        "(result.cost.input_tokens, result.cost.output_tokens) == (18868, 8188)",
+        "result.attempts[-1].error == 'http_error; http=503; retryable=True'",
+        "snapshot['rows']['pb_intake_research'][0]['required_extraction_failures'] == [result.attempts[-1].error]",
+        "snapshot['rows']['pb_ai_spend'][0]['settled_cents'] == 3",
+        "db.execute(\"SELECT reserved_cents, settled_cents FROM pb_ai_spend WHERE subject_token=? AND worker='RESEARCH'\", (case_id,)).fetchall() == [(50, 3)]",
+        "call['status'] == AiCallStatus.FALLBACK_AFTER_FAILURE.value",
+        "(call['input_tokens'], call['output_tokens'], call['cost_cents']) == (18868, 8188, 3)",
+        "db.execute('SELECT COUNT(*) FROM pb_intake_authorization_attempts').fetchone() == (0,)"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t21_route_scenarios.py::test_j05_j28_supported_route_prerequisite_is_quoted_and_durable": {
+      "decision_families": [
+        "route"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('quote', REQUIRED)"
+      ],
+      "fixture_arguments": [
+        "tmp_path",
+        "quote"
+      ],
+      "expected_assertions": [
+        "status.state == 'STOPPED_NO_CHARGE'",
+        "status.payment_state == 'RELEASED'",
+        "saved is not None",
+        "research_json(research) == saved.research_json",
+        "len(current.model.calls) == 1",
+        "isinstance(event, case_state.Stopped)",
+        "event.reason is case_state.StopReason.PROCESS_INCOMPATIBLE",
+        "quote in event.detail"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_research_resolution.py::test_customer_cannot_introduce_a_new_address": {
+      "decision_families": [
+        "route"
+      ],
+      "parameters": [],
+      "fixture_arguments": [],
+      "expected_assertions": [
+        "not resolution.ready",
+        "resolution.mailing_address is None",
+        "resolution.stops == (Stop(StopReason.ADDRESS_CHOICE_NOT_OFFICIAL, HardStop.S7),)"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_research_issuer_resolution.py::test_payment_link_cannot_delegate_even_if_ai_calls_it_contest": {
+      "decision_families": [
+        "route"
+      ],
+      "parameters": [],
+      "fixture_arguments": [
+        "harness"
+      ],
+      "expected_assertions": [
+        "isinstance(harness.link.reply, dict)",
+        "isinstance(links, list)",
+        "isinstance(links[0], dict)",
+        "result.agency is not None",
+        "result.agency.delegated_scopes == ()",
+        "result.delegations[0].outcome is DelegationOutcome.NOT_YET_VERIFIED",
+        "'payment' in result.delegations[0].reason.lower()"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_dispatch_research_freshness.py::test_stale_research_prevents_create_but_preserves_original_lookup_after_restart": {
+      "decision_families": [
+        "route",
+        "recovery"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('prior_intent', [False, True])",
+        "pytest.mark.parametrize('free_beta', [False, True])"
+      ],
+      "fixture_arguments": [
+        "tmp_path",
+        "monkeypatch",
+        "prior_intent",
+        "free_beta"
+      ],
+      "expected_assertions": [
+        "record.case_token is not None",
+        "prepared is not None",
+        "saved is not None",
+        "real._store.get(token, 1) == prepared",
+        "real._store.get_approval_manifest(token, 1) == manifest",
+        "len(lob.calls) == int(prior_intent)",
+        "not any((call[1].endswith('/capture') for call in transport.calls))",
+        "len(lob.calls) == 1",
+        "cursor is not None",
+        "isinstance(cursor.outcome, Uncertain)",
+        "cursor.next_at is not None",
+        "real.status(case).state is CaseState.SUBMITTING",
+        "real.status(case).payment_state is (PaymentState.NO_CHARGE if free_beta else PaymentState.AUTHORIZED)",
+        "not any((call[1].endswith('/cancel') for call in transport.calls))",
+        "lob.lookups",
+        "cursor is not None",
+        "cursor.next_at is not None",
+        "real.status(case).state is CaseState.IN_TRANSIT",
+        "len(lob.calls) == 1",
+        "real.status(case).state is CaseState.STOPPED_NO_CHARGE",
+        "real.status(case).payment_state is (PaymentState.NO_CHARGE if free_beta else PaymentState.RELEASED)",
+        "not transport.calls"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_route_revocation_dispatch.py::test_approval_binding_controls_new_create_after_restart": {
+      "decision_families": [
+        "route"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('scenario', ['current', 'revoked', 'revoked_paid', 'suspended', 'replaced', 'reverified', 'expired', 'stale_check', 'new_enrollment', 'legacy_unbound', 'address_mismatch', 'unrelated', 'issuer_alias', 'independent_scope'])"
+      ],
+      "fixture_arguments": [
+        "tmp_path",
+        "monkeypatch",
+        "scenario"
+      ],
+      "expected_assertions": [
+        "prepared is not None",
+        "manifest is not None",
+        "ready.store.bound_route(ready.token, 1) == bound",
+        "status.payment_state is (PaymentState.RELEASED if paid else PaymentState.NO_CHARGE)",
+        "sum((call[1].endswith('/cancel') for call in transport.calls)) == int(paid)",
+        "not any((call[1].endswith('/capture') for call in transport.calls))",
+        "ready.store.bound_route(ready.token, 1) == bound",
+        "ready.store.get(ready.token, 1) == prepared",
+        "lob.calls == [(prepared.key, prepared.request)]",
+        "status.state is CaseState.IN_TRANSIT",
+        "not lob.calls",
+        "not lob.lookups",
+        "status.state is CaseState.STOPPED_NO_CHARGE",
+        "status.stop is not None",
+        "status.stop.reason_key == 'stop.transaction_failure.destination_not_confirmed'",
+        "ready.store.get_approval_manifest(ready.token, 1) == manifest",
+        "cursor is not None",
+        "cursor.outcome == Rejected(422, GATE_REFUSED_REASON)"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_route_revocation_dispatch.py::test_route_expiry_after_timing_guard_blocks_physical_create": {
+      "decision_families": [
+        "route"
+      ],
+      "parameters": [],
+      "fixture_arguments": [
+        "tmp_path",
+        "monkeypatch"
+      ],
+      "expected_assertions": [
+        "not lob.calls",
+        "ready.service.status(ready.case_id).state is CaseState.STOPPED_NO_CHARGE"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_route_revocation_dispatch.py::test_legacy_case_with_unknown_stage_of_enrolled_issuer_cannot_create": {
+      "decision_families": [
+        "route"
+      ],
+      "parameters": [],
+      "fixture_arguments": [
+        "tmp_path"
+      ],
+      "expected_assertions": [
+        "store.bound_route(case.case_token, 1) is None",
+        "cursor.outcome == Rejected(422, GATE_REFUSED_REASON)",
+        "not lob.calls"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_route_revocation_dispatch.py::test_revoked_route_looks_up_the_original_intent_with_no_second_create": {
+      "decision_families": [
+        "route"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('free_beta', [False, True])"
+      ],
+      "fixture_arguments": [
+        "tmp_path",
+        "monkeypatch",
+        "free_beta"
+      ],
+      "expected_assertions": [
+        "prepared is not None",
+        "cursor is not None",
+        "isinstance(cursor.outcome, Uncertain)",
+        "lob.calls == [(prepared.key, prepared.request)]",
+        "cursor is not None",
+        "isinstance(cursor.outcome, Uncertain)",
+        "lob.lookups == [prepared.request.submission_token]",
+        "not any((call[0] == 'post' for call in transport.calls))",
+        "settled.state is CaseState.IN_TRANSIT",
+        "settled.payment_state is (PaymentState.NO_CHARGE if free_beta else PaymentState.CAPTURED)",
+        "cursor is not None",
+        "cursor.outcome == Accepted('ltr_original')",
+        "lob.calls == [(prepared.key, prepared.request)]",
+        "lob.lookups == [prepared.request.submission_token] * 2",
+        "sum((call[1].endswith('/capture') for call in transport.calls)) == int(not free_beta)"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_route_revocation_dispatch.py::test_revoked_corrected_route_blocks_remail_and_preserves_refund": {
+      "decision_families": [
+        "route"
+      ],
+      "parameters": [],
+      "fixture_arguments": [
+        "tmp_path",
+        "monkeypatch"
+      ],
+      "expected_assertions": [
+        "second is not None",
+        "second.request.recipient == corrected.address",
+        "mailing.store.bound_route(mailing.token, 2) == (SCOPE, 1)",
+        "len(mailing.lob.calls) == 1",
+        "mailing.store.get(mailing.token, 1) == original",
+        "mailing.store.get(mailing.token, 2) == second",
+        "remedy is not None",
+        "remedy.reason_code == 'SERVICE_FAILURE'"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t21_trigger_scenarios.py::test_j14_explicit_intake_dates_and_earlier_printed_date_are_durable": {
+      "decision_families": [
+        "dates"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('notice', [NOTICE, None], ids=['explicit', 'conservative-fallback'])",
+        "pytest.mark.parametrize('printed', [None, date(2026, 10, 21)])"
+      ],
+      "fixture_arguments": [
+        "tmp_path",
+        "notice",
+        "printed"
+      ],
+      "expected_assertions": [
+        "saved is not None",
+        "answers.notice_issue_date == (notice or ISSUE)",
+        "answers.printed_deadline == printed",
+        "resolved.ready",
+        "resolved.deadline is not None",
+        "resolved.deadline.deadline == min(official, printed or official)",
+        "current.real.status(current.case).state == 'DRAFTING'",
+        "not lob.calls",
+        "all(('capture' not in path for _, path, *_ in current.transport.calls))"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "partially covered; the former missing-date expectation is no longer applicable; current execution supersedes it"
+    },
+    "backend/tests/test_research_resolution.py::test_conflicting_official_deadlines_and_notice_preserve_all_candidates": {
+      "decision_families": [
+        "dates"
+      ],
+      "parameters": [],
+      "fixture_arguments": [],
+      "expected_assertions": [
+        "resolution.ready",
+        "resolution.official_deadline_candidates == (date(2026, 10, 22), date(2026, 10, 23))",
+        "resolution.deadline is not None",
+        "resolution.deadline.deadline == date(2026, 10, 22)",
+        "resolution.timing_disclosures",
+        "next((f for f in findings if f.key is FactKey.DEADLINE_DAYS)).status is FindingStatus.CONFLICTED"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_research_resolution.py::test_evidenced_absolute_date_resolves_without_day_count_or_clock_start": {
+      "decision_families": [
+        "dates"
+      ],
+      "parameters": [],
+      "fixture_arguments": [],
+      "expected_assertions": [
+        "resolution.ready",
+        "resolution.deadline is not None",
+        "resolution.deadline.deadline == date(2026, 11, 15)",
+        "not any((f.key is FactKey.DEADLINE_DAYS for f in findings))"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t21_deadline_scenarios.py::test_j12_contest_period_cannot_borrow_late_fee_days": {
+      "decision_families": [
+        "dates"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('quote', [PERIOD + ' Late fees apply after 45 days.', 'Late fees begin within 45 days; ' + PERIOD])",
+        "pytest.mark.parametrize('days', [21, 45])"
+      ],
+      "fixture_arguments": [
+        "tmp_path",
+        "quote",
+        "days"
+      ],
+      "expected_assertions": [
+        "finding.status is (FindingStatus.CONFIRMED if days == 21 else FindingStatus.UNKNOWN)",
+        "finding.value == 21",
+        "finding.verbatim_quote == quote",
+        "finding.source_sha256s",
+        "resolved.ready",
+        "resolved.deadline is not None",
+        "resolved.deadline.deadline == result.ticket.issue_date + timedelta(days=21)",
+        "current.real.status(current.case).state == 'DRAFTING'",
+        "finding.value is None",
+        "not resolved.ready",
+        "resolved.deadline is None",
+        "not resolved.official_deadline_candidates",
+        "answers.printed_deadline is None",
+        "current.real.status(current.case).state == 'STOPPED_NO_CHARGE'",
+        "current.real.status(current.case).payment_state == 'RELEASED'",
+        "stop is not None",
+        "stop.family == 'NOT_YET_VERIFIED'",
+        "FactKey.DEADLINE_DAYS in {key for p in resolved.pending for key in p.keys}"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_research_resolution.py::test_notice_based_clock_requires_the_customer_date": {
+      "decision_families": [
+        "dates"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('progress', [RecoveryProgress(), RecoveryProgress(True, True)])"
+      ],
+      "fixture_arguments": [
+        "progress"
+      ],
+      "expected_assertions": [
+        "not before.ready",
+        "before.questions == (Ask(CustomerQuestion.NOTICE_ISSUE_DATE),)",
+        "isinstance(resolution_event(before), case_state.CustomerNeeded)",
+        "after.ready",
+        "after.deadline is not None",
+        "after.deadline.deadline == date(2026, 10, 26)",
+        "printed.ready",
+        "printed.deadline is not None",
+        "printed.deadline.deadline == date(2026, 10, 20)",
+        "printed.deadline.official is None"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_research_resolution.py::test_uncertain_trigger_remains_unverified_after_customer_questions": {
+      "decision_families": [
+        "dates"
+      ],
+      "parameters": [],
+      "fixture_arguments": [],
+      "expected_assertions": [
+        "not before.ready",
+        "before.questions == (Ask(CustomerQuestion.NOTICE_PRINTED_DEADLINE),)",
+        "not after.ready",
+        "after.deadline is None",
+        "after.stops == (Stop(StopReason.DEADLINE_NOT_ESTABLISHED, HardStop.S7),)"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_research_findings.py::test_not_applicable_notes_cannot_replace_evidence": {
+      "decision_families": [
+        "dates"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('notes', ['', 'SFMTA first-level review needs no declaration'])"
+      ],
+      "fixture_arguments": [
+        "notes"
+      ],
+      "expected_assertions": [
+        "release_decision(guarded([*base, claim]), SOURCES) == (False, ('REQUIRED_DECLARATIONS: unknown',))",
+        "not release_decision([*base, claim], SOURCES).ok"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_research_findings.py::test_not_applicable_cannot_waive_non_list_critical_facts": {
+      "decision_families": [
+        "dates"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('key', sorted(CRITICAL_KEYS - {K.REQUIRED_ITEMS, K.REQUIRED_DECLARATIONS}))"
+      ],
+      "fixture_arguments": [
+        "key"
+      ],
+      "expected_assertions": [
+        "release_decision(guarded([*base, claim]), SOURCES) == (False, (f'{key}: unknown',))"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_research_extractor.py::test_deadline_references_require_an_attributable_procedure": {
+      "decision_families": [
+        "dates"
+      ],
+      "parameters": [],
+      "fixture_arguments": [],
+      "expected_assertions": [
+        "reference == {'source_sha256': initial.sha256, 'source_stage': 'first-level review', 'verbatim_quote': quote, 'scope_quote': quote, 'explicit_day_period': True}",
+        "heading not in build_prompt(QUESTIONS, [ambiguous]).user",
+        "heading not in build_prompt(QUESTIONS, [secondary]).user"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_research_extractor.py::test_deadline_hint_does_not_label_unsupported_relative_periods": {
+      "decision_families": [
+        "dates"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('sentence', ['Your appeal must be received by December 23, 2026.', 'Your appeal must not be received within 21 days of the ticket date.', 'Your appeal must be received within 21 business days of the ticket date.', 'Your appeal must be received by 5:00 PM within 21 days of the ticket date.'])"
+      ],
+      "fixture_arguments": [
+        "sentence"
+      ],
+      "expected_assertions": [
+        "'\"explicit_day_period\": true' not in prompt.user"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t21_business_days.py::test_business_days_with_time_cutoff_stacks_both_conservative_steps": {
+      "decision_families": [
+        "clock"
+      ],
+      "parameters": [],
+      "fixture_arguments": [],
+      "expected_assertions": [
+        "got == date(2026, 11, 12)"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t39_timing.py::test_release_cutoff_is_strict_to_the_microsecond": {
+      "decision_families": [
+        "clock"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('window', [timedelta(0), timedelta(hours=1), timedelta(hours=4)])",
+        "pytest.mark.parametrize('offset', [-1, 0, 1])"
+      ],
+      "fixture_arguments": [
+        "window",
+        "offset"
+      ],
+      "expected_assertions": [
+        "actual == (date(2026, 10, 15) if offset < 0 else date(2026, 10, 16))"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_mail_timing.py::test_latest_safe_send_date_is_exactly_the_boundary": {
+      "decision_families": [
+        "clock"
+      ],
+      "parameters": [],
+      "fixture_arguments": [
+        "deadline",
+        "rule",
+        "mail_class"
+      ],
+      "expected_assertions": [
+        "latest <= deadline",
+        "decisive(latest, rule, mail_class) <= deadline",
+        "decisive(latest + timedelta(days=1), rule, mail_class) > deadline"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t21_trigger_scenarios.py::test_j14_wrong_trigger_at_actual_mailing_boundary": {
+      "decision_families": [
+        "clock"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('actual', ['ISSUE_DATE', 'NOTICE_DATE'])"
+      ],
+      "fixture_arguments": [
+        "tmp_path",
+        "actual"
+      ],
+      "expected_assertions": [
+        "saved is not None",
+        "not resolved.ready",
+        "resolved.deadline is None",
+        "current.real.status(current.case).state == 'STOPPED_NO_CHARGE'",
+        "not lob.calls",
+        "all(('capture' not in path for _, path, *_ in current.transport.calls))"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_mail_timing.py::test_postmark_skips_lob_closure_during_printing": {
+      "decision_families": [
+        "clock"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('mail_class', list(MailClass))"
+      ],
+      "fixture_arguments": [
+        "mail_class"
+      ],
+      "expected_assertions": [
+        "mailing_date(date(2026, 11, 24), mail_class) == date(2026, 11, 30)",
+        "latest_safe_send_date(date(2026, 11, 27), DeadlineRule.POSTMARK, mail_class) == date(2026, 11, 23)"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_mail_timing.py::test_reachable_means_the_letter_meets_the_rule": {
+      "decision_families": [
+        "clock"
+      ],
+      "parameters": [],
+      "fixture_arguments": [
+        "issue",
+        "days",
+        "send_offset",
+        "rule",
+        "mail_class"
+      ],
+      "expected_assertions": [
+        "result.deadline == issue + timedelta(days=days)",
+        "result.mailing_date <= result.arrival_date",
+        "result.reachable == (decisive(inp.send_date, rule, mail_class) <= result.deadline)"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_session_window.py::test_one_microsecond_before_expiry_is_still_warning": {
+      "decision_families": [
+        "clock",
+        "session"
+      ],
+      "parameters": [],
+      "fixture_arguments": [],
+      "expected_assertions": [
+        "window_status(START, now) is WindowStatus.WARNING",
+        "seconds_remaining(START, now) == 0"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_submit_gate.py::test_hold_estimate_uses_print_calendar_at_exact_cutoff": {
+      "decision_families": [
+        "clock"
+      ],
+      "parameters": [],
+      "fixture_arguments": [],
+      "expected_assertions": [
+        "estimate_lob_induction_utc(cutoff) == datetime(2026, 12, 1, 2, tzinfo=UTC)",
+        "estimate_lob_induction_utc(cutoff, usps_holidays=frozenset({date(2026, 11, 30)})) == datetime(2026, 12, 2, 2, tzinfo=UTC)"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_research_fulfilment.py::test_verified_standing_asks_once_then_accepts_registered_owner": {
+      "decision_families": [
+        "standing"
+      ],
+      "parameters": [],
+      "fixture_arguments": [],
+      "expected_assertions": [
+        "pending.questions == (Ask(CustomerQuestion.VEHICLE_RELATIONSHIP),)",
+        "resolution_event(pending) == case_state.CustomerNeeded('VEHICLE_RELATIONSHIP')",
+        "fulfilled.ready",
+        "any((f.key is FactKey.CONTEST_ELIGIBILITY for f in fulfilled.fulfilled_requirements))",
+        "decode_resolution(resolution_json(fulfilled)) == fulfilled",
+        "isinstance(resolution_event(fulfilled), case_state.ResearchComplete)",
+        "isinstance(event, case_state.Stopped)",
+        "event.reason is case_state.StopReason.NOT_YET_VERIFIED",
+        "event.hard_stop is case_state.HardStop.S3",
+        "not research.resolve(declined).questions"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_research_fulfilment.py::test_unsupported_standing_rule_never_asks_relationship_or_claims_incompatibility": {
+      "decision_families": [
+        "standing"
+      ],
+      "parameters": [],
+      "fixture_arguments": [],
+      "expected_assertions": [
+        "not resolution.questions",
+        "isinstance(event, case_state.Stopped)",
+        "event.reason is case_state.StopReason.NOT_YET_VERIFIED",
+        "event.hard_stop is case_state.HardStop.S3"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_research_fulfilment.py::test_sase_or_original_is_process_incompatible_s3_with_saved_quote": {
+      "decision_families": [
+        "forms"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('key', [FactKey.REQUIRED_ITEMS, FactKey.TICKET_SPECIFIC_REQUIREMENTS])",
+        "pytest.mark.parametrize('quote', ['Include a SASE.', 'Include a self-addressed stamped envelope.', 'Return the original ticket.'])"
+      ],
+      "fixture_arguments": [
+        "key",
+        "quote"
+      ],
+      "expected_assertions": [
+        "not resolution.ready",
+        "event == case_state.Stopped(case_state.StopReason.PROCESS_INCOMPATIBLE, quote, case_state.HardStop.S3)",
+        "decode_resolution(resolution_json(resolution)) == resolution",
+        "transition.target is case_state.CaseState.STOPPED_NO_CHARGE",
+        "transition.effects == (case_state.Effect.RELEASE_HOLD,)"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_case_packet_requirements.py::test_form_scope_and_all_non_narrative_fields_are_required": {
+      "decision_families": [
+        "forms"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('failure', ['issuer', 'stage', 'authority', 'hash', 'unknown_field', 'missing_value', 'wrong_value'])"
+      ],
+      "fixture_arguments": [
+        "failure"
+      ],
+      "expected_assertions": [
+        "not resolution.ready",
+        "resolution_event(resolution) is not None"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_case_packet_requirements.py::test_required_declaration_uses_only_quoted_agency_wording_inline": {
+      "decision_families": [
+        "forms"
+      ],
+      "parameters": [],
+      "fixture_arguments": [],
+      "expected_assertions": [
+        "letter.declarations_part == DECLARATION + '\\nDate: ' + INPUT.letter_date.isoformat()",
+        "letter.text.count(DECLARATION) == 1",
+        "'\\\\f' not in letter.text",
+        "packet.page_count == 2 + len(EVIDENCE)"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_research_fulfilment.py::test_required_declaration_unsigned_or_typed_name_blocks_signed_artifact_passes": {
+      "decision_families": [
+        "forms"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('key', [FactKey.REQUIRED_DECLARATIONS, FactKey.SIGNATURE_REQUIREMENT])"
+      ],
+      "fixture_arguments": [
+        "key"
+      ],
+      "expected_assertions": [
+        "resolution_event(before_packet) == case_state.ResearchComplete()",
+        "not any((f.key is key for f in before_packet.fulfilled_requirements))",
+        "isinstance(event, case_state.Stopped)",
+        "event.hard_stop is case_state.HardStop.S3",
+        "resolution.ready",
+        "any((f.key is key for f in resolution.fulfilled_requirements))",
+        "approval_gate(adopt(text, 'customer', fixed_clock(AT)), signed, research=research, citation_number='SF-998877') == case_state.CustomerApproved()"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_saugus_and_prehold_checkout.py::test_changed_form_refetch_stops_before_an_offer_or_hold": {
+      "decision_families": [
+        "forms"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('location', [None, 'http://www.saugus-ma.gov/form', 'https://elsewhere.example/form'])"
+      ],
+      "fixture_arguments": [
+        "tmp_path",
+        "location"
+      ],
+      "expected_assertions": [
+        "submitted.status_code == 200",
+        "(decision['kind'], decision['reason_key']) == ('stop', 'filing_evidence_unverified')",
+        "denied.status_code == 409",
+        "not payments.authorizations",
+        "svc._deps.research is not None",
+        "isinstance(fetched, FakeFetcher)",
+        "SAUGUS_FORM_LINK in fetched.calls",
+        "location not in fetched.calls"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_case_packet_requirements.py::test_no_blank_or_optional_form_is_attached_by_default": {
+      "decision_families": [
+        "forms"
+      ],
+      "parameters": [],
+      "fixture_arguments": [],
+      "expected_assertions": [
+        "build_packet(letter_text(), CITATION, EVIDENCE, AT).page_count == 2 + len(EVIDENCE)"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_case_packet_requirements.py::test_declaration_cannot_be_invented_from_a_name_or_unverified_rule": {
+      "decision_families": [
+        "forms"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('failure', ['missing_wording', 'secondary', 'wrong_stage', 'unknown'])"
+      ],
+      "fixture_arguments": [
+        "failure"
+      ],
+      "expected_assertions": [
+        "render_letter(replace(INPUT, research=research)).declarations_part is None"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_case_required_copies.py::test_collection_rejects_foreign_unknown_unconfirmed_and_stale_selections": {
+      "decision_families": [
+        "copies"
+      ],
+      "parameters": [],
+      "fixture_arguments": [
+        "tmp_path",
+        "monkeypatch"
+      ],
+      "expected_assertions": [
+        "(await client.put(path, headers=BOB, json=body)).status_code == 404",
+        "(await client.put(path, headers=ALICE, json=body)).status_code == 409",
+        "(await client.put(path, headers=ALICE, json=invalid)).status_code == 409",
+        "(await client.put(path, headers=ALICE, json=invalid)).status_code == 409",
+        "(await client.put(path, headers=ALICE, json=body)).status_code == 200",
+        "view is not None",
+        "(await client.get(private_page, headers=BOB)).status_code == 404",
+        "(await client.get(private_page)).status_code == 401",
+        "missing is not None",
+        "not missing.ready",
+        "(await client.put(path, headers=ALICE, json=body)).status_code == 409",
+        "(await client.put(path, headers=ALICE, json=invalid)).status_code == 422"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_case_required_copies.py::test_changed_stored_image_cannot_be_previewed_or_approved": {
+      "decision_families": [
+        "copies"
+      ],
+      "parameters": [],
+      "fixture_arguments": [
+        "tmp_path",
+        "monkeypatch"
+      ],
+      "expected_assertions": [
+        "isinstance(real._deps.photos, FakeBlobStore)",
+        "record.case_token is not None",
+        "real._store.get(record.case_token, 1) is None"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_citation_back.py::test_back_page_order_manifest_exact_attachment_and_approval": {
+      "decision_families": [
+        "copies"
+      ],
+      "parameters": [],
+      "fixture_arguments": [],
+      "expected_assertions": [
+        "enclosures is not None",
+        "enclosures in text",
+        "packet == build_packet(text, CITATION, EVIDENCE, AT, citation_back_image=BACK, citation_number='SF-998877')",
+        "packet.page_count == 4",
+        "pdf.attachments[ATTACHMENT_NAME] == [text.encode()]",
+        "'Copy of citation (front and back)' in pdf.pages[0].extract_text()",
+        "approval_gate(adopt(text, 'customer', fixed_clock(AT)), packet, research=result_fixture(), citation_number='SF-998877') == CustomerApproved()",
+        "page.extract_text().splitlines()[:2] == [label, 'Uploaded by customer']",
+        "'Citation SF-998877' in page.extract_text()",
+        "raster is not None",
+        "raster.getpixel((0, 0)) == color"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_ticket_fact_binding.py::test_reasons_contacts_stories_and_extra_keys_never_enter_either_projection": {
+      "decision_families": [
+        "customer"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('key', ['reason', 'customer_reason', 'reason_text', 'contact', 'customer_contact', 'statement', 'customer_statement', 'workspace', 'rationale', 'extra'])"
+      ],
+      "fixture_arguments": [
+        "key"
+      ],
+      "expected_assertions": [],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_audit_deterministic_authorship.py::test_distinctive_characters_and_negations_survive": {
+      "decision_families": [
+        "customer"
+      ],
+      "parameters": [],
+      "fixture_arguments": [],
+      "expected_assertions": [
+        "joined == notes"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_case_packet_requirements.py::test_default_or_customer_hardship_answer_never_creates_sworn_text": {
+      "decision_families": [
+        "customer"
+      ],
+      "parameters": [],
+      "fixture_arguments": [],
+      "expected_assertions": [
+        "all((term not in text for term in ('declaration', 'penalty of perjury', 'sworn')))"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_case_service.py::test_unprintable_packet_input_can_be_corrected_before_intake": {
+      "decision_families": [
+        "customer"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize(('section', 'field', 'value', 'reason'), [('customer_position', 'statement', 'I didn’t see the sign.', 'customer_statement_not_printable'), ('customer_position', 'statement', 'Line one\\x0cLine two', 'customer_statement_not_printable'), ('contact', 'name', 'Renée O’Neill', 'customer_contact_not_printable'), ('ticket', 'license_plate', 'SYN12\\x853', 'ticket_identifiers_not_printable')])"
+      ],
+      "fixture_arguments": [
+        "api",
+        "section",
+        "field",
+        "value",
+        "reason"
+      ],
+      "expected_assertions": [
+        "refused.status_code == 409",
+        "refused.json()['detail'] == reason",
+        "(await api.get(path, headers=ALICE)).json().get('intake') is None",
+        "corrected.status_code == 200"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_case_service.py::test_saved_offer_with_unprintable_name_stops_before_hold": {
+      "decision_families": [
+        "customer"
+      ],
+      "parameters": [],
+      "fixture_arguments": [
+        "tmp_path"
+      ],
+      "expected_assertions": [
+        "saved is not None",
+        "isinstance(offer, s.Stop)",
+        "offer.reason_key == 'customer_contact_not_printable'",
+        "offer.no_charge",
+        "authorized.status_code == 409",
+        "not payments.calls"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t21_payment_scenarios.py::test_j21_j22_j23_extraction_and_durable_factual_answers": {
+      "decision_families": [
+        "prior_payment"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('answer', [True, False, None])",
+        "pytest.mark.parametrize(('scenario_id', 'stage', 'quote', 'action', 'question'), [('J21', 'first-level review', FINE, PaymentAction.FINE_PAYMENT, 'PAID_FINE'), ('J22', 'administrative hearing', DEPOSIT, PaymentAction.HEARING_DEPOSIT, 'PAID_HEARING_DEPOSIT'), ('J23', 'first-level review', PLAN, PaymentAction.PLAN_ENROLLMENT, 'ENTERED_PLAN')], ids=['J21-fine-bar', 'J22-hearing-deposit', 'J23-plan-bar'])"
+      ],
+      "fixture_arguments": [
+        "tmp_path",
+        "scenario_id",
+        "stage",
+        "quote",
+        "action",
+        "question",
+        "answer"
+      ],
+      "expected_assertions": [
+        "status.state == 'NEEDS_CUSTOMER'",
+        "status.question is not None",
+        "status.question.question_id == question",
+        "before is not None",
+        "result.ticket.stage == stage",
+        "result.payment_scope is not None",
+        "result.payment_scope.stage == stage",
+        "len(result.payment_rules) == 1",
+        "rule.verbatim_quote == quote",
+        "rule.source_sha256s == (page.sha256,)",
+        "all((quote not in str(item.value) for item in required))",
+        "status.state == ('DRAFTING' if proceeds else 'STOPPED_NO_CHARGE')",
+        "saved is not None",
+        "saved.research_json == before.research_json",
+        "getattr(answers, question.lower()) is answer",
+        "CustomerQuestion(question) in answers.answered",
+        "resolved.fulfilled_requirements == required",
+        "len(current.model.calls) == 1",
+        "all(('capture' not in path for _, path, *_ in current.transport.calls))",
+        "all((stop.official_quote is None for stop in resolved.stops))",
+        "any((stop.official_quote == quote for stop in resolved.stops))"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t21_payment_scenarios.py::test_j22_later_hearing_deposit_does_not_block_initial_review": {
+      "decision_families": [
+        "prior_payment"
+      ],
+      "parameters": [],
+      "fixture_arguments": [
+        "tmp_path"
+      ],
+      "expected_assertions": [
+        "current.real.status(current.case).state == 'DRAFTING'",
+        "saved is not None",
+        "result.payment_rules == ()",
+        "result.resolve().ready"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t21_payment_scenarios.py::test_j24_relief_availability_does_not_invent_enrollment_or_waiver": {
+      "decision_families": [
+        "prior_payment"
+      ],
+      "parameters": [],
+      "fixture_arguments": [
+        "tmp_path"
+      ],
+      "expected_assertions": [
+        "status.state == 'DRAFTING'",
+        "status.question is None",
+        "saved is not None",
+        "answers.entered_plan is None",
+        "CustomerQuestion.ENTERED_PLAN not in answers.answered",
+        "result.payment_rules == ()",
+        "result.resolve(ResearchAnswers()).ready"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t21_payment_answers.py::test_closed_payment_answer_round_trips_as_fact_or_answered_unknown": {
+      "decision_families": [
+        "prior_payment"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('field', FIELDS)",
+        "pytest.mark.parametrize('value', [True, False, None])"
+      ],
+      "fixture_arguments": [
+        "field",
+        "value"
+      ],
+      "expected_assertions": [
+        "getattr(answers, field) is value",
+        "question in answers.answered",
+        "decode_answers(encoded) == answers",
+        "decode_resolution(resolution_json(resolution)).customer_answers == answers",
+        "isinstance(bench_answers, list)",
+        "field.upper() in bench_answers",
+        "field not in payload",
+        "field not in bench",
+        "payload[field] is value",
+        "bench[field] is value",
+        "other not in payload"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_ticket_intake_service.py::test_story_edits_keep_envelope_and_confirmation_but_ticket_edits_invalidate": {
+      "decision_families": [
+        "session"
+      ],
+      "parameters": [],
+      "fixture_arguments": [
+        "tmp_path"
+      ],
+      "expected_assertions": [
+        "saved is not None",
+        "kept is not None",
+        "kept.ticket_fact_binding is not None",
+        "status.confirmation.state == 'current'",
+        "status.confirmation.generation == 1",
+        "status.extraction.current is True",
+        "status.review.current is True",
+        "dropped is not None",
+        "dropped.ticket_fact_binding is None",
+        "harnessed.coordinator.status(workspace).confirmation.state == 'stale'"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_p03_assisted_restart.py::test_assisted_restart_carries_the_customer_into_a_fresh_prefilled_workspace": {
+      "decision_families": [
+        "session"
+      ],
+      "parameters": [],
+      "fixture_arguments": [
+        "tmp_path",
+        "monkeypatch"
+      ],
+      "expected_assertions": [
+        "new_workspace != stopped.workspace_id",
+        "real._store.workspace_parent(new_workspace) == stopped.workspace_id",
+        "before is not None",
+        "after is not None",
+        "after.workspace.position == before.workspace.position",
+        "after.workspace.photo_refs == before.workspace.photo_refs",
+        "after.workspace.answers == before.workspace.answers",
+        "after.workspace.provision_selections == frozenset()",
+        "after.workspace.letter_edits == ()",
+        "replay['workspace_id'] == new_workspace",
+        "receipt.status_code == 200",
+        "new_case != stopped.case_id",
+        "receipt.json()['workspace_id'] == new_workspace",
+        "receipt.json()['state'] == 'INTAKE'",
+        "old_status['state'] == 'STOPPED_NO_CHARGE'",
+        "real._store.get(stopped.case_token, 1) == stopped.frozen",
+        "real._store.get_approval_manifest(stopped.case_token, 1) == stopped.manifest",
+        "len(stopped.lob.calls) == 1",
+        "real.status(new_case).state is CaseState.INTAKE",
+        "tier.status_code == 200",
+        "authorized.status_code == 200",
+        "research.status_code == 200",
+        "research.json()['state'] == 'DRAFTING'",
+        "drafted.json()['state'] == 'AWAITING_ADOPTION'",
+        "adoption.status_code == 200",
+        "packet.status_code == 200",
+        "approved_new.json()['state'] == 'FROZEN'",
+        "new_record.case_token is not None",
+        "new_record.case_token != stopped.case_token",
+        "real._store.get_approval_manifest(new_record.case_token, 1) is not None",
+        "len(stopped.lob.calls) == 1",
+        "stepped.json()['state'] == 'IN_TRANSIT'",
+        "(status['state'], status['payment_state']) == ('IN_TRANSIT', 'CAPTURED')",
+        "len(stopped.lob.calls) == 2",
+        "real.status(stopped.case_id).payment_state is PaymentState.RELEASED"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_customer_access.py::test_invalid_credentials_fail_closed_without_store_or_clock_access": {
+      "decision_families": [
+        "session"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('raw', ['fake-alice', 'fake-bob', '', 'x' * 44, 'é' * 43])"
+      ],
+      "fixture_arguments": [
+        "raw",
+        "store"
+      ],
+      "expected_assertions": [
+        "access.confirm(raw) is None",
+        "access.authenticate(raw) is None",
+        "not calls",
+        "not access.csrf_valid(IdentitySession('0' * 64, 'customer-a', '0' * 64, NOW, NOW + timedelta(days=1), None), raw)"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_ticket_intake_api.py::test_owner_routes_reading_review_confirmation_and_readback": {
+      "decision_families": [
+        "session"
+      ],
+      "parameters": [],
+      "fixture_arguments": [
+        "tmp_path"
+      ],
+      "expected_assertions": [
+        "len(client.calls) == 2",
+        "saved.status_code == 200",
+        "saved.json()['ticket_reading_required'] is True",
+        "status.status_code == 200",
+        "status.json()['enabled'] is True",
+        "status.json()['required'] is True",
+        "status.json()['extraction']['status'] == 'missing'",
+        "reading.status_code == 200",
+        "reading.json()['status'] == 'success'",
+        "reading.json()['request_id'] == 'req-extract'",
+        "{item['field'] for item in reading.json()['fields']}",
+        "review.status_code == 200",
+        "review.json()['status'] == 'success'",
+        "review.json()['basis'] == 'model comparison only; not external verification'",
+        "confirmation.status_code == 200",
+        "confirmation.json()['generation'] == 1",
+        "confirmation.json()['discrepancy_status'] == 'none'",
+        "restored['extraction']['status'] == 'success'",
+        "restored['extraction']['current'] is True",
+        "restored['review']['status'] == 'success'",
+        "restored['confirmation']['state'] == 'current'",
+        "restored['confirmation']['generation'] == 1",
+        "restored['next_confirmation_generation'] == 1",
+        "edited.status_code == 200",
+        "edited.json()['intake_form']['ticket_fact_binding'] is not None",
+        "kept['confirmation']['state'] == 'current'",
+        "(await api.get(f'/workspaces/{workspace}/ticket-reading', headers=BOB)).status_code == 404",
+        "(await api.post(f'/workspaces/{workspace}/ticket-reading', headers=BOB, json={'request_id': 'req-bob', 'expected_revision': 4})).status_code == 404",
+        "(await api.get('/workspaces/ws_missing/ticket-reading', headers=ALICE)).status_code == 404",
+        "stale.status_code == 409",
+        "stale.json() == {'detail': 'workspace_changed_reload_required'}",
+        "invalid.status_code == 422",
+        "invalid.json() == {'detail': 'invalid_request'}"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_session_window.py::test_window_status_boundaries": {
+      "decision_families": [
+        "session"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize(('minutes', 'expected'), [(0, WindowStatus.ACTIVE), (60, WindowStatus.ACTIVE), (114 + 59 / 60, WindowStatus.ACTIVE), (115, WindowStatus.WARNING), (119 + 59 / 60, WindowStatus.WARNING), (120, WindowStatus.EXPIRED), (121, WindowStatus.EXPIRED), (600, WindowStatus.EXPIRED)])"
+      ],
+      "fixture_arguments": [
+        "minutes",
+        "expected"
+      ],
+      "expected_assertions": [
+        "window_status(START, at(minutes)) is expected"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_session_window.py::test_mixed_timezones_compare_by_instant": {
+      "decision_families": [
+        "session"
+      ],
+      "parameters": [],
+      "fixture_arguments": [],
+      "expected_assertions": [
+        "seconds_remaining(START, now) == 300",
+        "window_status(START, now) is WindowStatus.WARNING"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_paid_cohort_cap.py::test_one_order_slot_cannot_be_taken_by_another_saved_offer": {
+      "decision_families": [
+        "terms"
+      ],
+      "parameters": [],
+      "fixture_arguments": [
+        "tmp_path"
+      ],
+      "expected_assertions": [
+        "isinstance(scoped.pre_hold(selected), s.Offer)",
+        "isinstance(refused, s.Stop)",
+        "refused.reason_key == 'paid_cohort_full'",
+        "'reserved for a selected appeal' in refused.message",
+        "not payments.calls",
+        "accepted.status == 'authorized'",
+        "scoped.authorize(selected, BODY) == accepted",
+        "len(payments.authorizations) == 1"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_paid_cohort_cap.py::test_last_place_serializes_two_connections_then_survives_restart": {
+      "decision_families": [
+        "terms"
+      ],
+      "parameters": [],
+      "fixture_arguments": [
+        "tmp_path"
+      ],
+      "expected_assertions": [
+        "sorted(outcomes) == ['paid_cohort_full', 'pending']",
+        "isinstance(stop, s.Stop)",
+        "stop.reason_key == 'paid_cohort_full'",
+        "stop.work_preserved",
+        "stop.no_charge",
+        "stop.official_url",
+        "real.status(refused).stop == stop",
+        "payments.calls == []",
+        "auth.status == 'authorized'",
+        "real.authorize(admitted, BODY) == auth",
+        "len(payments.authorizations) == 1",
+        "real._store.paid_cohort_full(refused, 1)",
+        "not real._store.paid_cohort_full(refused, 2)"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_terms_consent_evidence.py::test_interrupted_authorization_retry_across_terms_version_change": {
+      "decision_families": [
+        "terms"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('retry_via', ['recover', 'authorize'])"
+      ],
+      "fixture_arguments": [
+        "tmp_path",
+        "fake_resolution",
+        "monkeypatch",
+        "retry_via"
+      ],
+      "expected_assertions": [
+        "len(payments.authorizations) == 1",
+        "len(payments.authorizations) == 1",
+        "metadata['terms_accepted'] == 'true'",
+        "metadata['terms_version'] == TERMS_VERSION",
+        "datetime.fromisoformat(metadata['terms_accepted_at']) == NOW",
+        "status.state != 'STOPPED_NO_CHARGE'",
+        "not status.authorization_pending",
+        "status.payment_state == 'AUTHORIZED'",
+        "auth.status == 'authorized'"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t14_authorization_recovery.py::test_new_durable_hold_requires_current_terms": {
+      "decision_families": [
+        "terms"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('stale_version', [None, 'terms-2025-01-01'])"
+      ],
+      "fixture_arguments": [
+        "recovery",
+        "stale_version"
+      ],
+      "expected_assertions": [
+        "response.status_code == 409",
+        "response.json()['detail'] == 'authorization_terms_changed'",
+        "recovery.real._store.pending_authorization_attempt(recovery.case_id) is None",
+        "recovery.payments.requests == []",
+        "accepted.status_code == 200",
+        "recovery.payments.requests == [(2999, PM, recovery.key, recovery.metadata)]"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_manifest_integrity_acceptance.py::test_approval_identity_cannot_be_changed": {
+      "decision_families": [
+        "packet"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('dispatched', [False, True])",
+        "pytest.mark.parametrize(('column', 'value'), [('case_token', 'other'), ('attempt', 2), ('case_id', 'other'), ('approved_at_utc', '2026-11-15T00:00:00+00:00'), ('build_commit', 'abcdef0'), ('raw_customer_text_sha256', '0' * 64), ('approved_text_sha256', '0' * 64), ('packet_pdf_sha256', '0' * 64), ('envelope_sha256', '0' * 64), ('affirmations_json', '[[\"other\",\"hash\"]]'), ('affirmations_sha256', '0' * 64), ('manifest_sha256', '0' * 64)])"
+      ],
+      "fixture_arguments": [
+        "tmp_path",
+        "column",
+        "value",
+        "dispatched"
+      ],
+      "expected_assertions": [
+        "store.get_approval_manifest('synthetic_token', 1) == before"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_case_required_copies.py::test_complete_copy_survives_restart_and_exact_preview_is_prepared": {
+      "decision_families": [
+        "packet"
+      ],
+      "parameters": [],
+      "fixture_arguments": [
+        "tmp_path",
+        "monkeypatch"
+      ],
+      "expected_assertions": [
+        "status.state is CaseState.DRAFTING",
+        "status.required_copies is not None",
+        "not status.required_copies.ready",
+        "isinstance(real._deps.drafter, FakeDrafter)",
+        "not real._deps.drafter.calls",
+        "response.status_code == 200",
+        "response.json()['required_copies']['ready'] is True",
+        "replay.status_code == 200",
+        "replay.json()['required_copies']['revision'] == 1",
+        "view is not None",
+        "view.items[0].page_refs == refs",
+        "restarted.status(case).state is CaseState.AWAITING_ADOPTION",
+        "'copy of registration' in draft.text",
+        "len(packet_pages) == 5",
+        "record.case_token is not None",
+        "prepared is not None",
+        "prepared.request.pdf == pdf",
+        "locked.status_code == 409",
+        "fetched.status_code == 200",
+        "fetched.content == page",
+        "fetched.headers['cache-control'] == 'no-store'",
+        "packet_pages[index + 3].extract_text().startswith('copy of registration')",
+        "f'Page {index + 1} of 2' in packet_pages[index + 3].extract_text()"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t30_remail_hardening.py::test_longer_pagination_drift_fails_closed_instead_of_loose_bound": {
+      "decision_families": [
+        "packet"
+      ],
+      "parameters": [],
+      "fixture_arguments": [
+        "monkeypatch"
+      ],
+      "expected_assertions": [],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_saugus_and_prehold_checkout.py::test_saugus_customer_checkout_end_to_end_and_backup_parity": {
+      "decision_families": [
+        "packet",
+        "mail"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize(('directory_only', 'issuer_from_form'), [(False, False), (True, False), (True, True)], ids=['supplied-leads', 'from-directory', 'initial-form-referral'])"
+      ],
+      "fixture_arguments": [
+        "tmp_path",
+        "directory_only",
+        "issuer_from_form",
+        "monkeypatch"
+      ],
+      "expected_assertions": [
+        "submitted.status_code == 200",
+        "receipt['state'] == CaseState.NEEDS_CUSTOMER.value",
+        "status_before['state'] == CaseState.NEEDS_CUSTOMER.value",
+        "status_before['question']['question_id'] == 'VEHICLE_RELATIONSHIP'",
+        "premature.status_code == 409",
+        "premature.json()['detail'] == 'case_stopped'",
+        "len(payments.authorizations) == 0",
+        "answered.status_code == 200",
+        "answered.json()['state'] == CaseState.INTAKE.value",
+        "answered.json()['payment_state'] is None",
+        "answered.json().get('authorization_pending') is not True",
+        "offer['kind'] == 'offer'",
+        "offer['issuer']['issuer_name'] == 'Town of Saugus'",
+        "offer['issuer']['deciding_body'] == ('Parking Officer' if issuer_from_form else 'Parking Hearings Officer')",
+        "any((tier['tier'] == 'CERTIFIED' for tier in offer['tiers']))",
+        "chosen.status_code == 200",
+        "authorized.status_code == 200",
+        "len(payments.authorizations) == 1",
+        "step_res.status_code == 200",
+        "step_res.json()['state'] == CaseState.DRAFTING.value",
+        "step_draft.status_code == 200",
+        "step_draft.json()['state'] == CaseState.AWAITING_ADOPTION.value",
+        "adopted.status_code == 200",
+        "hashlib.sha256(pdf_bytes).hexdigest() == preview['packet_sha256']",
+        "approved.status_code == 200",
+        "final_status['state'] == CaseState.IN_TRANSIT.value",
+        "final_status['payment_state'] == PaymentState.CAPTURED.value",
+        "len(payments.authorizations) == 1",
+        "payments.captures == 1",
+        "len(lob.calls) == 1",
+        "len(lob.letters) == 1",
+        "recipient.recipient == 'Town of Saugus'",
+        "recipient.attention == 'Parking Hearings Officer'",
+        "recipient.line1 == '298 Central Street'",
+        "recipient.line2 == 'Suite 5'",
+        "recipient.city == 'Saugus'",
+        "recipient.state == 'MA'",
+        "recipient.zip_code == '01906'",
+        "dst_conn.execute('PRAGMA integrity_check').fetchone() == ('ok',)",
+        "intake_rec is not None",
+        "intake_rec.case_token is not None",
+        "restored_case is not None",
+        "restored_case.letter_state is CaseState.IN_TRANSIT",
+        "restored_case.payment_state is PaymentState.CAPTURED",
+        "record is not None",
+        "record.case_token is not None",
+        "cursor is not None",
+        "isinstance(cursor.outcome, Uncertain)",
+        "payments.captures == 0",
+        "len(lob.letters) == 1",
+        "lob.lookups == [lob.calls[0][1].submission_token]",
+        "lob.letters[lob.lookups[0]] == 'ltr_saugus_01'",
+        "accepted.letter_id == 'ltr_saugus_01'"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_case_packet_requirements.py::test_customer_edit_cannot_bypass_notice_quotation_proofread": {
+      "decision_families": [
+        "packet"
+      ],
+      "parameters": [],
+      "fixture_arguments": [],
+      "expected_assertions": [
+        "any((p.kind == 'notice text' for p in check_spans((edited,), NOTES, (), facts)))"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_submission_coordinator.py::test_prepared_bytes_cannot_authorize_or_change_attempt": {
+      "decision_families": [
+        "packet"
+      ],
+      "parameters": [],
+      "fixture_arguments": [
+        "tmp_path"
+      ],
+      "expected_assertions": [
+        "not client.calls",
+        "store.submission_cursor(case.case_token, 1) is None"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t14_authorization_recovery.py::test_unknown_reference_at_or_after_replay_window_never_calls_provider": {
+      "decision_families": [
+        "hold"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('elapsed', [timedelta(hours=23), timedelta(hours=24), timedelta(hours=25)])"
+      ],
+      "fixture_arguments": [
+        "recovery",
+        "elapsed"
+      ],
+      "expected_assertions": [
+        "saved.state == 'uncertain'",
+        "saved.authorization_ref is None",
+        "calls == [('authorize', PM, 2999, recovery.key)]",
+        "recovery.payments.calls == calls",
+        "recovery.attempt == saved",
+        "len(recovery.payments.authorizations) == 1"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t14_authorization_recovery.py::test_known_reference_retry_retrieves_and_completes_once": {
+      "decision_families": [
+        "hold"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('elapsed', [timedelta(), timedelta(hours=25)])"
+      ],
+      "fixture_arguments": [
+        "recovery",
+        "elapsed"
+      ],
+      "expected_assertions": [
+        "saved.state == 'uncertain'",
+        "saved.authorization_ref == payments.object.authorization_ref",
+        "calls == [('authorize', PM, 2999, recovery.key), ('retrieve', saved.authorization_ref, 2999, '')]",
+        "recovery.real.authorize(recovery.case_id, BODY) == authorization",
+        "payments.calls == calls"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_payment_contract_boundaries.py::test_retry_lands_at_literal_thirty_minute_expiry_boundary": {
+      "decision_families": [
+        "hold"
+      ],
+      "parameters": [],
+      "fixture_arguments": [],
+      "expected_assertions": [
+        "ps.next_capture_retry(1, last_safe - timedelta(seconds=30), expiry) == last_safe",
+        "ps.next_capture_retry(1, last_safe, expiry) is ps.RetryDecision.WRITE_OFF"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t17_late_scan.py::test_signed_scan_received_after_expiry_accepts_original_letter_but_never_captures_late": {
+      "decision_families": [
+        "hold"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('event_after_expiry', [False, True])"
+      ],
+      "fixture_arguments": [
+        "tmp_path",
+        "monkeypatch",
+        "event_after_expiry"
+      ],
+      "expected_assertions": [
+        "app.webhook('lob', payload, headers) is True",
+        "saved.authorization_ref == original_ref",
+        "saved.letter_state is cs.CaseState.IN_TRANSIT",
+        "saved.payment_state is ps.PaymentState.CAPTURE_PENDING",
+        "isinstance(cursor.outcome, Accepted)",
+        "cursor.outcome.letter_id == 'ltr_Original'",
+        "cursor.outcome.evidence is LetterEvidence.PRODUCTION",
+        "sum((row.effect is ps.PaymentEffect.CAPTURE_PAYMENT for row in effects)) == 1",
+        "app.webhook('lob', payload, headers) is False",
+        "app._store.effects(case.case_token) == effects",
+        "cursor_for(app._store, case) == cursor",
+        "saved.authorization_ref == original_ref",
+        "saved.letter_state is cs.CaseState.IN_TRANSIT",
+        "saved.payment_state is ps.PaymentState.CAPTURE_PENDING",
+        "not any((call[0] in {'capture', 'release', 'authorize'} for call in payments.calls))"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_payment_state.py::test_every_pair_outside_the_table_raises": {
+      "decision_families": [
+        "hold"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('state', list(PaymentState))",
+        "pytest.mark.parametrize('event', SAMPLE_EVENTS, ids=lambda e: type(e).__name__)"
+      ],
+      "fixture_arguments": [
+        "state",
+        "event"
+      ],
+      "expected_assertions": [
+        "payment_transition(state, event).source is state"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_payment_state.py::test_unexpected_capture_requests_exact_compensation": {
+      "decision_families": [
+        "hold"
+      ],
+      "parameters": [],
+      "fixture_arguments": [],
+      "expected_assertions": [
+        "t.target is P.CAPTURED",
+        "t.effects == (PE.REFUND_FULL, PE.LOG_COMPENSATION)",
+        "P.RELEASED not in TERMINAL_PAYMENT_STATES",
+        "allowed_payment_events(P.RELEASED) == {UnexpectedCaptureConfirmed}"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t14_authorization_recovery.py::test_unknown_reference_one_second_before_window_replays_exact_request": {
+      "decision_families": [
+        "hold"
+      ],
+      "parameters": [],
+      "fixture_arguments": [
+        "recovery"
+      ],
+      "expected_assertions": [
+        "saved.state == 'uncertain'",
+        "saved.authorization_ref is None",
+        "recovery.payments.requests == [(2999, PM, recovery.key, recovery.metadata)] * 2",
+        "recovery.payments.calls == [('authorize', PM, 2999, recovery.key)] * 2",
+        "recovery.payments.authorizations[recovery.key][:3] == (2999, PM, recovery.metadata)"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t14_authorization_recovery.py::test_short_hold_review_uses_the_capture_safety_cutoff": {
+      "decision_families": [
+        "hold"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('remaining_minutes', [10, 45])"
+      ],
+      "fixture_arguments": [
+        "recovery",
+        "remaining_minutes"
+      ],
+      "expected_assertions": [
+        "auth.window_expires_at == start + timedelta(minutes=expected_minutes)",
+        "status.state == 'STOPPED_NO_CHARGE'",
+        "status.stop is not None",
+        "status.stop.reason_key == 'stop.transaction_failure.window_expired'",
+        "intake is not None",
+        "intake.case_token is not None",
+        "recovery.real._store.pending_effects(intake.case_token, kinds=(Effect.RELEASE_HOLD,))",
+        "status.seconds_remaining == expected_minutes * 60"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t14_authorization_recovery.py::test_clock_before_creation_refuses_without_calling_provider": {
+      "decision_families": [
+        "hold"
+      ],
+      "parameters": [],
+      "fixture_arguments": [
+        "recovery"
+      ],
+      "expected_assertions": [
+        "recovery.payments.calls == []",
+        "recovery.payments.requests == []",
+        "recovery.payments.authorizations == {}",
+        "recovery.attempt == saved"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t20_webhook_recovery.py::test_token_matches_unanchored_uncertain_cursor_without_new_create": {
+      "decision_families": [
+        "mail"
+      ],
+      "parameters": [],
+      "fixture_arguments": [
+        "tmp_path"
+      ],
+      "expected_assertions": [
+        "isinstance(cursor.outcome, Uncertain)",
+        "cursor.outcome.letter_id is None",
+        "real.webhook('lob', payload, headers)",
+        "not real.webhook('lob', payload, headers)",
+        "saved_cursor is not None",
+        "isinstance(saved_cursor.outcome, Accepted)",
+        "saved_cursor.outcome.letter_id == 'ltr_early'",
+        "payments.captures == 1",
+        "not lob.calls"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t17_capture_policy.py::test_unanchored_recovery_adopts_only_one_token_match_with_scan": {
+      "decision_families": [
+        "mail"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('matches', [0, 1, 2])"
+      ],
+      "fixture_arguments": [
+        "tmp_path",
+        "monkeypatch",
+        "matches"
+      ],
+      "expected_assertions": [
+        "len(wire.creates) == 1",
+        "isinstance(cursor.outcome, Accepted) is (matches == 1)",
+        "isinstance(cursor.outcome, Accepted)",
+        "cursor.outcome.letter_id == ORIGINAL"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t23_reconciliation.py::test_restore_near_letter_boundary_never_creates_second_letter": {
+      "decision_families": [
+        "mail",
+        "recovery"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('boundary', ['before_intent', 'after_intent', 'after_provider', 'after_commit'])"
+      ],
+      "fixture_arguments": [
+        "tmp_path",
+        "boundary"
+      ],
+      "expected_assertions": [
+        "report['status'] == 'READY_FAKE'",
+        "len(lob.calls) == 1",
+        "set(lob.letters.values()) == {'lob-original'}",
+        "payments.captures == 1",
+        "packet is not None"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_submission_coordinator.py::test_cutoff_lookup_semantics": {
+      "decision_families": [
+        "mail"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('elapsed', [23, 24, 48])",
+        "pytest.mark.parametrize('lookup', ['found', 'absent', 'legacy', 'incomplete', 'failed'])"
+      ],
+      "fixture_arguments": [
+        "tmp_path",
+        "elapsed",
+        "lookup"
+      ],
+      "expected_assertions": [
+        "len(client.calls) == 1",
+        "len(client.lookups) == 1",
+        "cursor.lookup_only",
+        "saved is not None",
+        "cursor.outcome == Accepted('lob-found')",
+        "saved.payment_state is ps.PaymentState.CAPTURE_PENDING",
+        "cursor.outcome == NotSent()",
+        "saved.payment_state is ps.PaymentState.RELEASED",
+        "isinstance(cursor.outcome, Uncertain)",
+        "saved == case",
+        "len(client.calls) == 1",
+        "len(client.lookups) == 2",
+        "len(store.effects(case.case_token)) == 1"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_submission_coordinator.py::test_abrupt_crash_keeps_uncertain_intent_and_recovers_same_key": {
+      "decision_families": [
+        "mail"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('phase', ['before_call', 'after_call'])"
+      ],
+      "fixture_arguments": [
+        "tmp_path",
+        "phase"
+      ],
+      "expected_assertions": [
+        "result.returncode == (71 if phase == 'before_call' else 72)",
+        "frozen is not None",
+        "cursor is not None",
+        "cursor.owner == 'crashing-call'",
+        "cursor.first_sent_at == NOW",
+        "isinstance(cursor.outcome, Uncertain)",
+        "store.get_case(case.case_token) == case",
+        "cursor.outcome == Accepted('lob-created')",
+        "client.calls == [(frozen.key, frozen.request)]",
+        "marker.read_text() == frozen.key"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_submission_coordinator.py::test_orphaned_intent_after_expiry_never_creates_again": {
+      "decision_families": [
+        "mail"
+      ],
+      "parameters": [],
+      "fixture_arguments": [
+        "tmp_path"
+      ],
+      "expected_assertions": [
+        "cursor.outcome == Accepted('lob-found')",
+        "not client.calls",
+        "len(client.lookups) == 1",
+        "kind == 'create'"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_lob_metadata_contract.py::test_metadata_filter_uses_exact_deep_object_wire": {
+      "decision_families": [
+        "mail"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('token', ['synthetic-token', 'synthetic:+/ ?&=bracket[]'])"
+      ],
+      "fixture_arguments": [
+        "token"
+      ],
+      "expected_assertions": [
+        "result == MetadataLookup(None, authoritative=False)",
+        "method == 'GET'",
+        "urlsplit(path).path == '/v1/letters'",
+        "parse_qs(urlsplit(path).query) == {'limit': ['100'], 'metadata[submission_token]': [token]}",
+        "len(server.requests) == 1"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t20_webhook_recovery.py::test_early_scan_survives_restart_and_cursor_landing_once": {
+      "decision_families": [
+        "callback"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('before_case', [False, True])"
+      ],
+      "fixture_arguments": [
+        "tmp_path",
+        "before_case"
+      ],
+      "expected_assertions": [
+        "real.webhook('lob', payload, headers)",
+        "not real.webhook('lob', payload, headers)",
+        "'PRIVATE-EARLY-NAME' not in '\\n'.join(real._store._require_open().iterdump())",
+        "store.submission_cursor(case.case_token, 1) is None",
+        "store.get_case(case.case_token) == case",
+        "not real.webhook('lob', payload, headers)",
+        "saved_cursor is not None",
+        "isinstance(saved_cursor.outcome, Accepted)",
+        "current is not None",
+        "current.letter_state is cs.CaseState.IN_TRANSIT",
+        "current.payment_state is ps.PaymentState.CAPTURED",
+        "len(real._store.tracking_payloads(case.case_token)) == 1",
+        "payments.captures == 1",
+        "payments.releases == 0",
+        "len(lob.calls) == 1",
+        "len([row for row in real._store.transition_history(case.case_token) if row.event_name == 'SubmitConfirmed']) == 1"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t20_webhook_recovery.py::test_unanchored_conflicting_letters_keep_hold_and_backlog": {
+      "decision_families": [
+        "callback"
+      ],
+      "parameters": [],
+      "fixture_arguments": [
+        "tmp_path"
+      ],
+      "expected_assertions": [
+        "real._store.get_case(case.case_token) == case",
+        "len(real._store.pending_webhooks()) == 2",
+        "real._store.tracking_payloads(case.case_token) == ()",
+        "real.webhook('lob', payload, headers)"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t17_ps07_scenarios.py::test_out_of_order_arrival_shows_occurrence_order_and_replays_stay_idempotent": {
+      "decision_families": [
+        "callback"
+      ],
+      "parameters": [],
+      "fixture_arguments": [
+        "tmp_path",
+        "monkeypatch"
+      ],
+      "expected_assertions": [
+        "send(mailed_world, mailed[0], mailed[1], MAILED_AT) is True",
+        "send(mailed_world, delivered[0], delivered[1], delivered_at) is True",
+        "send(mailed_world, transit[0], transit[1], transit_arrived_at) is True",
+        "send(mailed_world, delivered[0], delivered[1], delivered_at) is False",
+        "send(mailed_world, transit[0], transit[1], transit_arrived_at) is False",
+        "order.index('letter.in_transit') < order.index('letter.delivered')"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t39_dispute_reconciliation.py::test_same_rank_contradictions_are_unresolved_in_every_order": {
+      "decision_families": [
+        "callback"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('variant', ['status', 'amount', 'payment', 'category'])"
+      ],
+      "fixture_arguments": [
+        "variant"
+      ],
+      "expected_assertions": [
+        "ledgers[0] == ledgers[1]",
+        "latest_disputes(facts) == {original.object_ref: None}",
+        "LedgerLine(LineKind.DISPUTE_OUTCOME, LineStatus.PENDING, None) in ledger.lines",
+        "LedgerLine(LineKind.DISPUTE_FEE, LineStatus.PENDING, None) in ledger.lines",
+        "ledger.known_net_cents == 2999",
+        "ledger.complete is False"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t20_webhook_recovery.py::test_metadata_free_early_return_waits_for_exact_accepted_id": {
+      "decision_families": [
+        "callback"
+      ],
+      "parameters": [],
+      "fixture_arguments": [
+        "tmp_path"
+      ],
+      "expected_assertions": [
+        "real.webhook('lob', payload, headers)",
+        "current is not None",
+        "current.letter_state is cs.CaseState.SUBMITTING",
+        "current.payment_state is ps.PaymentState.AUTHORIZED",
+        "real.webhook('lob', scan_body, scan_headers)",
+        "current is not None",
+        "current.letter_state is cs.CaseState.RETURNED",
+        "not real.webhook('lob', payload, headers)"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t23_reconciliation.py::test_restore_near_capture_boundary_never_captures_twice": {
+      "decision_families": [
+        "recovery"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('boundary', ['before_intent', 'after_intent', 'after_provider', 'after_commit'])"
+      ],
+      "fixture_arguments": [
+        "tmp_path",
+        "boundary"
+      ],
+      "expected_assertions": [
+        "report['status'] == 'READY_FAKE'",
+        "payments.captures == 1",
+        "len([c for c in payments.calls if c[0] == 'capture']) == 1",
+        "len(lob.calls) == 1",
+        "current_case is not None",
+        "claimed.mutation_key is not None"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t23_reconciliation.py::test_inconsistent_original_keeps_restore_quarantined": {
+      "decision_families": [
+        "recovery"
+      ],
+      "parameters": [],
+      "fixture_arguments": [
+        "tmp_path"
+      ],
+      "expected_assertions": [
+        "report['status'] == 'BLOCKED'",
+        "(restored / recovery.QUARANTINE).exists()"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t23_recovery.py::test_corrupt_restore_remains_isolated_and_preserves_backup": {
+      "decision_families": [
+        "recovery"
+      ],
+      "parameters": [],
+      "fixture_arguments": [
+        "tmp_path"
+      ],
+      "expected_assertions": [
+        "db.read_bytes() == before",
+        "(tmp_path / 'restore/RESTORE_QUARANTINE.json').exists()",
+        "'\"event\": \"restore_failed\"' in (tmp_path / 'recovery-alerts.jsonl').read_text()"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_case_state.py::test_every_pair_outside_the_table_raises": {
+      "decision_families": [
+        "recovery"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('attempt', [FIRST_ATTEMPT, REMAIL_ATTEMPT])",
+        "pytest.mark.parametrize('state', list(CaseState))",
+        "pytest.mark.parametrize('event', SAMPLE_EVENTS, ids=lambda e: type(e).__name__)"
+      ],
+      "fixture_arguments": [
+        "state",
+        "event",
+        "attempt"
+      ],
+      "expected_assertions": [
+        "transition(state, event, attempt).source is state",
+        "info.value.state is state",
+        "type(event).__name__ in str(info.value)"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_review_queue.py::test_disputes_appear_once_and_only_the_owner_resolves_them": {
+      "decision_families": [
+        "recovery"
+      ],
+      "parameters": [],
+      "fixture_arguments": [
+        "tmp_path",
+        "monkeypatch"
+      ],
+      "expected_assertions": [
+        "[(item.item_id, item.kind, item.dispute_status) for item in items] == [('dispute:dp_Dispute123', ReviewKind.DISPUTE, DisputeStatus.LOST), ('fraud_warning:issfr_Warning123', ReviewKind.FRAUD_WARNING, None)]",
+        "store.resolve_review_item(items[0].item_id, Resolution.ACKNOWLEDGED, 'owner', AT)",
+        "not store.resolve_review_item(items[0].item_id, Resolution.DISMISSED, 'owner', AT)",
+        "(decision.item_id, decision.resolution, decision.actor, decision.resolved_at, decision.expires_at) == (items[0].item_id, Resolution.ACKNOWLEDGED, 'owner', AT, None)",
+        "items[0].authority == 'INFORMATIONAL'",
+        "store.current_setting('ad_daily_cap_cents').value == 0",
+        "real._store.open_review_items() == ()",
+        "[item.item_id for item in reopened.open_review_items()] == [items[1].item_id]",
+        "len(reopened.review_queue()) == 2",
+        "reopened.review_decisions() == (decision,)",
+        "reopened.resolve_review_item(items[1].item_id, Resolution.ACKNOWLEDGED, 'owner', AT, expires_at=AT + timedelta(hours=1))",
+        "reopened.review_decisions()[1].expires_at == AT + timedelta(hours=1)",
+        "real.webhook('stripe', payload, headers) is True",
+        "real.webhook('stripe', payload, headers) is False"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_review_queue.py::test_written_off_charges_and_replays_map_to_stable_items": {
+      "decision_families": [
+        "recovery"
+      ],
+      "parameters": [],
+      "fixture_arguments": [],
+      "expected_assertions": [
+        "[(item.item_id, item.dispute_status) for item in items] == [('dispute:dp_Dispute123', DisputeStatus.WARNING_CLOSED), ('written_off:case_a', None)]",
+        "review_items('case_a', events, facts + facts) == items",
+        "all((item.deadline_margin_hours is None for item in items))",
+        "review_items('case_a', events[:2], ()) == ()"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t23_reconciliation.py::test_quarantine_blocks_service_start_and_real_objects_never_called": {
+      "decision_families": [
+        "recovery"
+      ],
+      "parameters": [],
+      "fixture_arguments": [
+        "tmp_path"
+      ],
+      "expected_assertions": [
+        "report['status'] == 'NEEDS_EXTERNAL'",
+        "(tmp_path / recovery.QUARANTINE).exists()"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t30_remedy.py::test_system_verified_wrong_destination_always_full_refund": {
+      "decision_families": [
+        "remedy"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize(('correction_available', 'deadline_expired'), [(False, True), (True, False), (True, True)])"
+      ],
+      "fixture_arguments": [
+        "tmp_path",
+        "monkeypatch",
+        "correction_available",
+        "deadline_expired"
+      ],
+      "expected_assertions": [
+        "responsibility.unconditional_full_refund",
+        "remedy is not None",
+        "remedy.kind is RemedyKind.FULL_REFUND",
+        "len(mailing.lob.calls) == 1",
+        "mailing.store.get(mailing.token, 1) == original",
+        "mailing.store.transition_history(mailing.token) == before"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t30_remedy.py::test_unknown_cause_remails_only_after_fresh_exact_approval": {
+      "decision_families": [
+        "remedy"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('directed', [False, True])"
+      ],
+      "fixture_arguments": [
+        "tmp_path",
+        "monkeypatch",
+        "directed"
+      ],
+      "expected_assertions": [
+        "not classify_address_failure(mailing.original, facts).exclusion_applies",
+        "first_approval is not None",
+        "mailing.case.letter_state is cs.CaseState.RETURNED",
+        "mailing.store.get(mailing.token, 2) is None",
+        "len(mailing.lob.calls) == 1",
+        "first is not None",
+        "manifest is not None",
+        "datetime.fromisoformat(manifest.approved_at_utc) == mailing.clock()",
+        "manifest.approved_at_utc > first_approval.approved_at_utc",
+        "manifest.packet_pdf_sha256 == approval.packet_sha256",
+        "manifest.envelope_sha256 == approval.envelope_sha256",
+        "remailing.attempt == 2",
+        "remailing.letter_state is cs.CaseState.IN_TRANSIT",
+        "second is not None",
+        "second.request.recipient == corrected.address",
+        "second.request.recipient != mailing.original.address",
+        "mailing.store.get(mailing.token, 1) == first",
+        "len(mailing.lob.calls) == 2",
+        "len({key for key, _ in mailing.lob.calls}) == 2",
+        "mailing.payments.refund_calls == 0",
+        "len(mailing.lob.calls) == 2",
+        "foreign.status_code == 404",
+        "accepted.status_code == 200"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t30_remedy.py::test_second_create_rejects_legacy_inherited_approval": {
+      "decision_families": [
+        "remedy"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize('legacy', ['inherited_text', 'inherited_timestamp'])"
+      ],
+      "fixture_arguments": [
+        "tmp_path",
+        "monkeypatch",
+        "legacy"
+      ],
+      "expected_assertions": [
+        "first is not None",
+        "manifest is not None",
+        "saved is not None",
+        "len(mailing.lob.calls) == 1"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_paid_capture_decision.py::test_refund_response_loss_reconciles_the_same_original_charge": {
+      "decision_families": [
+        "remedy"
+      ],
+      "parameters": [],
+      "fixture_arguments": [
+        "paid_world",
+        "monkeypatch"
+      ],
+      "expected_assertions": [
+        "send_lob_event(path, payments, observed, 'letter.deleted', resource(deleted=True), event_id='evt_delete')",
+        "payments.refund_calls == 1",
+        "payments.refund_calls == 1",
+        "store.nonmailing_refund_status(case.case_token) == 'pending'",
+        "store.nonmailing_refund_status(case.case_token) == 'refunded'"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    },
+    "backend/tests/test_t39_review_expiry.py::test_expiry_boundary": {
+      "decision_families": [
+        "remedy"
+      ],
+      "parameters": [
+        "pytest.mark.parametrize(('seconds', 'outcome'), [(59, 'APPROVED'), (60, 'STALE'), (61, 'STALE')])"
+      ],
+      "fixture_arguments": [
+        "tmp_path",
+        "seconds",
+        "outcome"
+      ],
+      "expected_assertions": [
+        "store.decide_setting_proposal(proposal.proposal_id, approve=True, actor='owner', now=AT + timedelta(seconds=seconds)) == outcome",
+        "store.current_setting('ad_daily_cap_cents').value == (500 if outcome == 'APPROVED' else 0)"
+      ],
+      "baseline_result": "passed in signed exact-tree local regression receipt",
+      "applicability": "covered for the enumerated assertions"
+    }
+  }
+}

@@ -1,5 +1,7 @@
 # Controlled-beta readiness
 
+**December 3 local qualification.** Start with the [ticket field audit and decision rehearsals](verification/ticket-scenarios/README.md). The December 2 hosted owner stopped before checkout. The signed correction and subsequent local tests have separate evidence. Public paid intake remains closed.
+
 Updated November 30, 2026 (Pacific). **NO-GO for live paid beta.**
 Paid activation requires the `R07` owner activation packet; [docs/ROADMAP.md](ROADMAP.md) owns remaining tasks and acceptance criteria, this page owns the release decision and source-specific evidence, and [controlled-beta.md](operations/controlled-beta.md) owns the activation, monitoring and recovery runbooks.
 

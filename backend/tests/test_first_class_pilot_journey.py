@@ -45,6 +45,8 @@ async def test_free_pilot_first_class_packet_survives_restart(
     scope = replace(SCOPE, mail_class=MailClass.FIRST_CLASS)
     agency = replace(SAN_FRANCISCO, id=scope.issuer, official_domains=("sandiego.gov",))
     monkeypatch.setattr(prehold, "resolve_ticket_issuer", lambda *_a, **_k: Resolved(agency))
+    # The synthetic official rule runs from a customer-confirmed notice date.
+    monkeypatch.setitem(INTAKE["ticket"], "notice_date", INTAKE["ticket"]["issue_date"])
     monkeypatch.setitem(INTAKE["ticket"], "stage", scope.stage)
     findings = model_answers()
     policy = None

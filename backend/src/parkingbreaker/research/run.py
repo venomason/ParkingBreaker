@@ -384,6 +384,14 @@ class ResearchResult:
     ) -> ResearchResolution:
         current = self.reassess(customer_position=customer_position, packet_plan=packet_plan)
         failed = current.required_extraction_failed
+        # Retain the reported date in storage. An impossible notice chronology
+        # cannot start a filing clock, including when reopening an older intake.
+        if (
+            answers
+            and answers.notice_issue_date
+            and answers.notice_issue_date < current.ticket.issue_date
+        ):
+            answers = replace(answers, notice_issue_date=None)
         return resolve_research(
             current.ticket,
             current.findings,

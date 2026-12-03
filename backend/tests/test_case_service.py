@@ -534,7 +534,9 @@ async def researched_case(
     object.__setattr__(real._deps, "research", ResearchDeps(unused, unused, None, lambda _s: None))
     client = AsyncClient(transport=ASGITransport(app=create_app(real)), base_url="http://real.test")
     await client.__aenter__()
-    _workspace, receipt = await submit(client, INTAKE)
+    # This synthetic workflow uses an explicitly dated notice for its NOTICE_DATE rule.
+    dated_notice = {**INTAKE, "ticket": {**INTAKE["ticket"], "notice_date": "2026-10-12"}}
+    _workspace, receipt = await submit(client, dated_notice)
     case = receipt["case_id"]
     await client.put(f"/cases/{case}/tier", headers=ALICE, json={"tier": "CERTIFIED"})
     if free_beta:

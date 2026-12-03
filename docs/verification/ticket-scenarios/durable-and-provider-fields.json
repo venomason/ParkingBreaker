@@ -1,0 +1,1358 @@
+{
+  "provider_and_model_fields": {
+    "email_client.py": {
+      "decision_family": "session",
+      "dictionary_keys_read": {
+        "id": [
+          226
+        ]
+      }
+    },
+    "lob_client.py": {
+      "decision_family": "mail",
+      "dictionary_keys_read": {
+        "Lob-Version": [
+          167
+        ],
+        "after": [
+          564
+        ],
+        "code": [
+          618
+        ],
+        "error": [
+          615
+        ],
+        "object": [
+          414
+        ],
+        "retries": [
+          113
+        ]
+      }
+    },
+    "lob_webhook.py": {
+      "decision_family": "callback",
+      "dictionary_keys_read": {
+        "deleted": [
+          75
+        ],
+        "details": [
+          113,
+          152
+        ],
+        "event": [
+          155
+        ],
+        "failure_reason": [
+          77
+        ],
+        "metadata": [
+          70,
+          91
+        ],
+        "name": [
+          50,
+          111,
+          149
+        ],
+        "status": [
+          76
+        ],
+        "submission_token": [
+          74,
+          95
+        ],
+        "time": [
+          112
+        ],
+        "tracking_events": [
+          142
+        ],
+        "type": [
+          49,
+          116,
+          148
+        ]
+      }
+    },
+    "paid_capture_evidence.py": {
+      "decision_family": "hold",
+      "dictionary_keys_read": {
+        "failure_reason": [
+          66
+        ],
+        "id": [
+          58
+        ],
+        "metadata": [
+          56
+        ],
+        "name": [
+          74
+        ],
+        "send_date": [
+          67,
+          68
+        ],
+        "status": [
+          61
+        ],
+        "submission_token": [
+          60
+        ],
+        "tracking_events": [
+          69,
+          72
+        ]
+      }
+    },
+    "payment_coordinator.py": {
+      "decision_family": "hold",
+      "dictionary_keys_read": {}
+    },
+    "research/extractor.py": {
+      "decision_family": "source",
+      "dictionary_keys_read": {
+        "evidence_basis": [
+          652
+        ],
+        "findings": [
+          619
+        ],
+        "key": [
+          629,
+          636
+        ],
+        "notes": [
+          640
+        ],
+        "payment_rules": [
+          813
+        ],
+        "procedure_assessment": [
+          668,
+          699
+        ],
+        "procedure_assessment_from": [
+          692
+        ],
+        "source_sha256s": [
+          639
+        ],
+        "status": [
+          636
+        ],
+        "value": [
+          684,
+          712,
+          751
+        ],
+        "verbatim_quote": [
+          638
+        ]
+      }
+    },
+    "stripe_payment.py": {
+      "decision_family": "hold",
+      "dictionary_keys_read": {
+        "amount": [
+          173,
+          211,
+          480,
+          487
+        ],
+        "amount_capturable": [
+          190
+        ],
+        "amount_captured": [
+          212
+        ],
+        "amount_received": [
+          189
+        ],
+        "capture_before": [
+          223
+        ],
+        "capture_method": [
+          177,
+          184
+        ],
+        "captured": [
+          213
+        ],
+        "card": [
+          183,
+          217
+        ],
+        "charge": [
+          244,
+          473
+        ],
+        "code": [
+          243
+        ],
+        "created": [
+          226
+        ],
+        "currency": [
+          178,
+          210,
+          475
+        ],
+        "data": [
+          384
+        ],
+        "error": [
+          135
+        ],
+        "has_more": [
+          382,
+          398
+        ],
+        "id": [
+          139,
+          176,
+          205,
+          324,
+          484
+        ],
+        "last_payment_error": [
+          238
+        ],
+        "latest_charge": [
+          202
+        ],
+        "livemode": [
+          79,
+          197,
+          207
+        ],
+        "multicapture": [
+          220
+        ],
+        "object": [
+          175,
+          208,
+          382,
+          472
+        ],
+        "paid": [
+          229,
+          233,
+          234,
+          240
+        ],
+        "payment_intent": [
+          139,
+          209,
+          474
+        ],
+        "payment_method_details": [
+          216
+        ],
+        "payment_method_options": [
+          182
+        ],
+        "request_multicapture": [
+          184
+        ],
+        "starting_after": [
+          378
+        ],
+        "status": [
+          188,
+          221,
+          229,
+          233,
+          234,
+          241,
+          476,
+          489
+        ],
+        "type": [
+          137,
+          218,
+          242
+        ]
+      }
+    },
+    "ticket_vision.py": {
+      "decision_family": "reading",
+      "dictionary_keys_read": {
+        "comparison": [
+          486
+        ],
+        "confidence": [
+          306,
+          456
+        ],
+        "state": [
+          465
+        ],
+        "value": [
+          467,
+          469
+        ],
+        "visible_text": [
+          488,
+          495
+        ]
+      }
+    }
+  },
+  "scope": "Column names and types from an empty database created by this checkout. Wire key locations are literal lookups, not proof a provider returned that key. Audit/status timestamps and operator telemetry are not independent payment authorities.",
+  "tables": {
+    "pb_access_email_calls": {
+      "columns": {
+        "attempt": "INTEGER",
+        "completed_at": "TEXT",
+        "effect_id": "TEXT",
+        "message_sha256": "TEXT",
+        "next_at": "TEXT",
+        "operation_id": "TEXT",
+        "outcome_json": "TEXT",
+        "started_at": "TEXT"
+      },
+      "decision_family": "session"
+    },
+    "pb_address_consents": {
+      "columns": {
+        "case_id": "TEXT",
+        "owner": "TEXT",
+        "payload_json": "TEXT",
+        "revision": "INTEGER"
+      },
+      "decision_family": "route"
+    },
+    "pb_address_decisions": {
+      "columns": {
+        "case_id": "TEXT",
+        "owner": "TEXT",
+        "payload_json": "TEXT",
+        "revision": "INTEGER"
+      },
+      "decision_family": "route"
+    },
+    "pb_address_locks": {
+      "columns": {
+        "case_id": "TEXT",
+        "locked_at": "TEXT",
+        "owner": "TEXT"
+      },
+      "decision_family": "route"
+    },
+    "pb_address_revisions": {
+      "columns": {
+        "case_id": "TEXT",
+        "owner": "TEXT",
+        "payload_json": "TEXT",
+        "revision": "INTEGER"
+      },
+      "decision_family": "route"
+    },
+    "pb_ai_calls": {
+      "columns": {
+        "entry_json": "TEXT",
+        "recorded_at": "TEXT",
+        "seq": "INTEGER",
+        "subject_token": "TEXT"
+      },
+      "decision_family": "source"
+    },
+    "pb_ai_journal": {
+      "columns": {
+        "entry_json": "TEXT",
+        "recorded_at": "TEXT",
+        "seq": "INTEGER",
+        "subject_token": "TEXT"
+      },
+      "decision_family": "source"
+    },
+    "pb_ai_spend": {
+      "columns": {
+        "reserved_at": "TEXT",
+        "reserved_cents": "INTEGER",
+        "seq": "INTEGER",
+        "settled_cents": "INTEGER",
+        "subject_token": "TEXT",
+        "worker": "TEXT"
+      },
+      "decision_family": "source"
+    },
+    "pb_approval_manifests": {
+      "columns": {
+        "affirmations_json": "TEXT",
+        "affirmations_sha256": "TEXT",
+        "approved_at_utc": "TEXT",
+        "approved_text_sha256": "TEXT",
+        "attempt": "INTEGER",
+        "build_commit": "TEXT",
+        "case_id": "TEXT",
+        "case_token": "TEXT",
+        "dispatched_at_utc": "TEXT",
+        "dispatched_pdf_sha256": "TEXT",
+        "envelope_sha256": "TEXT",
+        "expected_delivery": "TEXT",
+        "manifest_sha256": "TEXT",
+        "packet_pdf_sha256": "TEXT",
+        "provider_letter_id": "TEXT",
+        "raw_customer_text_sha256": "TEXT"
+      },
+      "decision_family": "packet"
+    },
+    "pb_beta_batches": {
+      "columns": {
+        "approval_ref": "TEXT",
+        "batch_id": "TEXT",
+        "campaign_id": "TEXT",
+        "review_ref": "TEXT",
+        "reviewed_at": "TEXT",
+        "selected_at": "TEXT"
+      },
+      "decision_family": "terms"
+    },
+    "pb_beta_campaigns": {
+      "columns": {
+        "campaign_id": "TEXT",
+        "configuration_ref": "TEXT",
+        "created_at": "TEXT",
+        "first_month_ends_at": "TEXT",
+        "first_month_starts_at": "TEXT",
+        "identity_policy_ref": "TEXT",
+        "pilot_issuer_id": "TEXT",
+        "pilot_stage": "TEXT"
+      },
+      "decision_family": "terms"
+    },
+    "pb_beta_candidates": {
+      "columns": {
+        "campaign_id": "TEXT",
+        "eligible_until": "TEXT",
+        "input_sha256": "TEXT",
+        "intake_id": "TEXT",
+        "issuer_id": "TEXT",
+        "jurisdiction_key": "TEXT",
+        "qualification_sha256": "TEXT",
+        "qualified_at": "TEXT"
+      },
+      "decision_family": "terms"
+    },
+    "pb_beta_entitlements": {
+      "columns": {
+        "accepted_at": "TEXT",
+        "batch_id": "TEXT",
+        "campaign_id": "TEXT",
+        "case_token": "TEXT",
+        "disclosure_sha256": "TEXT",
+        "eligible_until": "TEXT",
+        "entitlement_id": "TEXT",
+        "input_sha256": "TEXT",
+        "intake_id": "TEXT",
+        "jurisdiction_key": "TEXT",
+        "qualification_sha256": "TEXT",
+        "selected_at": "TEXT"
+      },
+      "decision_family": "terms"
+    },
+    "pb_beta_feedback_notices": {
+      "columns": {
+        "case_id": "TEXT",
+        "correction_of": "TEXT",
+        "needs_confirmation": "INTEGER",
+        "notice_id": "TEXT",
+        "owner": "TEXT",
+        "payload_json": "TEXT",
+        "payload_sha256": "TEXT",
+        "received_at": "TEXT",
+        "request_id": "TEXT",
+        "review_state": "TEXT",
+        "sequence": "INTEGER"
+      },
+      "decision_family": "terms"
+    },
+    "pb_beta_jurisdiction_aliases": {
+      "columns": {
+        "campaign_id": "TEXT",
+        "evidence_sha256": "TEXT",
+        "issuer_id": "TEXT",
+        "jurisdiction_key": "TEXT",
+        "recorded_at": "TEXT"
+      },
+      "decision_family": "terms"
+    },
+    "pb_capture_fallback_evidence": {
+      "columns": {
+        "case_token": "TEXT",
+        "letter_id": "TEXT",
+        "observed_at": "TEXT",
+        "operation_id": "TEXT",
+        "printer_handoff": "INTEGER",
+        "raw_body": "BLOB",
+        "raw_expires_at": "TEXT",
+        "raw_sha256": "TEXT",
+        "send_date": "TEXT"
+      },
+      "decision_family": "hold"
+    },
+    "pb_case_history": {
+      "columns": {
+        "case_token": "TEXT",
+        "event_json": "TEXT",
+        "event_name": "TEXT",
+        "machine": "TEXT",
+        "occurred_at": "TEXT",
+        "revision": "INTEGER",
+        "source": "TEXT",
+        "target": "TEXT"
+      },
+      "decision_family": "recovery"
+    },
+    "pb_case_hold_busy": {
+      "columns": {
+        "at": "TEXT",
+        "case_token": "TEXT",
+        "command_id": "TEXT",
+        "reason_code": "TEXT"
+      },
+      "decision_family": "recovery"
+    },
+    "pb_case_hold_commands": {
+      "columns": {
+        "at": "TEXT",
+        "case_token": "TEXT",
+        "command": "TEXT",
+        "command_id": "TEXT",
+        "expected_generation": "INTEGER",
+        "generation": "INTEGER",
+        "outcome": "TEXT",
+        "reason_code": "TEXT"
+      },
+      "decision_family": "recovery"
+    },
+    "pb_case_holds": {
+      "columns": {
+        "case_token": "TEXT",
+        "generation": "INTEGER",
+        "held": "INTEGER",
+        "held_at": "TEXT",
+        "reason_code": "TEXT",
+        "review_due_at": "TEXT"
+      },
+      "decision_family": "recovery"
+    },
+    "pb_case_ops_ids": {
+      "columns": {
+        "case_token": "TEXT",
+        "key_version": "INTEGER",
+        "ops_id": "TEXT"
+      },
+      "decision_family": "recovery"
+    },
+    "pb_cases": {
+      "columns": {
+        "amount_cents": "INTEGER",
+        "attempt": "INTEGER",
+        "authorization_expires_at": "TEXT",
+        "authorization_ref": "TEXT",
+        "authorized_at": "TEXT",
+        "case_token": "TEXT",
+        "letter_state": "TEXT",
+        "payment_state": "TEXT",
+        "revision": "INTEGER",
+        "workspace_token": "TEXT"
+      },
+      "decision_family": "recovery"
+    },
+    "pb_coverage_counters": {
+      "columns": {
+        "event_token": "TEXT",
+        "payload_json": "TEXT"
+      },
+      "decision_family": "operational evidence"
+    },
+    "pb_draft_attempts": {
+      "columns": {
+        "attempt": "INTEGER",
+        "case_token": "TEXT",
+        "generation": "INTEGER",
+        "inputs_sha256": "TEXT",
+        "outcome": "TEXT",
+        "result_json": "TEXT",
+        "started_at": "TEXT"
+      },
+      "decision_family": "packet"
+    },
+    "pb_draft_runs": {
+      "columns": {
+        "case_token": "TEXT",
+        "generation": "INTEGER",
+        "run": "INTEGER",
+        "started_at": "TEXT"
+      },
+      "decision_family": "packet"
+    },
+    "pb_draft_slots": {
+      "columns": {
+        "case_token": "TEXT",
+        "slot": "INTEGER"
+      },
+      "decision_family": "packet"
+    },
+    "pb_identity_accounts": {
+      "columns": {
+        "created_at": "TEXT",
+        "customer_id": "TEXT",
+        "email": "TEXT",
+        "verified_at": "TEXT"
+      },
+      "decision_family": "session"
+    },
+    "pb_identity_links": {
+      "columns": {
+        "consumed_at": "TEXT",
+        "customer_id": "TEXT",
+        "expires_at": "TEXT",
+        "issued_at": "TEXT",
+        "token_digest": "TEXT"
+      },
+      "decision_family": "session"
+    },
+    "pb_identity_sessions": {
+      "columns": {
+        "created_at": "TEXT",
+        "csrf_digest": "TEXT",
+        "customer_id": "TEXT",
+        "expires_at": "TEXT",
+        "revoked_at": "TEXT",
+        "session_digest": "TEXT"
+      },
+      "decision_family": "session"
+    },
+    "pb_intake_authorization_attempts": {
+      "columns": {
+        "amount_cents": "INTEGER",
+        "attempt_number": "INTEGER",
+        "authorization_expires_at": "TEXT",
+        "authorization_ref": "TEXT",
+        "authorized_at": "TEXT",
+        "created_at": "TEXT",
+        "idempotency_key": "TEXT",
+        "intake_id": "TEXT",
+        "payment_method_id": "TEXT",
+        "request_json": "TEXT",
+        "revision": "INTEGER",
+        "state": "TEXT",
+        "tier": "TEXT",
+        "updated_at": "TEXT"
+      },
+      "decision_family": "hold"
+    },
+    "pb_intake_drafts": {
+      "columns": {
+        "adopted_at": "TEXT",
+        "adopted_by": "TEXT",
+        "adopted_sha256": "TEXT",
+        "flags_json": "TEXT",
+        "intake_id": "TEXT",
+        "letter_text": "TEXT",
+        "packet_sha256": "TEXT",
+        "revision": "INTEGER",
+        "spans_json": "TEXT",
+        "updated_at": "TEXT"
+      },
+      "decision_family": "packet"
+    },
+    "pb_intake_owners": {
+      "columns": {
+        "created_at": "TEXT",
+        "owner": "TEXT",
+        "workspace_token": "TEXT"
+      },
+      "decision_family": "session"
+    },
+    "pb_intake_records": {
+      "columns": {
+        "agency_json": "TEXT",
+        "case_token": "TEXT",
+        "created_at": "TEXT",
+        "intake_id": "TEXT",
+        "intake_json": "TEXT",
+        "prehold_json": "TEXT",
+        "revision": "INTEGER",
+        "selected_tier": "TEXT",
+        "workspace_token": "TEXT"
+      },
+      "decision_family": "recovery"
+    },
+    "pb_intake_research": {
+      "columns": {
+        "answers_json": "TEXT",
+        "intake_id": "TEXT",
+        "research_json": "TEXT",
+        "revision": "INTEGER",
+        "updated_at": "TEXT"
+      },
+      "decision_family": "source"
+    },
+    "pb_journey_capture": {
+      "columns": {
+        "build_sha256": "TEXT",
+        "config_sha256": "TEXT",
+        "journey_id": "TEXT",
+        "start_basis": "TEXT",
+        "started_at": "TEXT"
+      },
+      "decision_family": "operational evidence"
+    },
+    "pb_journey_event_context": {
+      "columns": {
+        "context_json": "TEXT",
+        "event_id": "TEXT"
+      },
+      "decision_family": "operational evidence"
+    },
+    "pb_journey_events": {
+      "columns": {
+        "content_sha256": "TEXT",
+        "cost_cents": "INTEGER",
+        "cost_status": "TEXT",
+        "duration_ms": "INTEGER",
+        "event_id": "TEXT",
+        "journey_id": "TEXT",
+        "kind": "TEXT",
+        "occurred_at": "TEXT",
+        "occurrence_sha256": "TEXT",
+        "outcome": "TEXT",
+        "recorded_at": "TEXT",
+        "schema_version": "INTEGER",
+        "seq": "INTEGER"
+      },
+      "decision_family": "operational evidence"
+    },
+    "pb_journey_links": {
+      "columns": {
+        "created_at": "TEXT",
+        "journey_id": "TEXT",
+        "workspace_token": "TEXT"
+      },
+      "decision_family": "operational evidence"
+    },
+    "pb_mail_attempts": {
+      "columns": {
+        "attempt": "INTEGER",
+        "case_token": "TEXT",
+        "envelope_json": "TEXT",
+        "idempotency_key": "TEXT",
+        "pdf": "BLOB",
+        "pdf_sha256": "TEXT",
+        "prepared_at": "TEXT",
+        "request_sha256": "TEXT",
+        "submission_token": "TEXT"
+      },
+      "decision_family": "mail"
+    },
+    "pb_mail_destination_bindings": {
+      "columns": {
+        "attempt": "INTEGER",
+        "case_token": "TEXT",
+        "decision_revision": "INTEGER",
+        "intake_id": "TEXT",
+        "owner": "TEXT",
+        "request_sha256": "TEXT"
+      },
+      "decision_family": "route"
+    },
+    "pb_mail_route_bindings": {
+      "columns": {
+        "attempt": "INTEGER",
+        "case_token": "TEXT",
+        "issuer": "TEXT",
+        "mail_class": "TEXT",
+        "route_revision": "INTEGER",
+        "stage": "TEXT"
+      },
+      "decision_family": "route"
+    },
+    "pb_municipal_route_checks": {
+      "columns": {
+        "checked_at": "TEXT",
+        "invalidation": "TEXT",
+        "issuer": "TEXT",
+        "mail_class": "TEXT",
+        "revision": "INTEGER",
+        "stage": "TEXT"
+      },
+      "decision_family": "route"
+    },
+    "pb_municipal_route_commands": {
+      "columns": {
+        "attempted_at": "TEXT",
+        "command_id": "TEXT",
+        "expected_revision": "INTEGER",
+        "issuer": "TEXT",
+        "mail_class": "TEXT",
+        "observed_revision": "INTEGER",
+        "request_sha256": "TEXT",
+        "stage": "TEXT"
+      },
+      "decision_family": "route"
+    },
+    "pb_municipal_route_revisions": {
+      "columns": {
+        "address_fingerprint": "TEXT",
+        "command_id": "TEXT",
+        "evidence_sha256": "TEXT",
+        "issuer": "TEXT",
+        "mail_class": "TEXT",
+        "revision": "INTEGER",
+        "source_quote": "TEXT",
+        "source_text_sha256": "TEXT",
+        "source_url": "TEXT",
+        "stage": "TEXT",
+        "status": "TEXT",
+        "valid_until": "TEXT"
+      },
+      "decision_family": "route"
+    },
+    "pb_notification_access_links": {
+      "columns": {
+        "customer_id": "TEXT",
+        "effect_id": "TEXT",
+        "expires_at": "TEXT",
+        "issued_at": "TEXT",
+        "nonce": "TEXT",
+        "request_id": "TEXT",
+        "token_digest": "TEXT"
+      },
+      "decision_family": "session"
+    },
+    "pb_original_capture_basis": {
+      "columns": {
+        "basis": "TEXT",
+        "case_token": "TEXT"
+      },
+      "decision_family": "hold"
+    },
+    "pb_original_mail_findings": {
+      "columns": {
+        "case_token": "TEXT",
+        "evidence_sha256": "TEXT",
+        "finding": "TEXT",
+        "letter_id": "TEXT",
+        "observed_at": "TEXT",
+        "source": "TEXT",
+        "verified_by": "TEXT"
+      },
+      "decision_family": "mail"
+    },
+    "pb_original_mail_rechecks": {
+      "columns": {
+        "case_token": "TEXT",
+        "checked_at": "TEXT",
+        "checks": "INTEGER"
+      },
+      "decision_family": "mail"
+    },
+    "pb_outcome_follow_up_events": {
+      "columns": {
+        "actor": "TEXT",
+        "case_token": "TEXT",
+        "command_id": "TEXT",
+        "detail": "TEXT",
+        "email_key": "TEXT",
+        "kind": "TEXT",
+        "reason": "TEXT",
+        "recorded_at": "TEXT",
+        "revision": "INTEGER"
+      },
+      "decision_family": "remedy"
+    },
+    "pb_overseer_key_versions": {
+      "columns": {
+        "key_tag": "TEXT",
+        "key_version": "INTEGER"
+      },
+      "decision_family": "operational evidence"
+    },
+    "pb_payment_cursor": {
+      "columns": {
+        "case_token": "TEXT",
+        "payload": "TEXT"
+      },
+      "decision_family": "hold"
+    },
+    "pb_payment_operations": {
+      "columns": {
+        "case_token": "TEXT",
+        "completed_at": "TEXT",
+        "intent": "TEXT",
+        "operation_id": "TEXT",
+        "result": "TEXT"
+      },
+      "decision_family": "hold"
+    },
+    "pb_pending_effects": {
+      "columns": {
+        "case_token": "TEXT",
+        "claimed_at": "TEXT",
+        "completed_at": "TEXT",
+        "counter_json": "TEXT",
+        "created_at": "TEXT",
+        "effect": "TEXT",
+        "effect_id": "TEXT",
+        "machine": "TEXT",
+        "outcome": "TEXT",
+        "request_token": "TEXT",
+        "revision": "INTEGER"
+      },
+      "decision_family": "recovery"
+    },
+    "pb_price_credentials": {
+      "columns": {
+        "token_digest": "TEXT",
+        "visitor_id": "TEXT"
+      },
+      "decision_family": "terms"
+    },
+    "pb_price_scopes": {
+      "columns": {
+        "scope_id": "TEXT",
+        "visitor_id": "TEXT"
+      },
+      "decision_family": "terms"
+    },
+    "pb_price_visitors": {
+      "columns": {
+        "amount_cents": "INTEGER",
+        "arm": "TEXT",
+        "created_at": "TEXT",
+        "experiment_id": "TEXT",
+        "visitor_id": "TEXT"
+      },
+      "decision_family": "terms"
+    },
+    "pb_required_copies": {
+      "columns": {
+        "case_id": "TEXT",
+        "owner": "TEXT",
+        "research_sha256": "TEXT",
+        "revision": "INTEGER",
+        "selections_json": "TEXT"
+      },
+      "decision_family": "copies"
+    },
+    "pb_return_remedies": {
+      "columns": {
+        "attempt": "INTEGER",
+        "case_token": "TEXT",
+        "cost_is_estimate": "INTEGER",
+        "kind": "TEXT",
+        "reason": "TEXT",
+        "refund_cents": "INTEGER",
+        "remails": "INTEGER",
+        "resolved_at": "TEXT",
+        "responsibility": "TEXT"
+      },
+      "decision_family": "remedy"
+    },
+    "pb_review_resolution_expiries": {
+      "columns": {
+        "expires_at": "TEXT",
+        "item_id": "TEXT"
+      },
+      "decision_family": "recovery"
+    },
+    "pb_review_resolutions": {
+      "columns": {
+        "item_id": "TEXT",
+        "resolution": "TEXT",
+        "resolved_at": "TEXT",
+        "resolved_by": "TEXT"
+      },
+      "decision_family": "recovery"
+    },
+    "pb_runtime_intake_pause": {
+      "columns": {
+        "actor": "TEXT",
+        "command_id": "TEXT",
+        "paused": "INTEGER",
+        "reason": "TEXT",
+        "recorded_at": "TEXT",
+        "revision": "INTEGER"
+      },
+      "decision_family": "terms"
+    },
+    "pb_runtime_service_phase": {
+      "columns": {
+        "actor": "TEXT",
+        "command_id": "TEXT",
+        "phase": "TEXT",
+        "reason": "TEXT",
+        "recorded_at": "TEXT",
+        "revision": "INTEGER"
+      },
+      "decision_family": "terms"
+    },
+    "pb_setting_changes": {
+      "columns": {
+        "approver": "TEXT",
+        "changed_at": "TEXT",
+        "evidence": "TEXT",
+        "name": "TEXT",
+        "new_value": "INTEGER",
+        "old_value": "INTEGER",
+        "proposer": "TEXT",
+        "seq": "INTEGER"
+      },
+      "decision_family": "terms"
+    },
+    "pb_setting_proposal_expiries": {
+      "columns": {
+        "expires_at": "TEXT",
+        "proposal_id": "TEXT"
+      },
+      "decision_family": "terms"
+    },
+    "pb_setting_proposal_outcomes": {
+      "columns": {
+        "decided_at": "TEXT",
+        "decided_by": "TEXT",
+        "outcome": "TEXT",
+        "proposal_id": "TEXT"
+      },
+      "decision_family": "terms"
+    },
+    "pb_setting_proposals": {
+      "columns": {
+        "evidence": "TEXT",
+        "name": "TEXT",
+        "new_value": "INTEGER",
+        "old_value": "INTEGER",
+        "proposal_id": "TEXT",
+        "proposed_at": "TEXT",
+        "proposer": "TEXT"
+      },
+      "decision_family": "terms"
+    },
+    "pb_store_versions": {
+      "columns": {
+        "component": "TEXT",
+        "version": "INTEGER"
+      },
+      "decision_family": "recovery"
+    },
+    "pb_submission_cursors": {
+      "columns": {
+        "attempt": "INTEGER",
+        "case_revision": "INTEGER",
+        "case_token": "TEXT",
+        "first_sent_at": "TEXT",
+        "lookup_only": "INTEGER",
+        "next_at": "TEXT",
+        "outcome_json": "TEXT",
+        "owner": "TEXT",
+        "revision": "INTEGER",
+        "sends": "INTEGER"
+      },
+      "decision_family": "mail"
+    },
+    "pb_submission_operations": {
+      "columns": {
+        "attempt": "INTEGER",
+        "case_token": "TEXT",
+        "completed_at": "TEXT",
+        "cursor_revision": "INTEGER",
+        "kind": "TEXT",
+        "operation_id": "TEXT",
+        "outcome_json": "TEXT",
+        "started_at": "TEXT",
+        "temporary_lookup": "INTEGER"
+      },
+      "decision_family": "mail"
+    },
+    "pb_support_codes": {
+      "columns": {
+        "case_token": "TEXT",
+        "created_at": "TEXT",
+        "support_code": "TEXT"
+      },
+      "decision_family": "operational evidence"
+    },
+    "pb_support_confirmation_emails": {
+      "columns": {
+        "case_token": "TEXT",
+        "email_status": "TEXT",
+        "idempotency_key": "TEXT",
+        "sent_at": "TEXT",
+        "support_code": "TEXT"
+      },
+      "decision_family": "operational evidence"
+    },
+    "pb_support_messages": {
+      "columns": {
+        "case_token": "TEXT",
+        "channel": "TEXT",
+        "created_at": "TEXT",
+        "email_idempotency_key": "TEXT",
+        "email_status": "TEXT",
+        "hold_reason": "TEXT",
+        "id": "INTEGER",
+        "inbound_message_id": "TEXT",
+        "intent": "TEXT",
+        "message_sha256": "TEXT",
+        "outcome": "TEXT",
+        "support_code": "TEXT",
+        "urgent": "INTEGER"
+      },
+      "decision_family": "operational evidence"
+    },
+    "pb_sweep_runs": {
+      "columns": {
+        "failed": "INTEGER",
+        "finished_at": "TEXT",
+        "outcome": "TEXT",
+        "processed": "INTEGER",
+        "run_id": "INTEGER",
+        "started_at": "TEXT"
+      },
+      "decision_family": "recovery"
+    },
+    "pb_ticket_intake_confirmations": {
+      "columns": {
+        "command_id": "TEXT",
+        "confirmed_at": "TEXT",
+        "discrepancy_status": "TEXT",
+        "fields_sha256": "TEXT",
+        "generation": "INTEGER",
+        "images_sha256": "TEXT",
+        "intake_id": "TEXT",
+        "owner": "TEXT",
+        "review_request_id": "TEXT",
+        "review_result_sha256": "TEXT",
+        "revision": "INTEGER",
+        "verified": "INTEGER",
+        "workspace_token": "TEXT"
+      },
+      "decision_family": "reading"
+    },
+    "pb_ticket_intake_operation_aliases": {
+      "columns": {
+        "binding_sha256": "TEXT",
+        "claim_request_id": "TEXT",
+        "first_seen_at": "TEXT",
+        "intake_id": "TEXT",
+        "operation": "TEXT",
+        "request_id": "TEXT"
+      },
+      "decision_family": "reading"
+    },
+    "pb_ticket_intake_operations": {
+      "columns": {
+        "binding_sha256": "TEXT",
+        "claim_token_sha256": "TEXT",
+        "claimed_at": "TEXT",
+        "completed_at": "TEXT",
+        "intake_id": "TEXT",
+        "operation": "TEXT",
+        "owner": "TEXT",
+        "request_id": "TEXT",
+        "result_json": "TEXT",
+        "status": "TEXT",
+        "usage_json": "TEXT",
+        "workspace_token": "TEXT"
+      },
+      "decision_family": "reading"
+    },
+    "pb_ticket_intake_reservations": {
+      "columns": {
+        "intake_id": "TEXT",
+        "owner": "TEXT",
+        "reserved_at": "TEXT",
+        "workspace_token": "TEXT"
+      },
+      "decision_family": "reading"
+    },
+    "pb_ticket_ocr_observations": {
+      "columns": {
+        "content_sha256": "TEXT",
+        "coordinator_duration_ms": "INTEGER",
+        "decision_policy": "TEXT",
+        "escalation_duration_ms": "INTEGER",
+        "escalation_end_offset_ms": "INTEGER",
+        "escalation_start_offset_ms": "INTEGER",
+        "escalation_status": "TEXT",
+        "intake_id": "TEXT",
+        "journey_id": "TEXT",
+        "manual_entry_field_count": "INTEGER",
+        "observation_id": "TEXT",
+        "operation_status": "TEXT",
+        "primary_duration_ms": "INTEGER",
+        "primary_end_offset_ms": "INTEGER",
+        "primary_model": "TEXT",
+        "primary_start_offset_ms": "INTEGER",
+        "primary_status": "TEXT",
+        "reason_counts_json": "TEXT",
+        "recorded_at": "TEXT",
+        "request_id": "TEXT",
+        "routing_mode": "TEXT",
+        "schema_version": "INTEGER",
+        "secondary_model": "TEXT",
+        "shown_suggestion_count": "INTEGER",
+        "workspace_token": "TEXT"
+      },
+      "decision_family": "reading"
+    },
+    "pb_ticket_review_observations": {
+      "columns": {
+        "busy_elapsed_ms": "INTEGER",
+        "client_observation_id": "TEXT",
+        "content_sha256": "TEXT",
+        "customer_supplied": "INTEGER",
+        "event_kind": "TEXT",
+        "hidden_elapsed_ms": "INTEGER",
+        "invalid_field_count": "INTEGER",
+        "measurement_label": "TEXT",
+        "observation_id": "TEXT",
+        "outcome": "TEXT",
+        "reading_status": "TEXT",
+        "recorded_at": "TEXT",
+        "rendered_variant": "TEXT",
+        "review_status": "TEXT",
+        "schema_version": "INTEGER",
+        "seq": "INTEGER",
+        "session_id": "TEXT",
+        "source": "TEXT",
+        "timing_state": "TEXT",
+        "treatment_variant": "TEXT",
+        "treatment_version": "TEXT",
+        "visibility_changes": "INTEGER",
+        "visible_elapsed_ms": "INTEGER",
+        "workspace_token": "TEXT"
+      },
+      "decision_family": "reading"
+    },
+    "pb_ticket_review_sessions": {
+      "columns": {
+        "assigned_at": "TEXT",
+        "canary_percentage": "INTEGER",
+        "canary_version": "TEXT",
+        "client_session_key": "TEXT",
+        "effective_treatment_version": "TEXT",
+        "eligibility_bucket": "INTEGER",
+        "journey_id": "TEXT",
+        "owner": "TEXT",
+        "policy_mode": "TEXT",
+        "reading_request_id": "TEXT",
+        "schema_version": "INTEGER",
+        "session_id": "TEXT",
+        "variant": "TEXT",
+        "workspace_revision": "INTEGER",
+        "workspace_token": "TEXT"
+      },
+      "decision_family": "reading"
+    },
+    "pb_tracking_email_mark": {
+      "columns": {
+        "history_rowid": "INTEGER",
+        "id": "INTEGER"
+      },
+      "decision_family": "callback"
+    },
+    "pb_tracking_emails": {
+      "columns": {
+        "case_token": "TEXT",
+        "certified": "INTEGER",
+        "completed_at": "TEXT",
+        "confirmed_at": "TEXT",
+        "email": "TEXT",
+        "first_try_at": "TEXT",
+        "in_flight": "INTEGER",
+        "letter_id": "TEXT",
+        "next_at": "TEXT",
+        "outcome": "TEXT",
+        "provider_id": "TEXT",
+        "tracking_number": "TEXT",
+        "tries": "INTEGER"
+      },
+      "decision_family": "callback"
+    },
+    "pb_trick_sightings": {
+      "columns": {
+        "excerpt": "TEXT",
+        "first_seen_at": "TEXT",
+        "page_sha256": "TEXT",
+        "place_key": "TEXT",
+        "trick_id": "TEXT",
+        "url": "TEXT"
+      },
+      "decision_family": "source"
+    },
+    "pb_webhook_backlog": {
+      "columns": {
+        "event_id": "TEXT",
+        "letter_id": "TEXT",
+        "payload": "TEXT",
+        "provider": "TEXT",
+        "received_at": "TEXT",
+        "replay_order": "INTEGER",
+        "submission_token": "TEXT"
+      },
+      "decision_family": "callback"
+    },
+    "pb_webhook_final_events": {
+      "columns": {
+        "event_id": "TEXT",
+        "provider": "TEXT"
+      },
+      "decision_family": "callback"
+    },
+    "pb_webhook_unmatched": {
+      "columns": {
+        "event_id": "TEXT",
+        "moved_at": "TEXT",
+        "payload": "TEXT",
+        "provider": "TEXT",
+        "reason": "TEXT",
+        "received_at": "TEXT"
+      },
+      "decision_family": "callback"
+    },
+    "pb_webhooks": {
+      "columns": {
+        "case_token": "TEXT",
+        "event_id": "TEXT",
+        "payload": "TEXT",
+        "provider": "TEXT"
+      },
+      "decision_family": "callback"
+    },
+    "pb_workspace_history": {
+      "columns": {
+        "payload_json": "TEXT",
+        "revision": "INTEGER",
+        "updated_at": "TEXT",
+        "workspace_token": "TEXT"
+      },
+      "decision_family": "session"
+    },
+    "pb_workspace_lineage": {
+      "columns": {
+        "child_workspace": "TEXT",
+        "parent_workspace": "TEXT",
+        "reason": "TEXT",
+        "recorded_at": "TEXT"
+      },
+      "decision_family": "session"
+    },
+    "pb_workspaces": {
+      "columns": {
+        "payload_json": "TEXT",
+        "revision": "INTEGER",
+        "updated_at": "TEXT",
+        "workspace_token": "TEXT"
+      },
+      "decision_family": "session"
+    }
+  }
+}

@@ -236,7 +236,7 @@ async def test_j14_wrong_trigger_at_actual_mailing_boundary(tmp_path: Path, actu
         current.real._store.close()
 
 
-@pytest.mark.parametrize("notice", [NOTICE, None], ids=["explicit", "conservative-fallback"])
+@pytest.mark.parametrize("notice", [NOTICE, ISSUE, None], ids=["later", "same-day", "absent"])
 @pytest.mark.parametrize("printed", [None, date(2026, 10, 21)])
 async def test_j14_explicit_intake_dates_and_earlier_printed_date_are_durable(
     tmp_path: Path, notice: date | None, printed: date | None
@@ -248,14 +248,25 @@ async def test_j14_explicit_intake_dates_and_earlier_printed_date_are_durable(
         saved = current.real._store.get_research(current.case)
         assert saved is not None
         answers = decode_answers(saved.answers_json)
-        assert answers.notice_issue_date == (notice or ISSUE)
+        assert answers.notice_issue_date == notice
         assert answers.printed_deadline == printed
         resolved = decode_research(saved.research_json).resolve(answers)
-        assert resolved.ready
-        assert resolved.deadline is not None
-        official = (notice or ISSUE) + timedelta(days=21)
-        assert resolved.deadline.deadline == min(official, printed or official)
-        assert current.real.status(current.case).state == "DRAFTING"
+        if notice is None:
+            assert not resolved.official_deadline_candidates
+            assert not resolved.filing_deadline_verified
+            if printed is None:
+                assert resolved.deadline is None
+                assert current.real.status(current.case).state == "STOPPED_NO_CHARGE"
+            else:
+                assert resolved.deadline is not None
+                assert resolved.deadline.official is None
+        else:
+            assert resolved.ready
+            assert resolved.deadline is not None
+            official = notice + timedelta(days=21)
+            assert resolved.deadline.deadline == min(official, printed or official)
+            assert resolved.filing_deadline_verified == (printed is None or printed == official)
+            assert current.real.status(current.case).state == "DRAFTING"
         assert not lob.calls
         assert all("capture" not in path for _, path, *_ in current.transport.calls)
     finally:

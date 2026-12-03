@@ -1,5 +1,7 @@
 # ParkingBreaker launch roadmap
 
+**December 3 local qualification.** Start with the [ticket field audit and decision rehearsals](verification/ticket-scenarios/README.md). The December 2 hosted owner stopped before checkout. The signed correction and subsequent local tests have separate evidence. Public paid intake remains closed.
+
 November 30, 2026 · **Public preview only. Paid intake is closed.** [Release decision](BETA-READINESS.md)
 
 At launch, a driver anywhere in the U.S. should be able to bring a first-stage municipal parking ticket. The driver confirms their facts and wording. ParkingBreaker offers Certified Mail only when official instructions establish where, how and by when that appeal can be filed. If the route cannot be verified, the driver gets an explanation before a card hold.

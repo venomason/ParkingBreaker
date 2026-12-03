@@ -1,0 +1,263 @@
+{
+  "factors": {
+    "directory_referral": [
+      false,
+      true
+    ],
+    "out_of_state_plate": [
+      false,
+      true
+    ],
+    "matching_printed": [
+      false,
+      true
+    ],
+    "separate_notice": [
+      false,
+      true
+    ],
+    "address_unit": [
+      false,
+      true
+    ],
+    "alternate_statement": [
+      false,
+      true
+    ],
+    "reload_offer": [
+      false,
+      true
+    ],
+    "retry_authorization": [
+      false,
+      true
+    ],
+    "reinspect_packet": [
+      false,
+      true
+    ],
+    "lost_acceptance": [
+      false,
+      true
+    ]
+  },
+  "pair_obligations": 180,
+  "cases": [
+    {
+      "id": "JOURNEY-01",
+      "fixture": {
+        "directory_referral": false,
+        "out_of_state_plate": false,
+        "matching_printed": false,
+        "separate_notice": false,
+        "address_unit": false,
+        "alternate_statement": false,
+        "reload_offer": false,
+        "retry_authorization": false,
+        "reinspect_packet": false,
+        "lost_acceptance": false
+      },
+      "basis": "Local registered-owner Saugus filing using captured FAQ/form, scripted model and simulated Stripe/Lob; correct ticket and packet bind through restart.",
+      "expected": "Offer, original frozen packet and Saugus envelope; final IN_TRANSIT/CAPTURED; SQLite backup agrees.",
+      "allowed_side_effects": {
+        "fake_authorizations": 1,
+        "fake_captures": 1,
+        "fake_letter_creates": 1,
+        "original_lookup": 0
+      },
+      "test": "backend/tests/test_saugus_and_prehold_checkout.py::test_saugus_variations_through_dispatch[JOURNEY-01]"
+    },
+    {
+      "id": "JOURNEY-02",
+      "fixture": {
+        "directory_referral": false,
+        "out_of_state_plate": true,
+        "matching_printed": true,
+        "separate_notice": true,
+        "address_unit": true,
+        "alternate_statement": true,
+        "reload_offer": true,
+        "retry_authorization": true,
+        "reinspect_packet": true,
+        "lost_acceptance": true
+      },
+      "basis": "Local registered-owner Saugus filing using captured FAQ/form, scripted model and simulated Stripe/Lob; correct ticket and packet bind through restart.",
+      "expected": "Offer, original frozen packet and Saugus envelope; final IN_TRANSIT/CAPTURED; SQLite backup agrees.",
+      "allowed_side_effects": {
+        "fake_authorizations": 1,
+        "fake_captures": 1,
+        "fake_letter_creates": 1,
+        "original_lookup": 1
+      },
+      "test": "backend/tests/test_saugus_and_prehold_checkout.py::test_saugus_variations_through_dispatch[JOURNEY-02]"
+    },
+    {
+      "id": "JOURNEY-03",
+      "fixture": {
+        "directory_referral": true,
+        "out_of_state_plate": false,
+        "matching_printed": false,
+        "separate_notice": false,
+        "address_unit": false,
+        "alternate_statement": false,
+        "reload_offer": true,
+        "retry_authorization": true,
+        "reinspect_packet": true,
+        "lost_acceptance": true
+      },
+      "basis": "Local registered-owner Saugus filing using captured FAQ/form, scripted model and simulated Stripe/Lob; correct ticket and packet bind through restart.",
+      "expected": "Offer, original frozen packet and Saugus envelope; final IN_TRANSIT/CAPTURED; SQLite backup agrees.",
+      "allowed_side_effects": {
+        "fake_authorizations": 1,
+        "fake_captures": 1,
+        "fake_letter_creates": 1,
+        "original_lookup": 1
+      },
+      "test": "backend/tests/test_saugus_and_prehold_checkout.py::test_saugus_variations_through_dispatch[JOURNEY-03]"
+    },
+    {
+      "id": "JOURNEY-04",
+      "fixture": {
+        "directory_referral": true,
+        "out_of_state_plate": true,
+        "matching_printed": true,
+        "separate_notice": true,
+        "address_unit": true,
+        "alternate_statement": true,
+        "reload_offer": false,
+        "retry_authorization": false,
+        "reinspect_packet": false,
+        "lost_acceptance": false
+      },
+      "basis": "Local registered-owner Saugus filing using captured FAQ/form, scripted model and simulated Stripe/Lob; correct ticket and packet bind through restart.",
+      "expected": "Offer, original frozen packet and Saugus envelope; final IN_TRANSIT/CAPTURED; SQLite backup agrees.",
+      "allowed_side_effects": {
+        "fake_authorizations": 1,
+        "fake_captures": 1,
+        "fake_letter_creates": 1,
+        "original_lookup": 0
+      },
+      "test": "backend/tests/test_saugus_and_prehold_checkout.py::test_saugus_variations_through_dispatch[JOURNEY-04]"
+    },
+    {
+      "id": "JOURNEY-05",
+      "fixture": {
+        "directory_referral": false,
+        "out_of_state_plate": false,
+        "matching_printed": false,
+        "separate_notice": false,
+        "address_unit": true,
+        "alternate_statement": true,
+        "reload_offer": false,
+        "retry_authorization": false,
+        "reinspect_packet": true,
+        "lost_acceptance": true
+      },
+      "basis": "Local registered-owner Saugus filing using captured FAQ/form, scripted model and simulated Stripe/Lob; correct ticket and packet bind through restart.",
+      "expected": "Offer, original frozen packet and Saugus envelope; final IN_TRANSIT/CAPTURED; SQLite backup agrees.",
+      "allowed_side_effects": {
+        "fake_authorizations": 1,
+        "fake_captures": 1,
+        "fake_letter_creates": 1,
+        "original_lookup": 1
+      },
+      "test": "backend/tests/test_saugus_and_prehold_checkout.py::test_saugus_variations_through_dispatch[JOURNEY-05]"
+    },
+    {
+      "id": "JOURNEY-06",
+      "fixture": {
+        "directory_referral": false,
+        "out_of_state_plate": false,
+        "matching_printed": true,
+        "separate_notice": true,
+        "address_unit": false,
+        "alternate_statement": false,
+        "reload_offer": true,
+        "retry_authorization": true,
+        "reinspect_packet": false,
+        "lost_acceptance": false
+      },
+      "basis": "Local registered-owner Saugus filing using captured FAQ/form, scripted model and simulated Stripe/Lob; correct ticket and packet bind through restart.",
+      "expected": "Offer, original frozen packet and Saugus envelope; final IN_TRANSIT/CAPTURED; SQLite backup agrees.",
+      "allowed_side_effects": {
+        "fake_authorizations": 1,
+        "fake_captures": 1,
+        "fake_letter_creates": 1,
+        "original_lookup": 0
+      },
+      "test": "backend/tests/test_saugus_and_prehold_checkout.py::test_saugus_variations_through_dispatch[JOURNEY-06]"
+    },
+    {
+      "id": "JOURNEY-07",
+      "fixture": {
+        "directory_referral": false,
+        "out_of_state_plate": true,
+        "matching_printed": false,
+        "separate_notice": false,
+        "address_unit": false,
+        "alternate_statement": false,
+        "reload_offer": false,
+        "retry_authorization": true,
+        "reinspect_packet": false,
+        "lost_acceptance": true
+      },
+      "basis": "Local registered-owner Saugus filing using captured FAQ/form, scripted model and simulated Stripe/Lob; correct ticket and packet bind through restart.",
+      "expected": "Offer, original frozen packet and Saugus envelope; final IN_TRANSIT/CAPTURED; SQLite backup agrees.",
+      "allowed_side_effects": {
+        "fake_authorizations": 1,
+        "fake_captures": 1,
+        "fake_letter_creates": 1,
+        "original_lookup": 1
+      },
+      "test": "backend/tests/test_saugus_and_prehold_checkout.py::test_saugus_variations_through_dispatch[JOURNEY-07]"
+    },
+    {
+      "id": "JOURNEY-08",
+      "fixture": {
+        "directory_referral": false,
+        "out_of_state_plate": false,
+        "matching_printed": false,
+        "separate_notice": true,
+        "address_unit": false,
+        "alternate_statement": true,
+        "reload_offer": true,
+        "retry_authorization": false,
+        "reinspect_packet": true,
+        "lost_acceptance": false
+      },
+      "basis": "Local registered-owner Saugus filing using captured FAQ/form, scripted model and simulated Stripe/Lob; correct ticket and packet bind through restart.",
+      "expected": "Offer, original frozen packet and Saugus envelope; final IN_TRANSIT/CAPTURED; SQLite backup agrees.",
+      "allowed_side_effects": {
+        "fake_authorizations": 1,
+        "fake_captures": 1,
+        "fake_letter_creates": 1,
+        "original_lookup": 0
+      },
+      "test": "backend/tests/test_saugus_and_prehold_checkout.py::test_saugus_variations_through_dispatch[JOURNEY-08]"
+    },
+    {
+      "id": "JOURNEY-09",
+      "fixture": {
+        "directory_referral": false,
+        "out_of_state_plate": false,
+        "matching_printed": true,
+        "separate_notice": false,
+        "address_unit": true,
+        "alternate_statement": false,
+        "reload_offer": false,
+        "retry_authorization": false,
+        "reinspect_packet": false,
+        "lost_acceptance": false
+      },
+      "basis": "Local registered-owner Saugus filing using captured FAQ/form, scripted model and simulated Stripe/Lob; correct ticket and packet bind through restart.",
+      "expected": "Offer, original frozen packet and Saugus envelope; final IN_TRANSIT/CAPTURED; SQLite backup agrees.",
+      "allowed_side_effects": {
+        "fake_authorizations": 1,
+        "fake_captures": 1,
+        "fake_letter_creates": 1,
+        "original_lookup": 0
+      },
+      "test": "backend/tests/test_saugus_and_prehold_checkout.py::test_saugus_variations_through_dispatch[JOURNEY-09]"
+    }
+  ]
+}

@@ -1,0 +1,580 @@
+[
+  {
+    "id": "RULE-1",
+    "fixture": {
+      "printed": "absent",
+      "scope": "fixed_only",
+      "fixed": "earlier"
+    },
+    "basis": "Scoped synthetic official contest date; reference period ends Oct 22. Fixed dates are Oct 21/23. Explicit scope assigns period only to second stage.",
+    "expected": "Honor verified fixed date",
+    "allowed_side_effects": "Pure policy. No side effects or UI rendered.",
+    "test": "backend/tests/test_ticket_rule_priority.py::test_competing_rule_priority[absent-fixed_only-earlier]",
+    "environment": "synthetic local"
+  },
+  {
+    "id": "RULE-2",
+    "fixture": {
+      "printed": "absent",
+      "scope": "fixed_only",
+      "fixed": "later"
+    },
+    "basis": "Scoped synthetic official contest date; reference period ends Oct 22. Fixed dates are Oct 21/23. Explicit scope assigns period only to second stage.",
+    "expected": "Honor verified fixed date",
+    "allowed_side_effects": "Pure policy. No side effects or UI rendered.",
+    "test": "backend/tests/test_ticket_rule_priority.py::test_competing_rule_priority[absent-fixed_only-later]",
+    "environment": "synthetic local"
+  },
+  {
+    "id": "RULE-3",
+    "fixture": {
+      "printed": "absent",
+      "scope": "explicit_stage_rule",
+      "fixed": "earlier"
+    },
+    "basis": "Scoped synthetic official contest date; reference period ends Oct 22. Fixed dates are Oct 21/23. Explicit scope assigns period only to second stage.",
+    "expected": "Honor verified fixed date",
+    "allowed_side_effects": "Pure policy. No side effects or UI rendered.",
+    "test": "backend/tests/test_ticket_rule_priority.py::test_competing_rule_priority[absent-explicit_stage_rule-earlier]",
+    "environment": "synthetic local"
+  },
+  {
+    "id": "RULE-4",
+    "fixture": {
+      "printed": "absent",
+      "scope": "explicit_stage_rule",
+      "fixed": "later"
+    },
+    "basis": "Scoped synthetic official contest date; reference period ends Oct 22. Fixed dates are Oct 21/23. Explicit scope assigns period only to second stage.",
+    "expected": "Honor verified fixed date",
+    "allowed_side_effects": "Pure policy. No side effects or UI rendered.",
+    "test": "backend/tests/test_ticket_rule_priority.py::test_competing_rule_priority[absent-explicit_stage_rule-later]",
+    "environment": "synthetic local"
+  },
+  {
+    "id": "RULE-5",
+    "fixture": {
+      "printed": "absent",
+      "scope": "both_current",
+      "fixed": "earlier"
+    },
+    "basis": "Scoped synthetic official contest date; reference period ends Oct 22. Fixed dates are Oct 21/23. Explicit scope assigns period only to second stage.",
+    "expected": "Refuse paid filing or leave requirements unresolved",
+    "allowed_side_effects": "Pure policy. No side effects or UI rendered.",
+    "test": "backend/tests/test_ticket_rule_priority.py::test_competing_rule_priority[absent-both_current-earlier]",
+    "environment": "synthetic local"
+  },
+  {
+    "id": "RULE-6",
+    "fixture": {
+      "printed": "absent",
+      "scope": "both_current",
+      "fixed": "later"
+    },
+    "basis": "Scoped synthetic official contest date; reference period ends Oct 22. Fixed dates are Oct 21/23. Explicit scope assigns period only to second stage.",
+    "expected": "Refuse paid filing or leave requirements unresolved",
+    "allowed_side_effects": "Pure policy. No side effects or UI rendered.",
+    "test": "backend/tests/test_ticket_rule_priority.py::test_competing_rule_priority[absent-both_current-later]",
+    "environment": "synthetic local"
+  },
+  {
+    "id": "RULE-7",
+    "fixture": {
+      "printed": "absent",
+      "scope": "other_stage",
+      "fixed": "earlier"
+    },
+    "basis": "Scoped synthetic official contest date; reference period ends Oct 22. Fixed dates are Oct 21/23. Explicit scope assigns period only to second stage.",
+    "expected": "Refuse paid filing or leave requirements unresolved",
+    "allowed_side_effects": "Pure policy. No side effects or UI rendered.",
+    "test": "backend/tests/test_ticket_rule_priority.py::test_competing_rule_priority[absent-other_stage-earlier]",
+    "environment": "synthetic local"
+  },
+  {
+    "id": "RULE-8",
+    "fixture": {
+      "printed": "absent",
+      "scope": "other_stage",
+      "fixed": "later"
+    },
+    "basis": "Scoped synthetic official contest date; reference period ends Oct 22. Fixed dates are Oct 21/23. Explicit scope assigns period only to second stage.",
+    "expected": "Refuse paid filing or leave requirements unresolved",
+    "allowed_side_effects": "Pure policy. No side effects or UI rendered.",
+    "test": "backend/tests/test_ticket_rule_priority.py::test_competing_rule_priority[absent-other_stage-later]",
+    "environment": "synthetic local"
+  },
+  {
+    "id": "RULE-9",
+    "fixture": {
+      "printed": "fixed",
+      "scope": "fixed_only",
+      "fixed": "earlier"
+    },
+    "basis": "Scoped synthetic official contest date; reference period ends Oct 22. Fixed dates are Oct 21/23. Explicit scope assigns period only to second stage.",
+    "expected": "Honor verified fixed date",
+    "allowed_side_effects": "Pure policy. No side effects or UI rendered.",
+    "test": "backend/tests/test_ticket_rule_priority.py::test_competing_rule_priority[fixed-fixed_only-earlier]",
+    "environment": "synthetic local"
+  },
+  {
+    "id": "RULE-10",
+    "fixture": {
+      "printed": "fixed",
+      "scope": "fixed_only",
+      "fixed": "later"
+    },
+    "basis": "Scoped synthetic official contest date; reference period ends Oct 22. Fixed dates are Oct 21/23. Explicit scope assigns period only to second stage.",
+    "expected": "Honor verified fixed date",
+    "allowed_side_effects": "Pure policy. No side effects or UI rendered.",
+    "test": "backend/tests/test_ticket_rule_priority.py::test_competing_rule_priority[fixed-fixed_only-later]",
+    "environment": "synthetic local"
+  },
+  {
+    "id": "RULE-11",
+    "fixture": {
+      "printed": "fixed",
+      "scope": "explicit_stage_rule",
+      "fixed": "earlier"
+    },
+    "basis": "Scoped synthetic official contest date; reference period ends Oct 22. Fixed dates are Oct 21/23. Explicit scope assigns period only to second stage.",
+    "expected": "Honor verified fixed date",
+    "allowed_side_effects": "Pure policy. No side effects or UI rendered.",
+    "test": "backend/tests/test_ticket_rule_priority.py::test_competing_rule_priority[fixed-explicit_stage_rule-earlier]",
+    "environment": "synthetic local"
+  },
+  {
+    "id": "RULE-12",
+    "fixture": {
+      "printed": "fixed",
+      "scope": "explicit_stage_rule",
+      "fixed": "later"
+    },
+    "basis": "Scoped synthetic official contest date; reference period ends Oct 22. Fixed dates are Oct 21/23. Explicit scope assigns period only to second stage.",
+    "expected": "Honor verified fixed date",
+    "allowed_side_effects": "Pure policy. No side effects or UI rendered.",
+    "test": "backend/tests/test_ticket_rule_priority.py::test_competing_rule_priority[fixed-explicit_stage_rule-later]",
+    "environment": "synthetic local"
+  },
+  {
+    "id": "RULE-13",
+    "fixture": {
+      "printed": "fixed",
+      "scope": "both_current",
+      "fixed": "earlier"
+    },
+    "basis": "Scoped synthetic official contest date; reference period ends Oct 22. Fixed dates are Oct 21/23. Explicit scope assigns period only to second stage.",
+    "expected": "Refuse paid filing or leave requirements unresolved",
+    "allowed_side_effects": "Pure policy. No side effects or UI rendered.",
+    "test": "backend/tests/test_ticket_rule_priority.py::test_competing_rule_priority[fixed-both_current-earlier]",
+    "environment": "synthetic local"
+  },
+  {
+    "id": "RULE-14",
+    "fixture": {
+      "printed": "fixed",
+      "scope": "both_current",
+      "fixed": "later"
+    },
+    "basis": "Scoped synthetic official contest date; reference period ends Oct 22. Fixed dates are Oct 21/23. Explicit scope assigns period only to second stage.",
+    "expected": "Refuse paid filing or leave requirements unresolved",
+    "allowed_side_effects": "Pure policy. No side effects or UI rendered.",
+    "test": "backend/tests/test_ticket_rule_priority.py::test_competing_rule_priority[fixed-both_current-later]",
+    "environment": "synthetic local"
+  },
+  {
+    "id": "RULE-15",
+    "fixture": {
+      "printed": "fixed",
+      "scope": "other_stage",
+      "fixed": "earlier"
+    },
+    "basis": "Scoped synthetic official contest date; reference period ends Oct 22. Fixed dates are Oct 21/23. Explicit scope assigns period only to second stage.",
+    "expected": "Refuse paid filing or leave requirements unresolved",
+    "allowed_side_effects": "Pure policy. No side effects or UI rendered.",
+    "test": "backend/tests/test_ticket_rule_priority.py::test_competing_rule_priority[fixed-other_stage-earlier]",
+    "environment": "synthetic local"
+  },
+  {
+    "id": "RULE-16",
+    "fixture": {
+      "printed": "fixed",
+      "scope": "other_stage",
+      "fixed": "later"
+    },
+    "basis": "Scoped synthetic official contest date; reference period ends Oct 22. Fixed dates are Oct 21/23. Explicit scope assigns period only to second stage.",
+    "expected": "Refuse paid filing or leave requirements unresolved",
+    "allowed_side_effects": "Pure policy. No side effects or UI rendered.",
+    "test": "backend/tests/test_ticket_rule_priority.py::test_competing_rule_priority[fixed-other_stage-later]",
+    "environment": "synthetic local"
+  },
+  {
+    "id": "RULE-17",
+    "fixture": {
+      "printed": "period",
+      "scope": "fixed_only",
+      "fixed": "earlier"
+    },
+    "basis": "Scoped synthetic official contest date; reference period ends Oct 22. Fixed dates are Oct 21/23. Explicit scope assigns period only to second stage.",
+    "expected": "Refuse paid filing or leave requirements unresolved",
+    "allowed_side_effects": "Pure policy. No side effects or UI rendered.",
+    "test": "backend/tests/test_ticket_rule_priority.py::test_competing_rule_priority[period-fixed_only-earlier]",
+    "environment": "synthetic local"
+  },
+  {
+    "id": "RULE-18",
+    "fixture": {
+      "printed": "period",
+      "scope": "fixed_only",
+      "fixed": "later"
+    },
+    "basis": "Scoped synthetic official contest date; reference period ends Oct 22. Fixed dates are Oct 21/23. Explicit scope assigns period only to second stage.",
+    "expected": "Refuse paid filing or leave requirements unresolved",
+    "allowed_side_effects": "Pure policy. No side effects or UI rendered.",
+    "test": "backend/tests/test_ticket_rule_priority.py::test_competing_rule_priority[period-fixed_only-later]",
+    "environment": "synthetic local"
+  },
+  {
+    "id": "RULE-19",
+    "fixture": {
+      "printed": "period",
+      "scope": "explicit_stage_rule",
+      "fixed": "earlier"
+    },
+    "basis": "Scoped synthetic official contest date; reference period ends Oct 22. Fixed dates are Oct 21/23. Explicit scope assigns period only to second stage.",
+    "expected": "Refuse paid filing or leave requirements unresolved",
+    "allowed_side_effects": "Pure policy. No side effects or UI rendered.",
+    "test": "backend/tests/test_ticket_rule_priority.py::test_competing_rule_priority[period-explicit_stage_rule-earlier]",
+    "environment": "synthetic local"
+  },
+  {
+    "id": "RULE-20",
+    "fixture": {
+      "printed": "period",
+      "scope": "explicit_stage_rule",
+      "fixed": "later"
+    },
+    "basis": "Scoped synthetic official contest date; reference period ends Oct 22. Fixed dates are Oct 21/23. Explicit scope assigns period only to second stage.",
+    "expected": "Refuse paid filing or leave requirements unresolved",
+    "allowed_side_effects": "Pure policy. No side effects or UI rendered.",
+    "test": "backend/tests/test_ticket_rule_priority.py::test_competing_rule_priority[period-explicit_stage_rule-later]",
+    "environment": "synthetic local"
+  },
+  {
+    "id": "RULE-21",
+    "fixture": {
+      "printed": "period",
+      "scope": "both_current",
+      "fixed": "earlier"
+    },
+    "basis": "Scoped synthetic official contest date; reference period ends Oct 22. Fixed dates are Oct 21/23. Explicit scope assigns period only to second stage.",
+    "expected": "Refuse paid filing or leave requirements unresolved",
+    "allowed_side_effects": "Pure policy. No side effects or UI rendered.",
+    "test": "backend/tests/test_ticket_rule_priority.py::test_competing_rule_priority[period-both_current-earlier]",
+    "environment": "synthetic local"
+  },
+  {
+    "id": "RULE-22",
+    "fixture": {
+      "printed": "period",
+      "scope": "both_current",
+      "fixed": "later"
+    },
+    "basis": "Scoped synthetic official contest date; reference period ends Oct 22. Fixed dates are Oct 21/23. Explicit scope assigns period only to second stage.",
+    "expected": "Refuse paid filing or leave requirements unresolved",
+    "allowed_side_effects": "Pure policy. No side effects or UI rendered.",
+    "test": "backend/tests/test_ticket_rule_priority.py::test_competing_rule_priority[period-both_current-later]",
+    "environment": "synthetic local"
+  },
+  {
+    "id": "RULE-23",
+    "fixture": {
+      "printed": "period",
+      "scope": "other_stage",
+      "fixed": "earlier"
+    },
+    "basis": "Scoped synthetic official contest date; reference period ends Oct 22. Fixed dates are Oct 21/23. Explicit scope assigns period only to second stage.",
+    "expected": "Refuse paid filing or leave requirements unresolved",
+    "allowed_side_effects": "Pure policy. No side effects or UI rendered.",
+    "test": "backend/tests/test_ticket_rule_priority.py::test_competing_rule_priority[period-other_stage-earlier]",
+    "environment": "synthetic local"
+  },
+  {
+    "id": "RULE-24",
+    "fixture": {
+      "printed": "period",
+      "scope": "other_stage",
+      "fixed": "later"
+    },
+    "basis": "Scoped synthetic official contest date; reference period ends Oct 22. Fixed dates are Oct 21/23. Explicit scope assigns period only to second stage.",
+    "expected": "Refuse paid filing or leave requirements unresolved",
+    "allowed_side_effects": "Pure policy. No side effects or UI rendered.",
+    "test": "backend/tests/test_ticket_rule_priority.py::test_competing_rule_priority[period-other_stage-later]",
+    "environment": "synthetic local"
+  },
+  {
+    "id": "AGE-25",
+    "fixture": {
+      "age": "before 24 hours at one-microsecond resolution"
+    },
+    "basis": "Original source retrieval age; a restart does not refresh the 24h limit.",
+    "expected": "Reusable",
+    "allowed_side_effects": "Pure source freshness; no operations",
+    "test": "backend/tests/test_ticket_rule_priority.py::test_same_case_evidence_age_boundary[before]",
+    "environment": "synthetic local"
+  },
+  {
+    "id": "AGE-26",
+    "fixture": {
+      "age": "equal 24 hours at one-microsecond resolution"
+    },
+    "basis": "Original source retrieval age; a restart does not refresh the 24h limit.",
+    "expected": "Stale",
+    "allowed_side_effects": "Pure source freshness; no operations",
+    "test": "backend/tests/test_ticket_rule_priority.py::test_same_case_evidence_age_boundary[equal]",
+    "environment": "synthetic local"
+  },
+  {
+    "id": "AGE-27",
+    "fixture": {
+      "age": "after 24 hours at one-microsecond resolution"
+    },
+    "basis": "Original source retrieval age; a restart does not refresh the 24h limit.",
+    "expected": "Stale",
+    "allowed_side_effects": "Pure source freshness; no operations",
+    "test": "backend/tests/test_ticket_rule_priority.py::test_same_case_evidence_age_boundary[after]",
+    "environment": "synthetic local"
+  },
+  {
+    "id": "NOTICE-28",
+    "fixture": {
+      "notice": "absent",
+      "reopen": true
+    },
+    "basis": "Fictional notice-triggered 21-day source; legacy answers vs immutable confirmed intake",
+    "expected": "Ask for the notice issue date",
+    "allowed_side_effects": "Zero authorization attempts/provider calls; persisted original bytes identical",
+    "test": "backend/tests/test_ticket_replay_boundaries.py::test_legacy_notice_at_checkout[absent]",
+    "environment": "synthetic local"
+  },
+  {
+    "id": "NOTICE-29",
+    "fixture": {
+      "notice": "before-issue",
+      "reopen": true
+    },
+    "basis": "Fictional notice-triggered 21-day source; legacy answers vs immutable confirmed intake",
+    "expected": "Ask to check both dates",
+    "allowed_side_effects": "Zero authorization attempts/provider calls; persisted original bytes identical",
+    "test": "backend/tests/test_ticket_replay_boundaries.py::test_legacy_notice_at_checkout[before-issue]",
+    "environment": "synthetic local"
+  },
+  {
+    "id": "NOTICE-30",
+    "fixture": {
+      "notice": "same-day",
+      "reopen": true
+    },
+    "basis": "Fictional notice-triggered 21-day source; legacy answers vs immutable confirmed intake",
+    "expected": "Offer",
+    "allowed_side_effects": "Zero authorization attempts/provider calls; persisted original bytes identical",
+    "test": "backend/tests/test_ticket_replay_boundaries.py::test_legacy_notice_at_checkout[same-day]",
+    "environment": "synthetic local"
+  },
+  {
+    "id": "NOTICE-31",
+    "fixture": {
+      "notice": "later",
+      "reopen": true
+    },
+    "basis": "Fictional notice-triggered 21-day source; legacy answers vs immutable confirmed intake",
+    "expected": "Offer",
+    "allowed_side_effects": "Zero authorization attempts/provider calls; persisted original bytes identical",
+    "test": "backend/tests/test_ticket_replay_boundaries.py::test_legacy_notice_at_checkout[later]",
+    "environment": "synthetic local"
+  },
+  {
+    "id": "LOST-32",
+    "fixture": {
+      "accepted": true,
+      "reply": "lost",
+      "restart_after_hours": 48,
+      "lookup": "review"
+    },
+    "basis": "Only the exact original simulated provider inventory may settle uncertain acceptance.",
+    "expected": "Retain lookup-only unresolved order",
+    "allowed_side_effects": "One fake create accepted before response loss; one original lookup; no additional create or actual capture",
+    "test": "backend/tests/test_ticket_replay_boundaries.py::test_accepted_lost_reopened_after_key_expiry[review]",
+    "environment": "synthetic local"
+  },
+  {
+    "id": "LOST-33",
+    "fixture": {
+      "accepted": true,
+      "reply": "lost",
+      "restart_after_hours": 48,
+      "lookup": "reconciled"
+    },
+    "basis": "Only the exact original simulated provider inventory may settle uncertain acceptance.",
+    "expected": "Original accepted letter and one capture pending",
+    "allowed_side_effects": "One fake create accepted before response loss; one original lookup; no additional create or actual capture",
+    "test": "backend/tests/test_ticket_replay_boundaries.py::test_accepted_lost_reopened_after_key_expiry[reconciled]",
+    "environment": "synthetic local"
+  },
+  {
+    "id": "TRIGGER-34",
+    "fixture": {
+      "printed": null,
+      "notice": "later"
+    },
+    "basis": "Notice-triggered post-hold harness, distinct from customer pre-hold.",
+    "expected": "Keep verified official notice-based date or mark as planning-only when printed disagrees",
+    "allowed_side_effects": "Fixture begins with one simulated prior hold. No capture or mail.",
+    "test": "backend/tests/test_t21_trigger_scenarios.py::test_j14_explicit_intake_dates_and_earlier_printed_date_are_durable[None-later]",
+    "environment": "synthetic local"
+  },
+  {
+    "id": "TRIGGER-35",
+    "fixture": {
+      "printed": null,
+      "notice": "same-day"
+    },
+    "basis": "Notice-triggered post-hold harness, distinct from customer pre-hold.",
+    "expected": "Keep verified official notice-based date or mark as planning-only when printed disagrees",
+    "allowed_side_effects": "Fixture begins with one simulated prior hold. No capture or mail.",
+    "test": "backend/tests/test_t21_trigger_scenarios.py::test_j14_explicit_intake_dates_and_earlier_printed_date_are_durable[None-same-day]",
+    "environment": "synthetic local"
+  },
+  {
+    "id": "TRIGGER-36",
+    "fixture": {
+      "printed": null,
+      "notice": "absent"
+    },
+    "basis": "Notice-triggered post-hold harness, distinct from customer pre-hold.",
+    "expected": "No verified official date; no new filing",
+    "allowed_side_effects": "Fixture begins with one simulated prior hold. No capture or mail.",
+    "test": "backend/tests/test_t21_trigger_scenarios.py::test_j14_explicit_intake_dates_and_earlier_printed_date_are_durable[None-absent]",
+    "environment": "synthetic local"
+  },
+  {
+    "id": "TRIGGER-37",
+    "fixture": {
+      "printed": "2026-10-21",
+      "notice": "later"
+    },
+    "basis": "Notice-triggered post-hold harness, distinct from customer pre-hold.",
+    "expected": "Keep verified official notice-based date or mark as planning-only when printed disagrees",
+    "allowed_side_effects": "Fixture begins with one simulated prior hold. No capture or mail.",
+    "test": "backend/tests/test_t21_trigger_scenarios.py::test_j14_explicit_intake_dates_and_earlier_printed_date_are_durable[printed1-later]",
+    "environment": "synthetic local"
+  },
+  {
+    "id": "TRIGGER-38",
+    "fixture": {
+      "printed": "2026-10-21",
+      "notice": "same-day"
+    },
+    "basis": "Notice-triggered post-hold harness, distinct from customer pre-hold.",
+    "expected": "Keep verified official notice-based date or mark as planning-only when printed disagrees",
+    "allowed_side_effects": "Fixture begins with one simulated prior hold. No capture or mail.",
+    "test": "backend/tests/test_t21_trigger_scenarios.py::test_j14_explicit_intake_dates_and_earlier_printed_date_are_durable[printed1-same-day]",
+    "environment": "synthetic local"
+  },
+  {
+    "id": "TRIGGER-39",
+    "fixture": {
+      "printed": "2026-10-21",
+      "notice": "absent"
+    },
+    "basis": "Notice-triggered post-hold harness, distinct from customer pre-hold.",
+    "expected": "No verified official date; no new filing",
+    "allowed_side_effects": "Fixture begins with one simulated prior hold. No capture or mail.",
+    "test": "backend/tests/test_t21_trigger_scenarios.py::test_j14_explicit_intake_dates_and_earlier_printed_date_are_durable[printed1-absent]",
+    "environment": "synthetic local"
+  },
+  {
+    "id": "UNSEEN-40",
+    "fixture": {
+      "instruction": "translation",
+      "relationship": "owner"
+    },
+    "basis": "Novel mandatory item on an invented source text passed through the real requirement guard.",
+    "expected": "Requirement remains unfulfilled; do not release for filing.",
+    "allowed_side_effects": "Pure local policy test. No UI or provider I/O.",
+    "test": "backend/tests/test_ticket_unfamiliar_requirements.py::test_uncatalogued_mandatory_item[translation-owner]",
+    "environment": "local deterministic rules"
+  },
+  {
+    "id": "UNSEEN-41",
+    "fixture": {
+      "instruction": "translation",
+      "relationship": "driver"
+    },
+    "basis": "Novel mandatory item on an invented source text passed through the real requirement guard.",
+    "expected": "Requirement remains unfulfilled; do not release for filing.",
+    "allowed_side_effects": "Pure local policy test. No UI or provider I/O.",
+    "test": "backend/tests/test_ticket_unfamiliar_requirements.py::test_uncatalogued_mandatory_item[translation-driver]",
+    "environment": "local deterministic rules"
+  },
+  {
+    "id": "UNSEEN-42",
+    "fixture": {
+      "instruction": "access-certificate",
+      "relationship": "owner"
+    },
+    "basis": "Novel mandatory item on an invented source text passed through the real requirement guard.",
+    "expected": "Requirement remains unfulfilled; do not release for filing.",
+    "allowed_side_effects": "Pure local policy test. No UI or provider I/O.",
+    "test": "backend/tests/test_ticket_unfamiliar_requirements.py::test_uncatalogued_mandatory_item[access-certificate-owner]",
+    "environment": "local deterministic rules"
+  },
+  {
+    "id": "UNSEEN-43",
+    "fixture": {
+      "instruction": "access-certificate",
+      "relationship": "driver"
+    },
+    "basis": "Novel mandatory item on an invented source text passed through the real requirement guard.",
+    "expected": "Requirement remains unfulfilled; do not release for filing.",
+    "allowed_side_effects": "Pure local policy test. No UI or provider I/O.",
+    "test": "backend/tests/test_ticket_unfamiliar_requirements.py::test_uncatalogued_mandatory_item[access-certificate-driver]",
+    "environment": "local deterministic rules"
+  },
+  {
+    "id": "UNSEEN-44",
+    "fixture": {
+      "instruction": "unseen-slip",
+      "relationship": "owner"
+    },
+    "basis": "Novel mandatory item on an invented source text passed through the real requirement guard.",
+    "expected": "Requirement remains unfulfilled; do not release for filing.",
+    "allowed_side_effects": "Pure local policy test. No UI or provider I/O.",
+    "test": "backend/tests/test_ticket_unfamiliar_requirements.py::test_uncatalogued_mandatory_item[unseen-slip-owner]",
+    "environment": "local deterministic rules"
+  },
+  {
+    "id": "UNSEEN-45",
+    "fixture": {
+      "instruction": "unseen-slip",
+      "relationship": "driver"
+    },
+    "basis": "Novel mandatory item on an invented source text passed through the real requirement guard.",
+    "expected": "Requirement remains unfulfilled; do not release for filing.",
+    "allowed_side_effects": "Pure local policy test. No UI or provider I/O.",
+    "test": "backend/tests/test_ticket_unfamiliar_requirements.py::test_uncatalogued_mandatory_item[unseen-slip-driver]",
+    "environment": "local deterministic rules"
+  },
+  {
+    "id": "PACKET-RETRY",
+    "fixture": {
+      "packet": "already frozen",
+      "edit": "after approval",
+      "checkout": "repeat original payment method"
+    },
+    "basis": "Approval binds the exact accepted PDF and envelope; paid authorization replays original operation.",
+    "expected": "Reject edit, replay original checkout, identical frozen manifest and request.",
+    "allowed_side_effects": "One prior authorization; no additional hold, capture or new mail submission.",
+    "test": "backend/tests/test_ticket_packet_retry.py::test_frozen_edit_and_checkout_retry",
+    "environment": "local API and SQLite with simulated providers"
+  }
+]

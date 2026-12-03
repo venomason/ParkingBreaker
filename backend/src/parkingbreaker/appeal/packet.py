@@ -873,6 +873,8 @@ def approval_gate(
     if not resolution.ready:
         keys = ", ".join(str(key) for gap in resolution.pending for key in gap.keys)
         raise ApprovalRefused(f"frozen packet has unresolved Tier 1 requirements: {keys}")
+    if not resolution.filing_deadline_verified:
+        raise ApprovalRefused("filing deadline is unverified or conflicts with the notice")
     if not _forms_match_required_items(forms, allowed, plan, research):
         raise ApprovalRefused("extra page is not a usable required agency form")
     has_back = CITATION_BACK_PAGE_TITLE in photo_titles

@@ -1,0 +1,250 @@
+{
+  "application": "9e5813859436300fe5ec7044fe45a0b5cbc0c581",
+  "local_correction": "ba9653655bfbc68b44c17c3a0299033c97ef9231",
+  "runner": "b617caca0e81206803f2e7b66a0f7d7b152ff0fd8804f28dc3f1dbfab2c37de8",
+  "handoff": "0856912",
+  "fixture": {
+    "ticket": "PB-SIM-E5EE8A2788",
+    "fictional": true,
+    "issue_date": "2026-12-02",
+    "photo_sha256": {
+      "front": "613c14cd973a4c22e47c882a1fd2b939b1b7c74ea76062cd08792d266bf3e67b",
+      "back": "5cccbd0bc84e61f55cdd9bacd3dbc090dc8e34319f49323e50bd8b45c6ec89a6"
+    }
+  },
+  "printed_on_back": "This test ticket does not print a notice date or an absolute deadline.",
+  "independent_image_inspection": "Tesseract on the original back PNG returned the same sentence. Both PNG hashes matched the original manifest.",
+  "ticket_reading": {
+    "status": "success",
+    "synthetic": false,
+    "fields": [
+      {
+        "field": "citation_number",
+        "state": "shown",
+        "value": "PB-SIM-E5EE8A2788",
+        "confidence": 1
+      },
+      {
+        "field": "license_plate",
+        "state": "not_shown",
+        "value": null,
+        "confidence": null
+      },
+      {
+        "field": "license_plate_state",
+        "state": "not_shown",
+        "value": null,
+        "confidence": null
+      },
+      {
+        "field": "issuer_name",
+        "state": "shown",
+        "value": "TOWN OF SAUGUS, MA",
+        "confidence": 1
+      },
+      {
+        "field": "issue_date",
+        "state": "shown",
+        "value": "2026-12-02",
+        "confidence": 1
+      },
+      {
+        "field": "notice_date",
+        "state": "not_shown",
+        "value": null,
+        "confidence": null
+      },
+      {
+        "field": "printed_deadline",
+        "state": "not_shown",
+        "value": null,
+        "confidence": null
+      },
+      {
+        "field": "violation_text",
+        "state": "shown",
+        "value": "Expired meter",
+        "confidence": 1
+      },
+      {
+        "field": "issued_city",
+        "state": "shown",
+        "value": "SAUGUS",
+        "confidence": 1
+      },
+      {
+        "field": "issued_state",
+        "state": "shown",
+        "value": "MA",
+        "confidence": 1
+      },
+      {
+        "field": "stage_text",
+        "state": "shown",
+        "value": "Initial appeal",
+        "confidence": 1
+      }
+    ],
+    "model": "gemini-3.5-flash-lite"
+  },
+  "adopted_ticket": {
+    "city_id": "SAUGUS MA",
+    "issue_date": "2026-12-02",
+    "jurisdiction": "MA:saugus-ma.gov",
+    "stage": "Initial appeal",
+    "violation_code": "No violation code printed",
+    "violation_description": "Expired meter"
+  },
+  "confirmed_fields_for_form": [
+    [
+      "citation_number",
+      "PB-SIM-E5EE8A2788"
+    ],
+    [
+      "plate",
+      "SIM273"
+    ],
+    [
+      "plate_state",
+      "MA"
+    ],
+    [
+      "customer_name",
+      "Jordan Sample"
+    ],
+    [
+      "customer_phone",
+      "619-555-0114"
+    ],
+    [
+      "customer_email",
+      "filing-sim@example.test"
+    ],
+    [
+      "customer_address",
+      "10 Fiction Way\nSan Diego, CA 92101"
+    ],
+    [
+      "customer_statement",
+      "The meter display showed time remaining when I parked."
+    ]
+  ],
+  "research_answers": {
+    "address_choice": null,
+    "answered": [
+      "NOTICE_ISSUE_DATE",
+      "NOTICE_ISSUING_AGENCY",
+      "NOTICE_PRINTED_DEADLINE",
+      "NOTICE_PRIOR_STEP",
+      "NOTICE_STAGE",
+      "VEHICLE_RELATIONSHIP"
+    ],
+    "issuing_agency": "TOWN OF SAUGUS, MA",
+    "notice_issue_date": "2026-12-02",
+    "notice_stage": "Initial appeal",
+    "printed_deadline": null,
+    "prior_step_required": null,
+    "vehicle_relationship": "REGISTERED_OWNER"
+  },
+  "normalized_research_deadlines": {
+    "DEADLINE_DAYS": {
+      "jurisdiction": "MA:saugus-ma.gov",
+      "key": "DEADLINE_DAYS",
+      "notes": "",
+      "scope_quote": "The ticket will be placed on hold until the next review/hearing date - and you will be notified by mail and/or email with the Hearing Officer's resolution. Your appeal must be received within 21 days of the ticket date.",
+      "source_sha256s": [
+        "3e03f6ce0c019dc9f2d1a5c91b1c52aac17208e6dbfe47d4ac7473a1b56b86a4"
+      ],
+      "stage": "first-level review",
+      "status": "CONFIRMED",
+      "value": 21,
+      "verbatim_quote": "Your appeal must be received within 21 days of the ticket date."
+    },
+    "DEADLINE_CLOCK_START": {
+      "jurisdiction": "MA:saugus-ma.gov",
+      "key": "DEADLINE_CLOCK_START",
+      "notes": "",
+      "scope_quote": "The ticket will be placed on hold until the next review/hearing date - and you will be notified by mail and/or email with the Hearing Officer's resolution. Your appeal must be received within 21 days of the ticket date.",
+      "source_sha256s": [
+        "3e03f6ce0c019dc9f2d1a5c91b1c52aac17208e6dbfe47d4ac7473a1b56b86a4"
+      ],
+      "stage": "first-level review",
+      "status": "CONFIRMED",
+      "value": "ISSUE_DATE",
+      "verbatim_quote": "Your appeal must be received within 21 days of the ticket date."
+    },
+    "DEADLINE_RULE": {
+      "jurisdiction": "MA:saugus-ma.gov",
+      "key": "DEADLINE_RULE",
+      "notes": "",
+      "scope_quote": "The ticket will be placed on hold until the next review/hearing date - and you will be notified by mail and/or email with the Hearing Officer's resolution. Your appeal must be received within 21 days of the ticket date.",
+      "source_sha256s": [
+        "3e03f6ce0c019dc9f2d1a5c91b1c52aac17208e6dbfe47d4ac7473a1b56b86a4"
+      ],
+      "stage": "first-level review",
+      "status": "CONFIRMED",
+      "value": "RECEIPT",
+      "verbatim_quote": "Your appeal must be received within 21 days of the ticket date."
+    },
+    "DEADLINE_ABSOLUTE": {
+      "key": "DEADLINE_ABSOLUTE",
+      "notes": "",
+      "source_sha256s": [],
+      "status": "UNKNOWN",
+      "unknown_reason": "MISSING_ANSWER",
+      "value": null,
+      "verbatim_quote": null
+    }
+  },
+  "sources": [
+    {
+      "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+      "sha256": "3e03f6ce0c019dc9f2d1a5c91b1c52aac17208e6dbfe47d4ac7473a1b56b86a4",
+      "retrieved_at": "2026-12-03T02:11:48.178083+00:00"
+    },
+    {
+      "url": "https://www.saugus-ma.gov/DocumentCenter/View/1497/town_of_saugus_parking_appeal_form_0?bidId=",
+      "sha256": "aa33522df2ed4d5ee26e399f097178d538368c416d6814a5a717f013aa15c70c",
+      "retrieved_at": "2026-12-03T02:11:51.584024+00:00"
+    }
+  ],
+  "interpretation": {
+    "paper": "No separate date printed. The variables were intentionally absent. Neither a conflict nor an unreadable date.",
+    "reading": "OCR returned not_shown for notice_date and printed_deadline. Customer confirmed the ticket; normalized printed_deadline remained null.",
+    "notice_substitution": "The saved research answers carry notice_issue_date 2026-12-02 despite the absent printed notice date. intake_answers substituted the ticket issue date. The verified Saugus rule was ISSUE_DATE, so that substitution did not cause this stop.",
+    "town": "The retained FAQ established a 21-day receipt rule from the ticket date. The PDF supplied ownership requirements.",
+    "research": "The retained normalized output is UNKNOWN/MISSING_ANSWER with no quote, hash or value for DEADLINE_ABSOLUTE. A valid explicitly supported applicable:false value is distinct. Raw research provider response was not found in the scoped run, research store export or browser evidence. Positively attributing the omission to the model rather than the parser is impossible from this record. Browser evidence retained the structured OCR response, not a raw research response."
+  },
+  "decision": {
+    "owner": "REGISTERED_OWNER",
+    "post_answer_stops": [
+      "DEADLINE_NOT_ESTABLISHED"
+    ],
+    "browser": "STOPPED_NO_CHARGE / S2 / filing_evidence_unverified",
+    "nonowner": "not started",
+    "holds": 0,
+    "captures": 0,
+    "letters": 0,
+    "public_capacity": 0
+  },
+  "original_receipts": {
+    "commit": "0856912",
+    "paths": [
+      "docs/verification/saugus-hosted-owner-deadline-2026-12-02.json",
+      "docs/verification/saugus-deadline-followup-2026-12-02.json",
+      "docs/verification/android-intake-2026-12-02.json"
+    ]
+  },
+  "private_source_directory": "pb-saugus-runner-9e58138-window-f3mnoaee",
+  "hashes": {
+    "browser.json": "83afdf5935754b45b210b43883bc3eb8ce8a75506f31a57b98f0582ce16b8398",
+    "browser.json.evidence/extract.json": "1d2213a8beaa69f11baec43013b5e808bf31315f618bb98e816deb759355d6b6",
+    "browser.json.evidence/review.json": "cd5cd47211da93bb3f61388a1aa0338104bc81953f8896f3ae86e17f51baf427",
+    "synthetic-filing-replay.private.json": "985e072b1f4372346304bd95006869c870bd4338e200d7b0f7781bdca38db6f2",
+    "durable-final.json": "68f75355df5af8d1579c188dacd72c746dbabc7684de9cdd08ab59171f1ccbe7",
+    "owner-fixture/front.png": "613c14cd973a4c22e47c882a1fd2b939b1b7c74ea76062cd08792d266bf3e67b",
+    "owner-fixture/back.png": "5cccbd0bc84e61f55cdd9bacd3dbc090dc8e34319f49323e50bd8b45c6ec89a6"
+  },
+  "portable_replay": "backend/tests/fixtures/saugus-owner-20261202.json.gz",
+  "portable_replay_sha256": "a655072029f76e1510113476d02c422b61c6b3f3993a0beda1ccb9b089ef5b10"
+}

@@ -1,0 +1,185 @@
+"""Boundary and recovery cases absent from the original field evidence."""
+
+import copy
+import json
+from collections.abc import Callable
+from dataclasses import replace
+from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
+
+import pytest
+from httpx2 import ASGITransport, AsyncClient
+
+import test_t21_payment_scenarios as rules
+from parkingbreaker.api.app import create_app
+from parkingbreaker.case_service import ResearchDeps
+from parkingbreaker.customer_checkout import CustomerCheckout
+from parkingbreaker.filing_answers import filing_answers
+from parkingbreaker.lob_fakes import FakeLobClient
+from parkingbreaker.lob_submission import (
+    Accepted,
+    LetterEvidence,
+    LetterRequest,
+    LobResponse,
+    Uncertain,
+)
+from parkingbreaker.payment_state import PaymentState
+from parkingbreaker.research.extractor import LlmExtractor
+from parkingbreaker.research.fakes import FakeSearcher
+from parkingbreaker.research_records import answers_json, decode_answers
+from parkingbreaker.transaction_store import SqliteTransactionStore
+from test_case_service import ALICE, INTAKE, PM, Clock, service, stripe, submit
+from test_case_service import anyio_backend as anyio_backend
+from test_case_service import fake_resolution as fake_resolution
+from test_submission_coordinator import NOW, prepared, step
+from test_t21_trigger_scenarios import ISSUE, NOTICE, trigger_inputs
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    "notice",
+    [None, ISSUE - timedelta(days=1), ISSUE, NOTICE],
+    ids=["absent", "before-issue", "same-day", "later"],
+)
+async def test_legacy_notice_at_checkout(
+    tmp_path: Path, notice: date | None, record_property: Callable[[str, str], None]
+) -> None:
+    """A legacy answer is not evidence of a notice date; preserve its original bytes."""
+    clock = Clock()
+    clock.now = datetime(2026, 10, 7, 12, tzinfo=UTC)
+    payments, transport = stripe()
+    path = tmp_path / "notice.sqlite"
+    real = service(path, payments, clock)
+    fetcher, model = trigger_inputs("NOTICE_DATE", "NOTICE_DATE")
+    lob = FakeLobClient()
+    deps = replace(
+        real._deps,
+        paid_cohort_cap=1,
+        lob=lob,
+        research=ResearchDeps(
+            fetcher,
+            LlmExtractor(model),
+            FakeSearcher(lambda _: ()),
+            lambda _: None,
+            known_records=(
+                {
+                    "status": "active",
+                    "online_appeal_url": rules.POLICY,
+                    "mail_acceptance_policy": {"official_source_url": rules.PROCEDURE},
+                },
+            ),
+        ),
+    )
+    checkout = CustomerCheckout(deps)
+    try:
+        body = copy.deepcopy(INTAKE)
+        body["ticket"].update(
+            issue_date=ISSUE.isoformat(),
+            notice_date=notice.isoformat() if notice else None,
+            stage="first-level review",
+        )
+        async with AsyncClient(
+            transport=ASGITransport(app=create_app(checkout)), base_url="http://local.test"
+        ) as api:
+            _, receipt = await submit(api, body)
+            case = receipt["case_id"]
+        saved = checkout._store.get_research(case)
+        assert saved is not None
+        actual = decode_answers(saved.answers_json)
+        assert actual.notice_issue_date == notice
+        legacy = answers_json(replace(actual, notice_issue_date=notice or ISSUE))
+        checkout._store.save_research(case, saved.research_json, legacy, clock(), saved.revision)
+        checkout._store.close()
+        checkout = CustomerCheckout(replace(deps, store=SqliteTransactionStore(path)))
+        async with AsyncClient(
+            transport=ASGITransport(app=create_app(checkout)),
+            base_url="http://local.test",
+            headers=ALICE,
+        ) as api:
+            response = await api.get(f"/cases/{case}/pre-hold")
+            assert response.status_code == 200, response.text
+            view = response.json()
+            if notice is None or notice < ISSUE:
+                assert view["kind"] == "stop"
+                if notice is None:
+                    assert "notice for its issue date" in view["message"]
+                else:
+                    assert "before the ticket issue date" in view["message"]
+                assert view["official_url"].startswith("https://")
+                assert (await api.post(f"/cases/{case}/authorization", json=PM)).status_code == 409
+            else:
+                assert view["kind"] == "offer", view
+            record_property(
+                "observed",
+                json.dumps(
+                    {
+                        "decision": view["kind"],
+                        "message": view.get("message"),
+                        "url": view.get("official_url"),
+                        "reason": view.get("reason_key"),
+                    }
+                ),
+            )
+            old = checkout._store.get_research(case)
+            original = checkout._store.get_intake(case)
+            assert old is not None
+            assert original is not None
+            assert old.answers_json == legacy
+            assert filing_answers(old, original).notice_issue_date == notice
+            assert checkout._store.pending_authorization_attempt(case) is None
+            assert not transport.calls
+            assert not lob.calls
+    finally:
+        checkout._store.close()
+
+
+class LostAcceptance(FakeLobClient):
+    """Simulated external service persists acceptance, then drops the response."""
+
+    def create_letter(self, request: LetterRequest, idempotency_key: str) -> LobResponse:
+        super().create_letter(request, idempotency_key)
+        raise TimeoutError("synthetic lost reply")
+
+
+@pytest.mark.parametrize("lookup_available", [False, True], ids=["review", "reconciled"])
+def test_accepted_lost_reopened_after_key_expiry(
+    tmp_path: Path, lookup_available: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "lost.sqlite"
+    client = LostAcceptance(
+        script=[
+            LobResponse(201, letter_id="fictional-original", evidence=LetterEvidence.PRODUCTION)
+        ]
+    )
+    with SqliteTransactionStore(path) as store:
+        case = prepared(store)
+        first = step(store, client, case)
+        assert isinstance(first.outcome, Uncertain)
+        assert list(client.letters.values()) == ["fictional-original"]
+    with SqliteTransactionStore(path) as store:
+        if not lookup_available:
+
+            def outage(token: str) -> None:
+                client.lookups.append(token)
+                raise TimeoutError("fixture: incomplete lookup")
+
+            monkeypatch.setattr(client, "find_by_metadata", outage)
+        cursor = step(
+            store,
+            client,
+            case,
+            first,
+            NOW + timedelta(hours=48),
+            ("route", "capture") if lookup_available else (),
+        )
+        if lookup_available:
+            assert cursor.outcome == Accepted("fictional-original")
+            recovered = store.get_case(case.case_token)
+            assert recovered is not None
+            assert recovered.payment_state == PaymentState.CAPTURE_PENDING
+        else:
+            assert isinstance(cursor.outcome, Uncertain)
+            assert cursor.lookup_only
+            assert store.get_case(case.case_token) == case
+        assert len(client.calls) == len(client.lookups) == len(client.letters) == 1
+        assert store.submission_cursor(case.case_token, 1) == cursor

@@ -1,0 +1,707 @@
+{
+  "audited_application": "ba9653655bfbc68b44c17c3a0299033c97ef9231",
+  "suite": "Saugus local customer checkout with saved official-source evidence and simulated providers. No model calls. Each stop is retried at authorization. Offers stop before checkout.",
+  "cases": [
+    {
+      "id": "SG-1",
+      "fixture": {
+        "evidence": "retained_missing",
+        "printed": "absent",
+        "relation": "owner"
+      },
+      "basis": "2026-12-02 Saugus FAQ and form; only original findings or the named controlled replacement",
+      "expected": {
+        "decision": "stop",
+        "message": "filing instructions",
+        "holds": 0,
+        "letters": 0
+      },
+      "test": "backend/tests/test_ticket_field_matrix.py::test_saugus_checkout[SG-1]"
+    },
+    {
+      "id": "SG-2",
+      "fixture": {
+        "evidence": "retained_missing",
+        "printed": "absent",
+        "relation": "driver"
+      },
+      "basis": "2026-12-02 Saugus FAQ and form; only original findings or the named controlled replacement",
+      "expected": {
+        "decision": "stop",
+        "message": "giving you permission",
+        "holds": 0,
+        "letters": 0
+      },
+      "test": "backend/tests/test_ticket_field_matrix.py::test_saugus_checkout[SG-2]"
+    },
+    {
+      "id": "SG-3",
+      "fixture": {
+        "evidence": "retained_missing",
+        "printed": "matching",
+        "relation": "owner"
+      },
+      "basis": "2026-12-02 Saugus FAQ and form; only original findings or the named controlled replacement",
+      "expected": {
+        "decision": "stop",
+        "message": "filing instructions",
+        "holds": 0,
+        "letters": 0
+      },
+      "test": "backend/tests/test_ticket_field_matrix.py::test_saugus_checkout[SG-3]"
+    },
+    {
+      "id": "SG-4",
+      "fixture": {
+        "evidence": "retained_missing",
+        "printed": "matching",
+        "relation": "driver"
+      },
+      "basis": "2026-12-02 Saugus FAQ and form; only original findings or the named controlled replacement",
+      "expected": {
+        "decision": "stop",
+        "message": "giving you permission",
+        "holds": 0,
+        "letters": 0
+      },
+      "test": "backend/tests/test_ticket_field_matrix.py::test_saugus_checkout[SG-4]"
+    },
+    {
+      "id": "SG-5",
+      "fixture": {
+        "evidence": "retained_missing",
+        "printed": "earlier",
+        "relation": "owner"
+      },
+      "basis": "2026-12-02 Saugus FAQ and form; only original findings or the named controlled replacement",
+      "expected": {
+        "decision": "stop",
+        "message": "filing instructions",
+        "holds": 0,
+        "letters": 0
+      },
+      "test": "backend/tests/test_ticket_field_matrix.py::test_saugus_checkout[SG-5]"
+    },
+    {
+      "id": "SG-6",
+      "fixture": {
+        "evidence": "retained_missing",
+        "printed": "earlier",
+        "relation": "driver"
+      },
+      "basis": "2026-12-02 Saugus FAQ and form; only original findings or the named controlled replacement",
+      "expected": {
+        "decision": "stop",
+        "message": "giving you permission",
+        "holds": 0,
+        "letters": 0
+      },
+      "test": "backend/tests/test_ticket_field_matrix.py::test_saugus_checkout[SG-6]"
+    },
+    {
+      "id": "SG-7",
+      "fixture": {
+        "evidence": "retained_missing",
+        "printed": "later",
+        "relation": "owner"
+      },
+      "basis": "2026-12-02 Saugus FAQ and form; only original findings or the named controlled replacement",
+      "expected": {
+        "decision": "stop",
+        "message": "filing instructions",
+        "holds": 0,
+        "letters": 0
+      },
+      "test": "backend/tests/test_ticket_field_matrix.py::test_saugus_checkout[SG-7]"
+    },
+    {
+      "id": "SG-8",
+      "fixture": {
+        "evidence": "retained_missing",
+        "printed": "later",
+        "relation": "driver"
+      },
+      "basis": "2026-12-02 Saugus FAQ and form; only original findings or the named controlled replacement",
+      "expected": {
+        "decision": "stop",
+        "message": "giving you permission",
+        "holds": 0,
+        "letters": 0
+      },
+      "test": "backend/tests/test_ticket_field_matrix.py::test_saugus_checkout[SG-8]"
+    },
+    {
+      "id": "SG-9",
+      "fixture": {
+        "evidence": "grounded_period",
+        "printed": "absent",
+        "relation": "owner"
+      },
+      "basis": "2026-12-02 Saugus FAQ and form; only original findings or the named controlled replacement",
+      "expected": {
+        "decision": "proceed",
+        "message": "offer",
+        "holds": 0,
+        "letters": 0
+      },
+      "test": "backend/tests/test_ticket_field_matrix.py::test_saugus_checkout[SG-9]"
+    },
+    {
+      "id": "SG-10",
+      "fixture": {
+        "evidence": "grounded_period",
+        "printed": "absent",
+        "relation": "driver"
+      },
+      "basis": "2026-12-02 Saugus FAQ and form; only original findings or the named controlled replacement",
+      "expected": {
+        "decision": "stop",
+        "message": "giving you permission",
+        "holds": 0,
+        "letters": 0
+      },
+      "test": "backend/tests/test_ticket_field_matrix.py::test_saugus_checkout[SG-10]"
+    },
+    {
+      "id": "SG-11",
+      "fixture": {
+        "evidence": "grounded_period",
+        "printed": "matching",
+        "relation": "owner"
+      },
+      "basis": "2026-12-02 Saugus FAQ and form; only original findings or the named controlled replacement",
+      "expected": {
+        "decision": "proceed",
+        "message": "offer",
+        "holds": 0,
+        "letters": 0
+      },
+      "test": "backend/tests/test_ticket_field_matrix.py::test_saugus_checkout[SG-11]"
+    },
+    {
+      "id": "SG-12",
+      "fixture": {
+        "evidence": "grounded_period",
+        "printed": "matching",
+        "relation": "driver"
+      },
+      "basis": "2026-12-02 Saugus FAQ and form; only original findings or the named controlled replacement",
+      "expected": {
+        "decision": "stop",
+        "message": "giving you permission",
+        "holds": 0,
+        "letters": 0
+      },
+      "test": "backend/tests/test_ticket_field_matrix.py::test_saugus_checkout[SG-12]"
+    },
+    {
+      "id": "SG-13",
+      "fixture": {
+        "evidence": "grounded_period",
+        "printed": "earlier",
+        "relation": "owner"
+      },
+      "basis": "2026-12-02 Saugus FAQ and form; only original findings or the named controlled replacement",
+      "expected": {
+        "decision": "stop",
+        "message": "different deadlines",
+        "holds": 0,
+        "letters": 0
+      },
+      "test": "backend/tests/test_ticket_field_matrix.py::test_saugus_checkout[SG-13]"
+    },
+    {
+      "id": "SG-14",
+      "fixture": {
+        "evidence": "grounded_period",
+        "printed": "earlier",
+        "relation": "driver"
+      },
+      "basis": "2026-12-02 Saugus FAQ and form; only original findings or the named controlled replacement",
+      "expected": {
+        "decision": "stop",
+        "message": "giving you permission",
+        "holds": 0,
+        "letters": 0
+      },
+      "test": "backend/tests/test_ticket_field_matrix.py::test_saugus_checkout[SG-14]"
+    },
+    {
+      "id": "SG-15",
+      "fixture": {
+        "evidence": "grounded_period",
+        "printed": "later",
+        "relation": "owner"
+      },
+      "basis": "2026-12-02 Saugus FAQ and form; only original findings or the named controlled replacement",
+      "expected": {
+        "decision": "stop",
+        "message": "different deadlines",
+        "holds": 0,
+        "letters": 0
+      },
+      "test": "backend/tests/test_ticket_field_matrix.py::test_saugus_checkout[SG-15]"
+    },
+    {
+      "id": "SG-16",
+      "fixture": {
+        "evidence": "grounded_period",
+        "printed": "later",
+        "relation": "driver"
+      },
+      "basis": "2026-12-02 Saugus FAQ and form; only original findings or the named controlled replacement",
+      "expected": {
+        "decision": "stop",
+        "message": "giving you permission",
+        "holds": 0,
+        "letters": 0
+      },
+      "test": "backend/tests/test_ticket_field_matrix.py::test_saugus_checkout[SG-16]"
+    },
+    {
+      "id": "SG-17",
+      "fixture": {
+        "evidence": "wrong_hash",
+        "printed": "absent",
+        "relation": "owner"
+      },
+      "basis": "2026-12-02 Saugus FAQ and form; only original findings or the named controlled replacement",
+      "expected": {
+        "decision": "stop",
+        "message": "filing instructions",
+        "holds": 0,
+        "letters": 0
+      },
+      "test": "backend/tests/test_ticket_field_matrix.py::test_saugus_checkout[SG-17]"
+    },
+    {
+      "id": "SG-18",
+      "fixture": {
+        "evidence": "wrong_hash",
+        "printed": "absent",
+        "relation": "driver"
+      },
+      "basis": "2026-12-02 Saugus FAQ and form; only original findings or the named controlled replacement",
+      "expected": {
+        "decision": "stop",
+        "message": "giving you permission",
+        "holds": 0,
+        "letters": 0
+      },
+      "test": "backend/tests/test_ticket_field_matrix.py::test_saugus_checkout[SG-18]"
+    },
+    {
+      "id": "SG-19",
+      "fixture": {
+        "evidence": "wrong_hash",
+        "printed": "matching",
+        "relation": "owner"
+      },
+      "basis": "2026-12-02 Saugus FAQ and form; only original findings or the named controlled replacement",
+      "expected": {
+        "decision": "stop",
+        "message": "filing instructions",
+        "holds": 0,
+        "letters": 0
+      },
+      "test": "backend/tests/test_ticket_field_matrix.py::test_saugus_checkout[SG-19]"
+    },
+    {
+      "id": "SG-20",
+      "fixture": {
+        "evidence": "wrong_hash",
+        "printed": "matching",
+        "relation": "driver"
+      },
+      "basis": "2026-12-02 Saugus FAQ and form; only original findings or the named controlled replacement",
+      "expected": {
+        "decision": "stop",
+        "message": "giving you permission",
+        "holds": 0,
+        "letters": 0
+      },
+      "test": "backend/tests/test_ticket_field_matrix.py::test_saugus_checkout[SG-20]"
+    },
+    {
+      "id": "SG-21",
+      "fixture": {
+        "evidence": "wrong_hash",
+        "printed": "earlier",
+        "relation": "owner"
+      },
+      "basis": "2026-12-02 Saugus FAQ and form; only original findings or the named controlled replacement",
+      "expected": {
+        "decision": "stop",
+        "message": "filing instructions",
+        "holds": 0,
+        "letters": 0
+      },
+      "test": "backend/tests/test_ticket_field_matrix.py::test_saugus_checkout[SG-21]"
+    },
+    {
+      "id": "SG-22",
+      "fixture": {
+        "evidence": "wrong_hash",
+        "printed": "earlier",
+        "relation": "driver"
+      },
+      "basis": "2026-12-02 Saugus FAQ and form; only original findings or the named controlled replacement",
+      "expected": {
+        "decision": "stop",
+        "message": "giving you permission",
+        "holds": 0,
+        "letters": 0
+      },
+      "test": "backend/tests/test_ticket_field_matrix.py::test_saugus_checkout[SG-22]"
+    },
+    {
+      "id": "SG-23",
+      "fixture": {
+        "evidence": "wrong_hash",
+        "printed": "later",
+        "relation": "owner"
+      },
+      "basis": "2026-12-02 Saugus FAQ and form; only original findings or the named controlled replacement",
+      "expected": {
+        "decision": "stop",
+        "message": "filing instructions",
+        "holds": 0,
+        "letters": 0
+      },
+      "test": "backend/tests/test_ticket_field_matrix.py::test_saugus_checkout[SG-23]"
+    },
+    {
+      "id": "SG-24",
+      "fixture": {
+        "evidence": "wrong_hash",
+        "printed": "later",
+        "relation": "driver"
+      },
+      "basis": "2026-12-02 Saugus FAQ and form; only original findings or the named controlled replacement",
+      "expected": {
+        "decision": "stop",
+        "message": "giving you permission",
+        "holds": 0,
+        "letters": 0
+      },
+      "test": "backend/tests/test_ticket_field_matrix.py::test_saugus_checkout[SG-24]"
+    },
+    {
+      "id": "SG-25",
+      "fixture": {
+        "evidence": "other_stage",
+        "printed": "absent",
+        "relation": "owner"
+      },
+      "basis": "2026-12-02 Saugus FAQ and form; only original findings or the named controlled replacement",
+      "expected": {
+        "decision": "stop",
+        "message": "filing instructions",
+        "holds": 0,
+        "letters": 0
+      },
+      "test": "backend/tests/test_ticket_field_matrix.py::test_saugus_checkout[SG-25]"
+    },
+    {
+      "id": "SG-26",
+      "fixture": {
+        "evidence": "other_stage",
+        "printed": "absent",
+        "relation": "driver"
+      },
+      "basis": "2026-12-02 Saugus FAQ and form; only original findings or the named controlled replacement",
+      "expected": {
+        "decision": "stop",
+        "message": "giving you permission",
+        "holds": 0,
+        "letters": 0
+      },
+      "test": "backend/tests/test_ticket_field_matrix.py::test_saugus_checkout[SG-26]"
+    },
+    {
+      "id": "SG-27",
+      "fixture": {
+        "evidence": "other_stage",
+        "printed": "matching",
+        "relation": "owner"
+      },
+      "basis": "2026-12-02 Saugus FAQ and form; only original findings or the named controlled replacement",
+      "expected": {
+        "decision": "stop",
+        "message": "filing instructions",
+        "holds": 0,
+        "letters": 0
+      },
+      "test": "backend/tests/test_ticket_field_matrix.py::test_saugus_checkout[SG-27]"
+    },
+    {
+      "id": "SG-28",
+      "fixture": {
+        "evidence": "other_stage",
+        "printed": "matching",
+        "relation": "driver"
+      },
+      "basis": "2026-12-02 Saugus FAQ and form; only original findings or the named controlled replacement",
+      "expected": {
+        "decision": "stop",
+        "message": "giving you permission",
+        "holds": 0,
+        "letters": 0
+      },
+      "test": "backend/tests/test_ticket_field_matrix.py::test_saugus_checkout[SG-28]"
+    },
+    {
+      "id": "SG-29",
+      "fixture": {
+        "evidence": "other_stage",
+        "printed": "earlier",
+        "relation": "owner"
+      },
+      "basis": "2026-12-02 Saugus FAQ and form; only original findings or the named controlled replacement",
+      "expected": {
+        "decision": "stop",
+        "message": "filing instructions",
+        "holds": 0,
+        "letters": 0
+      },
+      "test": "backend/tests/test_ticket_field_matrix.py::test_saugus_checkout[SG-29]"
+    },
+    {
+      "id": "SG-30",
+      "fixture": {
+        "evidence": "other_stage",
+        "printed": "earlier",
+        "relation": "driver"
+      },
+      "basis": "2026-12-02 Saugus FAQ and form; only original findings or the named controlled replacement",
+      "expected": {
+        "decision": "stop",
+        "message": "giving you permission",
+        "holds": 0,
+        "letters": 0
+      },
+      "test": "backend/tests/test_ticket_field_matrix.py::test_saugus_checkout[SG-30]"
+    },
+    {
+      "id": "SG-31",
+      "fixture": {
+        "evidence": "other_stage",
+        "printed": "later",
+        "relation": "owner"
+      },
+      "basis": "2026-12-02 Saugus FAQ and form; only original findings or the named controlled replacement",
+      "expected": {
+        "decision": "stop",
+        "message": "filing instructions",
+        "holds": 0,
+        "letters": 0
+      },
+      "test": "backend/tests/test_ticket_field_matrix.py::test_saugus_checkout[SG-31]"
+    },
+    {
+      "id": "SG-32",
+      "fixture": {
+        "evidence": "other_stage",
+        "printed": "later",
+        "relation": "driver"
+      },
+      "basis": "2026-12-02 Saugus FAQ and form; only original findings or the named controlled replacement",
+      "expected": {
+        "decision": "stop",
+        "message": "giving you permission",
+        "holds": 0,
+        "letters": 0
+      },
+      "test": "backend/tests/test_ticket_field_matrix.py::test_saugus_checkout[SG-32]"
+    },
+    {
+      "id": "SG-X1",
+      "fixture": {
+        "evidence": "grounded_period",
+        "printed": "earlier",
+        "relation": "owner",
+        "stage": "second-stage appeal",
+        "stale": true
+      },
+      "basis": "Initial-stage eligibility evidence is not reusable across stages or beyond its original freshness window",
+      "expected": {
+        "decision": "stop",
+        "message": "filing instructions",
+        "holds": 0,
+        "letters": 0
+      },
+      "test": "backend/tests/test_ticket_field_matrix.py::test_saugus_checkout[SG-X1]"
+    },
+    {
+      "id": "SG-X2",
+      "fixture": {
+        "evidence": "grounded_period",
+        "printed": "absent",
+        "relation": "owner",
+        "stale": true
+      },
+      "basis": "Initial-stage eligibility evidence is not reusable across stages or beyond its original freshness window",
+      "expected": {
+        "decision": "stop",
+        "message": "filing instructions",
+        "holds": 0,
+        "letters": 0
+      },
+      "test": "backend/tests/test_ticket_field_matrix.py::test_saugus_checkout[SG-X2]"
+    },
+    {
+      "id": "SG-X3",
+      "fixture": {
+        "evidence": "grounded_period",
+        "printed": "matching",
+        "relation": "owner",
+        "stage": "unmapped ZX-7 review"
+      },
+      "basis": "Initial-stage eligibility evidence is not reusable across stages or beyond its original freshness window",
+      "expected": {
+        "decision": "stop",
+        "message": "filing instructions",
+        "holds": 0,
+        "letters": 0
+      },
+      "test": "backend/tests/test_ticket_field_matrix.py::test_saugus_checkout[SG-X3]"
+    },
+    {
+      "id": "SG-P36",
+      "fixture": {
+        "evidence": "retained_missing",
+        "printed": "later",
+        "relation": "driver",
+        "stage": "unmapped ZX-7 review",
+        "stale": true
+      },
+      "basis": "Fresh in-scope evidence must establish both a filing deadline and standing. A verified independent refusal has precedence.",
+      "expected": {
+        "decision": "stop",
+        "message": "filing instructions",
+        "holds": 0,
+        "letters": 0
+      },
+      "test": "backend/tests/test_ticket_field_matrix.py::test_saugus_checkout[SG-P36]"
+    },
+    {
+      "id": "SG-P37",
+      "fixture": {
+        "evidence": "wrong_hash",
+        "printed": "matching",
+        "relation": "driver",
+        "stage": "second-stage appeal",
+        "stale": true
+      },
+      "basis": "Fresh in-scope evidence must establish both a filing deadline and standing. A verified independent refusal has precedence.",
+      "expected": {
+        "decision": "stop",
+        "message": "filing instructions",
+        "holds": 0,
+        "letters": 0
+      },
+      "test": "backend/tests/test_ticket_field_matrix.py::test_saugus_checkout[SG-P37]"
+    },
+    {
+      "id": "SG-P38",
+      "fixture": {
+        "evidence": "retained_missing",
+        "printed": "absent",
+        "relation": "owner",
+        "stage": "second-stage appeal",
+        "stale": false
+      },
+      "basis": "Fresh in-scope evidence must establish both a filing deadline and standing. A verified independent refusal has precedence.",
+      "expected": {
+        "decision": "stop",
+        "message": "filing instructions",
+        "holds": 0,
+        "letters": 0
+      },
+      "test": "backend/tests/test_ticket_field_matrix.py::test_saugus_checkout[SG-P38]"
+    },
+    {
+      "id": "SG-P39",
+      "fixture": {
+        "evidence": "other_stage",
+        "printed": "absent",
+        "relation": "owner",
+        "stage": "unmapped ZX-7 review",
+        "stale": true
+      },
+      "basis": "Fresh in-scope evidence must establish both a filing deadline and standing. A verified independent refusal has precedence.",
+      "expected": {
+        "decision": "stop",
+        "message": "filing instructions",
+        "holds": 0,
+        "letters": 0
+      },
+      "test": "backend/tests/test_ticket_field_matrix.py::test_saugus_checkout[SG-P39]"
+    },
+    {
+      "id": "SG-P40",
+      "fixture": {
+        "evidence": "wrong_hash",
+        "printed": "earlier",
+        "relation": "owner",
+        "stage": "unmapped ZX-7 review",
+        "stale": false
+      },
+      "basis": "Fresh in-scope evidence must establish both a filing deadline and standing. A verified independent refusal has precedence.",
+      "expected": {
+        "decision": "stop",
+        "message": "filing instructions",
+        "holds": 0,
+        "letters": 0
+      },
+      "test": "backend/tests/test_ticket_field_matrix.py::test_saugus_checkout[SG-P40]"
+    },
+    {
+      "id": "SG-P41",
+      "fixture": {
+        "evidence": "other_stage",
+        "printed": "later",
+        "relation": "owner",
+        "stage": "second-stage appeal",
+        "stale": false
+      },
+      "basis": "Fresh in-scope evidence must establish both a filing deadline and standing. A verified independent refusal has precedence.",
+      "expected": {
+        "decision": "stop",
+        "message": "filing instructions",
+        "holds": 0,
+        "letters": 0
+      },
+      "test": "backend/tests/test_ticket_field_matrix.py::test_saugus_checkout[SG-P41]"
+    }
+  ],
+  "factors": {
+    "evidence": [
+      "retained_missing",
+      "grounded_period",
+      "wrong_hash",
+      "other_stage"
+    ],
+    "printed": [
+      "absent",
+      "matching",
+      "earlier",
+      "later"
+    ],
+    "relation": [
+      "owner",
+      "driver"
+    ],
+    "stage": [
+      "Initial appeal",
+      "second-stage appeal",
+      "unmapped ZX-7 review"
+    ],
+    "stale": [
+      false,
+      true
+    ]
+  },
+  "pair_obligations": 88,
+  "constraints": "All five inputs can be presented together. Later/unrecognized stages and stale first-stage sources cannot authorize filing. Any stop makes downstream payment or mail inapplicable for that run."
+}
