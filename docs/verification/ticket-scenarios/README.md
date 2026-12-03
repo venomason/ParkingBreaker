@@ -1,6 +1,8 @@
 # Ticket decision and fallback rehearsal
 
-For signed candidate `10818ff`, start with the [printed-direction matrix and provider status](../saugus-printed-instructions-2026-12-03.json). Each of the 30 rows has an executable test ID, chosen inputs, expected result, observed customer message and database counts. Eleven new declared fields are classified in the updated indexes. The inherited typed-assertion index and trial counts retain the revisions that produced them.
+For the current signed candidate `95eafc5`, read the [release evidence](../saugus-launch-continuation-2026-12-03.json) and the [45 newly attributed family pairs and 111 open sweeps](launch-pair-evidence.json). The [coverage report](coverage.md) explains the tested states and the remaining hosted and device limits.
+
+For predecessor `10818ff`, start with the [printed-direction matrix and provider status](../saugus-printed-instructions-2026-12-03.json). Each of the 30 rows has an executable test ID, chosen inputs, expected result, observed customer message and database counts. Eleven new declared fields are classified in the updated indexes. The inherited typed-assertion index and trial counts retain the revisions that produced them.
 
 ```sh
 (cd backend && PB_PROVIDER_MODE=preview uv run pytest -q tests/test_printed_instruction_intake.py)
