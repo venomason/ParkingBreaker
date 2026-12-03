@@ -564,6 +564,11 @@ async def test_cambridge_driver_plate_correction_and_unresolved_deadline_pause_t
                 "photo_refs": [photo_ref],
                 "citation_photo_ref": photo_ref,
                 "ticket_confirmation_command_id": "cmd-cam-confirm",
+                "printed_instructions": {
+                    "state": "NONE",
+                    "photo_refs": [photo_ref, photo_ref],
+                    "confirmation_id": "cmd-cam-confirm",
+                },
             }
             submitted = await api.post(
                 f"/workspaces/{ws_id}/intake", headers=ALICE, json=intake_body
@@ -894,6 +899,11 @@ async def test_gatech_prehold_stop_and_online_only_guard_zero_authorizations_and
                     "photo_refs": [photo_ref],
                     "citation_photo_ref": photo_ref,
                     "ticket_confirmation_command_id": "cmd-gt-confirm",
+                    "printed_instructions": {
+                        "state": "NONE",
+                        "photo_refs": [photo_ref, photo_ref],
+                        "confirmation_id": "cmd-gt-confirm",
+                    },
                 },
             )
             assert submitted.status_code == 200, submitted.text
@@ -1092,6 +1102,11 @@ async def test_gatech_prehold_stop_and_online_only_guard_zero_authorizations_and
                     "photo_refs": [photo_ref],
                     "citation_photo_ref": photo_ref,
                     "ticket_confirmation_command_id": "cmd-gt-b-confirm",
+                    "printed_instructions": {
+                        "state": "NONE",
+                        "photo_refs": [photo_ref, photo_ref],
+                        "confirmation_id": "cmd-gt-b-confirm",
+                    },
                 },
             )
             assert submitted.status_code == 200, submitted.text

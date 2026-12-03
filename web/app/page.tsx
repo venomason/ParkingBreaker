@@ -41,6 +41,7 @@ import {
   isoDate,
 } from "../lib/api";
 import type { ApprovalRequest, PacketPreview, CaseStatus, Draft, Offer, Stop, Tracking, IntakeForm, BetaOffer, MailTier, TicketDiscrepancyResolution, TicketReadingStatus, TicketReviewSnapshot, TicketFactBindingPayload, WorkspaceView, TicketFacts } from "../lib/api";
+import type { PrintedInstructionDraft, PrintedInstructionReview } from "../lib/api";
 import { LiveDetails, LiveDetailsData, EMPTY_CONTACT, EvidencePhotoEntry, LiveContactValues } from "../components/LiveDetails";
 import { CurbsidePhotos } from "../components/CurbsidePhotos";
 import { LiveResearch, ResearchEvidence } from "../components/LiveResearch";
@@ -83,6 +84,7 @@ function plainError(error: unknown): string {
     photo_size_invalid: "That file was not uploaded. Choose a non-empty JPEG or PNG up to 10 MB. Export a smaller image without making the printed details unreadable.",
     customer_statement_not_printable: "Check the statement for characters the letter cannot print, such as curly quotes or an inserted page break. Then save it again.",
     customer_contact_not_printable: "Check your name, email and mailing address for characters the letter cannot print. You can correct your details here or file directly with the issuer.",
+    printed_instruction_review_required: "Check the filing instructions on your current ticket and notice photos before submitting.",
     ticket_identifiers_not_printable: "Check the citation and plate against the ticket. If they require characters the letter cannot print, follow the issuer’s filing instructions.",
     authorization_outcome_unresolved: "We couldn’t confirm this card hold yet. Check the original authorization before trying another card.",
     authorization_terms_changed: "Refresh this page and review the current payment terms. This request placed no new card hold.",
@@ -379,6 +381,7 @@ function Journey() {
   const [liveCase, setLiveCase] = useState<{ workspaceId: string; caseId: string } | null>(null);
   const [draftReady, setDraftReady] = useState(!LIVE || PREVIEW_AUTH);
   const [resumeUnavailable, setResumeUnavailable] = useState(false);
+  const [printedDraft, setPrintedDraft] = useState<PrintedInstructionDraft>({state: "", text: ""});
   const [contactValues, setContactValues] = useState<LiveContactValues>(EMPTY_CONTACT);
   const [photoFiles, setPhotoFiles] = useState<{ticket: File | null; back: File | null}>({ticket:null,back:null});
   const [photoRefs, setPhotoRefs] = useState<{ticket:string | null; back:string | null}>({ticket:null,back:null});
@@ -468,7 +471,17 @@ function Journey() {
   const [actionButtons, setActionButtons] = useState<React.ReactNode>(null);
   const setActionBar = useCallback((sub: React.ReactNode, buttons: React.ReactNode) => { setActionSub(sub); setActionButtons(buttons); }, []);
   // Save an incomplete draft compactly; confirmed facts live only in the binding.
+  const instructionRefs = [photoRefs.ticket, photoRefs.back, ...evidencePhotos.map(entry => entry.ref)].filter((ref): ref is string => Boolean(ref));
+  const reviewedInstructions = printedDraft.review;
+  const currentInstructions: PrintedInstructionReview | null = (
+    reviewedInstructions && visionConfirmed && reviewedInstructions.confirmation_id === visionConfirmed.commandId
+    && reviewedInstructions.state === printedDraft.state && (reviewedInstructions.text ?? "") === (printedDraft.text ?? "")
+    && reviewedInstructions.photo_refs.length === instructionRefs.length
+    && reviewedInstructions.photo_refs.every((ref, index) => ref === instructionRefs[index])
+    && evidencePhotos.every(entry => Boolean(entry.ref))
+  ) ? reviewedInstructions : null;
   const intakeForm = useMemo<IntakeForm>(() => ticketFormWithDraft({
+    ...(printedDraft.state ? { printed_instruction_draft: printedDraft } : {}),
     values: {
       ...Object.fromEntries(fields.map(field => [`field.${field.k}`, field.v])),
       ...Object.fromEntries(Object.entries(contactValues).map(([key,value]) => [`contact.${key}`,value])),
@@ -478,7 +491,7 @@ function Journey() {
     ticket_back_photo_ref: photoRefs.back,
     evidence_photo_refs: evidencePhotos.flatMap(entry => entry.ref ? [entry.ref] : []),
     step: step === 1 ? 1 : 2,
-  }, visionDraft, visionBinding), [fields,contactValues,visionDraft,visionBinding,plate,plateState,story,owner,photo,backPhoto,photoRefs,evidencePhotos,step]);
+  }, visionDraft, visionBinding), [printedDraft,fields,contactValues,visionDraft,visionBinding,plate,plateState,story,owner,photo,backPhoto,photoRefs,evidencePhotos,step]);
   const { state: autosaveState, restore: restoreWorkspace, reset: resetWorkspace, ensureWorkspace, flush: flushWorkspace } = useWorkspaceAutosave(intakeForm, LIVE && !PREVIEW_AUTH && !liveCase, draftReady);
   const [sheetHow, setSheetHow] = useState(false);
   const [sheetFact, setSheetFact] = useState(false);
@@ -1332,6 +1345,7 @@ function Journey() {
         const discovered = workspace.case_id ? null : await discoverVision(workspace);
         {
           const form = workspace.intake_form;
+          setPrintedDraft(form?.printed_instruction_draft ?? {state: "", text: ""});
           if (form) {
             const values = form.values ?? {};
             setFields((previous) => previous.map((field) => ({...field,v:values[`field.${field.k}`] ?? field.v,t:(values[`field.${field.k}`] ?? field.v).toUpperCase()})));
@@ -1502,6 +1516,10 @@ function Journey() {
   const handleLiveDetails = useCallback(async (data: LiveDetailsData) => {
     const fv = (k: string) => fields.find((f) => f.k === k)?.v.trim() ?? "";
     const ticketVisionRequired = visionRequired;
+    if (ticketVisionRequired && !currentInstructions) {
+      setLiveError("Check the filing instructions on the current ticket and notice photos before submitting.");
+      return;
+    }
     const issued = ticketVisionRequired ? null : isoDate(fv("date"));
     if (!ticketVisionRequired && !issued) { setLiveError("The date issued should look like 10/02/2026. Go back to Step 1 to fix it."); return; }
     setLiveBusy(true); setLiveError(null);
@@ -1572,6 +1590,7 @@ function Journey() {
       }
       const receipt = await api.submitIntake(workspace.workspace_id, {
         ticket,
+        ...(ticketVisionRequired && currentInstructions ? { printed_instructions: currentInstructions } : {}),
         rental_company_paid: data.rentalPaid === "yes" ? true : data.rentalPaid === "no" ? false : data.rentalPaid === "not-rental" ? "NOT_RENTAL" : null,
         customer_position: { statement: story },
         contact: {
@@ -1639,7 +1658,7 @@ function Journey() {
     } finally {
       setLiveBusy(false);
     }
-  }, [fields, plate, plateState, story, goTo, showToast, flushWorkspace, ensureWorkspace, uploadEvidencePhoto, intakeForm, fetchBetaOffer, visionRequired, flushVisionForm, photoRefs]);
+  }, [currentInstructions, fields, plate, plateState, story, goTo, showToast, flushWorkspace, ensureWorkspace, uploadEvidencePhoto, intakeForm, fetchBetaOffer, visionRequired, flushVisionForm, photoRefs]);
 
   const handleDestinationStatus = useCallback((status: CaseStatus) => {
     applySavedStatus(status);
@@ -2006,7 +2025,7 @@ function Journey() {
           <JourneyCard step={step}><div key={run}>
           {step === 1 && <Step1Ticket live={LIVE} canCharge={newPaidAccess} fields={fields} setFields={setFields} plate={plate} setPlate={setPlate} plateState={plateState} setPlateState={setPlateState} backPhoto={backPhoto} setBackPhoto={setBackPhoto} onComplete={handleStep1Complete} setActionBar={setActionBar} vision={LIVE && !PREVIEW_AUTH ? step1Vision : undefined}
             scenePhotos={<CurbsidePhotos live={LIVE} samplePhoto={Boolean(photo)} onSamplePhoto={setPhoto} photos={evidencePhotos} onAdd={addEvidencePhotos} onRemove={removeEvidencePhoto} onRetry={uploadEvidencePhoto} />} />}
-          {step === 2 && (<Step2YourSide story={story} setStory={setStory} owner={owner} setOwner={setOwner} photo={photo} setPhoto={setPhoto} onComplete={handleStep2Complete} setActionBar={setActionBar} onRulesClick={openRules} liveSlot={LIVE ? <LiveDetails busy={liveBusy || photoUploads > 0} submitting={liveBusy} error={liveError} onSubmit={handleLiveDetails} values={contactValues} onChange={setContactValues} ticketPhoto={photoFiles.ticket} ticketBackPhoto={photoFiles.back} evidencePhotos={evidencePhotos} ticketPhotoRef={photoRefs.ticket} ticketBackPhotoRef={photoRefs.back} onSelectPhoto={(kind,file) => {void selectPhoto(kind,file);}} onAddEvidencePhotos={addEvidencePhotos} onRemoveEvidencePhoto={removeEvidencePhoto} onMoveEvidencePhoto={moveEvidencePhoto} visionRequired={visionRequired} visionFacts={visionAdoptedFacts ? { issuedCity: visionAdoptedFacts.issued_city, issuedState: visionAdoptedFacts.issued_state, issuerKind: visionAdoptedFacts.issuer_kind } : null} /> : undefined} />)}
+          {step === 2 && (<Step2YourSide story={story} setStory={setStory} owner={owner} setOwner={setOwner} photo={photo} setPhoto={setPhoto} onComplete={handleStep2Complete} setActionBar={setActionBar} onRulesClick={openRules} liveSlot={LIVE ? <LiveDetails printedDraft={printedDraft} onPrintedDraft={setPrintedDraft} instructionRefs={instructionRefs} instructionConfirmationId={visionConfirmed?.commandId ?? null} instructionsCurrent={Boolean(currentInstructions)} busy={liveBusy || photoUploads > 0} submitting={liveBusy} error={liveError} onSubmit={handleLiveDetails} values={contactValues} onChange={setContactValues} ticketPhoto={photoFiles.ticket} ticketBackPhoto={photoFiles.back} evidencePhotos={evidencePhotos} ticketPhotoRef={photoRefs.ticket} ticketBackPhotoRef={photoRefs.back} onSelectPhoto={(kind,file) => {void selectPhoto(kind,file);}} onAddEvidencePhotos={addEvidencePhotos} onRemoveEvidencePhoto={removeEvidencePhoto} onMoveEvidencePhoto={moveEvidencePhoto} visionRequired={visionRequired} visionFacts={visionAdoptedFacts ? { issuedCity: visionAdoptedFacts.issued_city, issuedState: visionAdoptedFacts.issued_state, issuerKind: visionAdoptedFacts.issuer_kind } : null} /> : undefined} />)}
           {step === 3 && LIVE && (<LiveResearch issuerName={liveOffer?.issuer.issuer_name} status={liveStatus} busy={liveBusy} onDraft={handleLiveDraft} onRetry={handleStep5Complete} caseId={liveCase?.caseId} onStatus={handleDestinationStatus} error={liveError} onAnswer={async answer => { if (!liveCase || liveBusy) return; setLiveBusy(true); setLiveError(null); try { const next = await api.answer(liveCase.caseId,answer); handleDestinationStatus(next); if (!next.window_started_at && next.state === "INTAKE") { const decision = await api.preHold(liveCase.caseId); if (decision.kind === "stop") { setLiveStop(decision); goTo(8); } else { setLiveOffer(decision); goTo(4); } } } catch (error) { setLiveError(plainError(error)); } finally { setLiveBusy(false); } }} setActionBar={setActionBar} />)}
           {step === 3 && !LIVE && (<Step3Research onProgress={setEvidenceCount} onComplete={completeResearch} setActionBar={setActionBar} onOpenFact={(f) => { setSheetFactData(f); setSheetFact(true); }} onOpenChecklist={() => setSheetChk(true)} onGoConflict={openConflict} />)}
           {step === 4 && needsAuthorizationRecovery && <AuthorizationRecovery busy={liveBusy} onRetry={handleAuthorizationRecovery} setActionBar={setActionBar} />}

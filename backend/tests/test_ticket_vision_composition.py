@@ -180,6 +180,11 @@ async def test_fake_preview_enables_full_synthetic_acceptance(tmp_path: Path) ->
         intake["citation_photo_ref"] = front
         intake["citation_back_photo_ref"] = back
         intake["ticket_confirmation_command_id"] = "cmd-synthetic"
+        intake["printed_instructions"] = {
+            "state": "NONE",
+            "photo_refs": [front, back],
+            "confirmation_id": "cmd-synthetic",
+        }
         receipt = await api.post(
             f"/workspaces/{workspace}/intake", headers=ALICE_HEADERS, json=intake
         )

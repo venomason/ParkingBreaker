@@ -97,6 +97,11 @@ async def confirmed_intake(
         citation_back_photo_ref=back,
         photo_refs=[],
         ticket_confirmation_command_id="confirm",
+        printed_instructions={
+            "state": "NONE",
+            "photo_refs": [front, back],
+            "confirmation_id": "confirm",
+        },
     )
     with timed(durations, "intake_and_issuer_resolution"):
         receipt = await api.post(f"{path}/intake", json=intake)

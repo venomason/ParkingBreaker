@@ -174,10 +174,54 @@ class PhotoRef(Model):
     photo_ref: str
 
 
+class PrintedInstructionReview(Model):
+    """Customer-reviewed directions tied to the submitted images and ticket confirmation."""
+
+    state: Literal["NONE", "TRANSCRIBED", "UNREADABLE"]
+    text: Annotated[str, Field(max_length=4000)] = ""
+    photo_refs: list[Annotated[str, Field(pattern=r"^photo_[a-f0-9]{64}$")]] = Field(min_length=1)
+    confirmation_id: TicketOperationId | None = None
+
+    @model_validator(mode="after")
+    def complete_review(self) -> Self:
+        if (self.state == "TRANSCRIBED") != bool(self.text.strip()):
+            raise ValueError("Copy the printed filing instructions or select their actual state.")
+        if any(ord(char) < 32 and char not in "\n\r\t" for char in self.text):
+            raise ValueError("Printed directions contain unsupported control characters.")
+        return self
+
+
+class PrintedInstructionDraft(Model):
+    state: Literal["", "NONE", "TRANSCRIBED", "UNREADABLE"] = ""
+    text: Annotated[str, Field(max_length=4000)] = ""
+    review: PrintedInstructionReview | None = None
+
+
 class SubmitIntake(Model):
     ticket: TicketFacts
     customer_position: CustomerPosition
     contact: Contact
+    printed_instructions: PrintedInstructionReview | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @model_validator(mode="after")
+    def printed_review_matches_submission(self) -> Self:
+        review = self.printed_instructions
+        refs = [
+            r
+            for r in (self.citation_photo_ref, self.citation_back_photo_ref, *self.photo_refs)
+            if r
+        ]
+        if review and (
+            review.photo_refs != refs
+            or review.confirmation_id != self.ticket_confirmation_command_id
+        ):
+            raise ValueError(
+                "Review the printed instructions on the current ticket and notice images."
+            )
+        return self
+
     # Null/missing is unknown, never a negative answer. Omit null on legacy replays.
     rental_company_paid: StrictBool | Literal["NOT_RENTAL"] | None = Field(
         default=None, exclude_if=lambda value: value is None
@@ -245,6 +289,9 @@ class IntakeForm(Model):
     evidence_photo_ref: str | None = Field(default=None, pattern=r"^photo_[a-f0-9]{64}$")
     evidence_photo_refs: list[Annotated[str, Field(pattern=r"^photo_[a-f0-9]{64}$")]] | None = (
         Field(default=None, exclude_if=lambda value: value is None)
+    )
+    printed_instruction_draft: PrintedInstructionDraft | None = Field(
+        default=None, exclude_if=lambda value: value is None
     )
     # Ticket-only confirmation envelope; unrelated story/contact edits leave it untouched.
     ticket_fact_binding: TicketFactBindingPayload | None = Field(

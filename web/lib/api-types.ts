@@ -1342,6 +1342,7 @@ export interface components {
             evidence_photo_ref?: string | null;
             /** Evidence Photo Refs */
             evidence_photo_refs?: string[] | null;
+            printed_instruction_draft?: components["schemas"]["PrintedInstructionDraft"] | null;
             ticket_fact_binding?: components["schemas"]["TicketFactBindingPayload"] | null;
             /**
              * Step
@@ -1544,6 +1545,41 @@ export interface components {
          */
         PilotRouting: "returned" | "redirected" | "wrong_office" | "no_known_problem" | "unknown";
         PreHoldResult: components["schemas"]["Offer"] | components["schemas"]["Stop"];
+        /** PrintedInstructionDraft */
+        PrintedInstructionDraft: {
+            /**
+             * State
+             * @default
+             * @enum {string}
+             */
+            state: "" | "NONE" | "TRANSCRIBED" | "UNREADABLE";
+            /**
+             * Text
+             * @default
+             */
+            text: string;
+            review?: components["schemas"]["PrintedInstructionReview"] | null;
+        };
+        /**
+         * PrintedInstructionReview
+         * @description Customer-reviewed directions tied to the submitted images and ticket confirmation.
+         */
+        PrintedInstructionReview: {
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "NONE" | "TRANSCRIBED" | "UNREADABLE";
+            /**
+             * Text
+             * @default
+             */
+            text: string;
+            /** Photo Refs */
+            photo_refs: string[];
+            /** Confirmation Id */
+            confirmation_id?: string | null;
+        };
         /**
          * RemedyKind
          * @enum {string}
@@ -1777,6 +1813,7 @@ export interface components {
             ticket: components["schemas"]["TicketFacts"];
             customer_position: components["schemas"]["CustomerPosition"];
             contact: components["schemas"]["Contact"];
+            printed_instructions?: components["schemas"]["PrintedInstructionReview"] | null;
             /** Rental Company Paid */
             rental_company_paid?: boolean | "NOT_RENTAL" | null;
             /** Citation Photo Ref */

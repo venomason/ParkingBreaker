@@ -1,0 +1,257 @@
+"""Reviewed ticket prose through ordinary HTTP intake, stored research, restart and checkout."""
+
+import base64
+import io
+import json
+import sqlite3
+import textwrap
+from collections.abc import Callable
+from dataclasses import replace
+from datetime import timedelta
+from pathlib import Path
+
+import pytest
+from httpx2 import ASGITransport, AsyncClient
+from PIL import Image, ImageDraw
+from pydantic import ValidationError
+
+from parkingbreaker.api import schemas as s
+from parkingbreaker.api.app import create_app
+from parkingbreaker.json_types import JsonValue
+from parkingbreaker.research.resolution import VehicleRelationship
+from parkingbreaker.research_records import answers_json, research_json
+from test_case_service import ALICE, PNG_B64
+from test_case_service import anyio_backend as anyio_backend
+from test_saugus_and_prehold_checkout import _build_saugus_checkout, _saugus_intake
+from test_saugus_and_prehold_checkout import _public_dns as _public_dns
+from test_ticket_field_matrix import archived, research_for
+
+PERIOD = "Your appeal must be received within 21 days of the ticket date."
+ADDRESS = (
+    "You can mail your appeal letter with a copy of your ticket - and a copy of your HP placard "
+    "(if applicable) to Town of Saugus, Parking Hearings Officer, 298 Central Street, Suite 5, "
+    "Saugus, MA 01906."
+)
+
+CASES = [
+    ("none", "NONE", "", "offer"),
+    ("current", "TRANSCRIBED", PERIOD, "offer"),
+    ("line-wrap", "TRANSCRIBED", PERIOD.replace("21 days", "21\ndays"), "offer"),
+    ("original-address", "TRANSCRIBED", ADDRESS, "offer"),
+    ("combined", "TRANSCRIBED", ADDRESS + "\n" + PERIOD, "offer"),
+    (
+        "changed-combined",
+        "TRANSCRIBED",
+        PERIOD + " " + ADDRESS.replace("Suite 5", "Suite 8"),
+        "printed_instructions_unverified",
+    ),
+    ("earlier", "TRANSCRIBED", PERIOD.replace("21", "14"), "printed_instructions_unverified"),
+    ("later", "TRANSCRIBED", PERIOD.replace("21", "30"), "printed_instructions_unverified"),
+    (
+        "superseding-stage",
+        "TRANSCRIBED",
+        "Second notice. Appeal within 21 days of this notice.",
+        "printed_instructions_unverified",
+    ),
+    (
+        "other-office",
+        "TRANSCRIBED",
+        ADDRESS.replace("298 Central Street", "1 Example Lane"),
+        "printed_instructions_unverified",
+    ),
+    (
+        "individual-extension",
+        "TRANSCRIBED",
+        PERIOD + " The issuer grants this driver seven additional days.",
+        "printed_instructions_unverified",
+    ),
+    (
+        "postmark",
+        "TRANSCRIBED",
+        PERIOD.replace("received", "postmarked"),
+        "printed_instructions_unverified",
+    ),
+    ("unreadable", "UNREADABLE", "", "printed_instructions_unreadable"),
+]
+
+
+def notice_png(text: str) -> str:
+    image = Image.new("RGB", (760, 290), "white")
+    ImageDraw.Draw(image).multiline_text(
+        (15, 15), "FICTIONAL TICKET BACK\n" + "\n".join(textwrap.wrap(text, 85)), fill="black"
+    )
+    encoded = io.BytesIO()
+    image.save(encoded, "PNG")
+    return base64.b64encode(encoded.getvalue()).decode()
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    ("label", "state", "prose", "owner_expected"), CASES, ids=[r[0] for r in CASES]
+)
+@pytest.mark.parametrize("owner", [True, False], ids=["owner", "no-letter"])
+async def test_reviewed_printed_instructions(
+    tmp_path: Path,
+    label: str,
+    state: str,
+    prose: str,
+    owner_expected: str,
+    owner: bool,
+    record_property: Callable[[str, str], None],
+) -> None:
+    record, answers = archived()
+    assert record.ticket.stage
+    clock = [record.finished_at + timedelta(seconds=1)]
+    research = research_for("grounded", None)
+    answers = replace(
+        answers,
+        vehicle_relationship=VehicleRelationship.REGISTERED_OWNER
+        if owner
+        else VehicleRelationship.DRIVER_NOT_OWNER,
+    )
+    svc, payments, lob = _build_saugus_checkout(tmp_path, clock_ref=clock, paid_cohort_cap=1)
+    try:
+        async with AsyncClient(
+            transport=ASGITransport(app=create_app(svc)),
+            base_url="http://local.test",
+            headers=ALICE,
+        ) as api:
+            ws = (await api.post("/workspaces", json={"notes": ""})).json()["workspace_id"]
+            front = (
+                await api.post(
+                    f"/workspaces/{ws}/photos",
+                    json={"content_type": "image/png", "data_base64": PNG_B64},
+                )
+            ).json()["photo_ref"]
+            back = (
+                await api.post(
+                    f"/workspaces/{ws}/photos",
+                    json={
+                        "content_type": "image/png",
+                        "data_base64": notice_png(prose if state != "UNREADABLE" else "###"),
+                    },
+                )
+            ).json()["photo_ref"]
+            body = _saugus_intake(front, stage=record.ticket.stage)
+            ticket = body["ticket"]
+            assert isinstance(ticket, dict)
+            ticket.update(issue_date="2026-12-02", printed_deadline=None)
+            body.update(
+                citation_back_photo_ref=back,
+                photo_refs=[],
+                printed_instructions={"state": state, "text": prose, "photo_refs": [front, back]},
+            )
+            got = await api.post(f"/workspaces/{ws}/intake", json=body)
+            assert got.status_code == 200, got.text
+            case = got.json()["case_id"]
+            old = svc._store.get_research(case)
+            svc._store.save_research(
+                case,
+                research_json(research),
+                answers_json(answers),
+                clock[0],
+                old.revision if old else None,
+            )
+    finally:
+        svc._store.close()
+    svc, payments, lob = _build_saugus_checkout(tmp_path, clock_ref=clock, paid_cohort_cap=1)
+    try:
+        stored = svc._store.get_intake(case)
+        assert stored is not None
+        assert json.loads(stored.intake_json)["printed_instructions"]["text"] == prose
+        async with AsyncClient(
+            transport=ASGITransport(app=create_app(svc)),
+            base_url="http://local.test",
+            headers=ALICE,
+        ) as api:
+            view = (await api.get(f"/cases/{case}/pre-hold")).json()
+            expected = owner_expected if owner else "permission"
+            if expected == "offer":
+                assert view["kind"] == "offer", view
+            else:
+                assert view["kind"] == "stop", view
+                if expected == "permission":
+                    assert "giving you permission" in view["message"].lower(), view
+                else:
+                    assert view["reason_key"] == expected, view
+                    assert (
+                        "photo" in view["message"]
+                        if state == "UNREADABLE"
+                        else "issuer" in view["message"]
+                    )
+                assert view["official_url"].startswith("https://www.saugus-ma.gov/")
+                denied = await api.post(
+                    f"/cases/{case}/authorization",
+                    json={"payment_method_id": "pm_fictional", "terms_accepted": True},
+                )
+                assert denied.status_code == 409, denied.text
+            assert not payments.authorizations
+            assert not lob.calls
+            with sqlite3.connect(tmp_path / "data" / "parkingbreaker.sqlite") as db:
+                counts = {
+                    table: db.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+                    for table in (
+                        "pb_intake_authorization_attempts",
+                        "pb_payment_operations",
+                        "pb_mail_attempts",
+                    )
+                }
+            assert not any(counts.values())
+            record_property(
+                "observed",
+                json.dumps(
+                    {
+                        "fixture": label,
+                        "owner": owner,
+                        "decision": view["kind"],
+                        "reason": view.get("reason_key"),
+                        "message": view.get("message"),
+                        "persisted": counts,
+                    }
+                ),
+            )
+    finally:
+        svc._store.close()
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        "different-photos",
+        "reordered",
+        "other-confirmation",
+        "missing-text",
+        "unexpected-text",
+        "over-limit",
+    ],
+)
+def test_inconsistent_review_is_rejected(mutation: str) -> None:
+    f, b = "photo_" + "a" * 64, "photo_" + "b" * 64
+    body = _saugus_intake(f)
+    review: dict[str, JsonValue] = {
+        "state": "TRANSCRIBED",
+        "text": PERIOD,
+        "photo_refs": [f, b],
+        "confirmation_id": "first",
+    }
+    body.update(
+        citation_back_photo_ref=b,
+        photo_refs=[],
+        ticket_confirmation_command_id="first",
+        printed_instructions=review,
+    )
+    assert s.SubmitIntake.model_validate(body).printed_instructions is not None
+    if mutation == "different-photos":
+        review["photo_refs"] = [f]
+    elif mutation == "reordered":
+        review["photo_refs"] = [b, f]
+    elif mutation == "other-confirmation":
+        review["confirmation_id"] = "second"
+    elif mutation == "missing-text":
+        review["text"] = "   "
+    elif mutation == "unexpected-text":
+        review["state"] = "NONE"
+    else:
+        review["text"] = "a" * 4001
+    with pytest.raises(ValidationError):
+        s.SubmitIntake.model_validate(body)

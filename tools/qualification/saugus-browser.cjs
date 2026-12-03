@@ -264,6 +264,8 @@ async function run() {
         for (const [field, value] of Object.entries(contact))
             await page.locator('#' + field).fill(value);
         await page.locator('#liveRentalPaid').selectOption('not-rental');
+        await page.locator('#livePrintedState').selectOption('NONE');
+        await page.locator('#livePrintedConfirmed').check();
         const researchTimeout = 600000;
         const decisionResponse = page.waitForResponse(r => {
             const url = new URL(r.url());

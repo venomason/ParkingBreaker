@@ -526,6 +526,7 @@ _OPTIONAL_ANSWER_FIELDS = (
     "paid_fine",
     "paid_hearing_deposit",
     "entered_plan",
+    "printed_instruction_check",
 )
 
 
@@ -579,6 +580,11 @@ def _answers(value: object) -> ResearchAnswers:
         paid_fine=_bool(data["paid_fine"], "answers.paid_fine") if "paid_fine" in data else None,
         paid_hearing_deposit=_bool(data["paid_hearing_deposit"], "answers.paid_hearing_deposit")
         if "paid_hearing_deposit" in data
+        else None,
+        printed_instruction_check=_str(
+            data["printed_instruction_check"], "answers.printed_instruction_check"
+        )
+        if "printed_instruction_check" in data
         else None,
         entered_plan=_bool(data["entered_plan"], "answers.entered_plan")
         if "entered_plan" in data
@@ -634,6 +640,11 @@ def _resolution_data(resolution: ResearchResolution) -> dict[str, object]:
             if resolution.fulfilled_requirements
             else {}
         ),
+        **(
+            {"printed_instructions_unverified": True}
+            if resolution.printed_instructions_unverified
+            else {}
+        ),
         **({"awaiting_packet": True} if resolution.awaiting_packet else {}),
     }
 
@@ -666,7 +677,12 @@ def _resolution(value: object) -> ResearchResolution:
             "timing_disclosures",
         }
         | (
-            {"fulfilled_requirements", "notice_conflicts", "awaiting_packet"}.intersection(value)
+            {
+                "fulfilled_requirements",
+                "notice_conflicts",
+                "awaiting_packet",
+                "printed_instructions_unverified",
+            }.intersection(value)
             if isinstance(value, dict)
             else set()
         ),
@@ -714,6 +730,10 @@ def _resolution(value: object) -> ResearchResolution:
             for v in _array(data.get("notice_conflicts", []), "notice conflicts")
         ),
         _bool(data.get("awaiting_packet", False), "resolution.awaiting_packet"),
+        _bool(
+            data.get("printed_instructions_unverified", False),
+            "resolution.printed_instructions_unverified",
+        ),
     )
 
 

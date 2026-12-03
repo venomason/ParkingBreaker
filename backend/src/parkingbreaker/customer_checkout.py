@@ -339,6 +339,30 @@ class CustomerCheckout(CaseService):
                     refusal := self._incompatible_filing_stop(case_id, research, resolution)
                 ):
                     return refusal
+                if resolution.printed_instructions_unverified:
+                    unreadable = _answers.printed_instruction_check == "UNREADABLE"
+                    return s.Stop(
+                        case_id=case_id,
+                        family=StopFamily.NOT_YET_VERIFIED,
+                        hard_stop=HardStop.S2,
+                        reason_key="printed_instructions_unreadable"
+                        if unreadable
+                        else "printed_instructions_unverified",
+                        message=(
+                            (
+                                "We could not read the filing instructions. Start a new "
+                                "appeal with a clearer photo, or ask the issuer for a copy."
+                            )
+                            if unreadable
+                            else (
+                                "We could not verify every printed filing instruction for this "
+                                "ticket and stage. Check the wording you copied, or ask the "
+                                "issuer which directions apply."
+                            )
+                        )
+                        + " Your work is saved. No card hold was placed.",
+                        official_url=self._official_url_for_stop(case_id, research.sources),
+                    )
             sources = evaluated[0].sources if evaluated is not None else ()
             message = (
                 "We could not verify on-time filing at the correct office. "

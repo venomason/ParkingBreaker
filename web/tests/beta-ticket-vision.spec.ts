@@ -167,7 +167,7 @@ async function confirmFacts(page: Page) {
 const STATEMENT = "The sign was NOT visible.  The kiosk was blank.\n \nI kept the photo.";
 const RECEIPT_STATEMENT = "I paid at 8:41.  The ticket says 8:43.\n \nI kept my parking receipt.";
 
-async function submitDetails(page: Page, curbsidePhoto = false, statement = STATEMENT) {
+async function fillDetails(page: Page, curbsidePhoto = false, statement = STATEMENT) {
   await page.locator("#actContinueTicket").click();
   await page.locator("#story").fill(statement);
   await page.locator("#actSendStory").click();
@@ -182,6 +182,12 @@ async function submitDetails(page: Page, curbsidePhoto = false, statement = STAT
     await page.locator("#liveEvidencePhoto").setInputFiles({ name: "sign.png", mimeType: "image/png", buffer: syntheticPng(90) });
   }
   await page.locator("#liveRentalPaid").selectOption("not-rental");
+}
+
+async function submitDetails(page: Page, curbsidePhoto = false, statement = STATEMENT) {
+  await fillDetails(page, curbsidePhoto, statement);
+  await page.locator("#livePrintedState").selectOption("NONE");
+  await page.locator("#livePrintedConfirmed").check();
   await expect(page.locator("#liveTicketPhoto")).toHaveCount(0);
   await page.locator("#liveSubmit").click();
   let caseId = "";
@@ -549,6 +555,55 @@ if (paid) test("required OCR with an unverified destination releases the hold wi
   await page.reload();
   await expect(page.locator("#liveStopMessage")).toContainText("correct address for an appeal at this stage");
   expect(await proof(page, caseId)).toMatchObject({ prepared_attempts: 0, dispatch_manifest: null });
+});
+
+if (paid) test("a reviewed printed direction survives reload, requires a new check on edit, and refuses checkout", async ({ page }) => {
+  await beginVision(page);
+  await uploadAndRead(page);
+  await fillFacts(page);
+  await reviewFacts(page);
+  await resolveEveryDifference(page);
+  await confirmFacts(page);
+  await fillDetails(page);
+  const choice = page.locator("#livePrintedState");
+  const text = page.locator("#livePrintedText");
+  const confirmed = page.locator("#livePrintedConfirmed");
+  await expect(choice).toHaveValue("");
+  await page.locator("#liveSubmit").click();
+  await expect(choice).toHaveAccessibleDescription(/current ticket and notice photos/);
+  expect((await appeal(page))?.case_id).toBeFalsy();
+  await choice.selectOption("TRANSCRIBED");
+  await expect(confirmed).toBeDisabled();
+  const directions = "This second notice allows an appeal by mail within 30 days.";
+  await text.fill(directions);
+  await confirmed.check();
+  const savedReview = async () => ((await appeal(page))?.intake_form as IntakeForm)?.printed_instruction_draft?.review;
+  await expect.poll(savedReview).toMatchObject({state: "TRANSCRIBED", text: directions});
+  await page.reload();
+  // Returning to Step 2 restores the saved contact form once the story is acknowledged.
+  if (await page.locator("#actContinueTicket").isVisible()) await page.locator("#actContinueTicket").click();
+  if (await page.locator("#actSendStory").isVisible()) await page.locator("#actSendStory").click();
+  if (await page.getByRole("button", {name: /^Yes/}).first().isVisible()) await page.getByRole("button", {name: /^Yes/}).first().click();
+  await expect(text).toHaveValue(directions);
+  await expect(confirmed).toBeChecked();
+  await text.fill(directions + " Use a different office.");
+  await expect(confirmed).not.toBeChecked();
+  await confirmed.check();
+  await page.locator("#liveEvidencePhoto").setInputFiles({ name: "notice.png", mimeType: "image/png", buffer: syntheticPng(125) });
+  await expect(confirmed).not.toBeChecked();
+  await confirmed.check();
+  await page.locator("#liveSubmit").click();
+  await expect.poll(async () => (await appeal(page))?.case_id).toMatch(/^case_/);
+  const saved = await appeal(page);
+  const submitted = (saved?.intake as { printed_instructions: { state: string; text: string; photo_refs: string[] } }).printed_instructions;
+  expect(submitted.text).toBe(directions + " Use a different office.");
+  expect(submitted.photo_refs).toHaveLength(4);
+  const caseId = String(saved?.case_id);
+  const view = await call(page, "GET", `/cases/${caseId}/pre-hold`);
+  expect(view).toMatchObject({kind: "stop", reason_key: "printed_instructions_unverified"});
+  await expect(page.getByText(/could not verify every printed filing instruction/i).first()).toBeVisible();
+  const denied = await rawCall(page, "POST", `/cases/${caseId}/authorization`, {payment_method_id: "pm_fictional", terms_accepted: true});
+  expect(denied.status).toBe(409);
 });
 
 test("missing confirmation cannot advance and the required intake is refused", async ({ page }) => {

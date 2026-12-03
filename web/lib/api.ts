@@ -10,6 +10,8 @@ import { LEGAL_EFFECTIVE_DATE } from "./legal";
 import type { components } from "./api-types";
 
 type Schemas = components["schemas"];
+export type PrintedInstructionReview = Schemas["PrintedInstructionReview"];
+export type PrintedInstructionDraft = Schemas["PrintedInstructionDraft"];
 export type SubmitIntake = Schemas["SubmitIntake"];
 export type IntakeForm = Schemas["IntakeForm"];
 export type TicketFacts = Schemas["TicketFacts"];

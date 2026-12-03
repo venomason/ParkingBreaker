@@ -375,6 +375,11 @@ def submit_body(
             "ticket": dict(binding.adopted) if ticket is None else dict(ticket),
             "customer_position": {"statement": "my exact words", "provision_selections": []},
             "ticket_confirmation_command_id": command_id,
+            "printed_instructions": {
+                "state": "NONE",
+                "photo_refs": [r for r in (front_ref, back_ref) if r],
+                "confirmation_id": command_id,
+            },
             "photo_refs": [],
             "citation_photo_ref": front_ref,
             "citation_back_photo_ref": back_ref,
@@ -808,6 +813,9 @@ def test_submit_refuses_changed_facts_and_images_before_prehold(
     reserved_id = reservation_id(harnessed, workspace)
 
     valid = submit_body(binding, front, back)
+    with pytest.raises(ServiceConflict, match="printed_instruction_review_required"):
+        harnessed.service.submit(workspace, valid.model_copy(update={"printed_instructions": None}))
+    assert fake_resolution == []
     without = valid.model_copy(update={"ticket_confirmation_command_id": None})
     with pytest.raises(ServiceConflict, match="ticket_confirmation_required"):
         harnessed.service.submit(workspace, without)
@@ -895,6 +903,16 @@ def test_initial_mail_recheck_refuses_tampered_immutable_intake(
     record = harnessed.store.get_intake(receipt.case_id)
     assert record is not None
     tampered = s.SubmitIntake.model_validate_json(record.intake_json)
+    # A pre-review order cannot start a new original letter.
+    harnessed.store._require_open().execute(
+        "UPDATE pb_intake_records SET intake_json=? WHERE intake_id=?",
+        (
+            tampered.model_copy(update={"printed_instructions": None}).model_dump_json(),
+            receipt.case_id,
+        ),
+    )
+    with pytest.raises(ServiceConflict, match="printed_instruction_review_required"):
+        harnessed.service._require_ticket_confirmation_for_mailing(case_token)
     tampered_ticket = tampered.ticket.model_dump()
     tampered_ticket["citation_number"] = "SYN-TAMPER"
     tampered_json = tampered.model_copy(

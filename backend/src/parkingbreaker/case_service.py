@@ -148,7 +148,7 @@ from parkingbreaker.draft_ownership_store import (
     DraftRunRefused,
 )
 from parkingbreaker.effect_dispatch import dispatch_once
-from parkingbreaker.filing_answers import filing_answers
+from parkingbreaker.filing_answers import filing_answers, instruction_check
 from parkingbreaker.intake_store import (
     IntakeConflict,
     IntakeRecord,
@@ -421,7 +421,7 @@ def _address_text(address: MailingAddress) -> str:
 def intake_answers(intake: s.SubmitIntake) -> ResearchAnswers:
     """What the notice already tells us, answered once from the confirmed intake."""
     ticket = intake.ticket
-    answers = ResearchAnswers()
+    answers = ResearchAnswers(printed_instruction_check=instruction_check(intake))
     for question, value in (
         (CustomerQuestion.NOTICE_ISSUE_DATE, ticket.notice_date),
         (CustomerQuestion.NOTICE_PRINTED_DEADLINE, ticket.printed_deadline),
@@ -1229,6 +1229,8 @@ class CaseService:
                     workspace_id, body
                 )
             )
+        if self.ticket_reading_required and body.printed_instructions is None:
+            raise ServiceConflict("printed_instruction_review_required")
         case_id = f"case_{self._deps.new_id()}"
         if self._deps.ticket_intake is not None:
             case_id = self._ticket_path(
@@ -1426,6 +1428,18 @@ class CaseService:
             stopped = None
             if stop is not None:
                 stopped = intake_stop_view(case_id, stop)
+            elif self.ticket_reading_required and intake.printed_instructions is None:
+                stopped = s.Stop(
+                    case_id=case_id,
+                    family=StopFamily.NOT_YET_VERIFIED,
+                    hard_stop=HardStop.S2,
+                    reason_key="printed_instruction_review_required",
+                    message=(
+                        "This saved appeal predates the filing-instruction check. Start a new "
+                        "appeal with all ticket and notice photos, or follow the instructions "
+                        "from the issuer. No card hold was placed."
+                    ),
+                )
             elif (printability := _intake_printability_error(intake)) is not None:
                 reason, guidance = printability
                 stopped = s.Stop(
@@ -5271,6 +5285,8 @@ class CaseService:
             raise ServiceConflict("ticket_confirmation_required")
         body = s.SubmitIntake.model_validate_json(record.intake_json)
         self._ticket_path(lambda: coordinator.revalidate_for_mailing(record, body))
+        if coordinator.required and body.printed_instructions is None:
+            raise ServiceConflict("printed_instruction_review_required")
 
     def _deadline_feasible(self, token: str, now: datetime) -> bool:
         """Read current durable research at the existing dispatch boundary."""

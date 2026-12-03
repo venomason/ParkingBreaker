@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { contactErrors } from "../lib/intake";
+import type { PrintedInstructionDraft } from "../lib/api";
 import { PHOTO_UPLOAD_GUIDANCE } from "../lib/api";
 import { Icon } from "./Icons";
 
@@ -40,6 +41,11 @@ export const EMPTY_CONTACT: LiveContactValues = {
 };
 
 interface LiveDetailsProps {
+  printedDraft?: PrintedInstructionDraft;
+  onPrintedDraft?: (draft: PrintedInstructionDraft) => void;
+  instructionRefs?: string[];
+  instructionConfirmationId?: string | null;
+  instructionsCurrent?: boolean;
   busy: boolean;
   submitting: boolean;
   error: string | null;
@@ -91,7 +97,8 @@ export function LiveDetails({
   onAddEvidencePhotos,
   onRemoveEvidencePhoto,
   onMoveEvidencePhoto,
-  visionRequired = false,
+  printedDraft = {state: "", text: ""}, onPrintedDraft, instructionRefs = [], instructionConfirmationId,
+  instructionsCurrent = false, visionRequired = false,
   visionFacts = null,
 }: LiveDetailsProps) {
   const [problems, setProblems] = useState<Record<string, string>>({});
@@ -102,6 +109,7 @@ export function LiveDetails({
     "aria-describedby": problems[id] ? `${id}-error` : undefined,
   });
   const issue = (id: string) => problems[id] ? <span className="field-error" id={`${id}-error`}>{problems[id]}</span> : null;
+  const [printedTooLong, setPrintedTooLong] = useState(false);
   const ticketBackInput = useRef<HTMLInputElement>(null);
   const set = (key: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setV({ ...v, [key]: key.endsWith("tate") ? e.target.value.toUpperCase() : e.target.value });
@@ -120,6 +128,7 @@ export function LiveDetails({
     e.preventDefault();
     const errors = contactErrors(v, Boolean(ticketPhoto || ticketPhotoRef));
     if (!v.rentalPaid) errors.liveRentalPaid = "Choose an answer about the rental company's payment.";
+    if (visionRequired && !instructionsCurrent) errors.livePrintedState = "Check the instructions on your current ticket and notice photos.";
     setProblems(errors);
     if (Object.keys(errors).length) {
       requestAnimationFrame(() => document.querySelector<HTMLElement>('#liveDetails [aria-invalid="true"]')?.focus());
@@ -141,6 +150,36 @@ export function LiveDetails({
         These contact details identify your appeal and provide its return address on the envelope. Your ticket photo and any supporting photo are printed and mailed with your letter, each labelled as uploaded by you.
       </p>
 
+      {visionRequired && <fieldset className="field">
+        <legend>Printed filing instructions</legend>
+        <label htmlFor="livePrintedState">Check the front, back, and any separate notice. Besides a fixed date you already entered, does the paper say when, how or where to appeal? Include any deadline in days and any conditions.</label>
+        <select id="livePrintedState" aria-required="true" {...field("livePrintedState")} value={printedDraft.state ?? ""} onChange={event => {
+          setPrintedTooLong(false);
+          onPrintedDraft?.({state: event.target.value as PrintedInstructionDraft["state"], text: ""});
+        }}>
+          <option value="">Choose an answer</option>
+          <option value="NONE">There are no additional filing instructions</option>
+          <option value="TRANSCRIBED">I can copy the printed instructions</option>
+          <option value="UNREADABLE">I cannot read or verify all the instructions</option>
+        </select>
+        {printedDraft.state === "TRANSCRIBED" && <label htmlFor="livePrintedText">Copy all filing directions exactly, including conditions, extensions or a different address. Attach a photo of any separate notice. If you cannot include all directions in 4,000 characters, choose “I cannot read or verify all the instructions.”
+          <textarea id="livePrintedText" value={printedDraft.text ?? ""} aria-invalid={printedTooLong} aria-describedby={printedTooLong ? "livePrintedText-error" : undefined} onChange={event => {
+            const text = event.target.value;
+            const tooLong = text.length > 4000;
+            setPrintedTooLong(tooLong);
+            onPrintedDraft?.({state: "TRANSCRIBED", text: tooLong ? printedDraft.text : text, review: null});
+          }}/>
+        </label>}
+        {printedTooLong && <p id="livePrintedText-error" role="alert">That edit exceeded 4,000 characters. Your previous text is saved. If you cannot copy every instruction in full, choose “I cannot read or verify all the instructions.”</p>}
+        <label htmlFor="livePrintedConfirmed"><input id="livePrintedConfirmed" type="checkbox" checked={instructionsCurrent}
+          disabled={busy || printedTooLong || !instructionConfirmationId || !printedDraft.state || (printedDraft.state === "TRANSCRIBED" && !printedDraft.text?.trim()) || evidencePhotos.some(entry => !entry.ref)}
+          onChange={event => {
+            const state = printedDraft.state;
+            if (!state) return;
+            onPrintedDraft?.({...printedDraft, review: event.target.checked ? {state, text: printedDraft.text ?? "", photo_refs: instructionRefs, confirmation_id: instructionConfirmationId} : null});
+          }}/> I checked every ticket and notice photo and confirm my answer above.</label>
+        {issue("livePrintedState")}
+      </fieldset>}
       {visionRequired ? (
         <div className="status-banner is-saved" id="liveTicketFactsSaved" style={{ marginTop: "14px" }}>
           <Icon id="check" size={16} />

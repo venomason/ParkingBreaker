@@ -6,12 +6,14 @@ will resolve operational requirements separately; they never become official fin
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 from datetime import date
 from enum import StrEnum
+from itertools import permutations
 
 from parkingbreaker import case_state
 from parkingbreaker.json_types import JsonValue
@@ -67,7 +69,11 @@ from parkingbreaker.research.payment_effects import (
     PaymentScope,
     evaluate_payment_rule,
 )
-from parkingbreaker.research.procedure import same_stage
+from parkingbreaker.research.procedure import (
+    quote_procedure_section,
+    quote_procedure_sections,
+    same_stage,
+)
 from parkingbreaker.research.questions import (
     CRITICAL_FACT_FOR,
     DEFAULT_EFFECTIVE_TIERS,
@@ -403,6 +409,53 @@ def detect_notice_conflicts(
     return tuple(conflict for i, conflict in enumerate(conflicts) if conflict not in conflicts[:i])
 
 
+def printed_instruction_digest(text: str) -> str:
+    """Ignore line wrapping, while preserving words, numbers, punctuation and their order."""
+    return hashlib.sha256(" ".join(text.split()).encode()).hexdigest()
+
+
+def _printed_instructions_verified(
+    check: str | None,
+    ticket: Ticket,
+    findings: Sequence[Finding],
+    unresolved: set[FactKey],
+    sources: Sequence[SourceRecord],
+) -> bool:
+    if check is None:
+        return True
+    if check == "UNREADABLE":
+        return False
+    eligible = {FactKey.DEADLINE_DAYS, FactKey.DEADLINE_CLOCK_START, FactKey.MAILING_ADDRESS}
+    quotes = {
+        f.verbatim_quote
+        for f in findings
+        if f.key in eligible - unresolved
+        and f.status is FindingStatus.CONFIRMED
+        and f.jurisdiction == ticket.jurisdiction
+        and f.stage
+        and ticket.stage
+        and finding_in_scope(f, ticket)
+        and f.scope_quote
+        and f.verbatim_quote
+        and len(f.verbatim_quote.split()) >= 4
+        and any(
+            source.sha256 in f.source_sha256s
+            and source.http_status == 200
+            and source.authority_class is not AuthorityClass.SECONDARY
+            and (section := quote_procedure_section(source.text, f.scope_quote)) is not None
+            and section in quote_procedure_sections(source.text, f.verbatim_quote)
+            for source in sources
+        )
+    }
+    # Consolidation yields at most one quote for each of these three keys. Accept a
+    # complete set of copied clauses in either order, never a matching substring.
+    return any(
+        printed_instruction_digest(" ".join(clauses)) == check
+        for size in range(1, len(quotes) + 1)
+        for clauses in permutations(quotes, size)
+    )
+
+
 @dataclass(frozen=True)
 class ResearchAnswers:
     """Customer-provided answers, with answered questions tracked separately.
@@ -426,7 +479,15 @@ class ResearchAnswers:
     paid_hearing_deposit: bool | None = field(default=None, metadata={"omit_if_none": True})
     entered_plan: bool | None = field(default=None, metadata={"omit_if_none": True})
 
+    printed_instruction_check: str | None = field(default=None, metadata={"omit_if_none": True})
+
     def __post_init__(self) -> None:
+        if (
+            self.printed_instruction_check is not None
+            and self.printed_instruction_check != "UNREADABLE"
+            and not re.fullmatch(r"[a-f0-9]{64}", self.printed_instruction_check)
+        ):
+            raise ValueError("invalid printed instruction evidence")
         for action_answer in (self.paid_fine, self.paid_hearing_deposit, self.entered_plan):
             if action_answer is not None and type(action_answer) is not bool:
                 raise ValueError("payment action answers must be a boolean or None")
@@ -522,6 +583,7 @@ class ResearchResolution:
     fulfilled_requirements: tuple[Finding, ...] = ()
     notice_conflicts: tuple[NoticeConflict, ...] = ()
     awaiting_packet: bool = False
+    printed_instructions_unverified: bool = False
 
     @property
     def filing_deadline_verified(self) -> bool:
@@ -532,6 +594,7 @@ class ResearchResolution:
             and not self.deadline.disclose
             and not self.timing_disclosures
             and not self.notice_conflicts
+            and not self.printed_instructions_unverified
             and self.official_deadline_candidates == (self.deadline.official,)
         )
 
@@ -963,6 +1026,17 @@ def resolve_research(
                 CriticalFact.REQUIRED_ITEMS, (FactKey.TICKET_SPECIFIC_REQUIREMENTS,), payment_step
             )
         )
+    printed_unverified = not _printed_instructions_verified(
+        answers.printed_instruction_check, ticket, findings, unresolved, sources
+    )
+    if printed_unverified:
+        pending.append(
+            PendingResearch(
+                CriticalFact.REQUIRED_ITEMS,
+                (FactKey.TICKET_SPECIFIC_REQUIREMENTS,),
+                Stop(StopReason.REQUIRED_ITEMS_NOT_CONFIRMED, case_state.HardStop.S2),
+            )
+        )
     return ResearchResolution(
         mailing,
         deadline,
@@ -1001,6 +1075,7 @@ def resolve_research(
         if ticket_notice_facts is not None
         else (),
         awaiting_packet,
+        printed_unverified,
     )
 
 
