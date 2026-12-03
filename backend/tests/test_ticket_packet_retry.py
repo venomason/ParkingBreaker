@@ -1,6 +1,8 @@
 """A checkout retry cannot adopt an edit or change the original approved packet."""
 
+import json
 import sqlite3
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -15,7 +17,7 @@ from test_case_service import fake_resolution as fake_resolution
 
 @pytest.mark.anyio
 async def test_frozen_edit_and_checkout_retry(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, record_property: Callable[[str, str], None]
 ) -> None:
     client, service, case = await drafting_case(tmp_path, monkeypatch)
     try:
@@ -48,6 +50,28 @@ async def test_frozen_edit_and_checkout_retry(
             ).fetchone() == (1,)
             assert db.execute("SELECT COUNT(*) FROM pb_submission_operations").fetchone() == (0,)
             assert db.execute("SELECT COUNT(*) FROM pb_payment_operations").fetchone() == (0,)
+            record_property(
+                "observed",
+                json.dumps(
+                    {
+                        "checkout_status": replay.status_code,
+                        "approved_manifest_preserved": service._store.get_approval_manifest(
+                            token, 1
+                        )
+                        == manifest,
+                        "original_request_preserved": service._store.get(token, 1) == frozen,
+                        "authorization_attempts": db.execute(
+                            "SELECT COUNT(*) FROM pb_intake_authorization_attempts"
+                        ).fetchone()[0],
+                        "submission_operations": db.execute(
+                            "SELECT COUNT(*) FROM pb_submission_operations"
+                        ).fetchone()[0],
+                        "payment_operations": db.execute(
+                            "SELECT COUNT(*) FROM pb_payment_operations"
+                        ).fetchone()[0],
+                    }
+                ),
+            )
     finally:
         await client.aclose()
         service._store.close()

@@ -9,7 +9,7 @@ import socket
 import sqlite3
 import subprocess
 import sys
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from contextlib import AsyncExitStack
 from copy import deepcopy
 from dataclasses import replace
@@ -1261,12 +1261,16 @@ _JOURNEYS = json.loads((ROOT / "docs/verification/ticket-scenarios/journeys.json
     ],
 )
 async def test_saugus_variations_through_dispatch(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, options: frozenset[str]
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    options: frozenset[str],
+    record_property: Callable[[str, str], None],
 ) -> None:
     referral = "directory_referral" in options
-    await _assert_saugus_dispatch(
+    observation = await _assert_saugus_dispatch(
         tmp_path, referral, referral, monkeypatch, options, now=NOW + timedelta(days=1)
     )
+    record_property("observed", json.dumps(observation))
 
 
 async def _assert_saugus_dispatch(
@@ -1277,7 +1281,7 @@ async def _assert_saugus_dispatch(
     options: frozenset[str],
     *,
     now: datetime = NOW,
-) -> None:
+) -> dict[str, object]:
     clock = [now]
     svc, payments, lob = _build_saugus_checkout(
         tmp_path, directory_only=directory_only, issuer_from_form=issuer_from_form, clock_ref=clock
@@ -1522,6 +1526,19 @@ async def _assert_saugus_dispatch(
             assert restored_case is not None
             assert restored_case.letter_state is CaseState.IN_TRANSIT
             assert restored_case.payment_state is PaymentState.CAPTURED
+        return {
+            "customer_state": final_status["state"],
+            "payment_state": final_status["payment_state"],
+            "restored_letter_state": restored_case.letter_state.value,
+            "authorizations": len(payments.authorizations),
+            "captures": payments.captures,
+            "letter_creates": len(lob.calls),
+            "letters": len(lob.letters),
+            "original_lookups": len(lob.lookups),
+            "office": recipient.recipient,
+            "attention": recipient.attention,
+            "envelope_verified": approved.status_code == 200,
+        }
     finally:
         svc._store.close()
 

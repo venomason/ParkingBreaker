@@ -2363,7 +2363,7 @@
         },
         "ticket_confirmation_command_id": {
           "type": "TicketOperationId | None",
-          "decision": "customer",
+          "decision": "reading",
           "baseline_status": "unproven"
         }
       }
@@ -3646,100 +3646,100 @@
         },
         "payment_state": {
           "type": "PaymentState | None",
-          "decision": "recovery",
-          "baseline_status": "partially covered",
+          "decision": "hold",
+          "baseline_status": "unproven",
           "asserted_in": [
             "backend/tests/test_dispatch_research_freshness.py::test_stale_research_prevents_create_but_preserves_original_lookup_after_restart"
           ]
         },
         "original_capture_basis": {
           "type": "CaptureBasis | None",
-          "decision": "recovery",
+          "decision": "hold",
           "baseline_status": "unproven"
         },
         "original_mailing_evidence": {
           "type": "Literal['usps_scan', 'city_receipt'] | None",
-          "decision": "recovery",
+          "decision": "mail",
           "baseline_status": "unproven"
         },
         "nonmailing_refund": {
           "type": "Literal['confirmed', 'pending', 'refunded', 'evidence_conflict'] | None",
-          "decision": "recovery",
+          "decision": "remedy",
           "baseline_status": "unproven"
         },
         "authorization_pending": {
           "type": "bool | None",
-          "decision": "recovery",
+          "decision": "hold",
           "baseline_status": "unproven"
         },
         "selected_tier": {
           "type": "MailTier | None",
-          "decision": "recovery",
+          "decision": "terms",
           "baseline_status": "unproven"
         },
         "amount_cents": {
           "type": "int | None",
-          "decision": "recovery",
+          "decision": "terms",
           "baseline_status": "unproven"
         },
         "window_started_at": {
           "type": "datetime | None",
-          "decision": "recovery",
+          "decision": "clock",
           "baseline_status": "unproven"
         },
         "window_expires_at": {
           "type": "datetime | None",
-          "decision": "recovery",
+          "decision": "clock",
           "baseline_status": "unproven"
         },
         "seconds_remaining": {
           "type": "int | None",
-          "decision": "recovery",
+          "decision": "clock",
           "baseline_status": "unproven"
         },
         "window_status": {
           "type": "WindowStatus | None",
-          "decision": "recovery",
+          "decision": "clock",
           "baseline_status": "unproven"
         },
         "question": {
           "type": "CaseQuestion | None",
-          "decision": "recovery",
+          "decision": "customer",
           "baseline_status": "unproven"
         },
         "stop": {
           "type": "Stop | None",
-          "decision": "recovery",
+          "decision": "scope",
           "baseline_status": "unproven"
         },
         "research": {
           "type": "ResearchView | None",
-          "decision": "recovery",
+          "decision": "source",
           "baseline_status": "unproven"
         },
         "required_copies": {
           "type": "RequiredCopiesView | None",
-          "decision": "recovery",
+          "decision": "copies",
           "baseline_status": "unproven"
         },
         "draft_spans": {
           "type": "list[TextSpan]",
-          "decision": "recovery",
+          "decision": "packet",
           "baseline_status": "unproven"
         },
         "draft_flags": {
           "type": "list[Flag]",
-          "decision": "recovery",
+          "decision": "packet",
           "baseline_status": "unproven"
         },
         "destination_choice": {
           "type": "DestinationChoice | None",
-          "decision": "recovery",
+          "decision": "route",
           "baseline_status": "unproven"
         },
         "return_remedy": {
           "type": "ReturnedMailRemedy | None",
-          "decision": "recovery",
+          "decision": "remedy",
           "baseline_status": "unproven"
         },
         "fake": {
@@ -6379,7 +6379,7 @@
       "fields": {
         "pdf": {
           "type": "bytes",
-          "decision": "mail",
+          "decision": "packet",
           "baseline_status": "unproven"
         },
         "submission_token": {
@@ -6393,13 +6393,13 @@
         },
         "sender": {
           "type": "MailingAddress",
-          "decision": "mail",
+          "decision": "customer",
           "baseline_status": "unproven"
         },
         "recipient": {
           "type": "MailingAddress",
-          "decision": "mail",
-          "baseline_status": "partially covered",
+          "decision": "route",
+          "baseline_status": "unproven",
           "asserted_in": [
             "backend/tests/test_saugus_and_prehold_checkout.py::test_saugus_customer_checkout_end_to_end_and_backup_parity"
           ]
@@ -8805,27 +8805,27 @@
         },
         "NOTICE_PRINTED_DEADLINE": {
           "type": "enum NOTICE_PRINTED_DEADLINE",
-          "decision": "source",
+          "decision": "dates",
           "baseline_status": "unproven"
         },
         "NOTICE_ADDRESS_CHOICE": {
           "type": "enum NOTICE_ADDRESS_CHOICE",
-          "decision": "source",
+          "decision": "route",
           "baseline_status": "unproven"
         },
         "NOTICE_VIOLATION": {
           "type": "enum NOTICE_VIOLATION",
-          "decision": "source",
+          "decision": "scope",
           "baseline_status": "unproven"
         },
         "NOTICE_PRIOR_STEP": {
           "type": "enum NOTICE_PRIOR_STEP",
-          "decision": "source",
+          "decision": "scope",
           "baseline_status": "unproven"
         },
         "NOTICE_ISSUING_AGENCY": {
           "type": "enum NOTICE_ISSUING_AGENCY",
-          "decision": "source",
+          "decision": "identity",
           "baseline_status": "unproven"
         },
         "NOTICE_STAGE": {
@@ -8843,22 +8843,22 @@
         },
         "DRAFT_FACT": {
           "type": "enum DRAFT_FACT",
-          "decision": "source",
+          "decision": "customer",
           "baseline_status": "unproven"
         },
         "PAID_FINE": {
           "type": "enum PAID_FINE",
-          "decision": "source",
+          "decision": "prior_payment",
           "baseline_status": "unproven"
         },
         "PAID_HEARING_DEPOSIT": {
           "type": "enum PAID_HEARING_DEPOSIT",
-          "decision": "source",
+          "decision": "prior_payment",
           "baseline_status": "unproven"
         },
         "ENTERED_PLAN": {
           "type": "enum ENTERED_PLAN",
-          "decision": "source",
+          "decision": "prior_payment",
           "baseline_status": "unproven"
         }
       }
@@ -10059,7 +10059,7 @@
         },
         "issuing_agency": {
           "type": "str | None",
-          "decision": "dates",
+          "decision": "identity",
           "baseline_status": "unproven"
         },
         "notice_stage": {
@@ -10082,17 +10082,17 @@
         },
         "paid_fine": {
           "type": "bool | None",
-          "decision": "dates",
+          "decision": "prior_payment",
           "baseline_status": "unproven"
         },
         "paid_hearing_deposit": {
           "type": "bool | None",
-          "decision": "dates",
+          "decision": "prior_payment",
           "baseline_status": "unproven"
         },
         "entered_plan": {
           "type": "bool | None",
-          "decision": "dates",
+          "decision": "prior_payment",
           "baseline_status": "unproven"
         }
       }
@@ -10139,15 +10139,15 @@
         },
         "pending": {
           "type": "tuple[PendingResearch, ...]",
-          "decision": "dates",
-          "baseline_status": "partially covered",
+          "decision": "recovery",
+          "baseline_status": "unproven",
           "asserted_in": [
             "backend/tests/test_t21_deadline_scenarios.py::test_j12_contest_period_cannot_borrow_late_fee_days"
           ]
         },
         "customer_answers": {
           "type": "ResearchAnswers",
-          "decision": "dates",
+          "decision": "customer",
           "baseline_status": "unproven"
         },
         "timing_disclosures": {
@@ -10160,7 +10160,7 @@
         },
         "fulfilled_requirements": {
           "type": "tuple[Finding, ...]",
-          "decision": "dates",
+          "decision": "forms",
           "baseline_status": "unproven"
         },
         "notice_conflicts": {
@@ -10170,7 +10170,7 @@
         },
         "awaiting_packet": {
           "type": "bool",
-          "decision": "dates",
+          "decision": "packet",
           "baseline_status": "unproven"
         }
       }
@@ -10225,8 +10225,8 @@
       "fields": {
         "ticket": {
           "type": "Ticket",
-          "decision": "source",
-          "baseline_status": "partially covered",
+          "decision": "identity",
+          "baseline_status": "unproven",
           "asserted_in": [
             "backend/tests/test_saugus_and_prehold_checkout.py::test_prehold_provider_failure_saves_evidence_and_replays_without_io"
           ]
@@ -10317,12 +10317,12 @@
         },
         "address_mismatch": {
           "type": "bool",
-          "decision": "source",
+          "decision": "route",
           "baseline_status": "unproven"
         },
         "verified_requirements": {
           "type": "VerifiedRequirements",
-          "decision": "source",
+          "decision": "forms",
           "baseline_status": "unproven"
         },
         "customer_position": {
@@ -10332,7 +10332,7 @@
         },
         "packet_plan": {
           "type": "PacketPlan",
-          "decision": "source",
+          "decision": "packet",
           "baseline_status": "unproven"
         },
         "tier_evaluation": {
@@ -10347,12 +10347,12 @@
         },
         "payment_rules": {
           "type": "tuple[PaymentRule, ...]",
-          "decision": "source",
+          "decision": "prior_payment",
           "baseline_status": "unproven"
         },
         "payment_scope": {
           "type": "PaymentScope | None",
-          "decision": "source",
+          "decision": "prior_payment",
           "baseline_status": "unproven"
         }
       }
@@ -14935,6 +14935,9 @@
     "inherited-evidence.json",
     "matrix.json",
     "journeys.json",
-    "interactions.json"
+    "interactions.json",
+    "additional-contracts.json",
+    "field-assertions.json",
+    "family-interactions.json"
   ]
 }

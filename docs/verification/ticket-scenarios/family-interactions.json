@@ -1,0 +1,1739 @@
+{
+  "scope": "All 210 unordered pairs of the 21 original journey families. Named examples are bounded interactions, not exhaustive combinations of every state in both families. Each named ID resolves through inherited-evidence.json, matrix.json, journeys.json or interactions.json. The release report states machine-checked state-pair denominators separately.",
+  "pairs": [
+    {
+      "families": [
+        "callback",
+        "clock"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "callback",
+        "copies"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "callback",
+        "customer"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "callback",
+        "dates"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "callback",
+        "forms"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "callback",
+        "hold"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_t17_late_scan.py::test_signed_scan_received_after_expiry_accepts_original_letter_but_never_captures_late",
+      "scope": "Late matching scan accepts the original piece but never captures an expired hold."
+    },
+    {
+      "families": [
+        "callback",
+        "identity"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "callback",
+        "mail"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_t20_webhook_recovery.py::test_metadata_free_early_return_waits_for_exact_accepted_id",
+      "scope": "A return without metadata must wait for the accepted letter identity."
+    },
+    {
+      "families": [
+        "callback",
+        "packet"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "callback",
+        "photo"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "callback",
+        "prior_payment"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "callback",
+        "reading"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "callback",
+        "recovery"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_t20_webhook_recovery.py::test_early_scan_survives_restart_and_cursor_landing_once",
+      "scope": "Early scan survives a store restart and applies once."
+    },
+    {
+      "families": [
+        "callback",
+        "remedy"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_t20_webhook_recovery.py::test_metadata_free_early_return_waits_for_exact_accepted_id",
+      "scope": "Original identity must match before a return can affect a remedy."
+    },
+    {
+      "families": [
+        "callback",
+        "route"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "callback",
+        "scope"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "callback",
+        "session"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "callback",
+        "source"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "callback",
+        "standing"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "callback",
+        "terms"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "clock",
+        "copies"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "clock",
+        "customer"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "clock",
+        "dates"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_t21_trigger_scenarios.py::test_j14_wrong_trigger_at_actual_mailing_boundary",
+      "scope": "The selected issue/notice trigger changes the final safe mailing day."
+    },
+    {
+      "families": [
+        "clock",
+        "forms"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "clock",
+        "hold"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_t14_authorization_recovery.py::test_short_hold_review_uses_the_capture_safety_cutoff",
+      "scope": "Short hold and capture safety cutoff affect authorization review."
+    },
+    {
+      "families": [
+        "clock",
+        "identity"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "clock",
+        "mail"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_mail_timing.py::test_postmark_skips_lob_closure_during_printing",
+      "scope": "A printer closure changes when a postmark-based mailing remains possible."
+    },
+    {
+      "families": [
+        "clock",
+        "packet"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "clock",
+        "photo"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "clock",
+        "prior_payment"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "clock",
+        "reading"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "clock",
+        "recovery"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "clock",
+        "remedy"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "clock",
+        "route"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_route_revocation_dispatch.py::test_route_expiry_after_timing_guard_blocks_physical_create",
+      "scope": "A formerly valid route expires between timing check and physical create."
+    },
+    {
+      "families": [
+        "clock",
+        "scope"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "clock",
+        "session"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "clock",
+        "source"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "clock",
+        "standing"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "clock",
+        "terms"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "copies",
+        "customer"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "copies",
+        "dates"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "copies",
+        "forms"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_case_packet_requirements.py::test_form_scope_and_all_non_narrative_fields_are_required",
+      "scope": "Form scope and non-narrative fields are tested. A required form plus an independent missing enclosure is not exhausted."
+    },
+    {
+      "families": [
+        "copies",
+        "hold"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "copies",
+        "identity"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "copies",
+        "mail"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "copies",
+        "packet"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_case_required_copies.py::test_changed_stored_image_cannot_be_previewed_or_approved",
+      "scope": "Changed stored evidence cannot be previewed or approved."
+    },
+    {
+      "families": [
+        "copies",
+        "photo"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_citation_back.py::test_back_page_order_manifest_exact_attachment_and_approval",
+      "scope": "Ticket sides, attachment order, exact bytes and approval are bound."
+    },
+    {
+      "families": [
+        "copies",
+        "prior_payment"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "copies",
+        "reading"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "copies",
+        "recovery"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "copies",
+        "remedy"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "copies",
+        "route"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "copies",
+        "scope"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_case_packet_requirements.py::test_no_blank_or_optional_form_is_attached_by_default",
+      "scope": "An optional or blank form must not become a mandatory enclosure."
+    },
+    {
+      "families": [
+        "copies",
+        "session"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "copies",
+        "source"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "copies",
+        "standing"
+      ],
+      "status": "partially covered",
+      "example": "SG-10",
+      "scope": "Verified permission-letter requirement blocks the non-owner; arbitrary third-party enclosures are not proved."
+    },
+    {
+      "families": [
+        "copies",
+        "terms"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "customer",
+        "dates"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "customer",
+        "forms"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_case_packet_requirements.py::test_default_or_customer_hardship_answer_never_creates_sworn_text",
+      "scope": "A supplied answer cannot manufacture an unsupported sworn declaration."
+    },
+    {
+      "families": [
+        "customer",
+        "hold"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "customer",
+        "identity"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "customer",
+        "mail"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "customer",
+        "packet"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_case_packet_requirements.py::test_customer_edit_cannot_bypass_notice_quotation_proofread",
+      "scope": "Customer editing cannot bypass packet proofread controls."
+    },
+    {
+      "families": [
+        "customer",
+        "photo"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "customer",
+        "prior_payment"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "customer",
+        "reading"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_ticket_fact_binding.py::test_reasons_contacts_stories_and_extra_keys_never_enter_either_projection",
+      "scope": "Unrelated customer narrative and contacts cannot alter the ticket fact projections."
+    },
+    {
+      "families": [
+        "customer",
+        "recovery"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "customer",
+        "remedy"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "customer",
+        "route"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "customer",
+        "scope"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "customer",
+        "session"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_ticket_intake_service.py::test_story_edits_keep_envelope_and_confirmation_but_ticket_edits_invalidate",
+      "scope": "Editing the story preserves the binding; editing ticket facts invalidates confirmation."
+    },
+    {
+      "families": [
+        "customer",
+        "source"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "customer",
+        "standing"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "customer",
+        "terms"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "dates",
+        "forms"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "dates",
+        "hold"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "dates",
+        "identity"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "dates",
+        "mail"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "dates",
+        "packet"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "dates",
+        "photo"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "dates",
+        "prior_payment"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "dates",
+        "reading"
+      ],
+      "status": "partially covered",
+      "example": "BIND-ALL",
+      "scope": "Changing any adopted date even with other simultaneous edits invalidates the original confirmation."
+    },
+    {
+      "families": [
+        "dates",
+        "recovery"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "dates",
+        "remedy"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "dates",
+        "route"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "dates",
+        "scope"
+      ],
+      "status": "partially covered",
+      "example": "RULE-3",
+      "scope": "An alternate-stage period may be excluded only on verified scope."
+    },
+    {
+      "families": [
+        "dates",
+        "session"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "dates",
+        "source"
+      ],
+      "status": "partially covered",
+      "example": "RULE-5",
+      "scope": "Conflicting applicable official dates are retained; consult the rule priority table for both directions and print states."
+    },
+    {
+      "families": [
+        "dates",
+        "standing"
+      ],
+      "status": "partially covered",
+      "example": "SG-10",
+      "scope": "Owner and driver outcomes are crossed against printed-date conditions and source support."
+    },
+    {
+      "families": [
+        "dates",
+        "terms"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "forms",
+        "hold"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "forms",
+        "identity"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "forms",
+        "mail"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "forms",
+        "packet"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_research_fulfilment.py::test_required_declaration_unsigned_or_typed_name_blocks_signed_artifact_passes",
+      "scope": "An unsigned or typed-name substitute does not satisfy a signed-artifact rule."
+    },
+    {
+      "families": [
+        "forms",
+        "photo"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "forms",
+        "prior_payment"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "forms",
+        "reading"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "forms",
+        "recovery"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "forms",
+        "remedy"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "forms",
+        "route"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "forms",
+        "scope"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "forms",
+        "session"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "forms",
+        "source"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_saugus_and_prehold_checkout.py::test_changed_form_refetch_stops_before_an_offer_or_hold",
+      "scope": "An altered source form blocks the offer before payment."
+    },
+    {
+      "families": [
+        "forms",
+        "standing"
+      ],
+      "status": "partially covered",
+      "example": "SG-10",
+      "scope": "Missing mandatory owner permission stops the driver; no exemption is implied for rental/company cases."
+    },
+    {
+      "families": [
+        "forms",
+        "terms"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "hold",
+        "identity"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "hold",
+        "mail"
+      ],
+      "status": "partially covered",
+      "example": "JOURNEY-02",
+      "scope": "Recovery must associate one original letter and one original capture."
+    },
+    {
+      "families": [
+        "hold",
+        "packet"
+      ],
+      "status": "partially covered",
+      "example": "PACKET-RETRY",
+      "scope": "Attempted changes to a frozen packet and an authorization replay create no new hold."
+    },
+    {
+      "families": [
+        "hold",
+        "photo"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "hold",
+        "prior_payment"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_t21_payment_scenarios.py::test_j22_later_hearing_deposit_does_not_block_initial_review",
+      "scope": "A later hearing deposit cannot bar initial review. Scope and response are tested, not every provider retry."
+    },
+    {
+      "families": [
+        "hold",
+        "reading"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "hold",
+        "recovery"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_t23_reconciliation.py::test_restore_near_capture_boundary_never_captures_twice",
+      "scope": "Restore across the capture boundary does not capture twice."
+    },
+    {
+      "families": [
+        "hold",
+        "remedy"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_paid_capture_decision.py::test_refund_response_loss_reconciles_the_same_original_charge",
+      "scope": "After a lost refund response the original charge is reconciled."
+    },
+    {
+      "families": [
+        "hold",
+        "route"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "hold",
+        "scope"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "hold",
+        "session"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "hold",
+        "source"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "hold",
+        "standing"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "hold",
+        "terms"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_terms_consent_evidence.py::test_interrupted_authorization_retry_across_terms_version_change",
+      "scope": "An interrupted original authorization remains tied to its accepted terms."
+    },
+    {
+      "families": [
+        "identity",
+        "mail"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "identity",
+        "packet"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "identity",
+        "photo"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "identity",
+        "prior_payment"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "identity",
+        "reading"
+      ],
+      "status": "partially covered",
+      "example": "BIND-ALL",
+      "scope": "Joint issuer, plate, citation and date edits may not preserve an obsolete confirmation."
+    },
+    {
+      "families": [
+        "identity",
+        "recovery"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "identity",
+        "remedy"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "identity",
+        "route"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_t21_issuer_scenarios.py::test_public_hospital_private_collector_is_not_the_deciding_body",
+      "scope": "Distinguishes the responsible body from its private collector."
+    },
+    {
+      "families": [
+        "identity",
+        "scope"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_t21_issuer_scenarios.py::test_nearby_city_deciding_body_cannot_borrow_another_issuer_quote",
+      "scope": "A nearby deciding body cannot supply this issuer's rule."
+    },
+    {
+      "families": [
+        "identity",
+        "session"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_ticket_intake_api.py::test_owner_routes_reading_review_confirmation_and_readback",
+      "scope": "Session ownership gates ticket reading and confirmation."
+    },
+    {
+      "families": [
+        "identity",
+        "source"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_t21_issuer_scenarios.py::test_wrong_tenant_cannot_lend_complete_procedure_despite_truthful_model_quotes",
+      "scope": "A real quote on the wrong tenant cannot authorize this case."
+    },
+    {
+      "families": [
+        "identity",
+        "standing"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "identity",
+        "terms"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "mail",
+        "packet"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_route_revocation_dispatch.py::test_approval_binding_controls_new_create_after_restart",
+      "scope": "A new create after restart must match its approval binding."
+    },
+    {
+      "families": [
+        "mail",
+        "photo"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "mail",
+        "prior_payment"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "mail",
+        "reading"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "mail",
+        "recovery"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_t23_reconciliation.py::test_restore_near_letter_boundary_never_creates_second_letter",
+      "scope": "A restore near outgoing submission may recover only the original letter."
+    },
+    {
+      "families": [
+        "mail",
+        "remedy"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "mail",
+        "route"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_route_revocation_dispatch.py::test_revoked_route_looks_up_the_original_intent_with_no_second_create",
+      "scope": "Revoking a route allows original lookup without creating a second letter."
+    },
+    {
+      "families": [
+        "mail",
+        "scope"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "mail",
+        "session"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "mail",
+        "source"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "mail",
+        "standing"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "mail",
+        "terms"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "packet",
+        "photo"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_citation_back.py::test_back_page_order_manifest_exact_attachment_and_approval",
+      "scope": "Packet approval binds the attachments and the order of the confirmed ticket sides."
+    },
+    {
+      "families": [
+        "packet",
+        "prior_payment"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "packet",
+        "reading"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "packet",
+        "recovery"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "packet",
+        "remedy"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_t30_remedy.py::test_second_create_rejects_legacy_inherited_approval",
+      "scope": "A replacement cannot reuse the original approval."
+    },
+    {
+      "families": [
+        "packet",
+        "route"
+      ],
+      "status": "partially covered",
+      "example": "PACKET-RETRY",
+      "scope": "Editing after approval must preserve the original envelope or trigger fresh approval."
+    },
+    {
+      "families": [
+        "packet",
+        "scope"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "packet",
+        "session"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_case_required_copies.py::test_complete_copy_survives_restart_and_exact_preview_is_prepared",
+      "scope": "Selected copy and its exact preview survive restart."
+    },
+    {
+      "families": [
+        "packet",
+        "source"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "packet",
+        "standing"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "packet",
+        "terms"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "photo",
+        "prior_payment"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "photo",
+        "reading"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_ticket_recovery.py::test_pending_reading_cannot_be_bypassed_by_customer_supplied_facts",
+      "scope": "Customer entries cannot bypass a pending photo reading."
+    },
+    {
+      "families": [
+        "photo",
+        "recovery"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "photo",
+        "remedy"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "photo",
+        "route"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "photo",
+        "scope"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "photo",
+        "session"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "photo",
+        "source"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "photo",
+        "standing"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "photo",
+        "terms"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "prior_payment",
+        "reading"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "prior_payment",
+        "recovery"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "prior_payment",
+        "remedy"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "prior_payment",
+        "route"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "prior_payment",
+        "scope"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_t21_payment_scenarios.py::test_j22_later_hearing_deposit_does_not_block_initial_review",
+      "scope": "A deposit for a different stage cannot bar this filing."
+    },
+    {
+      "families": [
+        "prior_payment",
+        "session"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "prior_payment",
+        "source"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "prior_payment",
+        "standing"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_t21_payment_scenarios.py::test_j21_j22_j23_extraction_and_durable_factual_answers",
+      "scope": "Saved financial declarations are tested; a company or renter plus a disputed external payment needs its own proof."
+    },
+    {
+      "families": [
+        "prior_payment",
+        "terms"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "reading",
+        "recovery"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "reading",
+        "remedy"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "reading",
+        "route"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "reading",
+        "scope"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "reading",
+        "session"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_citation_back.py::test_back_ownership_autosave_removal_intake_retry_and_reload",
+      "scope": "Photo ownership, autosave, removal, retry and reload retain the case boundary."
+    },
+    {
+      "families": [
+        "reading",
+        "source"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "reading",
+        "standing"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "reading",
+        "terms"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "recovery",
+        "remedy"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_paid_capture_decision.py::test_refund_response_loss_reconciles_the_same_original_charge",
+      "scope": "Reconcile the original charge when refund response is lost."
+    },
+    {
+      "families": [
+        "recovery",
+        "route"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "recovery",
+        "scope"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "recovery",
+        "session"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "recovery",
+        "source"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "recovery",
+        "standing"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "recovery",
+        "terms"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "remedy",
+        "route"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_route_revocation_dispatch.py::test_revoked_corrected_route_blocks_remail_and_preserves_refund",
+      "scope": "A revoked corrected destination prevents replacement and preserves the refund."
+    },
+    {
+      "families": [
+        "remedy",
+        "scope"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "remedy",
+        "session"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "remedy",
+        "source"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "remedy",
+        "standing"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "remedy",
+        "terms"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "route",
+        "scope"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_t21_route_scenarios.py::test_required_route_cannot_borrow_another_stage_heading",
+      "scope": "A required route cannot borrow a different stage's heading."
+    },
+    {
+      "families": [
+        "route",
+        "session"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "route",
+        "source"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_research_issuer_resolution.py::test_payment_link_cannot_delegate_even_if_ai_calls_it_contest",
+      "scope": "A payment portal cannot supply authorized contest-mail delegation."
+    },
+    {
+      "families": [
+        "route",
+        "standing"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "route",
+        "terms"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "scope",
+        "session"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "scope",
+        "source"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "scope",
+        "standing"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_saugus_and_prehold_checkout.py::test_saugus_non_owner_and_hp_violation_stop_without_charge_and_allow_restart",
+      "scope": "Non-owner and excluded violation have distinct stops before charge."
+    },
+    {
+      "families": [
+        "scope",
+        "terms"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "session",
+        "source"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "session",
+        "standing"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_saugus_and_prehold_checkout.py::test_saugus_non_owner_and_hp_violation_stop_without_charge_and_allow_restart",
+      "scope": "The non-owner can restart after the permission refusal and remains uncharged."
+    },
+    {
+      "families": [
+        "session",
+        "terms"
+      ],
+      "status": "partially covered",
+      "example": "backend/tests/test_paid_cohort_cap.py::test_last_place_serializes_two_connections_then_survives_restart",
+      "scope": "Two connections competing for one slot are serialized even after restart."
+    },
+    {
+      "families": [
+        "source",
+        "standing"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "source",
+        "terms"
+      ],
+      "status": "unproven for an independent state-pair sweep",
+      "scope": "No direct coupling was identified in the pre-run family audit. Conditions can still co-occur in a journey. Downstream operations require the prior gate to pass; absence of a direct edge is not proof of independence."
+    },
+    {
+      "families": [
+        "standing",
+        "terms"
+      ],
+      "status": "partially covered",
+      "example": "SG-10",
+      "scope": "The driver's standing refusal precedes a hold. This row does not prove every stale terms plus standing combination."
+    }
+  ]
+}

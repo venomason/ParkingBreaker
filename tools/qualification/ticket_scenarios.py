@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 EVIDENCE = ROOT / "docs/verification/ticket-scenarios"
 SUITES = [
     "backend/tests/test_ticket_field_matrix.py",
+    "backend/tests/test_ticket_fact_binding.py::test_combined_edits_never_reuse_confirmation",
     "backend/tests/test_ticket_rule_priority.py",
     "backend/tests/test_ticket_unfamiliar_requirements.py",
     "backend/tests/test_ticket_packet_retry.py",
@@ -54,6 +55,9 @@ def main() -> None:
         "--out", required=True, type=Path, help="output JSON report path"
     )
     args = parser.parse_args()
+    initial_revision = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
+    ).strip()
     matrix = json.loads((EVIDENCE / "matrix.json").read_text())
     pairs = check_pairs(matrix)
     journeys = json.loads((EVIDENCE / "journeys.json").read_text())
@@ -77,7 +81,7 @@ def main() -> None:
             *SUITES,
         ]
         outcome = subprocess.run(
-            cmd, cwd=ROOT, env={**os.environ, "PB_PROVIDER_MODE": "preview"}
+            cmd, check=False, cwd=ROOT, env={**os.environ, "PB_PROVIDER_MODE": "preview"}
         )
         if not xml.exists():
             raise SystemExit(outcome.returncode or "pytest did not return a report")
@@ -120,6 +124,17 @@ def main() -> None:
     revision = subprocess.check_output(
         ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
     ).strip()
+    if revision != initial_revision:
+        raise ValueError("Revision changed during rehearsal")
+    missing_observations = [
+        row["id"]
+        for row in results
+        if row["result"] == "passed" and row["observed"] is None
+    ]
+    if missing_observations:
+        raise ValueError(
+            f"Passing scenarios without recorded observations: {missing_observations}"
+        )
     dirty = subprocess.check_output(
         ["git", "status", "--porcelain", "--", "backend", "web", "tools/qualification"],
         cwd=ROOT,

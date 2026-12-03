@@ -1,0 +1,1179 @@
+{
+  "scope": "Independent stacked pytest parameters with sized levels and at least two input axes. Prejoined tuple tables and output oracles named expected are excluded. Each denominator belongs to its test and its stated effects. A passing parametrization does not imply every conditional assertion ran or establish arbitrary pairs across different tests.",
+  "tables": [
+    {
+      "test": "backend/tests/test_address_store.py::test_customer_writes_refused_after_destination_closed",
+      "input_levels": {
+        "write": 3,
+        "barrier": 3
+      },
+      "pair_obligations": 9,
+      "pairs_in_passing_rows": 9,
+      "row_results": {
+        "passed": 9
+      }
+    },
+    {
+      "test": "backend/tests/test_address_store.py::test_malformed_json_raises_storage_corruption",
+      "input_levels": {
+        "payload": 6,
+        "table": 3
+      },
+      "pair_obligations": 18,
+      "pairs_in_passing_rows": 18,
+      "row_results": {
+        "passed": 18
+      }
+    },
+    {
+      "test": "backend/tests/test_address_store.py::test_malformed_scope_or_sequence_raises_storage_corruption",
+      "input_levels": {
+        "column": 2,
+        "table": 3
+      },
+      "pair_obligations": 6,
+      "pairs_in_passing_rows": 6,
+      "row_results": {
+        "passed": 6
+      }
+    },
+    {
+      "test": "backend/tests/test_address_store.py::test_system_verified_replacement_only_explicit_and_before_lock",
+      "input_levels": {
+        "barrier": 4,
+        "customer": 2
+      },
+      "pair_obligations": 8,
+      "pairs_in_passing_rows": 8,
+      "row_results": {
+        "passed": 16
+      }
+    },
+    {
+      "test": "backend/tests/test_address_store.py::test_write_atomic_at_every_sql_boundary",
+      "input_levels": {
+        "after": 2,
+        "action": 8
+      },
+      "pair_obligations": 16,
+      "pairs_in_passing_rows": 16,
+      "row_results": {
+        "passed": 16
+      }
+    },
+    {
+      "test": "backend/tests/test_appeal_letter.py::test_no_default_declaration_even_when_hardship_affirmed",
+      "input_levels": {
+        "affirmed": 2,
+        "state": 2
+      },
+      "pair_obligations": 4,
+      "pairs_in_passing_rows": 4,
+      "row_results": {
+        "passed": 4
+      }
+    },
+    {
+      "test": "backend/tests/test_appeal_packet.py::test_closing_ink_and_name_stay_together_without_overlapping_enclosures",
+      "input_levels": {
+        "enclosed": 2,
+        "sentences": 4
+      },
+      "pair_obligations": 8,
+      "pairs_in_passing_rows": 8,
+      "row_results": {
+        "passed": 8
+      }
+    },
+    {
+      "test": "backend/tests/test_bench_cases.py::test_existing_outcome_enums_parse",
+      "input_levels": {
+        "stop": 7,
+        "family": 4
+      },
+      "pair_obligations": 28,
+      "pairs_in_passing_rows": 28,
+      "row_results": {
+        "passed": 28
+      }
+    },
+    {
+      "test": "backend/tests/test_bench_cli.py::test_path_arguments_allow_long_components",
+      "input_levels": {
+        "path": 8,
+        "inline": 2
+      },
+      "pair_obligations": 16,
+      "pairs_in_passing_rows": 16,
+      "row_results": {
+        "passed": 16
+      }
+    },
+    {
+      "test": "backend/tests/test_brave_search.py::test_encoded_query_filters_count_and_header_only_key",
+      "input_levels": {
+        "limit": 3,
+        "domains": 3
+      },
+      "pair_obligations": 9,
+      "pairs_in_passing_rows": 9,
+      "row_results": {
+        "passed": 9
+      }
+    },
+    {
+      "test": "backend/tests/test_case_amount_money.py::test_allowed_provider_amount_must_equal_case",
+      "input_levels": {
+        "status": 3,
+        "release": 2
+      },
+      "pair_obligations": 6,
+      "pairs_in_passing_rows": 6,
+      "row_results": {
+        "passed": 12
+      }
+    },
+    {
+      "test": "backend/tests/test_case_amount_money.py::test_case_amount_end_to_end",
+      "input_levels": {
+        "action": 4,
+        "sdk": 2
+      },
+      "pair_obligations": 8,
+      "pairs_in_passing_rows": 8,
+      "row_results": {
+        "passed": 8
+      }
+    },
+    {
+      "test": "backend/tests/test_case_amount_money.py::test_disallowed_amount_rejected_at_authorization_and_retrieval",
+      "input_levels": {
+        "amount": 2,
+        "sdk": 2
+      },
+      "pair_obligations": 4,
+      "pairs_in_passing_rows": 4,
+      "row_results": {
+        "passed": 4
+      }
+    },
+    {
+      "test": "backend/tests/test_case_state.py::test_case_specific_stops_release_the_hold",
+      "input_levels": {
+        "reason": 9,
+        "state": 5
+      },
+      "pair_obligations": 45,
+      "pairs_in_passing_rows": 45,
+      "row_results": {
+        "passed": 45
+      }
+    },
+    {
+      "test": "backend/tests/test_case_state.py::test_every_pair_outside_the_table_raises",
+      "input_levels": {
+        "event": 21,
+        "state": 12,
+        "attempt": 2
+      },
+      "pair_obligations": 318,
+      "pairs_in_passing_rows": 318,
+      "row_results": {
+        "passed": 504
+      }
+    },
+    {
+      "test": "backend/tests/test_config.py::test_missing_or_mixed_browser_payment_key_refused_before_io",
+      "input_levels": {
+        "key": 6,
+        "mode": 2
+      },
+      "pair_obligations": 12,
+      "pairs_in_passing_rows": 12,
+      "row_results": {
+        "passed": 12
+      }
+    },
+    {
+      "test": "backend/tests/test_config.py::test_ocr_switch_is_independent_and_google_escalation_is_optional",
+      "input_levels": {
+        "google_available": 2,
+        "ocr_preset": 3
+      },
+      "pair_obligations": 6,
+      "pairs_in_passing_rows": 6,
+      "row_results": {
+        "passed": 6
+      }
+    },
+    {
+      "test": "backend/tests/test_config.py::test_public_or_malformed_worker_secret_refused",
+      "input_levels": {
+        "secret": 5,
+        "mode": 2
+      },
+      "pair_obligations": 10,
+      "pairs_in_passing_rows": 10,
+      "row_results": {
+        "passed": 10
+      }
+    },
+    {
+      "test": "backend/tests/test_dispatch_research_freshness.py::test_stale_research_prevents_create_but_preserves_original_lookup_after_restart",
+      "input_levels": {
+        "free_beta": 2,
+        "prior_intent": 2
+      },
+      "pair_obligations": 4,
+      "pairs_in_passing_rows": 4,
+      "row_results": {
+        "passed": 4
+      }
+    },
+    {
+      "test": "backend/tests/test_llm_models.py::test_cap_is_largest_affordable_count",
+      "input_levels": {
+        "ceiling": 4,
+        "inputs": 4,
+        "config": 3
+      },
+      "pair_obligations": 40,
+      "pairs_in_passing_rows": 40,
+      "row_results": {
+        "passed": 48
+      }
+    },
+    {
+      "test": "backend/tests/test_lob_transport_retries.py::test_sdk_fault_makes_one_attempt",
+      "input_levels": {
+        "fault": 4,
+        "method": 2,
+        "construction": 6
+      },
+      "pair_obligations": 44,
+      "pairs_in_passing_rows": 44,
+      "row_results": {
+        "passed": 48
+      }
+    },
+    {
+      "test": "backend/tests/test_mode_gate.py::test_any_named_capability_is_blocked",
+      "input_levels": {
+        "operation": 4,
+        "mode": 2
+      },
+      "pair_obligations": 8,
+      "pairs_in_passing_rows": 8,
+      "row_results": {
+        "passed": 8
+      }
+    },
+    {
+      "test": "backend/tests/test_mode_gate.py::test_control_blocks_every_operation",
+      "input_levels": {
+        "scope": 2,
+        "operation": 4
+      },
+      "pair_obligations": 8,
+      "pairs_in_passing_rows": 8,
+      "row_results": {
+        "passed": 8
+      }
+    },
+    {
+      "test": "backend/tests/test_mode_gate.py::test_missing_basis_blocks_every_operation",
+      "input_levels": {
+        "missing": 3,
+        "operation": 4
+      },
+      "pair_obligations": 12,
+      "pairs_in_passing_rows": 12,
+      "row_results": {
+        "passed": 12
+      }
+    },
+    {
+      "test": "backend/tests/test_mode_gate.py::test_recorded_state_basis_allows_clerical_operations",
+      "input_levels": {
+        "operation": 4,
+        "mode": 2
+      },
+      "pair_obligations": 8,
+      "pairs_in_passing_rows": 8,
+      "row_results": {
+        "passed": 8
+      }
+    },
+    {
+      "test": "backend/tests/test_native_search.py::test_native_search_ceiling_refuses_before_call",
+      "input_levels": {
+        "ceiling": 3,
+        "provider": 2
+      },
+      "pair_obligations": 6,
+      "pairs_in_passing_rows": 6,
+      "row_results": {
+        "passed": 6
+      }
+    },
+    {
+      "test": "backend/tests/test_native_search.py::test_native_search_errors_are_sanitised_and_cost_survives",
+      "input_levels": {
+        "failure": 4,
+        "provider": 2
+      },
+      "pair_obligations": 8,
+      "pairs_in_passing_rows": 8,
+      "row_results": {
+        "passed": 8
+      }
+    },
+    {
+      "test": "backend/tests/test_oplog_counters.py::test_counter_validation_rejects_customer_content",
+      "input_levels": {
+        "unsafe": 4,
+        "field": 8
+      },
+      "pair_obligations": 32,
+      "pairs_in_passing_rows": 32,
+      "row_results": {
+        "passed": 32
+      }
+    },
+    {
+      "test": "backend/tests/test_oplog_counters.py::test_one_count_key_for_each_attempt",
+      "input_levels": {
+        "stop": 8,
+        "outcome": 5,
+        "stage": 3
+      },
+      "pair_obligations": 79,
+      "pairs_in_passing_rows": 79,
+      "row_results": {
+        "passed": 120
+      }
+    },
+    {
+      "test": "backend/tests/test_oplog_digest.py::test_all_closed_phase_outcome_and_stop_values",
+      "input_levels": {
+        "hard_stop": 8,
+        "outcome": 5,
+        "phase": 5
+      },
+      "pair_obligations": 105,
+      "pairs_in_passing_rows": 105,
+      "row_results": {
+        "passed": 200
+      }
+    },
+    {
+      "test": "backend/tests/test_oplog_digest.py::test_research_failure_can_never_be_recorded_as_unsupported",
+      "input_levels": {
+        "outcome": 4,
+        "exclusion": 2,
+        "direct": 2
+      },
+      "pair_obligations": 20,
+      "pairs_in_passing_rows": 20,
+      "row_results": {
+        "passed": 16
+      }
+    },
+    {
+      "test": "backend/tests/test_oplog_digest.py::test_sensitive_strings_rejected_in_every_string_field",
+      "input_levels": {
+        "direct": 2,
+        "unsafe": 7,
+        "field": 25
+      },
+      "pair_obligations": 239,
+      "pairs_in_passing_rows": 239,
+      "row_results": {
+        "passed": 350
+      }
+    },
+    {
+      "test": "backend/tests/test_overseer_telemetry_adapter.py::test_redirects_never_send_a_second_request",
+      "input_levels": {
+        "destination": 2,
+        "status": 5
+      },
+      "pair_obligations": 10,
+      "pairs_in_passing_rows": 10,
+      "row_results": {
+        "passed": 10
+      }
+    },
+    {
+      "test": "backend/tests/test_overseer_telemetry_adapter.py::test_rejects_unknown_fields_at_every_depth",
+      "input_levels": {
+        "field": 7,
+        "where": 4
+      },
+      "pair_obligations": 28,
+      "pairs_in_passing_rows": 28,
+      "row_results": {
+        "passed": 28
+      }
+    },
+    {
+      "test": "backend/tests/test_payment_coordinator.py::test_crash_recovers_by_original_object_retrieval",
+      "input_levels": {
+        "phase": 3,
+        "release": 2
+      },
+      "pair_obligations": 6,
+      "pairs_in_passing_rows": 6,
+      "row_results": {
+        "passed": 6
+      }
+    },
+    {
+      "test": "backend/tests/test_payment_state.py::test_every_pair_outside_the_table_raises",
+      "input_levels": {
+        "event": 12,
+        "state": 8
+      },
+      "pair_obligations": 96,
+      "pairs_in_passing_rows": 96,
+      "row_results": {
+        "passed": 96
+      }
+    },
+    {
+      "test": "backend/tests/test_prehold.py::test_held_state_uses_no_issuer_providers",
+      "input_levels": {
+        "kind": 2,
+        "state": 2
+      },
+      "pair_obligations": 4,
+      "pairs_in_passing_rows": 4,
+      "row_results": {
+        "passed": 4
+      }
+    },
+    {
+      "test": "backend/tests/test_procedure_silence.py::test_extraction_never_fills_missing_stage_from_current_ticket",
+      "input_levels": {
+        "claimed_stage": 2,
+        "source_stage": 2
+      },
+      "pair_obligations": 4,
+      "pairs_in_passing_rows": 4,
+      "row_results": {
+        "passed": 4
+      }
+    },
+    {
+      "test": "backend/tests/test_research_delegation.py::test_neutral_anchor_with_context_only_contest_never_delegates",
+      "input_levels": {
+        "context": 2,
+        "anchor": 2
+      },
+      "pair_obligations": 4,
+      "pairs_in_passing_rows": 4,
+      "row_results": {
+        "passed": 4
+      }
+    },
+    {
+      "test": "backend/tests/test_research_findings.py::test_each_optional_gap_never_blocks_complete_tier1",
+      "input_levels": {
+        "status": 2,
+        "key": 3
+      },
+      "pair_obligations": 6,
+      "pairs_in_passing_rows": 6,
+      "row_results": {
+        "passed": 6
+      }
+    },
+    {
+      "test": "backend/tests/test_research_findings.py::test_every_tier1_answer_is_rechecked_at_the_single_gate",
+      "input_levels": {
+        "corruption": 6,
+        "key": 13
+      },
+      "pair_obligations": 78,
+      "pairs_in_passing_rows": 78,
+      "row_results": {
+        "passed": 78
+      }
+    },
+    {
+      "test": "backend/tests/test_research_findings.py::test_new_rule_answers_have_list_value_bounds",
+      "input_levels": {
+        "value": 5,
+        "key": 5
+      },
+      "pair_obligations": 25,
+      "pairs_in_passing_rows": 25,
+      "row_results": {
+        "passed": 25
+      }
+    },
+    {
+      "test": "backend/tests/test_research_findings.py::test_no_combination_of_unsupported_statuses_can_waive_a_tier1_fact",
+      "input_levels": {
+        "mask": 15,
+        "key": 13
+      },
+      "pair_obligations": 195,
+      "pairs_in_passing_rows": 195,
+      "row_results": {
+        "passed": 195
+      }
+    },
+    {
+      "test": "backend/tests/test_research_fulfilment.py::test_sase_or_original_is_process_incompatible_s3_with_saved_quote",
+      "input_levels": {
+        "quote": 3,
+        "key": 2
+      },
+      "pair_obligations": 6,
+      "pairs_in_passing_rows": 6,
+      "row_results": {
+        "passed": 6
+      }
+    },
+    {
+      "test": "backend/tests/test_research_issuer_assessment.py::test_each_quote_must_exist_be_long_and_verbatim",
+      "input_levels": {
+        "field": 3,
+        "quote": 6
+      },
+      "pair_obligations": 18,
+      "pairs_in_passing_rows": 18,
+      "row_results": {
+        "passed": 18
+      }
+    },
+    {
+      "test": "backend/tests/test_research_ladder.py::test_every_gap_starts_with_recovery",
+      "input_levels": {
+        "kind": 3,
+        "fact": 5
+      },
+      "pair_obligations": 15,
+      "pairs_in_passing_rows": 15,
+      "row_results": {
+        "passed": 15
+      }
+    },
+    {
+      "test": "backend/tests/test_research_resolution.py::test_promotion_flips_the_same_optional_gap_to_blocking",
+      "input_levels": {
+        "status": 2,
+        "trigger": 3
+      },
+      "pair_obligations": 6,
+      "pairs_in_passing_rows": 6,
+      "row_results": {
+        "passed": 6
+      }
+    },
+    {
+      "test": "backend/tests/test_retention_purge.py::test_every_active_hold_scope_refuses_and_release_still_changes_revision",
+      "input_levels": {
+        "started": 2,
+        "scope": 3
+      },
+      "pair_obligations": 6,
+      "pairs_in_passing_rows": 6,
+      "row_results": {
+        "passed": 6
+      }
+    },
+    {
+      "test": "backend/tests/test_retention_purge.py::test_revision_and_source_drift_before_and_after_restart",
+      "input_levels": {
+        "started": 2,
+        "mutation": 6
+      },
+      "pair_obligations": 12,
+      "pairs_in_passing_rows": 12,
+      "row_results": {
+        "passed": 12
+      }
+    },
+    {
+      "test": "backend/tests/test_route_monitor.py::test_first_class_vetoes_restrictions_in_every_applicable_section",
+      "input_levels": {
+        "separate_section": 2,
+        "restriction": 47
+      },
+      "pair_obligations": 94,
+      "pairs_in_passing_rows": 94,
+      "row_results": {
+        "passed": 94
+      }
+    },
+    {
+      "test": "backend/tests/test_search_transport_bounds.py::test_real_transports_cap_reads_before_returning",
+      "input_levels": {
+        "extra": 2,
+        "module": 2
+      },
+      "pair_obligations": 4,
+      "pairs_in_passing_rows": 4,
+      "row_results": {
+        "passed": 4
+      }
+    },
+    {
+      "test": "backend/tests/test_service_policy.py::test_control_refusal_preserves_owner_entry_before_basis_or_deadline",
+      "input_levels": {
+        "category": 5,
+        "scope": 2
+      },
+      "pair_obligations": 10,
+      "pairs_in_passing_rows": 10,
+      "row_results": {
+        "passed": 10
+      }
+    },
+    {
+      "test": "backend/tests/test_smoke.py::test_refuses_missing_or_non_test_keys_without_echoing_values",
+      "input_levels": {
+        "value": 6,
+        "name": 2
+      },
+      "pair_obligations": 12,
+      "pairs_in_passing_rows": 12,
+      "row_results": {
+        "passed": 12
+      }
+    },
+    {
+      "test": "backend/tests/test_stop_reasons.py::test_process_incompatible_requires_saved_official_quote",
+      "input_levels": {
+        "hard_stop": 7,
+        "quote": 4
+      },
+      "pair_obligations": 28,
+      "pairs_in_passing_rows": 28,
+      "row_results": {
+        "passed": 28
+      }
+    },
+    {
+      "test": "backend/tests/test_submission_coordinator.py::test_cutoff_lookup_semantics",
+      "input_levels": {
+        "lookup": 5,
+        "elapsed": 3
+      },
+      "pair_obligations": 15,
+      "pairs_in_passing_rows": 15,
+      "row_results": {
+        "passed": 15
+      }
+    },
+    {
+      "test": "backend/tests/test_t14_review_regressions.py::test_clock_rollback_before_uncertain_update_never_reaches_provider",
+      "input_levels": {
+        "known_reference": 2,
+        "concurrent": 2
+      },
+      "pair_obligations": 4,
+      "pairs_in_passing_rows": 4,
+      "row_results": {
+        "passed": 4
+      }
+    },
+    {
+      "test": "backend/tests/test_t16_review_regressions.py::test_expiry_margin_and_both_paths_show_truthful_fixed_stop",
+      "input_levels": {
+        "minutes_left": 2,
+        "path": 2
+      },
+      "pair_obligations": 4,
+      "pairs_in_passing_rows": 4,
+      "row_results": {
+        "passed": 4
+      }
+    },
+    {
+      "test": "backend/tests/test_t16_settlement.py::test_fake_refuses_fresh_mutation_after_terminal_money_state",
+      "input_levels": {
+        "second": 2,
+        "first": 2
+      },
+      "pair_obligations": 4,
+      "pairs_in_passing_rows": 4,
+      "row_results": {
+        "passed": 4
+      }
+    },
+    {
+      "test": "backend/tests/test_t17_capture_policy.py::test_ambiguous_cancel_keeps_the_hold_and_never_releases",
+      "input_levels": {
+        "late": 2,
+        "cancel": 5
+      },
+      "pair_obligations": 10,
+      "pairs_in_passing_rows": 10,
+      "row_results": {
+        "passed": 10
+      }
+    },
+    {
+      "test": "backend/tests/test_t17_capture_policy.py::test_cancel_confirmed_releases_the_hold_and_never_captures",
+      "input_levels": {
+        "send_date": 2,
+        "late": 4
+      },
+      "pair_obligations": 8,
+      "pairs_in_passing_rows": 8,
+      "row_results": {
+        "passed": 8
+      }
+    },
+    {
+      "test": "backend/tests/test_t17_capture_policy.py::test_lookup_rejects_non_scan_event_types",
+      "input_levels": {
+        "name": 5,
+        "kind": 2
+      },
+      "pair_obligations": 10,
+      "pairs_in_passing_rows": 10,
+      "row_results": {
+        "passed": 10
+      }
+    },
+    {
+      "test": "backend/tests/test_t17_first_mail_hold.py::test_unknown_initial_hold_waits_then_uses_exact_original",
+      "input_levels": {
+        "read": 4,
+        "queued": 2
+      },
+      "pair_obligations": 8,
+      "pairs_in_passing_rows": 8,
+      "row_results": {
+        "passed": 8
+      }
+    },
+    {
+      "test": "backend/tests/test_t17_lookup_return.py::test_lookup_return_applies_once_across_restarts",
+      "input_levels": {
+        "late": 2,
+        "kind": 2
+      },
+      "pair_obligations": 4,
+      "pairs_in_passing_rows": 4,
+      "row_results": {
+        "passed": 4
+      }
+    },
+    {
+      "test": "backend/tests/test_t17_pieceB_review.py::test_first_return_scan_transitions_to_returned",
+      "input_levels": {
+        "event": 2,
+        "late": 2
+      },
+      "pair_obligations": 4,
+      "pairs_in_passing_rows": 4,
+      "row_results": {
+        "passed": 4
+      }
+    },
+    {
+      "test": "backend/tests/test_t17_pieceB_review.py::test_not_deletable_refusal_without_corroboration_keeps_the_hold",
+      "input_levels": {
+        "send_date": 2,
+        "late": 2
+      },
+      "pair_obligations": 4,
+      "pairs_in_passing_rows": 4,
+      "row_results": {
+        "passed": 4
+      }
+    },
+    {
+      "test": "backend/tests/test_t18_acceptance_bounds.py::test_operation_history_validators_stream_and_validate_every_row",
+      "input_levels": {
+        "corrupt_at": 3,
+        "machine": 2
+      },
+      "pair_obligations": 6,
+      "pairs_in_passing_rows": 6,
+      "row_results": {
+        "passed": 6
+      }
+    },
+    {
+      "test": "backend/tests/test_t18_acceptance_bounds.py::test_recent_return_lookup_does_not_materialize_whole_tracking_history",
+      "input_levels": {
+        "trailing": 2,
+        "lookup": 2
+      },
+      "pair_obligations": 4,
+      "pairs_in_passing_rows": 4,
+      "row_results": {
+        "passed": 4
+      }
+    },
+    {
+      "test": "backend/tests/test_t18_partial_recovery.py::test_partial_recovery_refuses_changed_envelope_without_writing",
+      "input_levels": {
+        "changed": 3,
+        "missing": 2
+      },
+      "pair_obligations": 6,
+      "pairs_in_passing_rows": 6,
+      "row_results": {
+        "passed": 6
+      }
+    },
+    {
+      "test": "backend/tests/test_t21_deadline_scenarios.py::test_j12_contest_period_cannot_borrow_late_fee_days",
+      "input_levels": {
+        "days": 2,
+        "quote": 2
+      },
+      "pair_obligations": 4,
+      "pairs_in_passing_rows": 4,
+      "row_results": {
+        "passed": 4
+      }
+    },
+    {
+      "test": "backend/tests/test_t21_initial_timing.py::test_initial_timing_boundary",
+      "input_levels": {
+        "late": 2,
+        "boundary": 3
+      },
+      "pair_obligations": 6,
+      "pairs_in_passing_rows": 6,
+      "row_results": {
+        "passed": 6
+      }
+    },
+    {
+      "test": "backend/tests/test_t21_initial_timing.py::test_timing_is_rechecked_after_customer_delay",
+      "input_levels": {
+        "stage": 3,
+        "boundary": 3
+      },
+      "pair_obligations": 9,
+      "pairs_in_passing_rows": 9,
+      "row_results": {
+        "passed": 9
+      }
+    },
+    {
+      "test": "backend/tests/test_t21_issuer_retrieval.py::test_failed_first_fetch_does_not_consume_evidence_slot",
+      "input_levels": {
+        "max_pages": 3,
+        "status": 3
+      },
+      "pair_obligations": 9,
+      "pairs_in_passing_rows": 9,
+      "row_results": {
+        "passed": 9
+      }
+    },
+    {
+      "test": "backend/tests/test_t21_issuer_scenarios.py::test_wrong_tenant_cannot_lend_complete_procedure_despite_truthful_model_quotes",
+      "input_levels": {
+        "damage": 4,
+        "subject": 4
+      },
+      "pair_obligations": 16,
+      "pairs_in_passing_rows": 16,
+      "row_results": {
+        "passed": 16
+      }
+    },
+    {
+      "test": "backend/tests/test_t21_payment_answers.py::test_closed_payment_answer_round_trips_as_fact_or_answered_unknown",
+      "input_levels": {
+        "value": 3,
+        "field": 3
+      },
+      "pair_obligations": 9,
+      "pairs_in_passing_rows": 9,
+      "row_results": {
+        "passed": 9
+      }
+    },
+    {
+      "test": "backend/tests/test_t21_payment_answers.py::test_payment_answers_never_coerce_non_boolean_values",
+      "input_levels": {
+        "bad": 7,
+        "field": 3
+      },
+      "pair_obligations": 21,
+      "pairs_in_passing_rows": 21,
+      "row_results": {
+        "passed": 21
+      }
+    },
+    {
+      "test": "backend/tests/test_t21_payment_questions_api.py::test_payment_question_answers_are_explicit_and_persisted",
+      "input_levels": {
+        "answer": 3,
+        "question": 3
+      },
+      "pair_obligations": 9,
+      "pairs_in_passing_rows": 9,
+      "row_results": {
+        "passed": 9
+      }
+    },
+    {
+      "test": "backend/tests/test_t21_review_regressions.py::test_optional_portal_claim_with_surrounding_text_preserves_mail",
+      "input_levels": {
+        "quote_kind": 4,
+        "key": 2
+      },
+      "pair_obligations": 8,
+      "pairs_in_passing_rows": 8,
+      "row_results": {
+        "passed": 8
+      }
+    },
+    {
+      "test": "backend/tests/test_t21_source_scope_regressions.py::test_punctuation_without_optional_statements_preserves_required_form",
+      "input_levels": {
+        "damage": 3,
+        "title": 2
+      },
+      "pair_obligations": 6,
+      "pairs_in_passing_rows": 6,
+      "row_results": {
+        "passed": 6
+      }
+    },
+    {
+      "test": "backend/tests/test_t21_stage_sections.py::test_j30_later_hearing_on_same_page_does_not_refuse_initial_mail",
+      "input_levels": {
+        "later": 2,
+        "heading": 2
+      },
+      "pair_obligations": 4,
+      "pairs_in_passing_rows": 4,
+      "row_results": {
+        "passed": 4
+      }
+    },
+    {
+      "test": "backend/tests/test_t21_trigger_scenarios.py::test_j14_explicit_intake_dates_and_earlier_printed_date_are_durable",
+      "input_levels": {
+        "printed": 2,
+        "notice": 3
+      },
+      "pair_obligations": 6,
+      "pairs_in_passing_rows": 6,
+      "row_results": {
+        "passed": 6
+      }
+    },
+    {
+      "test": "backend/tests/test_t21_trigger_scenarios.py::test_j14_fee_clock_cannot_lend_notice_trigger",
+      "input_levels": {
+        "trimmed": 2,
+        "quote": 4
+      },
+      "pair_obligations": 8,
+      "pairs_in_passing_rows": 8,
+      "row_results": {
+        "passed": 8
+      }
+    },
+    {
+      "test": "backend/tests/test_t21_trigger_scenarios.py::test_j14_trigger_must_belong_to_deadline",
+      "input_levels": {
+        "claim": 4,
+        "same_sentence": 2,
+        "actual": 2
+      },
+      "pair_obligations": 20,
+      "pairs_in_passing_rows": 20,
+      "row_results": {
+        "passed": 16
+      }
+    },
+    {
+      "test": "backend/tests/test_t22_lifecycle.py::test_cannot_cut_over_when_docker_cannot_list_old_owners",
+      "input_levels": {
+        "role": 3,
+        "action": 2
+      },
+      "pair_obligations": 6,
+      "pairs_in_passing_rows": 6,
+      "row_results": {
+        "passed": 6
+      }
+    },
+    {
+      "test": "backend/tests/test_t30_customer_directed.py::test_no_address_or_consent_variant_authorizes_unverified_mailing",
+      "input_levels": {
+        "variant": 4,
+        "suffix": 2
+      },
+      "pair_obligations": 8,
+      "pairs_in_passing_rows": 8,
+      "row_results": {
+        "passed": 8
+      }
+    },
+    {
+      "test": "backend/tests/test_t30_mail_gate.py::test_refused_retry_after_provider_create_crash_reconciles_on_restart",
+      "input_levels": {
+        "visible": 2,
+        "damage": 2
+      },
+      "pair_obligations": 4,
+      "pairs_in_passing_rows": 4,
+      "row_results": {
+        "passed": 4
+      }
+    },
+    {
+      "test": "backend/tests/test_t30_mail_gate.py::test_refused_uncertain_retry_reconciles_without_releasing_hold",
+      "input_levels": {
+        "lookup": 4,
+        "damage": 2
+      },
+      "pair_obligations": 8,
+      "pairs_in_passing_rows": 8,
+      "row_results": {
+        "passed": 8
+      }
+    },
+    {
+      "test": "backend/tests/test_t30_refund_path.py::test_lost_response_retrieves_without_second_refund",
+      "input_levels": {
+        "amount": 2,
+        "crash": 2
+      },
+      "pair_obligations": 4,
+      "pairs_in_passing_rows": 4,
+      "row_results": {
+        "passed": 4
+      }
+    },
+    {
+      "test": "backend/tests/test_t30_remedy_followups.py::test_enclosed_form_signature_field_is_not_our_signature",
+      "input_levels": {
+        "sentences": 2,
+        "field_type": 2,
+        "appearance": 2
+      },
+      "pair_obligations": 12,
+      "pairs_in_passing_rows": 12,
+      "row_results": {
+        "passed": 8
+      }
+    },
+    {
+      "test": "backend/tests/test_t30_remedy_followups.py::test_failed_remail_refund_is_orchestrated_after_durable_capture",
+      "input_levels": {
+        "failure": 3,
+        "capture_first": 2
+      },
+      "pair_obligations": 6,
+      "pairs_in_passing_rows": 6,
+      "row_results": {
+        "passed": 6
+      }
+    },
+    {
+      "test": "backend/tests/test_t39_dispute_reconciliation.py::test_recorded_partial_dispute_refund_arithmetic_and_unknown_fees",
+      "input_levels": {
+        "status": 3,
+        "price": 3
+      },
+      "pair_obligations": 9,
+      "pairs_in_passing_rows": 9,
+      "row_results": {
+        "passed": 9
+      }
+    },
+    {
+      "test": "backend/tests/test_t39_timing.py::test_release_cutoff_is_strict_to_the_microsecond",
+      "input_levels": {
+        "offset": 3,
+        "window": 3
+      },
+      "pair_obligations": 9,
+      "pairs_in_passing_rows": 9,
+      "row_results": {
+        "passed": 9
+      }
+    },
+    {
+      "test": "backend/tests/test_t46_safety_gaps.py::test_stored_photos_carry_no_location_but_keep_pixels_and_capture_date",
+      "input_levels": {
+        "make": 2,
+        "fmt": 3
+      },
+      "pair_obligations": 6,
+      "pairs_in_passing_rows": 6,
+      "row_results": {
+        "passed": 6
+      }
+    },
+    {
+      "test": "backend/tests/test_ticket_rule_priority.py::test_competing_rule_priority",
+      "input_levels": {
+        "printed": 3,
+        "source_scope": 4,
+        "fixed": 2
+      },
+      "pair_obligations": 26,
+      "pairs_in_passing_rows": 26,
+      "row_results": {
+        "passed": 24
+      }
+    },
+    {
+      "test": "backend/tests/test_ticket_unfamiliar_requirements.py::test_uncatalogued_mandatory_item",
+      "input_levels": {
+        "instruction": 3,
+        "owner": 2
+      },
+      "pair_obligations": 6,
+      "pairs_in_passing_rows": 6,
+      "row_results": {
+        "passed": 6
+      }
+    },
+    {
+      "test": "backend/tests/test_tier_acceptance.py::test_each_tier1_gap_blocks_research_resolution_approval_and_submit",
+      "input_levels": {
+        "damage": 8,
+        "key": 13
+      },
+      "pair_obligations": 104,
+      "pairs_in_passing_rows": 104,
+      "row_results": {
+        "passed": 104
+      }
+    },
+    {
+      "test": "backend/tests/test_transaction_lifecycle.py::test_new_stop_history_replays_and_preserves_hard_stop",
+      "input_levels": {
+        "hard_stop": 7,
+        "reason": 2
+      },
+      "pair_obligations": 14,
+      "pairs_in_passing_rows": 14,
+      "row_results": {
+        "passed": 14
+      }
+    },
+    {
+      "test": "backend/tests/test_workflow_review_repairs.py::test_secondary_equal_value_evidence_keeps_exact_blocking_quote",
+      "input_levels": {
+        "wrap": 2,
+        "reverse": 2
+      },
+      "pair_obligations": 4,
+      "pairs_in_passing_rows": 4,
+      "row_results": {
+        "passed": 4
+      }
+    }
+  ]
+}

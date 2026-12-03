@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import json
+from collections.abc import Callable
 from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -239,7 +241,10 @@ async def test_j14_wrong_trigger_at_actual_mailing_boundary(tmp_path: Path, actu
 @pytest.mark.parametrize("notice", [NOTICE, ISSUE, None], ids=["later", "same-day", "absent"])
 @pytest.mark.parametrize("printed", [None, date(2026, 10, 21)])
 async def test_j14_explicit_intake_dates_and_earlier_printed_date_are_durable(
-    tmp_path: Path, notice: date | None, printed: date | None
+    tmp_path: Path,
+    notice: date | None,
+    printed: date | None,
+    record_property: Callable[[str, str], None],
 ) -> None:
     inputs = trigger_inputs("NOTICE_DATE", "NOTICE_DATE")
     current, lob = await run_trigger_case(tmp_path, inputs, notice=notice, printed=printed)
@@ -269,6 +274,19 @@ async def test_j14_explicit_intake_dates_and_earlier_printed_date_are_durable(
             assert current.real.status(current.case).state == "DRAFTING"
         assert not lob.calls
         assert all("capture" not in path for _, path, *_ in current.transport.calls)
+        record_property(
+            "observed",
+            json.dumps(
+                {
+                    "saved_notice": answers.notice_issue_date,
+                    "saved_printed_date": answers.printed_deadline,
+                    "official_candidates": resolved.official_deadline_candidates,
+                    "filing_date_verified": resolved.filing_deadline_verified,
+                    "letter_creates": len(lob.calls),
+                },
+                default=str,
+            ),
+        )
     finally:
         current.real._store.close()
 

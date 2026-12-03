@@ -8,6 +8,7 @@ import copy
 import dataclasses
 import hashlib
 import json
+from collections.abc import Callable
 from datetime import date, datetime
 from io import BytesIO
 from pathlib import Path
@@ -104,6 +105,36 @@ def test_every_one_of_the_thirteen_adopted_properties_binds() -> None:
     assert binding.matches(facts)
     for key in ADOPTED_FIELD_ORDER:
         assert not binding.matches(facts.model_copy(update={key: MUTATIONS[key]})), key
+
+
+def test_combined_edits_never_reuse_confirmation(
+    record_property: Callable[[str, str], None],
+) -> None:
+    binding = make()
+    alternatives = {**MUTATIONS, "notice_date": date(2026, 3, 18)}
+    assert set(ADOPTED_FIELD_ORDER) == set(alternatives)
+    total = 1 << len(ADOPTED_FIELD_ORDER)
+    matches = 0
+    for mask in range(total):
+        update = {
+            key: alternatives[key]
+            for pos, key in enumerate(ADOPTED_FIELD_ORDER)
+            if mask & (1 << pos)
+        }
+        facts = TicketFacts.model_validate({**ADOPTED_BASE, **update})
+        matched = binding.matches(facts)
+        assert matched == (mask == 0), f"BIND-{mask:04x}"
+        matches += int(matched)
+    record_property(
+        "observed",
+        json.dumps(
+            {
+                "field_states_tested": total,
+                "unchanged": matches,
+                "fresh_confirmation_required": total - matches,
+            }
+        ),
+    )
 
 
 def test_every_adopted_property_must_be_supplied() -> None:

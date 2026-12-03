@@ -1,6 +1,24 @@
-import { expect, test } from "@playwright/test";
+import { expect, test as base, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import path from "node:path";
+
+const test = base.extend<{ filingPage: Page }>({
+  filingPage: async ({ page, playwright }, use) => {
+    const endpoint = process.env.PB_ANDROID_CDP;
+    if (!endpoint) return use(page);
+    if (new URL(endpoint).hostname !== "127.0.0.1") throw new Error("Expected the local USB forward");
+    const device = await playwright.chromium.connectOverCDP(endpoint);
+    const current = await device.contexts()[0].newPage();
+    try {
+      expect(await current.evaluate(() => navigator.userAgent)).toContain("Android");
+      expect(await current.evaluate(() => navigator.maxTouchPoints)).toBeGreaterThan(0);
+      await use(current);
+    } finally {
+      // Close only the new test tab on the attached phone.
+      await current.close();
+    }
+  },
+});
 
 interface StopObservation {
   message: string;
@@ -14,8 +32,10 @@ const stops: Record<string, StopObservation> = JSON.parse(
 );
 
 for (const [scenario, observed] of Object.entries(stops)) {
-  test(`saved filing stop renders and survives reload: ${scenario}`, async ({ page, baseURL }) => {
+  test(`saved filing stop renders and survives reload: ${scenario}`, async ({ filingPage: page, baseURL }) => {
     const origin = new URL(baseURL!).origin;
+    let editing = false;
+    let childWorkspaces = 0;
     const mutations: string[] = [];
     const unexpected: string[] = [];
     await page.route("**/*", async route => {
@@ -26,13 +46,29 @@ for (const [scenario, observed] of Object.entries(stops)) {
         return route.abort();
       }
       if (!url.pathname.startsWith("/api/")) return route.continue();
-      if (request.method() !== "GET" && url.pathname !== "/api/auth/pricing") mutations.push(request.method() + " " + url.pathname);
+      const editWrite = editing && (
+        (url.pathname === "/api/workspaces" && request.method() === "POST") ||
+        (url.pathname === "/api/workspaces/ws_edit/intake-form" && request.method() === "PUT")
+      );
+      if (request.method() !== "GET" && url.pathname !== "/api/auth/pricing" && !editWrite)
+        mutations.push(request.method() + " " + url.pathname);
       const stop = { kind: "stop", case_id: "case_fixture", message: observed.message,
         official_url: observed.url, official_quote: observed.quote ?? null, reason_key: observed.reason,
         hard_stop: observed.reason === "filing_evidence_unverified" ? "S2" : "S3",
         no_charge: true, work_preserved: true };
       switch (url.pathname) {
+        case "/api/workspaces":
+          if (!editing || request.method() !== "POST") { unexpected.push(url.pathname); return route.abort(); }
+          childWorkspaces++;
+          return route.fulfill({ json: { workspace_id: "ws_edit", notes: "", ticket_reading_required: true, intake_form: { values: {}, step: 1 } } });
+        case "/api/workspaces/ws_edit":
+        case "/api/workspaces/ws_edit/intake-form":
+          if (!editing) { unexpected.push(url.pathname); return route.abort(); }
+          return route.fulfill({ json: { workspace_id: "ws_edit", notes: "", ticket_reading_required: true, intake_form: { values: {}, step: 1 } } });
+        case "/api/workspaces/ws_edit/ticket-reading":
+          return route.fulfill({ json: { enabled: true, required: true, synthetic: true, extraction: null, review: null, confirmation: null } });
         case "/api/auth/session":
+          if (editing) return route.fulfill({ json: { authenticated: true } });
           return route.fulfill({ status: 401, json: { detail: "no_session" } });
         case "/api/auth/pricing":
           return route.fulfill({ json: { experiment_id: "certified-price-v1", arm: "P2499", amount_cents: 2499, service_phase: "paid" } });
@@ -49,7 +85,7 @@ for (const [scenario, observed] of Object.entries(stops)) {
           return route.abort();
       }
     });
-    await page.goto("/");
+    await page.goto(origin + "/");
     for (const reload of [false, true]) {
       if (reload) await page.reload();
       await expect(page.locator("#liveStopMessage")).toHaveText(observed.message);
@@ -57,6 +93,10 @@ for (const [scenario, observed] of Object.entries(stops)) {
       await expect(page.getByRole("button", { name: /Update my details/ })).toBeVisible();
       await expect(page.locator("#cardField")).toHaveCount(0);
     }
+    editing = true;
+    await page.getByRole("button", { name: /Update my details/ }).click();
+    await expect(page.locator("#h-s1")).toBeVisible();
+    expect(childWorkspaces).toBe(1);
     expect(mutations).toEqual([]);
     expect(unexpected).toEqual([]);
   });

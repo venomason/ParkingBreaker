@@ -1,0 +1,9 @@
+{
+  "ticket": "PB-SIM-0E65AD0355",
+  "fictional": true,
+  "issue_date": "2026-12-02",
+  "photo_sha256": {
+    "front": "77945448fcfb4b0ae3161211958aab5c7c76302ab286095b255284268a491223",
+    "back": "5cccbd0bc84e61f55cdd9bacd3dbc090dc8e34319f49323e50bd8b45c6ec89a6"
+  }
+}

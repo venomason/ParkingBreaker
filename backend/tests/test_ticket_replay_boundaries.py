@@ -190,7 +190,10 @@ class LostAcceptance(FakeLobClient):
 
 @pytest.mark.parametrize("lookup_available", [False, True], ids=["review", "reconciled"])
 def test_accepted_lost_reopened_after_key_expiry(
-    tmp_path: Path, lookup_available: bool, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
+    lookup_available: bool,
+    monkeypatch: pytest.MonkeyPatch,
+    record_property: Callable[[str, str], None],
 ) -> None:
     path = tmp_path / "lost.sqlite"
     client = LostAcceptance(
@@ -230,11 +233,23 @@ def test_accepted_lost_reopened_after_key_expiry(
             assert store.get_case(case.case_token) == case
         assert len(client.calls) == len(client.lookups) == len(client.letters) == 1
         assert store.submission_cursor(case.case_token, 1) == cursor
+        record_property(
+            "observed",
+            json.dumps(
+                {
+                    "result": type(cursor.outcome).__name__,
+                    "lookup_only": cursor.lookup_only,
+                    "lookups": len(client.lookups),
+                    "create_attempts": len(client.calls),
+                    "accepted_letters": len(client.letters),
+                }
+            ),
+        )
 
 
 @pytest.mark.anyio
 async def test_returned_letter_with_disputed_deadline(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, record_property: Callable[[str, str], None]
 ) -> None:
     """Reopen the original letter with a verified alternate office but two different dates."""
     async with mailed_case(tmp_path, monkeypatch) as mailing:
@@ -274,3 +289,16 @@ async def test_returned_letter_with_disputed_deadline(
         assert_one_charge(mailing)
         assert mailing.store.get(mailing.token, 2) is None
         assert len(mailing.lob.calls) == 1
+        record_property(
+            "observed",
+            json.dumps(
+                {
+                    "remail_available": status.remail,
+                    "refund_status": status.refund_status,
+                    "refund_cents": status.refund_cents,
+                    "message": status.message,
+                    "letter_creates": len(mailing.lob.calls),
+                    "second_attempt": mailing.store.get(mailing.token, 2) is not None,
+                }
+            ),
+        )

@@ -1,5 +1,7 @@
 """The same printed date cannot make two incompatible town rules interchangeable."""
 
+import json
+from collections.abc import Callable
 from dataclasses import replace
 from datetime import date, timedelta
 
@@ -15,11 +17,17 @@ from test_ticket_field_matrix import archived
 
 
 @pytest.mark.parametrize("offset", [-1, 0, 1], ids=["before", "equal", "after"])
-def test_same_case_evidence_age_boundary(offset: int) -> None:
+def test_same_case_evidence_age_boundary(
+    offset: int, record_property: Callable[[str, str], None]
+) -> None:
     research, _ = archived()
     earliest = min(research.started_at, *(s.retrieved_at for s in research.sources))
     now = earliest + timedelta(hours=24, microseconds=offset)
-    assert research.evidence_current_at(now) == (offset < 0)
+    current = research.evidence_current_at(now)
+    assert current == (offset < 0)
+    record_property(
+        "observed", json.dumps({"age_offset_microseconds": offset, "evidence_current": current})
+    )
 
 
 @pytest.mark.parametrize(
@@ -29,7 +37,9 @@ def test_same_case_evidence_age_boundary(offset: int) -> None:
     "source_scope", ["fixed_only", "explicit_stage_rule", "both_current", "other_stage"]
 )
 @pytest.mark.parametrize("printed", ["absent", "fixed", "period"])
-def test_competing_rule_priority(fixed: date, source_scope: str, printed: str) -> None:
+def test_competing_rule_priority(
+    fixed: date, source_scope: str, printed: str, record_property: Callable[[str, str], None]
+) -> None:
     regular = TICKET.issue_date + timedelta(days=21)
     assert regular == date(2026, 10, 22)
     quote = f"Your contest must be received by {fixed.isoformat()}."
@@ -83,3 +93,13 @@ def test_competing_rule_priority(fixed: date, source_scope: str, printed: str) -
         assert resolved.official_deadline_candidates == (fixed,)
         assert resolved.filing_deadline_verified == (notice in {None, fixed})
         assert absolute.status is FindingStatus.CONFIRMED
+    record_property(
+        "observed",
+        json.dumps(
+            {
+                "official_dates": [d.isoformat() for d in resolved.official_deadline_candidates],
+                "research_complete": resolved.research_complete,
+                "verified_filing_date": resolved.filing_deadline_verified,
+            }
+        ),
+    )

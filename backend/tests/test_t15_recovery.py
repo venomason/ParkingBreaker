@@ -329,6 +329,8 @@ def _add_drafting_case(real: CaseService, suffix: str) -> str:
         workspace.workspace_id, s.PhotoUpload(content_type="image/png", data_base64=PNG_B64)
     )
     body = copy.deepcopy(INTAKE)
+    # These additional customers use the same explicitly dated notice as the first.
+    body["ticket"]["notice_date"] = "2026-10-12"
     body["photo_refs"] = [photo.photo_ref]
     body["citation_photo_ref"] = photo.photo_ref
     receipt = real.submit(workspace.workspace_id, s.SubmitIntake.model_validate(body))

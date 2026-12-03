@@ -616,5 +616,21 @@
     "allowed_side_effects": "Local providers only. One original capture and its full refund for the returned-letter fixture. Zero provider operations on initial filing refusal.",
     "test": "backend/tests/test_ticket_replay_boundaries.py::test_returned_letter_with_disputed_deadline",
     "environment": "local API, SQLite and simulated providers"
+  },
+  {
+    "id": "BIND-ALL",
+    "fixture": {
+      "ordering": "ADOPTED_FIELD_ORDER from ticket_fact_binding.py",
+      "base": "ADOPTED_BASE in test_ticket_fact_binding.py",
+      "alternatives": "MUTATIONS from the same fixture with a March 18 confirmed notice",
+      "id_format": "BIND-{mask:04x}; bit i selects alternative i, least significant bit first",
+      "mask_min": 0,
+      "mask_max": 8191
+    },
+    "basis": "The pre-intake confirmation binds each of thirteen adopted ticket properties independently. Previous tests changed one at a time. Paired edits to issuer, stage, identity and dates must never restore an old confirmation.",
+    "expected": "Only mask zero may match the original confirmation. The other 8191 cases require a fresh review.",
+    "allowed_side_effects": "Pure production binding check with validated TicketFacts, no provider effects or persisted submissions. Customer API refusal is separately covered in test_submit_refuses_changed_facts_and_images_before_prehold.",
+    "test": "backend/tests/test_ticket_fact_binding.py::test_combined_edits_never_reuse_confirmation",
+    "environment": "local deterministic rules"
   }
 ]

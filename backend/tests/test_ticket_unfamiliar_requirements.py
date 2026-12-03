@@ -1,5 +1,8 @@
 """Previously unseen requirements, with and without related customer context."""
 
+import json
+from collections.abc import Callable
+
 import pytest
 
 from parkingbreaker.case_state import ResearchComplete
@@ -23,7 +26,9 @@ from test_research_fulfilment import with_requirement
     ],
     ids=["translation", "access-certificate", "unseen-slip"],
 )
-def test_uncatalogued_mandatory_item(instruction: str, owner: bool) -> None:
+def test_uncatalogued_mandatory_item(
+    instruction: str, owner: bool, record_property: Callable[[str, str], None]
+) -> None:
     result = with_requirement(FactKey.REQUIRED_ITEMS, instruction, instruction)
     answers = ResearchAnswers(
         vehicle_relationship=VehicleRelationship.REGISTERED_OWNER
@@ -34,3 +39,13 @@ def test_uncatalogued_mandatory_item(instruction: str, owner: bool) -> None:
     assert not resolution.research_complete
     assert not isinstance(resolution_event(resolution), ResearchComplete)
     assert not any(f.key is FactKey.REQUIRED_ITEMS for f in resolution.fulfilled_requirements)
+    record_property(
+        "observed",
+        json.dumps(
+            {
+                "ready": resolution.ready,
+                "event": type(resolution_event(resolution)).__name__,
+                "pending": [p.fact.value for p in resolution.pending],
+            }
+        ),
+    )
