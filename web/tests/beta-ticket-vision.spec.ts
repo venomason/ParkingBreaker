@@ -692,6 +692,10 @@ test("a stale tab cannot overwrite a newer saved draft when comparing ticket fac
 test("reloading after replacing a photo starts a new exact-photo reading", async ({ page }) => {
   await beginVision(page);
   await uploadAndRead(page);
+  await page.locator("#fact-notice_date-absent").check();
+  await page.locator("#fact-printed_deadline").fill(ISSUE_DATE);
+  const savedDates = async () => factDraftFromValues(((await appeal(page))?.intake_form as IntakeForm)?.values ?? {});
+  await expect.poll(savedDates).toMatchObject({ notice_date_absent: true, printed_deadline: ISSUE_DATE });
   const before = (await appeal(page))!;
   const id = String(before.workspace_id);
   const prior = (await workspaceStatus(page, id)).extraction;
@@ -702,6 +706,7 @@ test("reloading after replacing a photo starts a new exact-photo reading", async
   await expect.poll(async () => Boolean(((await appeal(page))?.intake_form as IntakeForm)?.ticket_photo_ref)).toBe(true);
   expect((await workspaceStatus(page, id)).extraction).toMatchObject({ current: false, request_id: prior.request_id });
 
+  await expect.poll(savedDates).toMatchObject({ notice_date_absent: false, printed_deadline: ISSUE_DATE });
   await page.reload();
   await expect(page.locator("#visionSuggestions")).toHaveCount(0);
   const responsePromise = page.waitForResponse(response => response.request().method() === "POST" && new URL(response.url()).pathname.endsWith("/ticket-reading"));
@@ -711,6 +716,8 @@ test("reloading after replacing a photo starts a new exact-photo reading", async
   expect(response.request().postDataJSON().request_id).not.toBe(prior.request_id);
   expect(await response.json()).toMatchObject({ current: true, status: "success" });
   await expect(page.locator("#visionSuggestions")).toBeVisible();
+  await expect(page.locator("#fact-notice_date-absent")).not.toBeChecked();
+  await expect(page.locator("#fact-printed_deadline")).toHaveValue(ISSUE_DATE);
 });
 
 test("a restored review reuses its request id for the same review basis", async ({ page }) => {
