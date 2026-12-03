@@ -165,7 +165,10 @@ function isState(value: string): boolean {
 }
 
 function isOptionalDate(value: string, absent: boolean, errors: Record<string, string>, id: string, label: string) {
-  if (absent) return;
+  if (absent) {
+    if (value) errors[id] = "A date and ‘not printed’ are both saved. Uncheck ‘not printed’ to use the date, or clear the date and confirm its absence.";
+    return;
+  }
   if (!isIsoCalendarDate(value)) errors[id] = `Choose ${label} as a calendar date, or confirm it is not printed.`;
 }
 
@@ -241,6 +244,12 @@ export function literalFromSnapshot(reading: TicketReadingSnapshot | null): Tick
     if (literal) return literal;
   }
   return Object.fromEntries(TICKET_LITERAL_FIELD_ORDER.map((field) => [field, null])) as TicketLiteral;
+}
+
+/** A replacement ticket photo needs a new check for each date previously marked absent. */
+export function draftAfterTicketPhotoChange(draft: FactDraft): FactDraft {
+  if (!draft.notice_date_absent && !draft.printed_deadline_absent) return draft;
+  return { ...draft, notice_date_absent: false, printed_deadline_absent: false };
 }
 
 /** Prefill only plainly shown text suggestions; never stage, issuer kind, code or a date conversion. */

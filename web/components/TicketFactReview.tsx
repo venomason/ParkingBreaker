@@ -51,10 +51,14 @@ const RESOLUTION_LABELS: Record<TicketDiscrepancyResolution, string> = {
   UNREADABLE_ACKNOWLEDGED: "I understand this cannot be read",
 };
 
-function literalText(value: string | null | undefined) {
-  if (value === null) return "Not shown on the ticket";
-  if (value === undefined) return "No reading yet";
-  return value;
+function dateReadingHint(reading: TicketReadingSnapshot | null, field: "issue_date" | "notice_date" | "printed_deadline") {
+  const entry = reading?.current && reading.status === "success"
+    ? reading.fields.find(item => item.field === field)
+    : undefined;
+  if (entry?.state === "unreadable") return "We couldn’t read this date. Check the original ticket or upload a clearer photo.";
+  if (entry?.state === "not_shown") return "No date found in these photos. Check the original ticket.";
+  if (entry?.state === "shown" && entry.value) return `The photo reading suggests ${entry.value}.`;
+  return "No current reading for this date.";
 }
 
 /** Suggestions, the closed 13-field customer facts, and the independent per-field comparison. */
@@ -262,10 +266,10 @@ export function TicketFactReview({
                   value={draft.issue_date}
                   disabled={locked || busy}
                   aria-invalid={Boolean(errors["fact-issue_date"])}
-                  aria-describedby={errors["fact-issue_date"] ? "fact-issue_date-error" : undefined}
+                  aria-describedby={errors["fact-issue_date"] ? "fact-issue_date-reading fact-issue_date-error" : "fact-issue_date-reading"}
                   onChange={(event) => set("issue_date")(event.target.value)}
                 />
-                <span className="muted small mono-hint">Printed on the ticket: {literalText(printed("issue_date"))}</span>
+                <span id="fact-issue_date-reading" className="muted small mono-hint">{dateReadingHint(reading, "issue_date")}</span>
                 {errors["fact-issue_date"] && <span className="field-error" id="fact-issue_date-error">{errors["fact-issue_date"]}</span>}
               </label>
               {textField("stage", "Stage printed on the ticket")}
@@ -280,12 +284,12 @@ export function TicketFactReview({
                     value={draft.notice_date}
                     disabled={locked || busy || draft.notice_date_absent}
                     aria-invalid={Boolean(errors["fact-notice_date"])}
-                    aria-describedby={errors["fact-notice_date"] ? "fact-notice_date-error" : undefined}
+                    aria-describedby={errors["fact-notice_date"] ? "fact-notice_date-reading fact-notice_date-error" : "fact-notice_date-reading"}
                     onChange={(event) => set("notice_date")(event.target.value)}
                   />
                 </label>
-                <span className="muted small mono-hint" style={{ display: "block", marginTop: "4px" }}>
-                  Printed on the ticket: {literalText(printed("notice_date"))}
+                <span id="fact-notice_date-reading" className="muted small mono-hint" style={{ display: "block", marginTop: "4px" }}>
+                  {dateReadingHint(reading, "notice_date")}
                 </span>
                 <label className={`tap-option compact ${draft.notice_date_absent ? "is-selected" : ""}`} htmlFor="fact-notice_date-absent">
                   <input
@@ -308,12 +312,12 @@ export function TicketFactReview({
                     value={draft.printed_deadline}
                     disabled={locked || busy || draft.printed_deadline_absent}
                     aria-invalid={Boolean(errors["fact-printed_deadline"])}
-                    aria-describedby={errors["fact-printed_deadline"] ? "fact-printed_deadline-error" : undefined}
+                    aria-describedby={errors["fact-printed_deadline"] ? "fact-printed_deadline-reading fact-printed_deadline-error" : "fact-printed_deadline-reading"}
                     onChange={(event) => set("printed_deadline")(event.target.value)}
                   />
                 </label>
-                <span className="muted small mono-hint" style={{ display: "block", marginTop: "4px" }}>
-                  Printed on the ticket: {literalText(printed("printed_deadline"))}
+                <span id="fact-printed_deadline-reading" className="muted small mono-hint" style={{ display: "block", marginTop: "4px" }}>
+                  {dateReadingHint(reading, "printed_deadline")}
                 </span>
                 <label className={`tap-option compact ${draft.printed_deadline_absent ? "is-selected" : ""}`} htmlFor="fact-printed_deadline-absent">
                   <input

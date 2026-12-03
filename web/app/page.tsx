@@ -52,7 +52,7 @@ import { CARD_FORM_AVAILABLE, CardField, CardFieldHandle } from "../components/C
 import { CustomerGate, savedFundingKind, useServicePhase } from "../components/CustomerAccess";
 import { PREVIEW_AUTH } from "../lib/api";
 import { useWorkspaceAutosave } from "../lib/useWorkspaceAutosave";
-import { emptyFactDraft, factDraftFromAdopted, factDraftFromReading, factDraftFromValues, literalFromReading, literalFromSnapshot, ticketFactsFromAdopted, ticketFormWithDraft, restoredTicketStep, validateFactDraft, type AdoptedFacts, type FactDraft, type TicketLiteral } from "../lib/intake";
+import { draftAfterTicketPhotoChange, emptyFactDraft, factDraftFromAdopted, factDraftFromReading, factDraftFromValues, literalFromReading, literalFromSnapshot, ticketFactsFromAdopted, ticketFormWithDraft, restoredTicketStep, validateFactDraft, type AdoptedFacts, type FactDraft, type TicketLiteral } from "../lib/intake";
 import { HOLD_REFUND_RULES, NONMAILING_REFUND, PAID_CAPTURE_TERMS } from "../lib/legal";
 import { FIRST_CLASS_LIMITS, customerStage, dispatchSettled, fulfillmentCopy, mailClassName, mailingConfirmed, matchingTracking, offlinePaymentAllowed } from "../lib/fulfillment";
 
@@ -850,6 +850,7 @@ function Journey() {
   }, [visionReview, visionConfirmed]);
 
   const invalidateVisionPhotos = useCallback(() => {
+    setVisionDraft(draftAfterTicketPhotoChange);
     visionInputVersion.current++;
     const hadReview = Boolean(visionReview) || Boolean(visionConfirmed);
     setVisionLiteral(null);

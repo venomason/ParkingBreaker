@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { filingTest } from "./support/filingPage";
 import { spawnSync } from "node:child_process";
 import { closeSync, mkdtempSync, openSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -74,4 +75,23 @@ test("legal effective date matches backend TERMS_VERSION", () => {
   expect(backendMatch).not.toBeNull();
   expect(webMatch).not.toBeNull();
   expect(webMatch![1]).toBe(backendMatch![1]);
+});
+
+filingTest("PAPER-DISPLAY distinguishes unreadable, absent and stale dates in the customer form", async ({ filingPage: page }) => {
+  for (const [state, current, text] of [
+    ["unreadable", true, "Check the original ticket or upload a clearer photo"],
+    ["not_shown", true, "No date found in these photos"],
+    ["shown", true, "12/23/2026"],
+    ["shown", false, "No current reading"],
+  ] as const) {
+    const props = {
+      draft: {}, review: null, resolutions: {}, busy: false, locked: false, dirty: false, confirmed: false,
+      reading: { status: "success", current, synthetic: true, fields: [{
+        field: "printed_deadline", state, value: state === "shown" ? "12/23/2026" : null,
+      }] },
+    };
+    await page.setContent(render("TicketFactReview", props));
+    await expect(page.locator("label[for='fact-printed_deadline'] + span")).toContainText(text);
+    await expect(page.locator("#fact-printed_deadline-absent")).not.toBeChecked();
+  }
 });
