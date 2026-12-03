@@ -6,12 +6,15 @@ from collections.abc import Callable
 from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 from httpx2 import ASGITransport, AsyncClient
 
 import test_t21_payment_scenarios as rules
+from parkingbreaker.address_policy import remedy_for_responsibility
 from parkingbreaker.api.app import create_app
+from parkingbreaker.api.service import ServiceConflict
 from parkingbreaker.case_service import ResearchDeps
 from parkingbreaker.customer_checkout import CustomerCheckout
 from parkingbreaker.filing_answers import filing_answers
@@ -33,16 +36,27 @@ from test_case_service import anyio_backend as anyio_backend
 from test_case_service import fake_resolution as fake_resolution
 from test_submission_coordinator import NOW, prepared, step
 from test_t21_trigger_scenarios import ISSUE, NOTICE, trigger_inputs
+from test_t30_remedy import assert_full_refund, assert_one_charge, mailed_case
 
 
 @pytest.mark.anyio
 @pytest.mark.parametrize(
-    "notice",
-    [None, ISSUE - timedelta(days=1), ISSUE, NOTICE],
-    ids=["absent", "before-issue", "same-day", "later"],
+    ("notice", "evidence_gap"),
+    [
+        (None, None),
+        (ISSUE - timedelta(days=1), None),
+        (ISSUE, None),
+        (NOTICE, None),
+        (None, "address"),
+        (None, "clock-quote"),
+    ],
+    ids=["absent", "before-issue", "same-day", "later", "address-and-date", "unverified-clock"],
 )
 async def test_legacy_notice_at_checkout(
-    tmp_path: Path, notice: date | None, record_property: Callable[[str, str], None]
+    tmp_path: Path,
+    notice: date | None,
+    evidence_gap: str | None,
+    record_property: Callable[[str, str], None],
 ) -> None:
     """A legacy answer is not evidence of a notice date; preserve its original bytes."""
     clock = Clock()
@@ -51,6 +65,15 @@ async def test_legacy_notice_at_checkout(
     path = tmp_path / "notice.sqlite"
     real = service(path, payments, clock)
     fetcher, model = trigger_inputs("NOTICE_DATE", "NOTICE_DATE")
+    if evidence_gap == "address":
+        assert isinstance(model.reply, dict)
+        findings = model.reply["findings"]
+        assert isinstance(findings, list)
+        model.reply["findings"] = [
+            row for row in findings if isinstance(row, dict) and row["key"] != "MAILING_ADDRESS"
+        ]
+    if evidence_gap == "clock-quote":
+        fetcher, model = trigger_inputs("ISSUE_DATE", "NOTICE_DATE", bare=True)
     lob = FakeLobClient()
     deps = replace(
         real._deps,
@@ -101,7 +124,10 @@ async def test_legacy_notice_at_checkout(
             view = response.json()
             if notice is None or notice < ISSUE:
                 assert view["kind"] == "stop"
-                if notice is None:
+                if evidence_gap is not None:
+                    assert "could not verify" in view["message"].lower()
+                    assert "notice for its issue date" not in view["message"]
+                elif notice is None:
                     assert "notice for its issue date" in view["message"]
                 else:
                     assert "before the ticket issue date" in view["message"]
@@ -183,3 +209,47 @@ def test_accepted_lost_reopened_after_key_expiry(
             assert store.get_case(case.case_token) == case
         assert len(client.calls) == len(client.lookups) == len(client.letters) == 1
         assert store.submission_cursor(case.case_token, 1) == cursor
+
+
+@pytest.mark.anyio
+async def test_returned_letter_with_disputed_deadline(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Reopen the original letter with a verified alternate office but two different dates."""
+    async with mailed_case(tmp_path, monkeypatch) as mailing:
+        mailing.confirm_return()
+        mailing.correct_destination()
+        saved = mailing.store.get_research(mailing.case_id)
+        assert saved is not None
+        answers = decode_answers(saved.answers_json)
+        mailing.store.save_research(
+            mailing.case_id,
+            saved.research_json,
+            answers_json(
+                replace(answers, printed_deadline=mailing.clock().date() + timedelta(days=80))
+            ),
+            mailing.clock(),
+            saved.revision,
+        )
+        mailing.restart()
+        with patch(
+            "parkingbreaker.case_service.remedy_for_responsibility", wraps=remedy_for_responsibility
+        ) as policy:
+            with pytest.raises(ServiceConflict, match="remail_not_available"):
+                mailing.remail_approval()
+            choices = [
+                call.kwargs
+                for call in policy.call_args_list
+                if call.kwargs.get("other_verified_address_exists")
+            ]
+            assert choices
+            assert all(not choice["deadline_feasible"] for choice in choices)
+        mailing.sweep()
+        status = mailing.real.status(mailing.case_id).return_remedy
+        assert status is not None
+        assert not status.remail
+        assert status.refund_status == "completed"
+        assert_full_refund(mailing)
+        assert_one_charge(mailing)
+        assert mailing.store.get(mailing.token, 2) is None
+        assert len(mailing.lob.calls) == 1

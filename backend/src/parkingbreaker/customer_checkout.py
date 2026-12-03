@@ -26,13 +26,12 @@ from parkingbreaker.filing_answers import filing_answers
 from parkingbreaker.lob_run import production_date
 from parkingbreaker.mail_config import MailClass
 from parkingbreaker.prehold import PROVIDER_ERRORS
-from parkingbreaker.research.findings import FindingStatus, finding_in_scope
 from parkingbreaker.research.ladder import CustomerQuestion
-from parkingbreaker.research.questions import FactKey
 from parkingbreaker.research.resolution import (
     ResearchAnswers,
     ResearchResolution,
     answer_question,
+    only_missing_notice_date,
     resolution_event,
 )
 from parkingbreaker.research.run import ResearchResult
@@ -356,16 +355,8 @@ class CustomerCheckout(CaseService):
                         "Your ticket and the official instructions give different deadlines. "
                         "Check your dates or contact the issuer to confirm which applies."
                     )
-                elif (
-                    resolution.customer_answers.notice_issue_date is None
-                    and any(
-                        f.key is FactKey.DEADLINE_CLOCK_START
-                        and f.value == "NOTICE_DATE"
-                        and f.status is FindingStatus.CONFIRMED
-                        and finding_in_scope(f, research.ticket)
-                        for f in research.findings
-                    )
-                    and not resolution.official_deadline_candidates
+                elif only_missing_notice_date(
+                    resolution, research.ticket, research.candidates, research.sources
                 ):
                     if answers.notice_issue_date is not None:
                         message = (

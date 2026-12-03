@@ -593,6 +593,29 @@ def _official_values(
     )
 
 
+def only_missing_notice_date(
+    resolution: ResearchResolution,
+    ticket: Ticket,
+    candidates: Sequence[Finding],
+    sources: Sequence[SourceRecord],
+) -> bool:
+    """Only ask for a notice date when that date can resolve the remaining research gap."""
+    if (
+        resolution.customer_answers.notice_issue_date is not None
+        or resolution.official_deadline_candidates
+        or not resolution.pending
+        or any(p.keys != (FactKey.DEADLINE_CLOCK_START,) for p in resolution.pending)
+        or resolution.mailing_address is None
+        or resolution.counting is None
+        or resolution.counting.disclose
+    ):
+        return False
+    clock_findings = tuple(f for f in candidates if f.key is FactKey.DEADLINE_CLOCK_START)
+    guarded = apply_value_bounds(apply_quote_guard(clock_findings, sources, ticket_context=ticket))
+    starts = _official_values(FactKey.DEADLINE_CLOCK_START, guarded, sources, ticket)
+    return bool(starts) and all(f.value == "NOTICE_DATE" for f in starts)
+
+
 def _address_label(finding: Finding) -> str:
     assert isinstance(finding.value, dict)
     return ", ".join(

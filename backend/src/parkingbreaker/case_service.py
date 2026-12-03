@@ -189,7 +189,7 @@ from parkingbreaker.mail_attempt_store import (
 )
 from parkingbreaker.mail_config import MailClass
 from parkingbreaker.mail_request import envelope_sha256, validate_request
-from parkingbreaker.mail_timing import DeadlineRule, latest_safe_send_date
+from parkingbreaker.mail_timing import DeadlineRule
 from parkingbreaker.oplog.ai_journal import AiCall, AiCallStatus, AiJournalEntry, AiNote, AiWorker
 from parkingbreaker.outcome_follow_up_store import FollowUpConflict
 from parkingbreaker.payment_records import PaymentClient, mutation_key
@@ -4156,12 +4156,9 @@ class CaseService:
             resolution = decode_research(saved_research.research_json).resolve(
                 filing_answers(saved_research, record)
             )
-            if resolution.deadline is not None and resolution.counting is not None:
-                feasible = production_date(self._deps.clock()) <= latest_safe_send_date(
-                    resolution.deadline.deadline,
-                    DeadlineRule(resolution.counting.rule.value.lower()),
-                    prepared.request.options.mail_class,
-                )
+            feasible = resolution.filing_deadline_verified and resolution.deadline_feasible(
+                production_date(self._deps.clock()), prepared.request.options.mail_class
+            )
         # Responsibility is already decided above: the remedy kind never reads the cost,
         # and a full refund of the captured amount never depends on one. Only the partial
         # refund subtracts a mailing cost, so only that path can refuse an invalid one.

@@ -576,5 +576,45 @@
     "allowed_side_effects": "One prior authorization; no additional hold, capture or new mail submission.",
     "test": "backend/tests/test_ticket_packet_retry.py::test_frozen_edit_and_checkout_retry",
     "environment": "local API and SQLite with simulated providers"
+  },
+  {
+    "id": "NOTICE-AND-OFFICE",
+    "fixture": {
+      "notice": null,
+      "office": "unknown",
+      "legacy_date": "imputed"
+    },
+    "basis": "Only current, grounded timing can authorize a filing or replacement. Specific information requests must address the remaining verified gap.",
+    "expected": "General filing refusal and issuer link. A date alone cannot resolve this case; authorization refuses and no provider operation is created.",
+    "allowed_side_effects": "Local providers only. One original capture and its full refund for the returned-letter fixture. Zero provider operations on initial filing refusal.",
+    "test": "backend/tests/test_ticket_replay_boundaries.py::test_legacy_notice_at_checkout[address-and-date]",
+    "environment": "local API, SQLite and simulated providers"
+  },
+  {
+    "id": "NOTICE-UNSUPPORTED",
+    "fixture": {
+      "notice": null,
+      "clock_quote": "unrelated",
+      "model_claim": "NOTICE_DATE"
+    },
+    "basis": "Only current, grounded timing can authorize a filing or replacement. Specific information requests must address the remaining verified gap.",
+    "expected": "General filing refusal and issuer link. Never instruct the customer to supply an unsupported notice date. Zero provider operations.",
+    "allowed_side_effects": "Local providers only. One original capture and its full refund for the returned-letter fixture. Zero provider operations on initial filing refusal.",
+    "test": "backend/tests/test_ticket_replay_boundaries.py::test_legacy_notice_at_checkout[unverified-clock]",
+    "environment": "local API, SQLite and simulated providers"
+  },
+  {
+    "id": "REMAIL-DISPUTED",
+    "fixture": {
+      "original": "captured and returned",
+      "alternate": "verified office",
+      "deadline": "disputed",
+      "restart": true
+    },
+    "basis": "Only current, grounded timing can authorize a filing or replacement. Specific information requests must address the remaining verified gap.",
+    "expected": "Corrected-packet preview refuses. Remedy policy receives infeasible timing. Full refund on the original charge and no second letter.",
+    "allowed_side_effects": "Local providers only. One original capture and its full refund for the returned-letter fixture. Zero provider operations on initial filing refusal.",
+    "test": "backend/tests/test_ticket_replay_boundaries.py::test_returned_letter_with_disputed_deadline",
+    "environment": "local API, SQLite and simulated providers"
   }
 ]
