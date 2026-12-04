@@ -51,9 +51,30 @@ case $topology in
     files+=(-f "$PB_RELEASE/deploy/compose.private-vm.yaml" -f "$image_lock") ;;
   *) echo 'unsupported deployment topology' >&2; exit 2 ;;
 esac
+transport=${PB_BACKUP_TRANSPORT:-mount}
+case $transport in
+  mount) ;;
+  object)
+    : "${PB_OBJECT_BACKUP_PYTHON:?}" "${PB_OBJECT_BACKUP_STAGE:?}" "${PB_OBJECT_BACKUP_CERT:?}"
+    : "${PB_OBJECT_BACKUP_PREFIX:?}" "${PB_OBJECT_BACKUP_BUCKET_PROJECT:?}" "${PB_OBJECT_BACKUP_PROJECT:?}"
+    : "${PB_OBJECT_BACKUP_MAX_BYTES:?}"
+    [[ $topology == cloudrun-private-vm && -z ${PB_REPLICA_DIRECTORY:-} ]]
+    [[ $PB_OBJECT_BACKUP_PYTHON == /* && -x $PB_OBJECT_BACKUP_PYTHON ]]
+    [[ $PB_OBJECT_BACKUP_STAGE == /* && -d $PB_OBJECT_BACKUP_STAGE && ! -L $PB_OBJECT_BACKUP_STAGE ]]
+    [[ $PB_OBJECT_BACKUP_CERT == /* && -f $PB_OBJECT_BACKUP_CERT && ! -L $PB_OBJECT_BACKUP_CERT ]] ;;
+  *) echo 'unsupported backup transport' >&2; exit 2 ;;
+esac
 compose() { docker compose --env-file "$PB_ENV_FILE" -p parkingbreaker "${files[@]}" "$@"; }
 name="scheduled-$(date -u +%Y%m%dT%H%M%SZ)-$$"
 compose exec -T api python -m parkingbreaker.recovery_cli backup --data /data --output "/data/recovery/$name"
+if [[ $transport == object ]]; then
+  PYTHONPATH="$PB_RELEASE/backend/src" "$PB_OBJECT_BACKUP_PYTHON" \
+    "$PB_RELEASE/tools/qualification/encrypted_backup_object.py" replicate \
+    "$PB_DATA_PATH/recovery/$name" "$PB_OBJECT_BACKUP_STAGE/$name" "$PB_OBJECT_BACKUP_CERT" \
+    "$PB_OBJECT_BACKUP_PREFIX" "$PB_OBJECT_BACKUP_BUCKET_PROJECT" "$PB_OBJECT_BACKUP_PROJECT" \
+    "$PB_OBJECT_BACKUP_MAX_BYTES"
+  exit 0
+fi
 copy_command=(python -m parkingbreaker.recovery_cli replicate --data "/data/recovery/$name" --output "/replica/$name")
 if [[ $topology == cloudrun-private-vm ]]; then
   : "${PB_REPLICA_DIRECTORY:?private backup requires the independent network mount}"

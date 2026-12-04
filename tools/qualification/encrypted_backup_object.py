@@ -13,6 +13,7 @@ import tarfile
 import tempfile
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
+from stat import S_IMODE
 from typing import TypedDict, cast
 
 from parkingbreaker import recovery
@@ -41,22 +42,40 @@ class Receipt(Seal):
     generation: str
 
 
+class ReplicaReceipt(TypedDict):
+    snapshot_at: str
+    manifest_sha256: str
+
+
 def _digest(path: Path) -> str:
     with path.open("rb") as source:
         return hashlib.file_digest(source, "sha256").hexdigest()
 
 
-def _record(path: Path, data: Seal | Receipt) -> None:
+def _record(
+    path: Path,
+    data: Seal | Receipt | ReplicaReceipt,
+    *,
+    owner: tuple[int, int] | None = None,
+) -> None:
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as output:
         staged = Path(output.name)
         try:
             output.write(json.dumps(data, sort_keys=True).encode())
             output.flush()
+            if owner is not None:
+                metadata = os.fstat(output.fileno())
+                if owner != (metadata.st_uid, metadata.st_gid):
+                    os.fchown(output.fileno(), *owner)
             os.fsync(output.fileno())
             try:
                 os.link(staged, path)
             except FileExistsError:
-                if json.loads(path.read_bytes()) != data:
+                if (
+                    path.is_symlink()
+                    or not path.is_file()
+                    or json.loads(path.read_bytes()) != data
+                ):
                     raise ValueError("conflicting backup record") from None
             recovery._sync_dir(path.parent)
         finally:
@@ -264,6 +283,68 @@ def publish_backup(stage: Path, project: str) -> Receipt:
     return receipt
 
 
+def replicate_backup(
+    bundle: Path,
+    stage: Path,
+    cert: Path,
+    prefix: str,
+    bucket_project: str,
+    project: str,
+    max_bytes: int,
+) -> Receipt:
+    """Publish one exact scheduled snapshot and expose its age to the existing monitor."""
+    parent = stage.parent
+    metadata = parent.stat()
+    if (
+        parent.resolve() != parent.absolute()
+        or metadata.st_uid != os.geteuid()
+        or S_IMODE(metadata.st_mode) != 0o700
+    ):
+        raise ValueError("backup staging requires a private operator-owned directory")
+    if bundle.is_symlink() or cert.is_symlink() or not cert.is_file():
+        raise ValueError(
+            "use a regular recipient certificate and verified backup directory"
+        )
+    if stage.is_symlink() or stage.resolve().is_relative_to(bundle.resolve()):
+        raise ValueError(
+            "backup staging must be outside the snapshot and use a regular directory"
+        )
+    if stage.exists():
+        recovery.verify(bundle)
+        sealed = cast(Seal, json.loads((stage / SEAL).read_bytes()))
+        if (
+            sealed["manifest_sha256"] != _digest(bundle / "manifest.json")
+            or sealed["snapshot_at"] != (bundle / recovery.SNAPSHOT_TIME).read_text()
+            or sealed["certificate_sha256"] != _digest(cert)
+            or sealed["object_uri"].rsplit("/", 1)[0] != prefix
+            or sealed["bucket_project"] != bucket_project
+            or sealed["max_bytes"] != max_bytes
+        ):
+            raise ValueError(
+                "existing stage belongs to a different backup or destination"
+            )
+    else:
+        seal_backup(bundle, stage, cert, prefix, bucket_project, max_bytes)
+    receipt = publish_backup(stage, project)
+    if (
+        bundle.is_symlink()
+        or receipt["manifest_sha256"] != _digest(bundle / "manifest.json")
+        or receipt["snapshot_at"] != (bundle / recovery.SNAPSHOT_TIME).read_text()
+    ):
+        raise ValueError("source snapshot changed during publication")
+    recovery.verify(bundle)
+    source = (bundle / "manifest.json").stat()
+    _record(
+        bundle / recovery.OFF_HOST_RECEIPT,
+        {
+            "snapshot_at": receipt["snapshot_at"],
+            "manifest_sha256": receipt["manifest_sha256"],
+        },
+        owner=(source.st_uid, source.st_gid),
+    )
+    return receipt
+
+
 def restore_copy(
     ciphertext: Path, receipt: Receipt, cert: Path, key: Path, output: Path
 ) -> recovery.RestoreReport:
@@ -332,6 +413,14 @@ def main() -> None:
     publish = actions.add_parser("publish")
     publish.add_argument("stage", type=Path)
     publish.add_argument("project")
+    replicate = actions.add_parser("replicate")
+    replicate.add_argument("bundle", type=Path)
+    replicate.add_argument("stage", type=Path)
+    replicate.add_argument("certificate", type=Path)
+    replicate.add_argument("prefix")
+    replicate.add_argument("bucket_project")
+    replicate.add_argument("project")
+    replicate.add_argument("max_bytes", type=int)
     restore = actions.add_parser("restore")
     restore.add_argument("ciphertext", type=Path)
     restore.add_argument("receipt", type=Path)
@@ -350,6 +439,16 @@ def main() -> None:
         )
     elif args.action == "publish":
         publish_backup(args.stage, args.project)
+    elif args.action == "replicate":
+        replicate_backup(
+            args.bundle,
+            args.stage,
+            args.certificate,
+            args.prefix,
+            args.bucket_project,
+            args.project,
+            args.max_bytes,
+        )
     else:
         receipt = cast(Receipt, json.loads(args.receipt.read_bytes()))
         restore_copy(

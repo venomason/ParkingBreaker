@@ -128,6 +128,49 @@ def test_scheduled_backup_runs_the_recovery_cli_inside_the_api_container(tmp_pat
     assert "--output /data/recovery/scheduled-" in line
 
 
+def test_private_scheduled_object_backup_routes_the_exact_snapshot_to_readback(
+    tmp_path: Path,
+) -> None:
+    from test_t22_lifecycle import commands, rehearsal, run_script
+
+    stage = tmp_path / "stages"
+    stage.mkdir(mode=0o700)
+    cert = tmp_path / "recipient.pem"
+    cert.touch()
+    transport = tmp_path / "backup-runtime"
+    transport.write_text('#!/bin/sh\nprintf "%s\\n" "$@" > "$PB_OBJECT_LOG"\n')
+    transport.chmod(0o700)
+    recorded = tmp_path / "object-argv"
+    env, state = rehearsal(
+        tmp_path,
+        PB_DEPLOY_TOPOLOGY="cloudrun-private-vm",
+        PB_BACKUP_TRANSPORT="object",
+        PB_OBJECT_BACKUP_PYTHON=str(transport),
+        PB_OBJECT_BACKUP_STAGE=str(stage),
+        PB_OBJECT_BACKUP_CERT=str(cert),
+        PB_OBJECT_BACKUP_PREFIX="gs://synthetic-recovery/backup",
+        PB_OBJECT_BACKUP_BUCKET_PROJECT="112233445566",
+        PB_OBJECT_BACKUP_PROJECT="synthetic-parkingbreaker",
+        PB_OBJECT_BACKUP_MAX_BYTES="524288",
+        PB_OBJECT_LOG=str(recorded),
+    )
+    result = run_script("backup.sh", "--rehearse", str(state), env=env)
+    assert result.returncode == 0, result.stderr
+    (backup,) = commands(tmp_path)
+    name = backup.split("--output /data/recovery/")[1]
+    assert recorded.read_text().splitlines() == [
+        str(Path(env["PB_RELEASE"]) / "tools/qualification/encrypted_backup_object.py"),
+        "replicate",
+        str(Path(env["PB_DATA_PATH"]) / "recovery" / name),
+        str(stage / name),
+        str(cert),
+        "gs://synthetic-recovery/backup",
+        "112233445566",
+        "synthetic-parkingbreaker",
+        "524288",
+    ]
+
+
 def test_scheduled_backup_replicates_the_verified_bundle_to_an_independent_directory(
     tmp_path: Path,
 ) -> None:

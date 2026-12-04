@@ -9,6 +9,7 @@ import encrypted_backup_object as object_backup
 import pytest
 from parkingbreaker import recovery
 from parkingbreaker.blob_store import LocalBlobStore
+from parkingbreaker.health_service import _last_off_host_replica
 from parkingbreaker.transaction_store import SqliteTransactionStore
 from parkingbreaker.workspace import Workspace
 from test_blob_store import png
@@ -218,3 +219,69 @@ def test_small_bound_refuses_before_any_object_can_be_sealed(
     with pytest.raises(ValueError, match="approved size limit"):
         object_backup.seal_backup(bundle, stage, cert, PREFIX, PROJECT_NUMBER, 16)
     assert not stage.exists()
+
+
+def test_scheduled_backup_credits_the_original_snapshot_only_after_readback(
+    setup: tuple[Path, Path, Path, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    bundle, stage, cert, _key = setup
+    stage.parent.chmod(0o700)
+    storage = ObjectStorage(lose_upload_response=True)
+
+    def failed_readback(project: str, *args: str, output: Path | None = None) -> bytes:
+        if args[0] == "cat":
+            raise subprocess.TimeoutExpired(args, 120)
+        return storage(project, *args, output=output)
+
+    monkeypatch.setattr(object_backup, "_gcloud", failed_readback)
+    with pytest.raises(subprocess.TimeoutExpired):
+        object_backup.replicate_backup(
+            bundle, stage, cert, PREFIX, PROJECT_NUMBER, PROJECT, MAX_BYTES
+        )
+    assert storage.created == 1
+    assert _last_off_host_replica(bundle.parent, datetime.now(UTC)) is None
+    assert not (bundle / recovery.OFF_HOST_RECEIPT).exists()
+    assert not (stage / object_backup.RECEIPT).exists()
+
+    monkeypatch.setattr(object_backup, "_gcloud", storage)
+    result = object_backup.replicate_backup(
+        bundle, stage, cert, PREFIX, PROJECT_NUMBER, PROJECT, MAX_BYTES
+    )
+    assert result == object_backup.replicate_backup(
+        bundle, stage, cert, PREFIX, PROJECT_NUMBER, PROJECT, MAX_BYTES
+    )
+    at = datetime.fromisoformat((bundle / recovery.SNAPSHOT_TIME).read_text())
+    assert _last_off_host_replica(bundle.parent, datetime.now(UTC)) == at
+    assert storage.created == 1
+    receipt = (bundle / recovery.OFF_HOST_RECEIPT).stat()
+    manifest = (bundle / "manifest.json").stat()
+    assert (receipt.st_uid, receipt.st_gid, receipt.st_mode & 0o777) == (
+        manifest.st_uid,
+        manifest.st_gid,
+        0o600,
+    )
+
+
+def test_changed_source_after_readback_never_refreshes_monitor(
+    setup: tuple[Path, Path, Path, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    bundle, stage, cert, _key = setup
+    stage.parent.chmod(0o700)
+    storage = ObjectStorage()
+
+    def changed_after_readback(
+        project: str, *args: str, output: Path | None = None
+    ) -> bytes:
+        result = storage(project, *args, output=output)
+        if args[0] == "cat":
+            with (bundle / recovery.DATABASE).open("ab") as changed:
+                changed.write(b"corrupt after sealing")
+        return result
+
+    monkeypatch.setattr(object_backup, "_gcloud", changed_after_readback)
+    with pytest.raises(ValueError, match="database hash mismatch"):
+        object_backup.replicate_backup(
+            bundle, stage, cert, PREFIX, PROJECT_NUMBER, PROJECT, MAX_BYTES
+        )
+    assert (stage / object_backup.RECEIPT).is_file()
+    assert _last_off_host_replica(bundle.parent, datetime.now(UTC)) is None
