@@ -9,14 +9,19 @@ PROJECT = "neuraldraft-parkingbreaker"
 PROJECT_NUMBER = "1096198865501"
 PROJECT_RESOURCE = rf"projects/(?:{PROJECT}|{PROJECT_NUMBER})"
 HOST = "parkingbreaker.com"
+DRILL_HOST = "qual.parkingbreaker.com"
 HEALTH_PATH = "/api/health"
 CHECK_NAME = "ParkingBreaker public API health"
+DRILL_SUFFIX = " (outage drill)"
 
 
-def uptime_request():
+def uptime_request(*, drill=False):
     return {
-        "displayName": CHECK_NAME,
-        "monitoredResource": {"type": "uptime_url", "labels": {"host": HOST}},
+        "displayName": CHECK_NAME + (DRILL_SUFFIX if drill else ""),
+        "monitoredResource": {
+            "type": "uptime_url",
+            "labels": {"host": DRILL_HOST if drill else HOST},
+        },
         "httpCheck": {
             "requestMethod": "GET",
             "useSsl": True,
@@ -27,6 +32,7 @@ def uptime_request():
         },
         "period": "60s",
         "timeout": "10s",
+        "checkerType": "STATIC_IP_CHECKERS",
         "selectedRegions": ["USA"],
         "contentMatchers": [
             {
@@ -41,19 +47,23 @@ def uptime_request():
     }
 
 
-def policy_request(check, channels):
+def policy_request(check, channels, *, drill=False):
     name = check.get("name", "")
     match = re.fullmatch(
         rf"{PROJECT_RESOURCE}/uptimeCheckConfigs/([a-zA-Z0-9_-]+)", name
     )
     if match is None:
         raise ValueError("Expected a readback from the approved Monitoring project.")
-    desired = uptime_request()
+    desired = uptime_request(drill=drill)
     resource = check.get("monitoredResource", {})
     http = check.get("httpCheck", {})
     if (
         resource.get("type") != desired["monitoredResource"]["type"]
-        or resource.get("labels", {}).get("host") != HOST
+        or resource.get("labels", {}).get("host")
+        != desired["monitoredResource"]["labels"]["host"]
+        or check.get("disabled", False) is not False
+        or check.get("isInternal", False) is not False
+        or bool(check.get("internalCheckers"))
         or any(http.get(key) != value for key, value in desired["httpCheck"].items())
         or any(
             http.get(key)
@@ -65,6 +75,7 @@ def policy_request(check, channels):
                 "displayName",
                 "period",
                 "timeout",
+                "checkerType",
                 "selectedRegions",
                 "contentMatchers",
             )
@@ -93,7 +104,8 @@ def policy_request(check, channels):
         raise ValueError("Supply at least one distinct verified responder channel.")
 
     return {
-        "displayName": "ParkingBreaker public API unavailable",
+        "displayName": "ParkingBreaker public API unavailable"
+        + (DRILL_SUFFIX if drill else ""),
         "combiner": "OR",
         "enabled": True,
         "notificationChannels": channel_names,
@@ -125,17 +137,22 @@ def policy_request(check, channels):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
-    commands.add_parser("uptime")
+    uptime = commands.add_parser("uptime")
     policy = commands.add_parser("policy")
+    for command in (uptime, policy):
+        command.add_argument(
+            "--drill", action="store_true", help=f"Use {DRILL_HOST} only."
+        )
     policy.add_argument("--check-readback", type=Path, required=True)
     policy.add_argument("--channel-readback", type=Path, required=True, action="append")
     args = parser.parse_args()
     if args.action == "uptime":
-        request = uptime_request()
+        request = uptime_request(drill=args.drill)
     else:
         request = policy_request(
             json.loads(args.check_readback.read_bytes()),
             [json.loads(path.read_bytes()) for path in args.channel_readback],
+            drill=args.drill,
         )
     print(json.dumps(request, indent=2))
 

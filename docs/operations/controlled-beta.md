@@ -660,6 +660,28 @@ stale scheduler, ten-minute unsuccessful sweep, overdue queued work, wrong owner
 and low disk signals. Use bounded synthetic fixtures for queue and disk pressure.
 Record target observations and the primary/backup human response separately.
 
+The [Cloud Monitoring renderer](../../tools/qualification/parkingbreaker_uptime.py)
+uses the same HTTPS health request, probe locations and alert threshold for the
+public check and the isolated outage drill. The public check targets
+`parkingbreaker.com`. The `--drill` option targets only `qual.parkingbreaker.com`.
+Use the same mode when rendering the check and the policy. The policy step
+requires an active external check readback and an approved, verified email
+channel in the ParkingBreaker project.
+
+```sh
+python3 tools/qualification/parkingbreaker_uptime.py uptime --drill
+python3 tools/qualification/parkingbreaker_uptime.py policy --drill \
+  --check-readback "$PB_UPTIME_READBACK" \
+  --channel-readback "$PB_VERIFIED_CHANNEL_READBACK"
+```
+
+These commands render JSON locally. After approval and provisioning, time the
+fault and human acknowledgment on the isolated endpoint. Verify the effective
+public policy and its healthy baseline separately. On December 4, all three
+Cloud Monitoring inventories returned zero checks, policies and notification
+channels in the project. The public health request returned `200`. [Monitoring
+readback and local renderer tests](../verification/saugus-comparison-2026-12-03.json)
+
 ## Recovery and rollback
 
 Before switching to a rollback image, verify that its application can read an existing case written by the newer build. Keep admission closed. Use a finished, isolated backup that includes a reviewed ticket, its saved form and the associated research answers. Run the following with the proposed image’s Python and installed application package. A source-only rehearsal must import the proposed revision’s package.

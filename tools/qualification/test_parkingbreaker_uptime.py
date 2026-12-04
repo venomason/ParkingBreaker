@@ -122,3 +122,53 @@ def test_hidden_authentication_changes_health_request():
     check["httpCheck"]["serviceAgentAuthentication"] = {"type": "OIDC_TOKEN"}
     with pytest.raises(ValueError, match="uptime check differs"):
         policy_request(check, [channel])
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("disabled", True),
+        ("checkerType", "VPC_CHECKERS"),
+        ("isInternal", True),
+        ("internalCheckers", [{"name": "fixture-internal"}]),
+    ],
+)
+def test_inactive_or_internal_probe_cannot_support_external_alerts(field, value):
+    check, channel = readbacks()
+    check[field] = value
+    with pytest.raises(ValueError, match="uptime check differs"):
+        policy_request(check, [channel])
+
+
+def test_drill_uses_same_signal_and_alert_threshold_on_isolated_host():
+    public, channel = readbacks()
+    drill = {
+        **uptime_request(drill=True),
+        "name": f"projects/{PROJECT}/uptimeCheckConfigs/fixture-drill",
+    }
+    assert public["checkerType"] == drill["checkerType"] == "STATIC_IP_CHECKERS"
+    assert public["monitoredResource"]["labels"]["host"] == "parkingbreaker.com"
+    assert drill["monitoredResource"]["labels"]["host"] == "qual.parkingbreaker.com"
+    for field in (
+        "httpCheck",
+        "period",
+        "timeout",
+        "selectedRegions",
+        "contentMatchers",
+    ):
+        assert drill[field] == public[field]
+    public_policy = policy_request(public, [channel])
+    drill_policy = policy_request(drill, [channel], drill=True)
+    assert "outage drill" in drill_policy["displayName"]
+    assert drill_policy["notificationChannels"] == public_policy["notificationChannels"]
+    assert drill_policy["alertStrategy"] == public_policy["alertStrategy"]
+    public_rule = public_policy["conditions"][0]["conditionThreshold"]
+    drill_rule = drill_policy["conditions"][0]["conditionThreshold"]
+    assert drill_rule == {
+        **public_rule,
+        "filter": public_rule["filter"].replace('"fixture-check"', '"fixture-drill"'),
+    }
+    with pytest.raises(ValueError, match="uptime check differs"):
+        policy_request(public, [channel], drill=True)
+    with pytest.raises(ValueError, match="uptime check differs"):
+        policy_request(drill, [channel])
