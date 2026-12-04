@@ -52,7 +52,9 @@ def command(*args):
 
 
 def verify_standing_timers():
-    for timer in ("parkingbreaker-backup.timer", "parkingbreaker-route-monitor.timer"):
+    for name in ("parkingbreaker-backup", "parkingbreaker-route-monitor"):
+        timer = name + ".timer"
+        service = name + ".service"
         observed = command(
             "systemctl",
             "show",
@@ -63,13 +65,73 @@ def verify_standing_timers():
             "ActiveState",
             "-p",
             "LastTriggerUSec",
+            "-p",
+            "Triggers",
+            "-p",
+            "NeedDaemonReload",
         )
         state = dict(line.split("=", 1) for line in observed.splitlines())
         check(
             state.get("UnitFileState") == "enabled"
             and state.get("ActiveState") == "active"
+            and state.get("Triggers") == service
+            and state.get("NeedDaemonReload") == "no"
             and state.get("LastTriggerUSec") not in (None, "", "n/a"),
-            f"The qualified {timer} must be enabled, active and previously fired.",
+            f"The qualified {timer} must be enabled, active and have triggered {service}.",
+        )
+        # systemctl renders this timer timestamp as a duration. Read the raw D-Bus
+        # microseconds so the comparison uses the same clock as the service exit.
+        unit_path = (
+            "/org/freedesktop/systemd1/unit/" + name.replace("-", "_2d") + "_2etimer"
+        )
+        trigger = json.loads(
+            command(
+                "busctl",
+                "--json=short",
+                "get-property",
+                "org.freedesktop.systemd1",
+                unit_path,
+                "org.freedesktop.systemd1.Timer",
+                "LastTriggerUSecMonotonic",
+            )
+        )["data"]
+        observed = command(
+            "systemctl",
+            "show",
+            service,
+            "-p",
+            "LoadState",
+            "-p",
+            "ActiveState",
+            "-p",
+            "NeedDaemonReload",
+            "-p",
+            "Result",
+            "-p",
+            "ExecMainCode",
+            "-p",
+            "ExecMainStatus",
+            "-p",
+            "ExecMainStartTimestampMonotonic",
+            "-p",
+            "ExecMainExitTimestampMonotonic",
+        )
+        outcome = dict(line.split("=", 1) for line in observed.splitlines())
+        started = outcome.get("ExecMainStartTimestampMonotonic", "")
+        finished = outcome.get("ExecMainExitTimestampMonotonic", "")
+        check(
+            outcome.get("LoadState") == "loaded"
+            and outcome.get("ActiveState") == "inactive"
+            and outcome.get("NeedDaemonReload") == "no"
+            and outcome.get("Result") == "success"
+            and outcome.get("ExecMainCode") == "1"  # CLD_EXITED
+            and outcome.get("ExecMainStatus") == "0"
+            and started.isdecimal()
+            and finished.isdecimal()
+            and 0 < int(started) <= int(finished)
+            and type(trigger) is int
+            and 0 < trigger <= int(finished),
+            f"{service} must complete successfully at or after the latest {timer} trigger. Inspect the unit journal before retrying.",
         )
 
 

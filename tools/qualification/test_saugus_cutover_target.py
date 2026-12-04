@@ -67,6 +67,14 @@ def closing_inputs(tmp_path, monkeypatch, hostname, fault):
         "close-during-deploy",
         "unarmed-backup",
         "unfired-route-monitor",
+        "backup-service-failed",
+        "backup-never-completed",
+        "backup-missing-trigger",
+        "route-running",
+        "route-older-than-trigger",
+        "route-finishes-at-trigger",
+        "route-stale-unit",
+        "backup-service-failed-after-deploy",
         "wrong-scope-intake",
         "wrong-scope-directory",
         "changed-program",
@@ -186,11 +194,27 @@ def test_host_applies_only_the_qualified_offer(tmp_path, monkeypatch, fault):
     monkeypatch.setattr(host, "controlled", controlled)
 
     def command(*args):
+        if args[0] == "busctl":
+            path = args[-3]
+            assert path in {
+                "/org/freedesktop/systemd1/unit/parkingbreaker_2dbackup_2etimer",
+                "/org/freedesktop/systemd1/unit/parkingbreaker_2droute_2dmonitor_2etimer",
+            }
+            assert args[-2:] == (
+                "org.freedesktop.systemd1.Timer",
+                "LastTriggerUSecMonotonic",
+            )
+            return json.dumps(
+                {
+                    "type": "t",
+                    "data": 0
+                    if fault == "backup-missing-trigger" and "backup" in path
+                    else 100,
+                }
+            )
         if args[:2] == ("systemctl", "is-active"):
             return "active"
         if args[0] == "systemctl":
-            if "NeedDaemonReload" in args:
-                return "yes" if fault == "stale-timer" and args[2] == timer else "no"
             if "LastTriggerUSec" in args:
                 enabled = "disabled" if fault == "unarmed-backup" else "enabled"
                 last_trigger = (
@@ -199,7 +223,51 @@ def test_host_applies_only_the_qualified_offer(tmp_path, monkeypatch, fault):
                     and args[2] == "parkingbreaker-route-monitor.timer"
                     else "2026-12-03 12:00:00 UTC"
                 )
-                return f"UnitFileState={enabled}\nActiveState=active\nLastTriggerUSec={last_trigger}"
+                service = args[2].removesuffix(".timer") + ".service"
+                return (
+                    f"UnitFileState={enabled}\nActiveState=active\nLastTriggerUSec={last_trigger}\n"
+                    f"Triggers={service}\nNeedDaemonReload=no"
+                )
+            if "ExecMainExitTimestampMonotonic" in args:
+                backup = args[2] == "parkingbreaker-backup.service"
+                failed = backup and (
+                    fault == "backup-service-failed"
+                    or fault == "backup-service-failed-after-deploy"
+                    and any("--apply" in call for call in calls)
+                )
+                return "\n".join(
+                    (
+                        "LoadState=loaded",
+                        "ActiveState="
+                        + (
+                            "activating"
+                            if not backup and fault == "route-running"
+                            else "inactive"
+                        ),
+                        "NeedDaemonReload="
+                        + (
+                            "yes"
+                            if not backup and fault == "route-stale-unit"
+                            else "no"
+                        ),
+                        "Result=" + ("exit-code" if failed else "success"),
+                        "ExecMainCode=1",
+                        "ExecMainStatus=" + ("1" if failed else "0"),
+                        "ExecMainStartTimestampMonotonic=90",
+                        "ExecMainExitTimestampMonotonic="
+                        + (
+                            "0"
+                            if backup and fault == "backup-never-completed"
+                            else "99"
+                            if not backup and fault == "route-older-than-trigger"
+                            else "100"
+                            if not backup and fault == "route-finishes-at-trigger"
+                            else "200"
+                        ),
+                    )
+                )
+            if "NeedDaemonReload" in args:
+                return "yes" if fault == "stale-timer" and args[2] == timer else "no"
             return closer if "Triggers" in args else "synthetic time"
         if args[0] == "date":
             return str(
@@ -246,9 +314,14 @@ def test_host_applies_only_the_qualified_offer(tmp_path, monkeypatch, fault):
         return subprocess.CompletedProcess(args, 0)
 
     monkeypatch.setattr(host.subprocess, "run", run)
-    if fault == "registry-drift-after-deploy":
+    if fault in {"registry-drift-after-deploy", "backup-service-failed-after-deploy"}:
         host.main(False)
-        with pytest.raises(SystemExit, match="different official registry snapshot"):
+        reason = (
+            "different official registry snapshot"
+            if fault == "registry-drift-after-deploy"
+            else "parkingbreaker-backup.service must complete successfully"
+        )
+        with pytest.raises(SystemExit, match=reason):
             host.main(True)
         assert sum("--apply" in c for c in calls) == 1
         assert calls[-1] == ["systemctl", "start", "--no-block", closer]
@@ -258,7 +331,7 @@ def test_host_applies_only_the_qualified_offer(tmp_path, monkeypatch, fault):
             host.main(True)
         assert calls[-1] == ["systemctl", "start", "--no-block", closer]
         return
-    if fault != "none":
+    if fault not in {"none", "route-finishes-at-trigger"}:
         with pytest.raises(SystemExit):
             host.main(True)
         assert not any("--apply" in c for c in calls)
