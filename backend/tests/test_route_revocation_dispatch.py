@@ -2,19 +2,22 @@
 
 from __future__ import annotations
 
-from collections.abc import AsyncIterator
+import json
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import cast
+from typing import Literal, cast
 
 import pytest
+from httpx2 import ASGITransport, AsyncClient
 
 from parkingbreaker import prehold, recovery
 from parkingbreaker.address_policy import address_fingerprint
 from parkingbreaker.agencies import MailingAddress
 from parkingbreaker.api import schemas as s
+from parkingbreaker.api.app import create_app
 from parkingbreaker.case_service import CaseService
 from parkingbreaker.case_state import CaseState
 from parkingbreaker.lob_fakes import FakeLobClient
@@ -122,6 +125,14 @@ class ReadyCase:
 
     def dispatch(self) -> None:
         self.service.dispatch(self.case_id)
+
+    async def customer_status(self) -> s.CaseStatus:
+        async with AsyncClient(
+            transport=ASGITransport(app=create_app(self.service)), base_url="http://real.test"
+        ) as client:
+            response = await client.get(f"/cases/{self.case_id}/status", headers=ALICE)
+        assert response.status_code == 200, response.text
+        return s.CaseStatus.model_validate_json(response.content)
 
 
 @asynccontextmanager
@@ -265,6 +276,128 @@ async def test_approval_binding_controls_new_create_after_restart(
             cursor = ready.store.submission_cursor(ready.token, 1)
             assert cursor is not None
             assert cursor.outcome == Rejected(422, GATE_REFUSED_REASON)
+
+
+@pytest.mark.parametrize("route", ["current", "revoked"])
+@pytest.mark.parametrize("hold", ["active", "canceled", "unreadable"])
+async def test_first_paid_mailing_requires_current_route_and_original_hold(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    record_property: Callable[[str, object], None],
+    route: Literal["current", "revoked"],
+    hold: Literal["active", "canceled", "unreadable"],
+) -> None:
+    sends = route == "current" and hold != "canceled"
+    cancels = route == "revoked" and hold != "canceled"
+    expected_stop = None
+    if hold == "canceled":
+        expected_stop = ("authorization_expired", "Your payment hold expired before mailing.")
+    elif route == "revoked":
+        expected_stop = (
+            "destination_not_confirmed",
+            "We stopped before mailing because the mailing address could not be confirmed",
+        )
+    async with ready_case(tmp_path, monkeypatch, free_beta=False) as ready:
+        change_route(ready.store, SCOPE, 0, ready.clock(), address=ready.recipient)
+        ready.approve()
+        original_case = ready.store.get_case(ready.token)
+        prepared = ready.store.get(ready.token, 1)
+        manifest = ready.store.get_approval_manifest(ready.token, 1)
+        assert original_case is not None
+        assert prepared is not None
+        assert manifest is not None
+        assert original_case.payment_state is PaymentState.AUTHORIZED
+        assert ready.store.submission_cursor(ready.token, 1) is None
+        if route == "revoked":
+            change_route(ready.store, SCOPE, 1, ready.clock(), status="revoked")
+        hold_status = "canceled" if hold == "canceled" else "requires_capture"
+        current = payment_fixture(hold_status)
+        final = payment_fixture("succeeded" if sends else "canceled")
+        responses: list[object] = []
+        if hold == "unreadable":
+            responses.append(TimeoutError("synthetic original hold read timed out"))
+        responses.extend([current, current])
+        if hold != "canceled":
+            responses.append(final)
+        payments, transport = stripe(*responses)
+        lob = FakeLobClient([LobResponse(200, "ltr_original", evidence=LetterEvidence.PRODUCTION)])
+        object.__setattr__(ready.service._deps, "payments", payments)
+        object.__setattr__(ready.service._deps, "lob", lob)
+
+        ready.restart()
+        ready.dispatch()
+        waiting = None
+        if hold == "unreadable":
+            pending = await ready.customer_status()
+            assert pending.state is CaseState.FROZEN
+            assert pending.payment_state is PaymentState.AUTHORIZED
+            assert pending.stop is None
+            assert ready.store.submission_cursor(ready.token, 1) is None
+            assert ready.store.payment_cursor(ready.token) is None
+            assert not lob.calls
+            assert [method for method, *_ in transport.calls] == ["get"]
+            waiting = pending.state.value
+            ready.restart()
+
+        for _ in range(3):
+            ready.dispatch()
+        status = await ready.customer_status()
+        assert status.state is (CaseState.IN_TRANSIT if sends else CaseState.STOPPED_NO_CHARGE)
+        assert status.payment_state is (PaymentState.CAPTURED if sends else PaymentState.RELEASED)
+        if expected_stop is None:
+            assert status.stop is None
+        else:
+            reason, message = expected_stop
+            assert status.stop is not None
+            assert status.stop.reason_key == f"stop.transaction_failure.{reason}"
+            assert message in status.stop.message
+            assert status.stop.work_preserved
+
+        assert ready.store.get(ready.token, 1) == prepared
+        expected_manifest = manifest
+        if sends:
+            expected_manifest = replace(
+                manifest,
+                provider_letter_id="ltr_original",
+                dispatched_pdf_sha256=manifest.packet_pdf_sha256,
+                dispatched_at_utc=ready.clock().isoformat(),
+            )
+        assert ready.store.get_approval_manifest(ready.token, 1) == expected_manifest
+        assert ready.store.bound_route(ready.token, 1) == (SCOPE, 1)
+        assert lob.calls == ([(prepared.key, prepared.request)] if sends else [])
+        assert not lob.lookups
+        path = f"/v1/payment_intents/{original_case.authorization_ref}"
+        reads = [url for method, url, *_ in transport.calls if method == "get"]
+        writes = [url for method, url, *_ in transport.calls if method == "post"]
+        assert reads == [path] * (2 + int(hold == "unreadable"))
+        assert writes == ([f"{path}/capture"] if sends else [f"{path}/cancel"] if cancels else [])
+        assert not transport.responses
+        cursor = ready.store.submission_cursor(ready.token, 1)
+        if sends:
+            assert cursor is not None
+            assert isinstance(cursor.outcome, Accepted)
+            assert cursor.outcome.letter_id == "ltr_original"
+        elif cancels:
+            assert cursor is not None
+            assert cursor.outcome == Rejected(422, GATE_REFUSED_REASON)
+        else:
+            assert cursor is None
+        record_property(
+            "observed",
+            json.dumps(
+                {
+                    "state": status.state.value,
+                    "payment": status.payment_state.value,
+                    "stop_reason": None if status.stop is None else status.stop.reason_key,
+                    "customer_message": None if status.stop is None else status.stop.message,
+                    "pending_before_restart": waiting,
+                    "mail_creates": len(lob.calls),
+                    "captures": writes.count(f"{path}/capture"),
+                    "cancels": writes.count(f"{path}/cancel"),
+                },
+                sort_keys=True,
+            ),
+        )
 
 
 async def test_route_expiry_after_timing_guard_blocks_physical_create(
