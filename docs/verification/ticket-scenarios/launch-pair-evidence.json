@@ -2,8 +2,8 @@
   "candidate": "95eafc51ab9e2045b062156f27360ebecac2d38b",
   "scope": "Local evidence, independently varied named axes only. The original 54 named interactions retain their scope. This audit enumerates the other 156. No nationwide or hosted inference.",
   "totals": {
-    "independent sweep open": 111,
-    "verified for listed state axes": 45
+    "independent sweep open": 109,
+    "verified for listed state axes": 47
   },
   "tables": {
     "journeys": {
@@ -579,6 +579,112 @@
         }
       ],
       "scope": "Saugus filing decision and attempted authorization on each refusal. Saved research output and source snapshots."
+    },
+    "return_source_approval": {
+      "axes": {
+        "actor": "session",
+        "clock": "clock",
+        "source": "source"
+      },
+      "cases": [
+        {
+          "test": "backend/tests/test_launch_return_deadline.py::test_returned_packet_review_across_source_expiry[owner-before-current-source]",
+          "levels": {
+            "actor": "owner",
+            "clock": "before",
+            "source": "current-source"
+          }
+        },
+        {
+          "test": "backend/tests/test_launch_return_deadline.py::test_returned_packet_review_across_source_expiry[owner-before-aging-source]",
+          "levels": {
+            "actor": "owner",
+            "clock": "before",
+            "source": "aging-source"
+          }
+        },
+        {
+          "test": "backend/tests/test_launch_return_deadline.py::test_returned_packet_review_across_source_expiry[owner-at-current-source]",
+          "levels": {
+            "actor": "owner",
+            "clock": "at",
+            "source": "current-source"
+          }
+        },
+        {
+          "test": "backend/tests/test_launch_return_deadline.py::test_returned_packet_review_across_source_expiry[owner-at-aging-source]",
+          "levels": {
+            "actor": "owner",
+            "clock": "at",
+            "source": "aging-source"
+          }
+        },
+        {
+          "test": "backend/tests/test_launch_return_deadline.py::test_returned_packet_review_across_source_expiry[owner-after-current-source]",
+          "levels": {
+            "actor": "owner",
+            "clock": "after",
+            "source": "current-source"
+          }
+        },
+        {
+          "test": "backend/tests/test_launch_return_deadline.py::test_returned_packet_review_across_source_expiry[owner-after-aging-source]",
+          "levels": {
+            "actor": "owner",
+            "clock": "after",
+            "source": "aging-source"
+          }
+        },
+        {
+          "test": "backend/tests/test_launch_return_deadline.py::test_returned_packet_review_across_source_expiry[other-user-before-current-source]",
+          "levels": {
+            "actor": "other-user",
+            "clock": "before",
+            "source": "current-source"
+          }
+        },
+        {
+          "test": "backend/tests/test_launch_return_deadline.py::test_returned_packet_review_across_source_expiry[other-user-before-aging-source]",
+          "levels": {
+            "actor": "other-user",
+            "clock": "before",
+            "source": "aging-source"
+          }
+        },
+        {
+          "test": "backend/tests/test_launch_return_deadline.py::test_returned_packet_review_across_source_expiry[other-user-at-current-source]",
+          "levels": {
+            "actor": "other-user",
+            "clock": "at",
+            "source": "current-source"
+          }
+        },
+        {
+          "test": "backend/tests/test_launch_return_deadline.py::test_returned_packet_review_across_source_expiry[other-user-at-aging-source]",
+          "levels": {
+            "actor": "other-user",
+            "clock": "at",
+            "source": "aging-source"
+          }
+        },
+        {
+          "test": "backend/tests/test_launch_return_deadline.py::test_returned_packet_review_across_source_expiry[other-user-after-current-source]",
+          "levels": {
+            "actor": "other-user",
+            "clock": "after",
+            "source": "current-source"
+          }
+        },
+        {
+          "test": "backend/tests/test_launch_return_deadline.py::test_returned_packet_review_across_source_expiry[other-user-after-aging-source]",
+          "levels": {
+            "actor": "other-user",
+            "clock": "after",
+            "source": "aging-source"
+          }
+        }
+      ],
+      "scope": "Returned paid letter, different verified destination and an exact preview made while all sources were current. After reopening SQLite, the acting customer submits the saved packet and envelope hashes one microsecond before, exactly at, or one microsecond after the older source's 24-hour limit. A recently retrieved source independently controls for time. A foreign account cannot approve. An expired source blocks replacement and the worker refunds the original charge once. An eligible owner produces one replacement with identical previewed bytes and no extra charge. Local HTTP, real store and simulated providers."
     },
     "return_date": {
       "axes": {
@@ -6111,36 +6217,36 @@
         "clock",
         "session"
       ],
-      "status": "independent sweep open",
+      "status": "verified for listed state axes",
       "risk": "filing eligibility or deadline",
-      "tables": [],
-      "next_local_case": {
-        "first_condition": "Period unit, issue/notice trigger, receipt vs postmark, local cutoff, mail class, service time, holidays/printer backlog, expiry",
-        "second_condition": "Owner authentication, email access grant, browser session, token expiry, CSRF, workspace ownership and revision, command id, edited/reopened workspace",
-        "expected_fallbacks": [
-          "Offer while feasible. Refuse or release an unsubmitted order if the date becomes infeasible at a later gate. Do not promise delivery.",
-          "Ask for new access or resume the original order; deny unauthorized resources and require a fresh review after material edits."
-        ],
-        "test_basis": "Select independent valid and adverse states at the first shared decision. Verify the customer result, saved record and permitted operations. If the first decision terminates the journey, prove the downstream operation cannot start."
-      }
+      "tables": [
+        {
+          "table": "return_source_approval",
+          "axes": [
+            "actor",
+            "clock"
+          ],
+          "all_declared_state_pairs": 6
+        }
+      ]
     },
     {
       "families": [
         "clock",
         "source"
       ],
-      "status": "independent sweep open",
+      "status": "verified for listed state axes",
       "risk": "filing eligibility or deadline",
-      "tables": [],
-      "next_local_case": {
-        "first_condition": "Period unit, issue/notice trigger, receipt vs postmark, local cutoff, mail class, service time, holidays/printer backlog, expiry",
-        "second_condition": "Registry age, final URL, fetched bytes, HTTP status, capture time, source class, stage quote and scope, delegation, optional sources, agency portal",
-        "expected_fallbacks": [
-          "Offer while feasible. Refuse or release an unsubmitted order if the date becomes infeasible at a later gate. Do not promise delivery.",
-          "Refuse unsupported authority before authorization; distinguish unverified from officially prohibited. Retain verified evidence on optional outage. Expose an official next step only if established."
-        ],
-        "test_basis": "Select independent valid and adverse states at the first shared decision. Verify the customer result, saved record and permitted operations. If the first decision terminates the journey, prove the downstream operation cannot start."
-      }
+      "tables": [
+        {
+          "table": "return_source_approval",
+          "axes": [
+            "clock",
+            "source"
+          ],
+          "all_declared_state_pairs": 6
+        }
+      ]
     },
     {
       "families": [
@@ -8547,6 +8653,14 @@
           "axes": [
             "directory_referral",
             "reload_offer"
+          ],
+          "all_declared_state_pairs": 4
+        },
+        {
+          "table": "return_source_approval",
+          "axes": [
+            "actor",
+            "source"
           ],
           "all_declared_state_pairs": 4
         },

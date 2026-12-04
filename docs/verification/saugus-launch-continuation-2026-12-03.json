@@ -1175,11 +1175,29 @@
   },
   "decision_area_audit": {
     "previously_without_sweep": 156,
-    "bounded_state_axes_verified": 45,
-    "still_without_independent_sweep": 111,
+    "bounded_state_axes_verified": 47,
+    "still_without_independent_sweep": 109,
     "originally_named_pairs_separate": 54,
     "matrix": "ticket-scenarios/launch-pair-evidence.json",
-    "inference": "All 156 had no direct coupling identified in the original audit. This is a count of family pairs and bounded axes, not a count of defects or launch blockers."
+    "inference": "All 156 had no direct coupling identified in the original audit. This is a count of family pairs and bounded axes, not a count of defects or launch blockers.",
+    "returned_source_approval": {
+      "test_revision": "f8219e27fb836940c4cb1e67b58454736018b727",
+      "application_revision": "95eafc51ab9e2045b062156f27360ebecac2d38b",
+      "test": "backend/tests/test_launch_return_deadline.py::test_returned_packet_review_across_source_expiry",
+      "cases": 12,
+      "new_state_pairs": [
+        [
+          "clock",
+          "session"
+        ],
+        [
+          "clock",
+          "source"
+        ]
+      ],
+      "environment": "local HTTP, SQLite reopened and simulated payment and letter clients",
+      "receipt": "return-source-approval.xml"
+    }
   },
   "model": {
     "archived_request_sha256": "e89389aec78da3402fab5174db1f3d50dda31920e461c159d684aa5cb29fc08d",
@@ -1205,7 +1223,8 @@
   "carbon": {
     "planning_consultation": "carbon-sequence.json",
     "recorded_decision": "Run the target version twice, before shutdown and after fencing the writer, then require an original-order recovery check. Keep archived research separate from measured OCR.",
-    "subsequent_review": "Timed out. The bounded follow-up returned an individual quota error. No final Carbon acceptance."
+    "subsequent_review": "Timed out. The bounded follow-up returned an individual quota error. No final Carbon acceptance.",
+    "returned_source_review": "Read-only consultation unavailable after workstation restart. Antigravity rejected the configured account at its eligibility check."
   },
   "replay": {
     "post_login": "pb-saugus-post-login",
@@ -1236,7 +1255,8 @@
     "post-login-final.log": "4bfd94d24da59c6a399bd3cabbd2eae6d4a8bbdb91f9603b7665e4e4e3be1a9e",
     "signed-command-final.log": "cacb175affcae8a78189507cbb5056bb2641071c4d0dc6292b4cf361baf4c6a5",
     "guard-final.log": "b88dfd91586003075a8ee467a58b31528e74a21e5fa2f2b84ec81abf5cdeb88c",
-    "post-login": "36e20109ae4512f06e3ae459180fbccf02c9fee73da13c5c97140adbecc846e7"
+    "post-login": "36e20109ae4512f06e3ae459180fbccf02c9fee73da13c5c97140adbecc846e7",
+    "return-source-approval.xml": "8ec0431174acb00a5be2bc11002679ad36500e54b813ff6273d9eb73909db756"
   },
   "test_and_pair_audit_revision": "6546314bd8d2e48054fc9374d8ccf74651f81386",
   "environment_limits": [
