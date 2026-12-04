@@ -21,12 +21,17 @@
       "test_revision": "c3627f92036d7d95d284fbd7f0f5bc051a54c739",
       "application_revision": "00913b093791b2e5ff48c402b4dd923e583681cb",
       "evidence": "../saugus-comparison-2026-12-03.json"
+    },
+    "registration_copy_private_access": {
+      "test_revision": "51e5a0abce35279f9cd0d9cec68b4f358abb2b1e",
+      "application_revision": "00913b093791b2e5ff48c402b4dd923e583681cb",
+      "evidence": "../saugus-comparison-2026-12-03.json"
     }
   },
   "scope": "Local evidence, independently varied named axes only. The original 54 named interactions retain their scope. This audit enumerates the other 156. No nationwide or hosted inference.",
   "totals": {
-    "verified for listed state axes": 55,
-    "independent sweep open": 101
+    "verified for listed state axes": 56,
+    "independent sweep open": 100
   },
   "tables": {
     "journeys": {
@@ -6678,6 +6683,117 @@
         }
       ],
       "scope": "Real local customer API and dispatch worker reopen SQLite before first mailing. An unreadable original authorization leaves the exact approval pending without a submission or payment operation. After another reopen the provider confirms an active hold. A current route can send the frozen original and capture once. A revoked route refuses that send and releases the active hold. A provider-confirmed canceled hold stops before submission and requires no payment write on either route. The provider responses are simulated."
+    },
+    "registration_copy_private_access": {
+      "axes": {
+        "access_state": "session",
+        "registration_copy": "copies"
+      },
+      "cases": [
+        {
+          "test": "backend/tests/test_case_required_copies.py::test_registration_copies_after_private_link_expiry_or_recovery[expired-saved]",
+          "levels": {
+            "access_state": "expired",
+            "registration_copy": "saved"
+          },
+          "observed_outcome": {
+            "copy_http": 401,
+            "denied_write_http": 401,
+            "exact_copy_served": false,
+            "in_process_emails": 1,
+            "new_authorizations_payments_or_submissions": 0,
+            "original_appeal_reopened": false,
+            "saved_copies_ready": true,
+            "status_http": 401
+          }
+        },
+        {
+          "test": "backend/tests/test_case_required_copies.py::test_registration_copies_after_private_link_expiry_or_recovery[expired-missing]",
+          "levels": {
+            "access_state": "expired",
+            "registration_copy": "missing"
+          },
+          "observed_outcome": {
+            "copy_http": 401,
+            "denied_write_http": 401,
+            "exact_copy_served": false,
+            "in_process_emails": 1,
+            "new_authorizations_payments_or_submissions": 0,
+            "original_appeal_reopened": false,
+            "saved_copies_ready": false,
+            "status_http": 401
+          }
+        },
+        {
+          "test": "backend/tests/test_case_required_copies.py::test_registration_copies_after_private_link_expiry_or_recovery[renewed-saved]",
+          "levels": {
+            "access_state": "renewed",
+            "registration_copy": "saved"
+          },
+          "observed_outcome": {
+            "copy_http": 200,
+            "denied_write_http": 403,
+            "exact_copy_served": true,
+            "in_process_emails": 2,
+            "new_authorizations_payments_or_submissions": 0,
+            "original_appeal_reopened": true,
+            "saved_copies_ready": true,
+            "status_http": 200
+          }
+        },
+        {
+          "test": "backend/tests/test_case_required_copies.py::test_registration_copies_after_private_link_expiry_or_recovery[renewed-missing]",
+          "levels": {
+            "access_state": "renewed",
+            "registration_copy": "missing"
+          },
+          "observed_outcome": {
+            "copy_http": 409,
+            "denied_write_http": 403,
+            "exact_copy_served": false,
+            "in_process_emails": 2,
+            "new_authorizations_payments_or_submissions": 0,
+            "original_appeal_reopened": true,
+            "saved_copies_ready": false,
+            "status_http": 200
+          }
+        },
+        {
+          "test": "backend/tests/test_case_required_copies.py::test_registration_copies_after_private_link_expiry_or_recovery[unrelated-saved]",
+          "levels": {
+            "access_state": "unrelated",
+            "registration_copy": "saved"
+          },
+          "observed_outcome": {
+            "copy_http": 404,
+            "denied_write_http": 404,
+            "exact_copy_served": false,
+            "in_process_emails": 0,
+            "new_authorizations_payments_or_submissions": 0,
+            "original_appeal_reopened": false,
+            "saved_copies_ready": true,
+            "status_http": 404
+          }
+        },
+        {
+          "test": "backend/tests/test_case_required_copies.py::test_registration_copies_after_private_link_expiry_or_recovery[unrelated-missing]",
+          "levels": {
+            "access_state": "unrelated",
+            "registration_copy": "missing"
+          },
+          "observed_outcome": {
+            "copy_http": 404,
+            "denied_write_http": 404,
+            "exact_copy_served": false,
+            "in_process_emails": 0,
+            "new_authorizations_payments_or_submissions": 0,
+            "original_appeal_reopened": false,
+            "saved_copies_ready": false,
+            "status_http": 404
+          }
+        }
+      ],
+      "scope": "Actual private customer HTTP auth, access-link outbox and SQLite reopen. At expiry there is no session; a renewed link restores the exact original appeal. The authenticated owner gets the exact saved copy or the specific open requirement. An unrelated account and a mismatched CSRF token cannot change the evidence. The recording mailbox is in-process, and no new authorization, payment or mail operation is recorded."
     }
   },
   "pairs": [
@@ -7448,18 +7564,18 @@
         "copies",
         "session"
       ],
-      "status": "independent sweep open",
+      "status": "verified for listed state axes",
       "risk": "upstream state preservation",
-      "tables": [],
-      "next_local_case": {
-        "first_condition": "Required ticket, exhibits, photo page binding and submitted order, evidence of placard or permission, page count",
-        "second_condition": "Owner authentication, email access grant, browser session, token expiry, CSRF, workspace ownership and revision, command id, edited/reopened workspace",
-        "expected_fallbacks": [
-          "Request the specific required exhibit or stop. Reject stale or foreign selections and invalidate old preview after change.",
-          "Ask for new access or resume the original order; deny unauthorized resources and require a fresh review after material edits."
-        ],
-        "test_basis": "Select independent valid and adverse states at the first shared decision. Verify the customer result, saved record and permitted operations. If the first decision terminates the journey, prove the downstream operation cannot start."
-      }
+      "tables": [
+        {
+          "table": "registration_copy_private_access",
+          "axes": [
+            "access_state",
+            "registration_copy"
+          ],
+          "all_declared_state_pairs": 6
+        }
+      ]
     },
     {
       "families": [

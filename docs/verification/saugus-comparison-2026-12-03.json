@@ -425,5 +425,24 @@
     "new_cloud_changes_or_spend": 0,
     "carbon": "Unavailable due to Antigravity Code 429 quota."
   },
+  "private_access_and_registration_copy": {
+    "signed_test_commit": "51e5a0abce35279f9cd0d9cec68b4f358abb2b1e",
+    "application_commit": "00913b093791b2e5ff48c402b4dd923e583681cb",
+    "test_command": "cd backend && PB_PROVIDER_MODE=preview PYTHONPATH=src:tests .venv/bin/python -m pytest -o addopts= -o junit_family=xunit1 -q --basetemp=/tmp/pb-link-copies --junitxml=resume-final.xml tests/test_case_required_copies.py tests/test_customer_access.py tests/test_access_email.py",
+    "junit_sha256": "5edad497c594a81d30545adbfdb9051c27b77024267e858d5ece3a95c61b40b9",
+    "existing_scope": "The prior sandbox access drill tested prefetch, expiry, replay and logout on an empty database. The inherited registration-copy restart test used preview authentication. Neither connected a renewed private link to the original workspace and copy state.",
+    "environment": "Actual local private HTTP auth, cookie and CSRF checks, access email outbox and reopened SQLite. Fictional municipal requirement. The original paid case and hold were simulated. A recording email client took the place of external delivery.",
+    "result": "39 passed, including all six new copy and access combinations. Ruff, formatting and strict mypy passed.",
+    "verified": [
+      "At the exact 15-minute expiry the original link could no longer create a session. A same-owner replacement through the saved contact reopened the exact original workspace and case after database restart. Link prefetch did not consume it. A replay after confirmation failed.",
+      "With a saved copy the returned image matched the exact stored bytes and was marked no-store. A missing copy retained the editable, specific registration requirement and never served a page.",
+      "A different contact received the generic accepted response without an email. The unrelated authenticated account could not discover, read or edit the original case. The correct owner could not submit a change with an unrelated CSRF value.",
+      "All cases preserved the original copy selection and original case state. There were zero new authorization, payment or submission operations."
+    ],
+    "ledger": "ticket-scenarios/launch-pair-evidence.json",
+    "new_provider_requests_or_spend": 0,
+    "remaining": "Observe delivered access email and actual click-through and expiry on the standing release. The connected Android phone was in another foreground app and was left alone. This check provides no new device or email delivery proof.",
+    "carbon": "Unavailable due to Antigravity Code 429 quota."
+  },
   "release": "Public health returned fake mode on 908ac80. Hosted filing, joined checkout, interrupted recovery, standing host, physical fulfillment and owner activation still require their gate evidence."
 }

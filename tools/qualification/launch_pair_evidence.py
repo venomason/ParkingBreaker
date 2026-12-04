@@ -126,7 +126,55 @@ def hold_route_rows(receipt):
     return rows
 
 
-def collect(receipts, inventory, callback_cutoff=None, hold_route=None):
+def copy_access_rows(receipt):
+    """Match the private-access sweep to its actual HTTP and durable outcomes."""
+    prefix = "test_registration_copies_after_private_link_expiry_or_recovery"
+    access_states = {
+        "expired": (401, 401, 1),
+        "renewed": (200, 403, 2),
+        "unrelated": (404, 404, 0),
+    }
+    copies_states = ("saved", "missing")
+    tests = [node for node in passed(receipt) if (node.get("name") or "").startswith(prefix + "[")]
+    by_name = {node.get("name"): node for node in tests}
+    names = {
+        f"{prefix}[{access}-{copies}]" for access, copies in product(access_states, copies_states)
+    }
+    if set(by_name) != names or len(tests) != len(names):
+        raise ValueError("Copy and access receipt lacks the exact passing test sweep.")
+    rows = []
+    for access, copies in product(access_states, copies_states):
+        name = f"{prefix}[{access}-{copies}]"
+        prop = by_name[name].find("properties/property[@name='observed']")
+        if prop is None:
+            raise ValueError(f"Missing observed outcome for {name}")
+        observed = json.loads(prop.get("value", ""))
+        status, denied_write, emails = access_states[access]
+        reopened = access == "renewed"
+        saved = copies == "saved"
+        expected = {
+            "status_http": status,
+            "copy_http": (200 if saved else 409) if reopened else status,
+            "denied_write_http": denied_write,
+            "original_appeal_reopened": reopened,
+            "saved_copies_ready": saved,
+            "exact_copy_served": reopened and saved,
+            "in_process_emails": emails,
+            "new_authorizations_payments_or_submissions": 0,
+        }
+        if observed != expected:
+            raise ValueError(f"Unexpected copy recovery outcome for {name}")
+        rows.append(
+            {
+                "test": f"backend/tests/test_case_required_copies.py::{name}",
+                "levels": {"access_state": access, "registration_copy": copies},
+                "observed_outcome": observed,
+            }
+        )
+    return rows
+
+
+def collect(receipts, inventory, callback_cutoff=None, hold_route=None, copy_access=None):
     original = read(inventory / "family-interactions.json")["pairs"]
     families = read(inventory / "fields.json")["families"]
     debt = {
@@ -606,6 +654,19 @@ def collect(receipts, inventory, callback_cutoff=None, hold_route=None):
             "The provider responses are simulated.",
         )
 
+    if copy_access is not None:
+        add(
+            "registration_copy_private_access",
+            {"access_state": "session", "registration_copy": "copies"},
+            copy_access_rows(copy_access),
+            "Actual private customer HTTP auth, access-link outbox and SQLite reopen. "
+            "At expiry there is no session; a renewed link restores the exact original appeal. "
+            "The authenticated owner gets the exact saved copy or the specific open requirement. "
+            "An unrelated account and a mismatched CSRF token cannot change the evidence. "
+            "The recording mailbox is in-process, and no new authorization, payment or mail "
+            "operation is recorded.",
+        )
+
     def priority(pair):
         financial = {"hold", "mail", "packet", "callback", "recovery", "remedy"}
         eligibility = {
@@ -680,6 +741,17 @@ def collect(receipts, inventory, callback_cutoff=None, hold_route=None):
                 if hold_route is not None
                 else {}
             ),
+            **(
+                {
+                    "registration_copy_private_access": {
+                        "test_revision": "51e5a0abce35279f9cd0d9cec68b4f358abb2b1e",
+                        "application_revision": "00913b093791b2e5ff48c402b4dd923e583681cb",
+                        "evidence": "../saugus-comparison-2026-12-03.json",
+                    }
+                }
+                if copy_access is not None
+                else {}
+            ),
         },
         "scope": "Local evidence, independently varied named axes only. The original 54 named interactions retain their scope. This audit enumerates the other 156. No nationwide or hosted inference.",
         "totals": dict(Counter(row["status"] for row in pairs)),
@@ -693,13 +765,20 @@ if __name__ == "__main__":
     parser.add_argument("receipts", type=Path)
     parser.add_argument("--callback-cutoff-receipt", type=Path)
     parser.add_argument("--hold-route-receipt", type=Path)
+    parser.add_argument("--copy-access-receipt", type=Path)
     args = parser.parse_args()
     directory = (
         Path(__file__).resolve().parents[2] / "docs/verification/ticket-scenarios"
     )
     print(
         json.dumps(
-            collect(args.receipts, directory, args.callback_cutoff_receipt, args.hold_route_receipt),
+            collect(
+                args.receipts,
+                directory,
+                args.callback_cutoff_receipt,
+                args.hold_route_receipt,
+                args.copy_access_receipt,
+            ),
             indent=2,
         )
     )
