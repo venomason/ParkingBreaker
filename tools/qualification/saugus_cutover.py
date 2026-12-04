@@ -10,8 +10,13 @@ import json
 import re
 import shlex
 import subprocess
+import sys
+import time
 from datetime import UTC, datetime
+from http.client import HTTPException, HTTPSConnection
 from pathlib import Path
+
+from saugus_disclosures import valid_hashes, verify_public
 
 GATES = {
     "standing_target",
@@ -41,6 +46,12 @@ GATE_ENVIRONMENTS = {
 }
 SIGNER = "FCED50096316EB2DFC03B4E2432F5C1590D959EC"
 PROJECT = "neuraldraft-parkingbreaker"
+FRONTEND = "parkingbreaker-frontend"
+FRONTEND_RESOURCE = f"projects/{PROJECT}/locations/us-west1/services/{FRONTEND}"
+FRONTEND_FIELDS = (
+    "name,etag,generation,observedGeneration,reconciling,terminalCondition(state),"
+    "trafficStatuses(revision,percent,tag),ingress"
+)
 
 
 def require(ok, reason):
@@ -93,6 +104,7 @@ def decision(packet, candidate, state, now):
     ):
         require(re.fullmatch("[0-9a-f]{64}", packet[key]), f"Invalid {key}.")
     require(set(packet["gates"]) == GATES, "R07 gate evidence is incomplete.")
+    documents = None
     for gate, expected in packet["gates"].items():
         path = state / "release-evidence" / (gate + ".json")
         require(
@@ -110,6 +122,12 @@ def decision(packet, candidate, state, now):
             and evidence["observation"].strip(),
             f"Missing specific observation or wrong evidence layer for {gate}.",
         )
+        if gate == "price_disclosures_retention":
+            documents = evidence.get("public_documents")
+            require(
+                valid_hashes(documents),
+                "Owner-approved public policy fingerprints are required.",
+            )
         attachments = evidence.get("artifacts")
         require(
             isinstance(attachments, dict) and bool(attachments),
@@ -138,12 +156,15 @@ def decision(packet, candidate, state, now):
         packet["private_qualification_sha256"] == sha(state / "private-pass.json"),
         "Private qualification changed.",
     )
+    return documents
 
 
 def public_health(candidate, *, live=False):
+    from urllib.error import HTTPError
     from urllib.request import urlopen
 
-    url = "https://parkingbreaker.com/api/health"
+    origin = "https://parkingbreaker.com"
+    url = origin + "/api/health"
     with urlopen(url, timeout=12) as response:
         require(response.geturl() == url, "Unexpected public redirect.")
         health = json.load(response)
@@ -153,11 +174,156 @@ def public_health(candidate, *, live=False):
         and health.get("mode") in ({"live"} if live else {"live", "preview"}),
         "The public route has not verified the approved release and provider mode.",
     )
+    # An unauthenticated GET can prove the route advertises POST without sending
+    # an unsigned event or touching an original provider object.
+    for provider in ("stripe", "lob"):
+        callback = f"{origin}/api/webhooks/{provider}"
+        ready = False
+        try:
+            with urlopen(callback, timeout=12):
+                pass
+        except HTTPError as response:
+            with response:
+                methods = response.headers.get("Allow", "").split(",")
+                ready = (
+                    response.geturl() == callback
+                    and response.code == 405
+                    and any(method.strip() == "POST" for method in methods)
+                )
+        require(ready, f"The public {provider} callback does not advertise POST.")
+
+
+class CloudRunResponseError(RuntimeError):
+    def __init__(self, status: int) -> None:
+        super().__init__(f"Cloud Run request returned HTTP {status}.")
+        self.status = status
+
+
+def _cloudrun(method, token, body=None):
+    """Use the exact service resource. This client does not follow redirects."""
+    path = "/v2/" + FRONTEND_RESOURCE
+    path += "?fields=" + FRONTEND_FIELDS if method == "GET" else "?updateMask=traffic"
+    conn = HTTPSConnection("run.googleapis.com", timeout=12)
+    try:
+        payload = None if body is None else json.dumps(body).encode()
+        conn.request(
+            method,
+            path,
+            body=payload,
+            headers={
+                "Authorization": "Bearer " + token,
+                "Content-Type": "application/json",
+            },
+        )
+        with conn.getresponse() as response:
+            if response.status != 200:
+                raise CloudRunResponseError(response.status)
+            return json.loads(response.read(256 * 1024))
+    finally:
+        conn.close()
+
+
+def _traffic_token():
+    token = subprocess.check_output(
+        ["gcloud", "auth", "print-access-token", "--quiet"],
+        text=True,
+        stderr=subprocess.DEVNULL,
+        timeout=15,
+    ).strip()
+    require(re.fullmatch(r"[!-~]+", token), "Cloud Run authentication is unavailable.")
+    return token
+
+
+def _serving_state(current):
+    """Treat an in-flight or failed Cloud Run reconciliation as unverified."""
+    require(
+        current.get("name") == FRONTEND_RESOURCE
+        and current.get("ingress") == "INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER",
+        "The public frontend must use its reviewed load-balancer ingress.",
+    )
+    if current.get("reconciling", False):
+        return None
+    require(
+        current.get("terminalCondition", {}).get("state") == "CONDITION_SUCCEEDED"
+        and current.get("generation") == current.get("observedGeneration")
+        and re.fullmatch(r"[1-9][0-9]*", str(current.get("generation", ""))),
+        "Cloud Run does not show a reconciled serving generation.",
+    )
+    rows = current["trafficStatuses"]
+    tags = {row["tag"]: row["revision"] for row in rows if row.get("tag")}
+    require(
+        len(tags) == sum(bool(row.get("tag")) for row in rows),
+        "Frontend traffic tags are ambiguous.",
+    )
+    traffic = [
+        (row.get("revision"), row["percent"]) for row in rows if row.get("percent", 0)
+    ]
+    return int(current["generation"]), traffic, tags
+
+
+def _promote_traffic(token, etag, generation, desired, tags):
+    traffic = [
+        {
+            "type": "TRAFFIC_TARGET_ALLOCATION_TYPE_REVISION",
+            "revision": revision,
+            "tag": tag,
+            "percent": 0,
+        }
+        for tag, revision in tags.items()
+    ]
+    destination = next((row for row in traffic if row["revision"] == desired), None)
+    if destination is None:
+        destination = {
+            "type": "TRAFFIC_TARGET_ALLOCATION_TYPE_REVISION",
+            "revision": desired,
+        }
+        traffic.append(destination)
+    destination["percent"] = 100
+    try:
+        operation = _cloudrun(
+            "PATCH",
+            token,
+            {"name": FRONTEND_RESOURCE, "etag": etag, "traffic": traffic},
+        )
+    except CloudRunResponseError as error:
+        require(
+            error.status not in {409, 412},
+            "Cloud Run rejected a stale traffic observation.",
+        )
+        if error.status < 500 and error.status not in {408, 429}:
+            raise
+    except (OSError, HTTPException, ValueError):
+        # An accepted client write can lose its reply. Observe only, never repeat it.
+        pass
+    else:
+        require(not operation.get("error"), "Cloud Run rejected frontend promotion.")
+
+    deadline = time.monotonic() + 130
+    while time.monotonic() < deadline:
+        try:
+            current = _cloudrun("GET", token)
+        except CloudRunResponseError as error:
+            if error.status < 500 and error.status not in {408, 429}:
+                raise
+            current = None
+        except (OSError, HTTPException, ValueError):
+            current = None
+        after = _serving_state(current) if current is not None else None
+        if after is not None and after[0] > generation:
+            require(
+                after[1:] == ([(desired, 100)], tags),
+                "Frontend traffic or qualification tags need reconciliation.",
+            )
+            return
+        time.sleep(3)
+    raise RuntimeError(
+        "Frontend traffic could not be verified. Reconcile the original request."
+    )
 
 
 def front_route(route, *, apply=False):
-    """Promote only an existing Ready frontend revision with the two signed image digests."""
-    service = "parkingbreaker-frontend"
+    """Promote only the Ready revision with the approved images and private network."""
+    service = FRONTEND
     flags = ["--project=" + PROJECT, "--region=us-west1", "--quiet"]
     old, new = (route[k] for k in ("from_revision", "to_revision"))
     require(
@@ -179,6 +345,28 @@ def front_route(route, *, apply=False):
         ),
         "Both approved frontend image digests are required.",
     )
+    network = route.get("private_network")
+    require(
+        isinstance(network, dict)
+        and set(network) == {"network", "subnetwork"}
+        and all(
+            isinstance(name, str) and re.fullmatch(r"[a-z][a-z0-9-]{0,62}", name)
+            for name in network.values()
+        ),
+        "The approved frontend network and subnetwork are required.",
+    )
+    token = _traffic_token()
+    current = _cloudrun("GET", token)
+    observed = _serving_state(current)
+    require(
+        observed is not None and observed[1] == [(old, 100)],
+        "The serving revision changed or is reconciling since R07 approval.",
+    )
+    etag = current.get("etag")
+    require(
+        isinstance(etag, str) and etag.strip(),
+        "Cloud Run did not return a traffic concurrency token.",
+    )
 
     def describe(kind, name):
         return json.loads(
@@ -199,32 +387,41 @@ def front_route(route, *, apply=False):
         and {c["name"]: c["image"] for c in revision["spec"]["containers"]} == images,
         "The staged frontend differs from its qualified images or is unready.",
     )
-
-    def traffic():
-        return [
-            (t.get("revisionName"), t["percent"])
-            for t in describe("services", service)["status"]["traffic"]
-            if t.get("percent", 0)
-        ]
-
-    require(
-        traffic() == [(old, 100)], "The serving revision changed since R07 approval."
-    )
-    if apply:
-        subprocess.run(
-            [
-                "gcloud",
-                "run",
-                "services",
-                "update-traffic",
-                service,
-                "--to-revisions=" + new + "=100",
-                *flags,
-            ],
-            check=True,
-            timeout=160,
+    annotations = revision["metadata"].get("annotations", {})
+    try:
+        interfaces = json.loads(
+            annotations.get("run.googleapis.com/network-interfaces", "[]")
         )
-        require(traffic() == [(new, 100)], "Frontend traffic needs reconciliation.")
+    except (TypeError, ValueError) as exc:
+        raise RuntimeError(
+            "The staged frontend has invalid Direct VPC configuration."
+        ) from exc
+    require(
+        annotations.get("run.googleapis.com/vpc-access-egress") == "private-ranges-only"
+        and isinstance(interfaces, list)
+        and len(interfaces) == 1
+        and isinstance(interfaces[0], dict),
+        "The staged frontend requires Direct VPC access for private ranges.",
+    )
+    interface = interfaces[0]
+    require(
+        interface.get("network")
+        in (
+            network["network"],
+            f"projects/{PROJECT}/global/networks/{network['network']}",
+        )
+        and interface.get("subnetwork")
+        in (
+            network["subnetwork"],
+            f"projects/{PROJECT}/regions/us-west1/subnetworks/{network['subnetwork']}",
+        )
+        and interface.get("tags")
+        in (["parkingbreaker-frontend"], "parkingbreaker-frontend"),
+        "The staged frontend differs from its approved VPC, subnet or firewall tag.",
+    )
+
+    if apply:
+        _promote_traffic(token, etag, observed[0], new, observed[2])
 
 
 def release(candidate, state, apply):
@@ -236,6 +433,8 @@ def release(candidate, state, apply):
         if apply:
             raise RuntimeError("Missing owner activation packet.")
         return
+    signed_text = packet_path.read_bytes().decode("utf-8")
+    activation_sha256 = hashlib.sha256(signed_text.encode("utf-8")).hexdigest()
     signature = subprocess.run(
         [
             "gpg",
@@ -244,11 +443,12 @@ def release(candidate, state, apply):
             "1",
             "--verify",
             str(state / "r07.json.asc"),
-            str(packet_path),
+            "-",
         ],
+        input=signed_text,
         check=False,
         capture_output=True,
-        text=True,
+        encoding="utf-8",
         timeout=15,
     )
     require(
@@ -259,8 +459,11 @@ def release(candidate, state, apply):
         ),
         "R07 signature does not match the project owner.",
     )
-    packet = json.loads(packet_path.read_bytes())
-    decision(packet, candidate, state, datetime.now(UTC))
+    require(
+        sha(packet_path) == activation_sha256, "The owner activation packet changed."
+    )
+    packet = json.loads(signed_text)
+    documents = decision(packet, candidate, state, datetime.now(UTC))
     if not apply:
         print(
             "R07 and its release evidence passed locally. Use cutover mode for the authorized live transition."
@@ -284,6 +487,7 @@ def release(candidate, state, apply):
         packet["offer_sha256"],
         str(packet["price_cents"]),
         packet["ends_at"],
+        activation_sha256,
     ]
     command = "sudo -n /usr/bin/python3 - " + shlex.join(args)
     remote = [
@@ -306,24 +510,74 @@ def release(candidate, state, apply):
         front_route(route)
     else:
         public_health(candidate)
+        verify_public(documents)
     decision(packet, candidate, state, datetime.now(UTC))
+    require(
+        sha(packet_path) == activation_sha256, "The owner activation packet changed."
+    )
     stopped()
     record(
         state / "cutover-attempt.json",
         {
             "candidate": candidate,
-            "packet_sha256": sha(packet_path),
+            "packet_sha256": activation_sha256,
             "utc": datetime.now(UTC).isoformat(),
         },
     )
     if route is not None:
         front_route(route, apply=True)
         public_health(candidate)
+        verify_public(documents)
     decision(packet, candidate, state, datetime.now(UTC))
-    stopped()
-    subprocess.run(remote, input=b"apply = True\n" + source, check=True, timeout=600)
-    public_health(candidate, live=True)
-    record(
-        state / "cutover-observed.json",
-        {"candidate": candidate, "mode": "live", "utc": datetime.now(UTC).isoformat()},
+    require(
+        sha(packet_path) == activation_sha256, "The owner activation packet changed."
     )
+    stopped()
+    try:
+        subprocess.run(
+            remote, input=b"apply = True\n" + source, check=True, timeout=600
+        )
+        public_health(candidate, live=True)
+        record(
+            state / "cutover-observed.json",
+            {
+                "candidate": candidate,
+                "mode": "live",
+                "utc": datetime.now(UTC).isoformat(),
+            },
+        )
+    except (Exception, KeyboardInterrupt):
+        # The host may have applied even when the SSH response or public read failed.
+        # Ask the existing scoped service to close. Its completion needs a readback.
+        requested = False
+        try:
+            subprocess.run(
+                remote, input=b"close = True\n" + source, check=True, timeout=65
+            )
+            requested = True
+        except (OSError, subprocess.SubprocessError):
+            pass
+        notice = (
+            "Requested the qualified admission close."
+            if requested
+            else "The qualified admission close request is unconfirmed."
+        )
+        print(
+            f"{notice} Verify the live cap before taking further action.",
+            file=sys.stderr,
+        )
+        try:
+            record(
+                state / "cutover-close-request.json",
+                {
+                    "candidate": candidate,
+                    "requested": requested,
+                    "closure_verified": False,
+                    "utc": datetime.now(UTC).isoformat(),
+                },
+            )
+        except OSError:
+            print(
+                "Could not save the admission close request receipt.", file=sys.stderr
+            )
+        raise

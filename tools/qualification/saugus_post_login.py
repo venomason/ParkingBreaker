@@ -19,25 +19,61 @@ from pathlib import Path
 
 BASE = Path.home() / "Vault/Ops"
 RUNS = BASE / "runs"
-STATE = RUNS / "pb-launch-next-20261203.Rn527Qjt"
-RUNNER = STATE / "release-8aadfc2/qualified-runner"
-ARCHIVE = RUNS / "pb-saugus-runner-9e58138-window-f3mnoaee/after-action"
-TRANSPORT = RUNS / "pb-instructions-20261203.HeJ1eMmm/component-via-standing.py"
+HISTORY = RUNS / "pb-launch-next-20261203.Rn527Qjt"
+STATE = HISTORY / "checkout5-execution"
+RUNNER = STATE / "qualified-runner"
+ARCHIVE = HISTORY / "component-replacement-02/after-action"
+ALLOCATION = "saugus-extraction-02"
 SCORER = ARCHIVE / "component-replay.py"
-CANDIDATE = "8aadfc21e8fce2bd14972336d744ecc3d7522cd2"
-MANIFEST = "86d0378d104d416021f5b7a214e2aac7968b48eb720efb2f2a580e8618007df7"
+CANDIDATE = "00913b093791b2e5ff48c402b4dd923e583681cb"
+MANIFEST = "af9bd170c0803c70be26380cb0d0d4bb14ab583705e39e00a2aad789e6e1ee1f"
 PINNED = {
     RUNNER / "preflight-evidence.sha256": MANIFEST,
-    TRANSPORT: "f3968fcad9fcad9d04c3470619afb2ac920f59e62f10d3b53bb04ea3f3e53206",
+    ARCHIVE
+    / "component-reply.private.json": "8525bb29fe380b4383031fb92a4fa0b0ee814edd6680e4e17d93f31e0f88b985",
     SCORER: "ad070efa0130db109aea8d389b9b049d86afd68ea625bd7f66a58b86af8c1936",
     ARCHIVE
     / "component-request.private.json": "e89389aec78da3402fab5174db1f3d50dda31920e461c159d684aa5cb29fc08d",
 }
 PROJECT = "neuraldraft-parkingbreaker"
 TARGET = "pb-qual-backend-01"
-APPLICATION = Path.home() / "Workspace/pb-release-8aadfc2"
+APPLICATION = Path.home() / "Workspace/pb-release-android-landscape-20261203"
 PYTHON = str(APPLICATION / "backend/.venv/bin/python")
+BUILD_PYTHON = "/usr/bin/python3"  # Build submission uses the host's PyYAML package.
 PRIVATE = ["--project=" + PROJECT, "--region=us-west1", "--quiet"]
+
+
+# The consumed December 3 window is historical. A new allocation is a separate
+# owner decision. Pin its scope and the primary receipts for the previous run.
+PRIVATE_SCOPE = {
+    "allocation": "saugus-checkout5-00913b0",
+    "candidate": CANDIDATE,
+    "runner_manifest_sha256": MANIFEST,
+    "target": TARGET,
+    "incremental_max_cents": 182,
+    "maximum_minutes": 90,
+    "stripe_test_capture_limit": 1,
+    "lob_test_letter_limit": 1,
+    "public_capacity": 0,
+}
+PINNED.update(
+    {
+        HISTORY
+        / "release-86a0c4c/qualified-runner/window.json": "a129480be05ebe60e96fabd7a38269b13553bb6378383b422768312566b4e22f",
+        HISTORY
+        / "device-stops-gut3ca8l/hosted-finish/cleanup-initial.json": "4fe9d8cc35d895b64582cb9f4278b35f9e082ab9f063e4a0739ab0f16d62ba62",
+        HISTORY
+        / "checkout4-execution/qualified-runner/window.json": "ab16a10ece02bf3b8844218f38454290d35a963b5f2deca36e84d4bb5b4f998f",
+        # The independent expiry run refreshed the original mutable report.
+        # These copies match its service journal and the original durable case readback.
+        HISTORY
+        / "checkout4-execution/expiry-receipt/cleanup.json": "ec9c3f9ab61cdeeb8816518d8b09e6f444d1f409f0a5331f261204d1996f1822",
+        HISTORY
+        / "checkout4-execution/expiry-receipt/teardown-evidence.json": "2a677ecb7a3b028b90a62a781d857c837f0fb7de2167fded77d44c307561f9df",
+        HISTORY
+        / "checkout4-execution/qualified-runner/durable-final.json": "1eb019d5244cd0c82af4f10d170af1ead27b09a3a622049f5892fbabc220ded5",
+    }
+)
 
 
 class Stop(RuntimeError):
@@ -114,8 +150,9 @@ def execute(args, *, timeout=130, cwd=RUNNER, output=False):
 
 
 def script(name, *arguments, timeout=130, output=False):
+    interpreter = BUILD_PYTHON if name == "build-site.py" else PYTHON
     return execute(
-        [PYTHON, str(RUNNER / name), *arguments], timeout=timeout, output=output
+        [interpreter, str(RUNNER / name), *arguments], timeout=timeout, output=output
     )
 
 
@@ -175,6 +212,8 @@ def verify_local():
         os.access(RUNS / "pb-launch-20261127-14GEmC/joined/cloudflared", os.X_OK),
         "Missing callback relay.",
     )
+    # Import the actual submission program without executing its main entry point.
+    execute([BUILD_PYTHON, "-c", "import runpy; runpy.run_path('build-site.py')"])
     for mode, passes in (("positive-control", True), ("self-test", False)):
         control = json.loads(execute([PYTHON, str(SCORER), mode], output=True))
         require(
@@ -183,6 +222,14 @@ def verify_local():
             and control["both_controls_passed"] is passes,
             "Archived request or scorer controls changed.",
         )
+    replay = json.loads(
+        script("replay_saugus_filing_inspector.py", str(HISTORY), output=True)
+    )
+    require(
+        replay["original_refused_hosted_period"] is True
+        and replay["corrected_passed_both_period_encodings_and_both_controls"] is True,
+        "The sealed independent inspector failed its saved-response replay.",
+    )
     if not (RUNNER / "window.json").exists():
         script("filing-pair-session.py", "--prepare-fixtures")
     if not (RUNNER / "filing-pair-started").exists():
@@ -206,24 +253,21 @@ def authenticate():
 
 def score_component():
     reply = ARCHIVE / "component-reply.private.json"
-    reservation = ARCHIVE / "component-call-20261203.reserved.json"
-    if not reply.exists():
-        require(
-            not reservation.exists(),
-            "The original extraction was reserved. Reconcile it before taking further action.",
-        )
-        stopped()
-        execute([PYTHON, str(TRANSPORT)], timeout=250)
+    reservation = ARCHIVE / "component-reservation.json"
+    durable = ARCHIVE / "component-durable-call.json"
     require(
-        reply.is_file() and reservation.is_file(),
-        "Extraction outcome unknown. Preserve the original reservation.",
+        reply.is_file() and reservation.is_file() and durable.is_file(),
+        "The saved replacement reply and its original receipts are required for offline scoring.",
     )
-    committed = read(TRANSPORT.parent / "component-call.json")
+    committed = read(durable)
     require(
         read(reservation)["request_sha256"]
         == PINNED[ARCHIVE / "component-request.private.json"]
+        and read(reservation).get("allocation")
+        == committed.get("allocation")
+        == ALLOCATION
         and committed.get("state") == "reply_saved"
-        and committed.get("reply_sha256") == digest(reply),
+        and committed.get("reply_sha256") == digest(reply) == PINNED[reply],
         "Saved reply does not match the original request and transport receipt.",
     )
     scored = json.loads(execute([PYTHON, str(SCORER), "score"], output=True))
@@ -232,7 +276,7 @@ def score_component():
         and scored["request_sha256"] == read(reservation)["request_sha256"],
         "Expected a real saved response to the sealed request.",
     )
-    receipt = STATE / "real-component-score.json"
+    receipt = RUNNER / "archived-filing-score.json"
     if receipt.exists():
         require(read(receipt) == scored, "Previous extraction score differs.")
     else:
@@ -333,7 +377,7 @@ def preflight_target():
                     "list",
                     "--project=" + PROJECT,
                     "--region=" + region,
-                    "--filter=tags:pb-checkout2-"
+                    "--filter=tags:pb-checkout5-"
                     + CANDIDATE[:7]
                     + " AND status=(QUEUED OR WORKING OR PENDING)",
                     "--limit=1",
@@ -348,6 +392,17 @@ def preflight_target():
         )
 
 
+def require_allocation():
+    path = STATE / "owner-selection.json"
+    require(
+        path.is_file()
+        and not path.is_symlink()
+        and json.dumps(read(path), sort_keys=True)
+        == json.dumps(PRIVATE_SCOPE, sort_keys=True),
+        "A fresh owner allocation for this private rehearsal and its exact limits is required.",
+    )
+
+
 def arm():
     now = datetime.now(UTC)
     cutoff = now + timedelta(minutes=74)
@@ -357,7 +412,8 @@ def arm():
         "target": TARGET,
         "private_origin": "https://pb-qual-" + CANDIDATE[:7] + ".parkingbreaker.test",
         "public_capacity": 0,
-        "approval": "December 3 owner approval for one private hosted Saugus checkout",
+        "approval": PRIVATE_SCOPE["allocation"],
+        "owner_selection_sha256": digest(STATE / "owner-selection.json"),
         "incremental_max_cents": 182,
         "stripe_test_capture_limit": 1,
         "lob_test_letter_limit": 1,
@@ -607,6 +663,13 @@ def cleanup_window():
     for attempt in range(3):
         try:
             script("cleanup.py", timeout=310)
+            receipt = RUNNER / "cleanup.json"
+            if receipt.is_file() and read(receipt).get(
+                "retained_authority_for_reconciliation"
+            ):
+                print(
+                    "Private service stopped. Its restricted checkout authority needs original-provider reconciliation."
+                )
             return
         except (Stop, subprocess.TimeoutExpired):
             if attempt == 2:
@@ -617,7 +680,10 @@ def cleanup_window():
 def finish_qualification():
     precleanup = read(STATE / "private-before-cleanup.json")
     settled = read(RUNNER / "callbacks/settled-readback.json")
-    cleanup = read(RUNNER / "cleanup.json")
+    receipt = STATE / "private-cleanup.json"
+    require(not receipt.is_symlink(), "Invalid private cleanup receipt.")
+    recorded = receipt.is_file()
+    cleanup = read(receipt if recorded else RUNNER / "cleanup.json")
     require(
         precleanup
         == {
@@ -648,37 +714,160 @@ def finish_qualification():
         ),
         "Teardown could not be verified.",
     )
+    # Expiry can independently repeat cleanup and refresh the runner's report.
+    # Publish the verified observation once before binding it to the pass record.
+    if not recorded:
+        record(receipt, cleanup)
     record(
         STATE / "private-pass.json",
         {
             "candidate": CANDIDATE,
             "runner": MANIFEST,
             "settled_sha256": precleanup["settled_sha256"],
-            "cleanup_sha256": digest(RUNNER / "cleanup.json"),
+            "cleanup_sha256": digest(receipt),
             "test_captures": 1,
             "test_letters": 1,
         },
     )
 
 
+def resumed_build_cutoff():
+    """Resume the same funded window only after a proven pre-upload failure."""
+    window = RUNNER / "window.json"
+    failure = read(STATE / "private-first-failure.json")
+    cleanup = read(RUNNER / "cleanup.json")
+    first_steps = [
+        json.loads(line)["step"]
+        for line in (STATE / "private-steps.jsonl").read_text().splitlines()
+    ]
+    require(
+        failure.get("step") == "build-site.py submit"
+        and failure.get("candidate") == CANDIDATE
+        and failure.get("runner") == MANIFEST
+        and failure.get("saved_evidence") == {"window.json": digest(window)}
+        and first_steps == ["provider-preflight.py", "build-site.py submit"]
+        and set(cleanup) == {"observed_utc"}
+        and not any(
+            (RUNNER / name).exists()
+            for name in (
+                "uploading",
+                "uploaded.json",
+                "submitting",
+                "submission.json",
+                "vm-starting",
+                "runtime.json",
+                "filing-pair-started",
+                "snapshot.json",
+                "preupload-continuation.json",
+            )
+        ),
+        "The original operation has possible external effects or was already resumed.",
+    )
+    helpers = runpy.run_path(str(RUNNER / "arm-expiry.py"))
+    _, cutoff, end = helpers["read_window"]()
+    remaining(cutoff)
+    timer = read(RUNNER / "expiry-arm.json")
+    require(
+        timer["candidate"] == CANDIDATE
+        and timer["target"] == TARGET
+        and datetime.fromisoformat(timer["scheduled_end_utc"]) == end
+        and timer["timer"] == "pb-checkout5-" + CANDIDATE[:7] + "-expiry.timer",
+        "The original expiry timer must still protect this window.",
+    )
+    execute(["systemctl", "--user", "is-active", "--quiet", timer["timer"]])
+    config = runpy.run_path(str(RUNNER / "build-site.py"))
+    history = json.loads(
+        execute(
+            [
+                "gcloud",
+                "builds",
+                "list",
+                *PRIVATE,
+                "--filter=tags:" + config["tag_filter"],
+                "--format=json(id,status)",
+            ],
+            output=True,
+        )
+    )
+    uri = "gs://" + config["bucket"] + "/" + config["object_name"]
+    remote = subprocess.run(
+        [
+            "gcloud",
+            "storage",
+            "objects",
+            "describe",
+            uri,
+            "--project=" + PROJECT,
+            "--quiet",
+            "--format=value(generation)",
+        ],
+        check=False,
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        timeout=25,
+    )
+    require(
+        history == []
+        and remote.returncode == 1
+        and "not found: 404" in remote.stderr.lower(),
+        "The original build and source object must both be absent.",
+    )
+    remaining(cutoff)
+    record(
+        RUNNER / "preupload-continuation.json",
+        {
+            "candidate": CANDIDATE,
+            "runner": MANIFEST,
+            "window_sha256": digest(window),
+            "first_failure_sha256": digest(STATE / "private-first-failure.json"),
+            "initial_cleanup": cleanup,
+            "provider_preflight": read(RUNNER / "stripe-pair-check.json"),
+            "source_absent": True,
+            "build_absent": True,
+            "new_work_until_utc": cutoff.isoformat(),
+            "not_after_utc": end.isoformat(),
+        },
+    )
+    return cutoff
+
+
 def run(mode):
     verify_local()
     if mode == "offline":
+        score_component()
         print(
-            "Verified signed source, runner, prerequisites, archived request and positive/negative scorer controls offline."
+            "Verified signed source, runner, archived real filing pair and scorer controls offline."
         )
         return
     with (STATE / "post-login.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        selected = STATE / "qualified-runner"
         require(
-            not (STATE / "qualified-runner/window.json").exists()
-            and not (
-                RUNS / "pb-instructions-20261203.HeJ1eMmm/qualified-runner/window.json"
-            ).exists(),
+            selected.is_dir() and selected.samefile(RUNNER),
+            "The installed rehearsal still selects a different release.",
+        )
+        previous_runners = (
+            STATE / "release-569c4f0/qualified-runner",
+            STATE / "qualified-runner-95eafc5",
+            STATE / "release-8aadfc2/qualified-runner",
+            RUNS / "pb-instructions-20261203.HeJ1eMmm/qualified-runner",
+        )
+        require(
+            all(not (folder / "window.json").exists() for folder in previous_runners),
             "An earlier runner used this rehearsal window. Reconcile its allocation.",
         )
+        require_allocation()
+        resume = mode == "resume-before-upload"
+        if resume:
+            require(
+                (RUNNER / "window.json").is_file()
+                and not (STATE / "private-before-cleanup.json").exists()
+                and not (STATE / "private-pass.json").exists(),
+                "Pre-upload recovery requires the original unfinished window.",
+            )
         if not (STATE / "private-pass.json").exists():
-            if (RUNNER / "window.json").exists():
+            if (RUNNER / "window.json").exists() and not resume:
                 if not (STATE / "private-before-cleanup.json").is_file():
                     raise Stop(
                         "This window already started. Reconcile its receipts; a second rehearsal is forbidden."
@@ -692,8 +881,10 @@ def run(mode):
                 score_component()
                 preflight_target()
                 stopped()
+                cutoff = resumed_build_cutoff() if resume else None
                 try:
-                    cutoff = arm()
+                    if cutoff is None:
+                        cutoff = arm()
                     run_private(cutoff)
                     record(
                         STATE / "private-before-cleanup.json",
@@ -713,9 +904,12 @@ def run(mode):
                     subprocess.SubprocessError,
                     KeyError,
                 ) as error:
-                    if (RUNNER / "window.json").is_file() and not (
-                        STATE / "private-first-failure.json"
-                    ).exists():
+                    failure_file = STATE / (
+                        "private-continuation-failure.json"
+                        if resume
+                        else "private-first-failure.json"
+                    )
+                    if (RUNNER / "window.json").is_file() and not failure_file.exists():
                         steps = STATE / "private-steps.jsonl"
                         last = (
                             json.loads(steps.read_text().splitlines()[-1])
@@ -723,7 +917,7 @@ def run(mode):
                             else {"step": "arm expiry"}
                         )
                         record(
-                            STATE / "private-first-failure.json",
+                            failure_file,
                             {
                                 "candidate": CANDIDATE,
                                 "runner": MANIFEST,
@@ -751,12 +945,15 @@ def run(mode):
                         cleanup_window()
                 finish_qualification()
         qualification = read(STATE / "private-pass.json")
+        cleanup_receipt = STATE / "private-cleanup.json"
         require(
             qualification.get("candidate") == CANDIDATE
             and qualification.get("runner") == MANIFEST
             and qualification.get("settled_sha256")
             == digest(RUNNER / "callbacks/settled-readback.json")
-            and qualification.get("cleanup_sha256") == digest(RUNNER / "cleanup.json"),
+            and cleanup_receipt.is_file()
+            and not cleanup_receipt.is_symlink()
+            and qualification.get("cleanup_sha256") == digest(cleanup_receipt),
             "Qualification receipt mismatch.",
         )
         from saugus_cutover import release
@@ -767,7 +964,10 @@ def run(mode):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "mode", nargs="?", choices=["run", "offline", "cutover"], default="run"
+        "mode",
+        nargs="?",
+        choices=["run", "offline", "cutover", "resume-before-upload"],
+        default="run",
     )
     os.umask(0o077)
     try:
