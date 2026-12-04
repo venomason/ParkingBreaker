@@ -587,3 +587,101 @@ def test_restart_after_verified_order_only_finishes_teardown(isolated, monkeypat
     assert launch.read(launch.STATE / "private-pass.json")["test_captures"] == 1
     launch.run("run")
     send.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "edge",
+    [
+        "valid",
+        "no-window",
+        "upload-attempt",
+        "used",
+        "provider-step",
+        "remote-object",
+        "remote-error",
+        "build",
+        "expired",
+        "later-failure",
+    ],
+)
+def test_preupload_recovery_preserves_one_window(isolated, monkeypatch, edge):
+    from types import SimpleNamespace
+
+    cutoff = datetime.now(UTC) + timedelta(minutes=50)
+    end = cutoff + timedelta(minutes=15)
+    launch.record(isolated / "window.json", {"original": True})
+    launch.record(
+        launch.STATE / "private-first-failure.json",
+        {
+            "step": "build-site.py submit"
+            if edge != "later-failure"
+            else "vm-operation.py stage",
+            "runner": launch.MANIFEST,
+            "candidate": launch.CANDIDATE,
+            "saved_evidence": {"window.json": launch.digest(isolated / "window.json")},
+        },
+    )
+    launch.record(isolated / "cleanup.json", {"observed_utc": "original"})
+    launch.record(isolated / "stripe-pair-check.json", {"new_payment_or_letter": False})
+    launch.record(
+        isolated / "expiry-arm.json",
+        {
+            "candidate": launch.CANDIDATE,
+            "target": launch.TARGET,
+            "scheduled_end_utc": end.isoformat(),
+            "timer": "pb-checkout2-" + launch.CANDIDATE[:7] + "-expiry.timer",
+        },
+    )
+    steps = ["provider-preflight.py", "build-site.py submit"]
+    if edge == "provider-step":
+        steps.append("order-op.py replay")
+    (launch.STATE / "private-steps.jsonl").write_text(
+        "".join(json.dumps({"step": s}) + "\n" for s in steps)
+    )
+    if edge == "upload-attempt":
+        (isolated / "uploading").touch()
+    if edge == "used":
+        (isolated / "preupload-continuation.json").touch()
+    if edge == "no-window":
+        (isolated / "window.json").unlink()
+    if edge == "expired":
+        cutoff -= timedelta(hours=2)
+    helpers = {
+        "read_window": lambda: (None, cutoff, end),
+        "bucket": "bucket",
+        "object_name": "object",
+        "tag_filter": "tag",
+    }
+    monkeypatch.setattr(launch.runpy, "run_path", lambda *_: helpers)
+    monkeypatch.setattr(
+        launch, "execute", lambda *_a, **_kw: b"[{}]" if edge == "build" else b"[]"
+    )
+    monkeypatch.setattr(
+        launch.subprocess,
+        "run",
+        lambda *_a, **_kw: SimpleNamespace(
+            returncode=0 if edge == "remote-object" else 1,
+            stderr="forbidden" if edge == "remote-error" else "not found: 404.",
+        ),
+    )
+    monkeypatch.setattr(launch, "score_component", lambda: None)
+    monkeypatch.setattr(launch, "preflight_target", lambda: None)
+    arm = Mock(side_effect=AssertionError("Cannot reserve a second window"))
+    monkeypatch.setattr(launch, "arm", arm)
+    original = Mock(side_effect=launch.Stop("observed existing cutoff"))
+    monkeypatch.setattr(launch, "run_private", original)
+    monkeypatch.setattr(launch, "cleanup_window", lambda: None)
+    with pytest.raises(launch.Stop):
+        launch.run("resume-before-upload")
+    arm.assert_not_called()
+    if edge == "valid":
+        original.assert_called_once_with(cutoff)
+        assert (
+            launch.read(isolated / "preupload-continuation.json")["not_after_utc"]
+            == end.isoformat()
+        )
+        with pytest.raises(launch.Stop):
+            launch.run("resume-before-upload")
+        assert original.call_count == 1
+    else:
+        original.assert_not_called()

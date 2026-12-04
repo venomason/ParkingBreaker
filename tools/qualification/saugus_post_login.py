@@ -176,6 +176,8 @@ def verify_local():
         os.access(RUNS / "pb-launch-20261127-14GEmC/joined/cloudflared", os.X_OK),
         "Missing callback relay.",
     )
+    # Import the actual submission program without executing its main entry point.
+    execute([PYTHON, "-c", "import runpy; runpy.run_path('build-site.py')"])
     for mode, passes in (("positive-control", True), ("self-test", False)):
         control = json.loads(execute([PYTHON, str(SCORER), mode], output=True))
         require(
@@ -659,6 +661,107 @@ def finish_qualification():
     )
 
 
+def resumed_build_cutoff():
+    """Resume the same funded window only after a proven pre-upload failure."""
+    window = RUNNER / "window.json"
+    failure = read(STATE / "private-first-failure.json")
+    cleanup = read(RUNNER / "cleanup.json")
+    first_steps = [
+        json.loads(line)["step"]
+        for line in (STATE / "private-steps.jsonl").read_text().splitlines()
+    ]
+    require(
+        failure.get("step") == "build-site.py submit"
+        and failure.get("candidate") == CANDIDATE
+        and failure.get("runner") == MANIFEST
+        and failure.get("saved_evidence") == {"window.json": digest(window)}
+        and first_steps == ["provider-preflight.py", "build-site.py submit"]
+        and set(cleanup) == {"observed_utc"}
+        and not any(
+            (RUNNER / name).exists()
+            for name in (
+                "uploading",
+                "uploaded.json",
+                "submitting",
+                "submission.json",
+                "vm-starting",
+                "runtime.json",
+                "filing-pair-started",
+                "snapshot.json",
+                "preupload-continuation.json",
+            )
+        ),
+        "The original operation has possible external effects or was already resumed.",
+    )
+    helpers = runpy.run_path(str(RUNNER / "arm-expiry.py"))
+    _, cutoff, end = helpers["read_window"]()
+    remaining(cutoff)
+    timer = read(RUNNER / "expiry-arm.json")
+    require(
+        timer["candidate"] == CANDIDATE
+        and timer["target"] == TARGET
+        and datetime.fromisoformat(timer["scheduled_end_utc"]) == end
+        and timer["timer"] == "pb-checkout2-" + CANDIDATE[:7] + "-expiry.timer",
+        "The original expiry timer must still protect this window.",
+    )
+    execute(["systemctl", "--user", "is-active", "--quiet", timer["timer"]])
+    config = runpy.run_path(str(RUNNER / "build-site.py"))
+    history = json.loads(
+        execute(
+            [
+                "gcloud",
+                "builds",
+                "list",
+                *PRIVATE,
+                "--filter=tags:" + config["tag_filter"],
+                "--format=json(id,status)",
+            ],
+            output=True,
+        )
+    )
+    uri = "gs://" + config["bucket"] + "/" + config["object_name"]
+    remote = subprocess.run(
+        [
+            "gcloud",
+            "storage",
+            "objects",
+            "describe",
+            uri,
+            "--project=" + PROJECT,
+            "--quiet",
+            "--format=value(generation)",
+        ],
+        check=False,
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        timeout=25,
+    )
+    require(
+        history == []
+        and remote.returncode == 1
+        and "not found: 404" in remote.stderr.lower(),
+        "The original build and source object must both be absent.",
+    )
+    remaining(cutoff)
+    record(
+        RUNNER / "preupload-continuation.json",
+        {
+            "candidate": CANDIDATE,
+            "runner": MANIFEST,
+            "window_sha256": digest(window),
+            "first_failure_sha256": digest(STATE / "private-first-failure.json"),
+            "initial_cleanup": cleanup,
+            "provider_preflight": read(RUNNER / "stripe-pair-check.json"),
+            "source_absent": True,
+            "build_absent": True,
+            "new_work_until_utc": cutoff.isoformat(),
+            "not_after_utc": end.isoformat(),
+        },
+    )
+    return cutoff
+
+
 def run(mode):
     verify_local()
     if mode == "offline":
@@ -684,8 +787,16 @@ def run(mode):
             all(not (folder / "window.json").exists() for folder in previous_runners),
             "An earlier runner used this rehearsal window. Reconcile its allocation.",
         )
+        resume = mode == "resume-before-upload"
+        if resume:
+            require(
+                (RUNNER / "window.json").is_file()
+                and not (STATE / "private-before-cleanup.json").exists()
+                and not (STATE / "private-pass.json").exists(),
+                "Pre-upload recovery requires the original unfinished window.",
+            )
         if not (STATE / "private-pass.json").exists():
-            if (RUNNER / "window.json").exists():
+            if (RUNNER / "window.json").exists() and not resume:
                 if not (STATE / "private-before-cleanup.json").is_file():
                     raise Stop(
                         "This window already started. Reconcile its receipts; a second rehearsal is forbidden."
@@ -699,8 +810,10 @@ def run(mode):
                 score_component()
                 preflight_target()
                 stopped()
+                cutoff = resumed_build_cutoff() if resume else None
                 try:
-                    cutoff = arm()
+                    if cutoff is None:
+                        cutoff = arm()
                     run_private(cutoff)
                     record(
                         STATE / "private-before-cleanup.json",
@@ -720,9 +833,12 @@ def run(mode):
                     subprocess.SubprocessError,
                     KeyError,
                 ) as error:
-                    if (RUNNER / "window.json").is_file() and not (
-                        STATE / "private-first-failure.json"
-                    ).exists():
+                    failure_file = STATE / (
+                        "private-continuation-failure.json"
+                        if resume
+                        else "private-first-failure.json"
+                    )
+                    if (RUNNER / "window.json").is_file() and not failure_file.exists():
                         steps = STATE / "private-steps.jsonl"
                         last = (
                             json.loads(steps.read_text().splitlines()[-1])
@@ -730,7 +846,7 @@ def run(mode):
                             else {"step": "arm expiry"}
                         )
                         record(
-                            STATE / "private-first-failure.json",
+                            failure_file,
                             {
                                 "candidate": CANDIDATE,
                                 "runner": MANIFEST,
@@ -774,7 +890,10 @@ def run(mode):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "mode", nargs="?", choices=["run", "offline", "cutover"], default="run"
+        "mode",
+        nargs="?",
+        choices=["run", "offline", "cutover", "resume-before-upload"],
+        default="run",
     )
     os.umask(0o077)
     try:
