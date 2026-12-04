@@ -8,6 +8,9 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import hmac
+import json
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -243,6 +246,132 @@ def adopt(current: base.Scenario) -> str:
     draft = real.draft(case)
     receipt = real.adopt_text(case, s.AdoptText(text=draft.text, text_sha256=draft.text_sha256))
     return receipt.adopted_sha256
+
+
+@pytest.mark.parametrize("boundary", BOUNDARIES, ids=lambda b: b.name)
+@pytest.mark.parametrize("offset", [-1, 0, 1], ids=["before", "at", "after"])
+@pytest.mark.parametrize("identity", ["original-letter", "conflicting-letter", "unclaimed-letter"])
+async def test_signed_lob_callback_identity_across_print_cutoff(
+    tmp_path: Path,
+    boundary: Boundary,
+    offset: int,
+    identity: str,
+    record_property: Callable[[str, str], None],
+) -> None:
+    from test_case_service import approve_with_preview
+
+    current, clock, lob = await timing_case(tmp_path, boundary, boundary.latest, accepted=True)
+    try:
+        case = current.case
+        approval = approve_with_preview(current.real, case, adopt(current))
+        assert current.real.approve(case, approval).state == "FROZEN"
+        current.real.dispatch(case)
+        current.real.dispatch(case)
+        original_status = current.real.status(case)
+        assert original_status.state == "IN_TRANSIT"
+        assert original_status.payment_state == "CAPTURED"
+        assert len(lob.calls) == 1
+        original_request = lob.calls[0][1]
+        token = current.real._intake(case).case_token
+        assert token is not None
+        original_approval = current.real._store.get_approval_manifest(token, 1)
+        assert original_approval is not None
+        assert original_approval.provider_letter_id == "ltr_timing"
+        assert original_approval.packet_pdf_sha256 == approval.packet_sha256
+        assert original_approval.envelope_sha256 == approval.envelope_sha256
+        payment_calls = list(current.transport.calls)
+        mail_calls = list(lob.calls)
+        occurred = clock.now + timedelta(seconds=10)
+
+        clock.now += timedelta(minutes=1, microseconds=offset)
+        send_date = production_date(clock.now)
+        assert (send_date <= boundary.latest) is (offset < 0)
+        current.real._deps = replace(current.real._deps, lob_webhook_secret="test-signature-only")
+        event_id = "evt_cutoff_delivery"
+        event = "letter.delivered"
+        matches = identity == "original-letter"
+        letter_id = {
+            "original-letter": "ltr_timing",
+            "conflicting-letter": "ltr_conflicting",
+            "unclaimed-letter": "ltr_unclaimed",
+        }[identity]
+        resource: dict[str, object] = {"id": letter_id, "tracking_number": "9400123"}
+        if identity != "unclaimed-letter":
+            resource["metadata"] = {"submission_token": original_request.submission_token}
+        payload = json.dumps(
+            {
+                "id": event_id,
+                "event_type": {"id": event},
+                "date_created": occurred.isoformat(),
+                "body": resource,
+            }
+        ).encode()
+        stamp = str(int(clock.now.timestamp()))
+        signature = hmac.new(
+            b"test-signature-only", stamp.encode() + b"." + payload, hashlib.sha256
+        ).hexdigest()
+        headers = {"lob-signature": signature, "lob-signature-timestamp": stamp}
+        for duplicate in (False, True):
+            current.reopen()
+            async with AsyncClient(
+                transport=ASGITransport(app=create_app(current.real)), base_url="http://timing.test"
+            ) as client:
+                callback = await client.post("/webhooks/lob", headers=headers, content=payload)
+                assert callback.status_code == 200, callback.text
+                assert callback.json() == {"received": True, "duplicate": duplicate}
+        current.reopen()
+        current.real.dispatch(case)
+        status = current.real.status(case)
+        assert status.state == "IN_TRANSIT"
+        assert status.payment_state == "CAPTURED"
+        matching = [row for row in current.real.tracking(case).events if row.event == event]
+        assert len(matching) == int(matches)
+        if matching:
+            assert "not stored delivery proof" in matching[0].description
+        backlog = current.real._store.backlog_row("lob", event_id)
+        unmatched = (
+            current.real._store._require_open()
+            .execute(
+                "SELECT reason, payload FROM pb_webhook_unmatched WHERE provider=? AND event_id=?",
+                ("lob", event_id),
+            )
+            .fetchone()
+        )
+        if identity == "original-letter":
+            assert backlog is None
+            assert unmatched is None
+        elif identity == "unclaimed-letter":
+            assert backlog is not None
+            assert json.loads(backlog.payload)["body"]["id"] == letter_id
+            assert unmatched is None
+        else:
+            assert backlog is None
+            assert unmatched is not None
+            reason, retained = unmatched
+            assert reason == "CONFLICTING_LETTER"
+            assert json.loads(retained)["body"]["id"] == letter_id
+        assert current.real._store.get_approval_manifest(token, 1) == original_approval
+        assert current.real._store.get(token, 2) is None
+        assert current.transport.calls == payment_calls
+        assert sum(path.endswith("/capture") for _, path, *_ in payment_calls) == 1
+        assert lob.calls == mail_calls
+        record_property(
+            "observed",
+            json.dumps(
+                {
+                    "state": status.state,
+                    "payment": status.payment_state,
+                    "tracking_events": len(matching),
+                    "unclaimed_event_parked": backlog is not None,
+                    "conflicting_event_archived": unmatched is not None,
+                    "mail_creates": len(lob.calls),
+                    "payment_operations_after_callback": len(current.transport.calls)
+                    - len(payment_calls),
+                }
+            ),
+        )
+    finally:
+        current.real._store.close()
 
 
 @pytest.mark.parametrize("boundary", BOUNDARIES, ids=lambda b: b.name)
