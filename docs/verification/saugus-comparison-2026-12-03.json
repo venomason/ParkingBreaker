@@ -54,7 +54,7 @@
     "other_checks": ["The real local React ticket form sent the corrected plate state", "Nine offline approval cases passed", "Browser cutoff blocked 12 writes and completed both in-flight writes once"],
     "operator": {
       "signed_commit": "620c9a57e0603e78c83b4cd2231478e2fbe4f83d",
-      "result": "91 operator and cutover-target tests passed offline."
+      "result": "91 operator and cutover-target tests passed. The signed one-command offline run verified source, manifest, exact historical receipts and both filing controls on the saved model reply."
     },
     "carbon": "Unavailable. The Antigravity CLI rejected the requested Carbon model ID and listed Hydrogen models only."
   },
@@ -72,6 +72,17 @@
     "maximum_stripe_test_captures": 1,
     "maximum_lob_test_letters": 1,
     "public_paid_slots": 0
+  },
+  "target_readbacks": {
+    "rehearsal_prerequisites": "Passed all eight read-only checks, including the pinned full registry file and free isolated port and namespace.",
+    "rehearsal_prerequisites_sha256": "ea620d4a12e7bb0b81fb2c9ce83bd436787650da15216a6601a223ce6d1bfbe4",
+    "standing_observed_utc": "2026-12-04T06:38:26.456894+00:00",
+    "standing_readback_sha256": "0ffa9bc3a447b2defcd7e4b82fda699bab30e37739a3b3a0e64c2c4ff0a80213",
+    "standing_api_and_worker": "a1496b1cead49432a21b77c045415a95a6a499f8",
+    "standing_registry_rows": 1,
+    "standing_backup_and_route_monitor_timers": "absent",
+    "provider_requests": 0,
+    "cloud_resource_changes": 0
   },
   "release": "Public health returned fake mode on 908ac80. Hosted filing, joined checkout, interrupted recovery, standing host, physical fulfillment and owner activation still require their gate evidence."
 }
