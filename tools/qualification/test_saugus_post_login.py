@@ -797,7 +797,9 @@ def test_preupload_recovery_preserves_one_window(isolated, monkeypatch, edge):
             "candidate": launch.CANDIDATE,
             "target": launch.TARGET,
             "scheduled_end_utc": end.isoformat(),
-            "timer": "pb-checkout4-" + launch.CANDIDATE[:7] + "-expiry.timer",
+            "timer": "pb-"
+            + launch.PRIVATE_SCOPE["allocation"].removeprefix("saugus-")
+            + "-expiry.timer",
         },
     )
     steps = ["provider-preflight.py", "build-site.py submit"]

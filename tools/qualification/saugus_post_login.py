@@ -20,13 +20,13 @@ from pathlib import Path
 BASE = Path.home() / "Vault/Ops"
 RUNS = BASE / "runs"
 HISTORY = RUNS / "pb-launch-next-20261203.Rn527Qjt"
-STATE = HISTORY / "checkout4-execution"
-RUNNER = HISTORY / "android-rotation.w1oeAxXF/runner-preparation/qualified-runner"
+STATE = HISTORY / "checkout5-execution"
+RUNNER = STATE / "qualified-runner"
 ARCHIVE = HISTORY / "component-replacement-02/after-action"
 ALLOCATION = "saugus-extraction-02"
 SCORER = ARCHIVE / "component-replay.py"
 CANDIDATE = "00913b093791b2e5ff48c402b4dd923e583681cb"
-MANIFEST = "68b4e2d0d14d867776af87a548131465b3e944dee8c8cf3638e795bdab2ca2b0"
+MANIFEST = "af9bd170c0803c70be26380cb0d0d4bb14ab583705e39e00a2aad789e6e1ee1f"
 PINNED = {
     RUNNER / "preflight-evidence.sha256": MANIFEST,
     ARCHIVE
@@ -46,7 +46,7 @@ PRIVATE = ["--project=" + PROJECT, "--region=us-west1", "--quiet"]
 # The consumed December 3 window is historical. A new allocation is a separate
 # owner decision. Pin its scope and the primary receipts for the previous run.
 PRIVATE_SCOPE = {
-    "allocation": "saugus-checkout4-00913b0",
+    "allocation": "saugus-checkout5-00913b0",
     "candidate": CANDIDATE,
     "runner_manifest_sha256": MANIFEST,
     "target": TARGET,
@@ -62,6 +62,10 @@ PINNED.update(
         / "release-86a0c4c/qualified-runner/window.json": "a129480be05ebe60e96fabd7a38269b13553bb6378383b422768312566b4e22f",
         HISTORY
         / "device-stops-gut3ca8l/hosted-finish/cleanup-initial.json": "4fe9d8cc35d895b64582cb9f4278b35f9e082ab9f063e4a0739ab0f16d62ba62",
+        HISTORY
+        / "checkout4-execution/qualified-runner/window.json": "ab16a10ece02bf3b8844218f38454290d35a963b5f2deca36e84d4bb5b4f998f",
+        HISTORY
+        / "checkout4-execution/qualified-runner/cleanup.json": "9e964970e224e35e7af88e6f3c33d22854eef4fc2aef646040435dbb7e5d4ab0",
     }
 )
 
@@ -367,7 +371,7 @@ def preflight_target():
                     "list",
                     "--project=" + PROJECT,
                     "--region=" + region,
-                    "--filter=tags:pb-checkout4-"
+                    "--filter=tags:pb-checkout5-"
                     + CANDIDATE[:7]
                     + " AND status=(QUEUED OR WORKING OR PENDING)",
                     "--limit=1",
@@ -754,7 +758,7 @@ def resumed_build_cutoff():
         timer["candidate"] == CANDIDATE
         and timer["target"] == TARGET
         and datetime.fromisoformat(timer["scheduled_end_utc"]) == end
-        and timer["timer"] == "pb-checkout4-" + CANDIDATE[:7] + "-expiry.timer",
+        and timer["timer"] == "pb-checkout5-" + CANDIDATE[:7] + "-expiry.timer",
         "The original expiry timer must still protect this window.",
     )
     execute(["systemctl", "--user", "is-active", "--quiet", timer["timer"]])
