@@ -647,5 +647,54 @@
     "cloud_mutations_artifact_uploads_or_new_spend": 0,
     "carbon": "Unavailable due to Antigravity Code 429 quota."
   },
+  "reviewed_form_encrypted_rollback": {
+    "signed_replay_tool": "56a3aa25116db5a5f23229bf51e747e6eef73fa1",
+    "writer": "00913b093791b2e5ff48c402b4dd923e583681cb",
+    "fallback": "735d85c33ec619dccfeb69f6b9f1e35eff9cee7d",
+    "previous_scope": "The prior current-writer snapshot contained no saved form. The earlier reviewed-order fixture exercised different release revisions. The prior payment and original mail replays retained their passing results.",
+    "environment": "Current signed checkouts, fictional HTTP intake and a saved conflicting printed deadline, SQLite backup, real CMS encryption and decryption, simulated Cloud Storage and no live provider operations.",
+    "result": {
+      "candidate": "00913b093791b2e5ff48c402b4dd923e583681cb",
+      "fallback": "735d85c33ec619dccfeb69f6b9f1e35eff9cee7d",
+      "environment": "local signed revisions, synthetic intake and simulated object storage",
+      "reviewed_records": {
+        "intake": {
+          "examined": 1,
+          "unreadable": 0
+        },
+        "form": {
+          "examined": 1,
+          "unreadable": 0
+        },
+        "research": {
+          "examined": 1,
+          "unreadable": 0
+        },
+        "answers": {
+          "examined": 1,
+          "unreadable": 0
+        }
+      },
+      "refusal_preserved": "printed_instructions_unverified",
+      "backup_artifacts": 2,
+      "artifacts_match": true,
+      "snapshot_manifest_sha256": "ca4b102b9d95689f56c159ffe6b4cb71bd6655a82791e6a8fca3102f9c67e72f",
+      "received_ciphertext_sha256": "c69ed3ac314d75583492037213204241781a19b15af946493fd38e1c291d2bcf",
+      "restored_store_unchanged": true,
+      "serving_remains_quarantined": true,
+      "simulated_cloud_objects_created": 1,
+      "authorization_payment_and_mail_rows": 0
+    },
+    "command": "PB_PROVIDER_MODE=preview backend/.venv/bin/python tools/qualification/rollback_order_replay.py <writer-checkout> <fallback-checkout> --candidate-revision 00913b093791b2e5ff48c402b4dd923e583681cb --fallback-revision 735d85c33ec619dccfeb69f6b9f1e35eff9cee7d --reviewed-backup",
+    "evidence_sha256": {
+      "review-final.json": "b47a38a2cf0b2a47408cbcedbee560fe2a0781d2cd0046f22dd348f43fa2f05a",
+      "stopped-final.json": "e989ed0e9fc0d089a401eef3269b584b44413a85fdd73ad357b14669352a62c4",
+      "mail-final.json": "1c3fa604a4b70673f3e31a6bb053b0154d6a2d418845bb2485bd06f035678717"
+    },
+    "private_evidence_location": "~/Vault/Ops/runs/pb-reviewed-encrypted-rollback.lUxq0R2m",
+    "remaining": "Run the standing-host fallback image against a copy of the actual upgraded authority. Qualify the independent remote backup destination and reconcile original provider objects before any promotion.",
+    "new_provider_requests_or_spend": 0,
+    "carbon": "Unavailable due to Antigravity Code 429 quota."
+  },
   "release": "Public health returned fake mode on 908ac80. Hosted filing, joined checkout, interrupted recovery, standing host, physical fulfillment and owner activation still require their gate evidence."
 }
