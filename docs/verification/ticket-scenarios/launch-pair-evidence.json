@@ -16,12 +16,17 @@
       "test_revision": "0d447568afa023533f45ee459f60291ee4a070a2",
       "application_revision": "00913b093791b2e5ff48c402b4dd923e583681cb",
       "evidence": "../saugus-comparison-2026-12-03.json"
+    },
+    "first_mailing_hold_route": {
+      "test_revision": "c3627f92036d7d95d284fbd7f0f5bc051a54c739",
+      "application_revision": "00913b093791b2e5ff48c402b4dd923e583681cb",
+      "evidence": "../saugus-comparison-2026-12-03.json"
     }
   },
   "scope": "Local evidence, independently varied named axes only. The original 54 named interactions retain their scope. This audit enumerates the other 156. No nationwide or hosted inference.",
   "totals": {
-    "verified for listed state axes": 54,
-    "independent sweep open": 102
+    "verified for listed state axes": 55,
+    "independent sweep open": 101
   },
   "tables": {
     "journeys": {
@@ -6562,6 +6567,117 @@
         }
       ],
       "scope": "After an original simulated letter was accepted and captured while feasible, receive and replay locally signed tracking callbacks one microsecond before, exactly at and one microsecond after the filing print cutoff. Use exact, conflicting and unclaimed identities under the three listed rules. Inspect the customer tracking record, unresolved and unmatched queues, frozen approval and both provider ledgers after SQLite reopen. No delivery proof, new create or new payment operation."
+    },
+    "first_mailing_hold_route": {
+      "axes": {
+        "original_hold": "hold",
+        "mailing_route": "route"
+      },
+      "cases": [
+        {
+          "test": "backend/tests/test_route_revocation_dispatch.py::test_first_paid_mailing_requires_current_route_and_original_hold[active-current]",
+          "levels": {
+            "original_hold": "active",
+            "mailing_route": "current"
+          },
+          "observed_outcome": {
+            "cancels": 0,
+            "captures": 1,
+            "customer_message": null,
+            "mail_creates": 1,
+            "payment": "CAPTURED",
+            "pending_before_restart": null,
+            "state": "IN_TRANSIT",
+            "stop_reason": null
+          }
+        },
+        {
+          "test": "backend/tests/test_route_revocation_dispatch.py::test_first_paid_mailing_requires_current_route_and_original_hold[active-revoked]",
+          "levels": {
+            "original_hold": "active",
+            "mailing_route": "revoked"
+          },
+          "observed_outcome": {
+            "cancels": 1,
+            "captures": 0,
+            "customer_message": "We stopped before mailing because the mailing address could not be confirmed for this letter. Nothing was charged. Your work is saved. You can review your saved details and try again.",
+            "mail_creates": 0,
+            "payment": "RELEASED",
+            "pending_before_restart": null,
+            "state": "STOPPED_NO_CHARGE",
+            "stop_reason": "stop.transaction_failure.destination_not_confirmed"
+          }
+        },
+        {
+          "test": "backend/tests/test_route_revocation_dispatch.py::test_first_paid_mailing_requires_current_route_and_original_hold[canceled-current]",
+          "levels": {
+            "original_hold": "canceled",
+            "mailing_route": "current"
+          },
+          "observed_outcome": {
+            "cancels": 0,
+            "captures": 0,
+            "customer_message": "Your payment hold expired before mailing. Nothing was charged. Your work is saved. You can review your saved details and try again.",
+            "mail_creates": 0,
+            "payment": "RELEASED",
+            "pending_before_restart": null,
+            "state": "STOPPED_NO_CHARGE",
+            "stop_reason": "stop.transaction_failure.authorization_expired"
+          }
+        },
+        {
+          "test": "backend/tests/test_route_revocation_dispatch.py::test_first_paid_mailing_requires_current_route_and_original_hold[canceled-revoked]",
+          "levels": {
+            "original_hold": "canceled",
+            "mailing_route": "revoked"
+          },
+          "observed_outcome": {
+            "cancels": 0,
+            "captures": 0,
+            "customer_message": "Your payment hold expired before mailing. Nothing was charged. Your work is saved. You can review your saved details and try again.",
+            "mail_creates": 0,
+            "payment": "RELEASED",
+            "pending_before_restart": null,
+            "state": "STOPPED_NO_CHARGE",
+            "stop_reason": "stop.transaction_failure.authorization_expired"
+          }
+        },
+        {
+          "test": "backend/tests/test_route_revocation_dispatch.py::test_first_paid_mailing_requires_current_route_and_original_hold[unreadable-current]",
+          "levels": {
+            "original_hold": "unreadable",
+            "mailing_route": "current"
+          },
+          "observed_outcome": {
+            "cancels": 0,
+            "captures": 1,
+            "customer_message": null,
+            "mail_creates": 1,
+            "payment": "CAPTURED",
+            "pending_before_restart": "FROZEN",
+            "state": "IN_TRANSIT",
+            "stop_reason": null
+          }
+        },
+        {
+          "test": "backend/tests/test_route_revocation_dispatch.py::test_first_paid_mailing_requires_current_route_and_original_hold[unreadable-revoked]",
+          "levels": {
+            "original_hold": "unreadable",
+            "mailing_route": "revoked"
+          },
+          "observed_outcome": {
+            "cancels": 1,
+            "captures": 0,
+            "customer_message": "We stopped before mailing because the mailing address could not be confirmed for this letter. Nothing was charged. Your work is saved. You can review your saved details and try again.",
+            "mail_creates": 0,
+            "payment": "RELEASED",
+            "pending_before_restart": "FROZEN",
+            "state": "STOPPED_NO_CHARGE",
+            "stop_reason": "stop.transaction_failure.destination_not_confirmed"
+          }
+        }
+      ],
+      "scope": "Real local customer API and dispatch worker reopen SQLite before first mailing. An unreadable original authorization leaves the exact approval pending without a submission or payment operation. After another reopen the provider confirms an active hold. A current route can send the frozen original and capture once. A revoked route refuses that send and releases the active hold. A provider-confirmed canceled hold stops before submission and requires no payment write on either route. The provider responses are simulated."
     }
   },
   "pairs": [
@@ -8210,18 +8326,18 @@
         "hold",
         "route"
       ],
-      "status": "independent sweep open",
+      "status": "verified for listed state axes",
       "risk": "filing eligibility or deadline",
-      "tables": [],
-      "next_local_case": {
-        "first_condition": "Payment method, account, mode, amount/currency, idempotency key, expiry, capturable/captured/released/refunded state and original reference",
-        "second_condition": "Accepted filing channel, pay-only address, exact envelope address and purpose, attorney/court, alternate destination, official instructions/version",
-        "expected_fallbacks": [
-          "Reject/investigate uncertain identity. Retrieve original or route for review after expiry. Never reserve, capture or refund twice.",
-          "Do not offer unsupported mail. Show the official option or ask for the constrained destination choice. Refuse stale consent and cross-case substitution."
-        ],
-        "test_basis": "Select independent valid and adverse states at the first shared decision. Verify the customer result, saved record and permitted operations. If the first decision terminates the journey, prove the downstream operation cannot start."
-      }
+      "tables": [
+        {
+          "table": "first_mailing_hold_route",
+          "axes": [
+            "original_hold",
+            "mailing_route"
+          ],
+          "all_declared_state_pairs": 6
+        }
+      ]
     },
     {
       "families": [

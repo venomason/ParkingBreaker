@@ -358,5 +358,24 @@
     "new_provider_requests_or_spend": 0,
     "carbon": "Unavailable due to Antigravity Code 429 quota."
   },
+  "first_paid_mailing_hold_and_route": {
+    "signed_test_commit": "c3627f92036d7d95d284fbd7f0f5bc051a54c739",
+    "application_commit": "00913b093791b2e5ff48c402b4dd923e583681cb",
+    "test_command": "cd backend && PB_PROVIDER_MODE=preview PYTHONPATH=src:tests .venv/bin/python -m pytest -o addopts= -o junit_family=xunit1 -q --basetemp=/tmp/pb-hold-route --junitxml=hold-route-final.xml tests/test_route_revocation_dispatch.py",
+    "junit_sha256": "4a0e250ffe161cb50454242143ba93d34e77b86cc12c638d441568ed1e0a4f56",
+    "environment": "Local customer API, dispatch worker and SQLite close/reopen. Synthetic route and local Stripe and Lob transports. The browser and hosted providers were not exercised.",
+    "existing_scope": "The inherited route-binding table varied fourteen route scenarios, but only revoked_paid used a paid order. The worker timing tests did not independently cross original hold verification with route revocation.",
+    "result": "35 passed, including all six new route and hold cases. Strict mypy and Ruff passed on the test file.",
+    "outcomes": {
+      "active": "One exact original letter and one capture with the current route. With the revoked route, the API showed the address stop and preserved the case. The original hold was canceled once, with no mail.",
+      "canceled": "Both routes stopped before submission. Confirmation of the original cancellation needed no new payment write. The customer received the expired-hold explanation and kept the saved work.",
+      "unreadable": "A timeout left both cases FROZEN with the original approval and no submission or payment cursor. After reopen, positive evidence of the original hold resumed the current route once or safely released the hold on the revoked route.",
+      "all": "The prepared PDF and envelope remained unchanged. The only letters dispatched were the exact frozen originals. No replacement authorization, second letter or duplicate capture."
+    },
+    "ledger": "ticket-scenarios/launch-pair-evidence.json",
+    "ledger_verification": "Added only the hold and route pair for the six listed conditions. The old ledger reproduced byte for byte. All historical tables remained identical.",
+    "new_provider_requests_or_spend": 0,
+    "carbon": "Unavailable due to Antigravity Code 429 quota."
+  },
   "release": "Public health returned fake mode on 908ac80. Hosted filing, joined checkout, interrupted recovery, standing host, physical fulfillment and owner activation still require their gate evidence."
 }

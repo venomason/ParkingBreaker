@@ -74,7 +74,59 @@ def callback_cutoff_rows(receipt):
     return rows
 
 
-def collect(receipts, inventory, callback_cutoff=None):
+def hold_route_rows(receipt):
+    """Read the six exact passing first-mailing observations from the route suite."""
+    prefix = "test_first_paid_mailing_requires_current_route_and_original_hold"
+    holds = ("active", "canceled", "unreadable")
+    routes = ("current", "revoked")
+    tests = [
+        node
+        for node in passed(receipt)
+        if (node.get("name") or "").startswith(prefix + "[")
+    ]
+    by_name = {node.get("name"): node for node in tests}
+    names = {f"{prefix}[{hold}-{route}]" for hold, route in product(holds, routes)}
+    if set(by_name) != names or len(tests) != len(names):
+        raise ValueError("Hold and route receipt lacks the exact passing test sweep.")
+    rows = []
+    for hold, route in product(holds, routes):
+        name = f"{prefix}[{hold}-{route}]"
+        prop = by_name[name].find("properties/property[@name='observed']")
+        if prop is None:
+            raise ValueError(f"Missing observed outcome for {name}")
+        observation = json.loads(prop.get("value", ""))
+        if observation["pending_before_restart"] != ("FROZEN" if hold == "unreadable" else None):
+            raise ValueError(f"Unexpected recorded hold wait for {name}")
+        sends = route == "current" and hold != "canceled"
+        expected = {
+            "state": "IN_TRANSIT" if sends else "STOPPED_NO_CHARGE",
+            "payment": "CAPTURED" if sends else "RELEASED",
+            "mail_creates": int(sends),
+            "captures": int(sends),
+            "cancels": int(route == "revoked" and hold != "canceled"),
+        }
+        if any(observation[key] != value for key, value in expected.items()):
+            raise ValueError(f"Unexpected observed outcome for {name}")
+        reason = None
+        if hold == "canceled":
+            reason = "stop.transaction_failure.authorization_expired"
+        elif route == "revoked":
+            reason = "stop.transaction_failure.destination_not_confirmed"
+        if observation["stop_reason"] != reason or bool(observation["customer_message"]) != bool(
+            reason
+        ):
+            raise ValueError(f"Unexpected customer stop for {name}")
+        rows.append(
+            {
+                "test": f"backend/tests/test_route_revocation_dispatch.py::{name}",
+                "levels": {"original_hold": hold, "mailing_route": route},
+                "observed_outcome": observation,
+            }
+        )
+    return rows
+
+
+def collect(receipts, inventory, callback_cutoff=None, hold_route=None):
     original = read(inventory / "family-interactions.json")["pairs"]
     families = read(inventory / "fields.json")["families"]
     debt = {
@@ -540,6 +592,20 @@ def collect(receipts, inventory, callback_cutoff=None):
             "after SQLite reopen. No delivery proof, new create or new payment operation.",
         )
 
+    if hold_route is not None:
+        add(
+            "first_mailing_hold_route",
+            {"original_hold": "hold", "mailing_route": "route"},
+            hold_route_rows(hold_route),
+            "Real local customer API and dispatch worker reopen SQLite before first mailing. "
+            "An unreadable original authorization leaves the exact approval pending without a "
+            "submission or payment operation. After another reopen the provider confirms an "
+            "active hold. A current route can send the frozen original and capture once. A revoked "
+            "route refuses that send and releases the active hold. A provider-confirmed canceled "
+            "hold stops before submission and requires no payment write on either route. "
+            "The provider responses are simulated.",
+        )
+
     def priority(pair):
         financial = {"hold", "mail", "packet", "callback", "recovery", "remedy"}
         eligibility = {
@@ -603,6 +669,17 @@ def collect(receipts, inventory, callback_cutoff=None):
                 if callback_cutoff is not None
                 else {}
             ),
+            **(
+                {
+                    "first_mailing_hold_route": {
+                        "test_revision": "c3627f92036d7d95d284fbd7f0f5bc051a54c739",
+                        "application_revision": "00913b093791b2e5ff48c402b4dd923e583681cb",
+                        "evidence": "../saugus-comparison-2026-12-03.json",
+                    }
+                }
+                if hold_route is not None
+                else {}
+            ),
         },
         "scope": "Local evidence, independently varied named axes only. The original 54 named interactions retain their scope. This audit enumerates the other 156. No nationwide or hosted inference.",
         "totals": dict(Counter(row["status"] for row in pairs)),
@@ -615,12 +692,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("receipts", type=Path)
     parser.add_argument("--callback-cutoff-receipt", type=Path)
+    parser.add_argument("--hold-route-receipt", type=Path)
     args = parser.parse_args()
     directory = (
         Path(__file__).resolve().parents[2] / "docs/verification/ticket-scenarios"
     )
     print(
         json.dumps(
-            collect(args.receipts, directory, args.callback_cutoff_receipt), indent=2
+            collect(args.receipts, directory, args.callback_cutoff_receipt, args.hold_route_receipt),
+            indent=2,
         )
     )
