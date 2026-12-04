@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import io
 from dataclasses import replace
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -34,12 +35,14 @@ def anyio_backend() -> str:
     return "asyncio"
 
 
-def require_copy(real: CaseService, case: str) -> None:
+def require_copy(real: CaseService, case: str, *, retrieved_at: datetime | None = None) -> None:
     saved = real._store.get_research(case)
     assert saved is not None
     result = decode_research(saved.research_json)
     quote = "You must include a copy of registration."
     page = source("Parking Citation Initial Review\n" + quote, url="https://policy.test/copies")
+    if retrieved_at is not None:
+        page = replace(page, retrieved_at=retrieved_at)
     finding = Finding(
         FactKey.REQUIRED_ITEMS,
         ["copy of registration"],

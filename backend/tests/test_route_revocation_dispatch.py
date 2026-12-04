@@ -36,7 +36,16 @@ from parkingbreaker.transaction_store import GATE_REFUSED_REASON, SqliteTransact
 from samples import SAN_FRANCISCO
 from test_beta_dispatch_timing import ForbiddenPayments
 from test_beta_recovery import _beta_ready
-from test_case_service import INTAKE, Clock, Resolved, approve_with_preview, drafting_case, stripe
+from test_case_required_copies import require_copy, selection
+from test_case_service import (
+    ALICE,
+    INTAKE,
+    Clock,
+    Resolved,
+    approve_with_preview,
+    drafting_case,
+    stripe,
+)
 from test_effect_dispatch import payment_fixture
 from test_t30_remedy import assert_full_refund, mailed_case
 
@@ -117,11 +126,27 @@ class ReadyCase:
 
 @asynccontextmanager
 async def ready_case(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, free_beta: bool = True
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    free_beta: bool = True,
+    required_copy_pages: tuple[bytes, ...] = (),
+    copy_source_age: timedelta = timedelta(),
 ) -> AsyncIterator[ReadyCase]:
     client, service, case_id = await drafting_case(tmp_path, monkeypatch, free_beta=free_beta)
     ready = None
     try:
+        if required_copy_pages:
+            require_copy(service, case_id, retrieved_at=service._deps.clock() - copy_source_age)
+            owner = service._intake(case_id).owner
+            refs = [service._deps.photos.put(owner, page) for page in required_copy_pages]
+            saved = await client.put(
+                f"/cases/{case_id}/required-copies",
+                headers=ALICE,
+                json=selection(service, case_id, refs).model_dump(),
+            )
+            assert saved.status_code == 200, saved.text
+            assert saved.json()["required_copies"]["ready"] is True
         service.step(case_id, s.WorkerStep(step_id="draft"))
         record = service._intake(case_id)
         decision = service._store.latest_destination_decision(case_id, record.owner)
