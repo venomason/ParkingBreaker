@@ -947,5 +947,72 @@
     "carbon": "Unavailable due to Antigravity Code 429 quota.",
     "new_provider_requests_or_spend": 0
   },
+  "r04_external_uptime_readback_and_outage_drill": {
+    "signed_tool_commit": "01963a97db2928e6d31ec7045f0f6ec40af30aef",
+    "signed_previous_renderer": "22ad3ed521501506ef3df2990e64fd4bdb646460",
+    "readback": {
+      "observed_at_utc": "2026-12-04T09:46:39.553213+00:00",
+      "project": "neuraldraft-parkingbreaker",
+      "public_probe": {
+        "path": "/api/health",
+        "http": 200,
+        "status": "ok"
+      },
+      "list_observations": {
+        "uptimeCheckConfigs": {
+          "http": 200,
+          "count": 0
+        },
+        "alertPolicies": {
+          "http": 200,
+          "count": 0
+        },
+        "notificationChannels": {
+          "http": 200,
+          "count": 0
+        }
+      },
+      "public_health_uptime_checks": [],
+      "public_health_uptime_alert_policies": [],
+      "project_notification_channels": [],
+      "writes_or_notifications": 0,
+      "scope": "Read-only control-plane listing in this project and current public health response. Notification destination values, credentials and raw payloads omitted. Does not inventory independent providers."
+    },
+    "local_result": "Five targeted regressions reproduced on the previous renderer. All 22 local tests passed with the fix. The public and isolated commands emitted valid JSON against synthetic readbacks and each rejected the opposite target. Disabled, private and internally sourced probe readbacks were refused.",
+    "replay": "python3 -m pytest -q tools/qualification/test_parkingbreaker_uptime.py",
+    "read_only_commands": [
+      "python3 tools/qualification/parkingbreaker_uptime.py uptime",
+      "python3 tools/qualification/parkingbreaker_uptime.py uptime --drill"
+    ],
+    "effective_probe": "The public check uses parkingbreaker.com and the isolated drill uses qual.parkingbreaker.com. Both explicitly use public Internet checkers. The monitor detects service availability. Standing release and callback reachability have their own evidence.",
+    "remaining": "Provision after funding and selection of the named responder. Use the isolated endpoint for deliberate faults and measure fault-to-inbox, acknowledgment and clearance. Read back the effective public configuration and healthy baseline separately. The monitored project has no active cloud policy and no delivery evidence for this deployment.",
+    "evidence_sha256": {
+      "readback.json": "4da5381668e39d1a515e701932536d0a8686c7a9407ec9fed8365002da8f9f1b",
+      "cli.json": "e8c1ef8602567c48e388dbab4da04895bc414ad29168bd6c845d514c8bbcc7e6",
+      "guard-before.xml": "ea047a54d83e0ae05ea34fb7c793636155e0d39933d0621dba99ebf68f176d42",
+      "guard-after.xml": "f4734cc66736c9245df0c0d8957f5e428e3a1a79fd5fbc0bfff0f79619c51ca6"
+    },
+    "carbon": "Unavailable due to Antigravity Code 429 quota.",
+    "official_sources": [
+      "https://docs.cloud.google.com/monitoring/api/ref_v3/rest/v3/projects.uptimeCheckConfigs/list",
+      "https://docs.cloud.google.com/monitoring/api/ref_v3/rest/v3/projects.alertPolicies/list",
+      "https://docs.cloud.google.com/monitoring/api/ref_v3/rest/v3/projects.notificationChannels/list",
+      "https://docs.cloud.google.com/monitoring/api/ref_v3/rest/v3/projects.uptimeCheckConfigs"
+    ]
+  },
+  "reused_physical_android_landscape_qualification": {
+    "signed_historical_receipt_commit": "f396eff125cec9a0b18383bca2e6b3496b54c71e",
+    "verified_utc": "2026-12-04T05:59:33.997898+00:00",
+    "candidate": "00913b093791b2e5ff48c402b4dd923e583681cb",
+    "application_fingerprint": "038b119a2de464d756b723d0795512343be280000c3d376bad4ff490e30a4114",
+    "device": "Foxx A56, Android 13, physical Chrome 158.0.8127.92 over USB",
+    "actual_outcome": "Saved revised wording, reviewed the second packet page, approved the same PDF and envelope, confirmed one simulated capture and dispatch, and recovered the original tracking record after returning to portrait and reloading.",
+    "real_device_scenarios_passed": 1,
+    "environment": "Physical phone with the signed frontend against the local synthetic backend. Fake payment, mailing, research and OCR. SFMTA fixture for the eligible journey.",
+    "physical_result_sha256": "ad6af00344544aeb70eab039771fb74da250a625c282420fae0404dd027f9be0",
+    "same_application_desktop_sha256": "a83c48e7b59dd86d6991d9e5fee3debf42baa043af46ae5fe804254748b5a318",
+    "new_device_work": "The phone was connected and in use in a different foreground app. Existing physical evidence was verified from its signed revision and unchanged receipt. There was no second device run or device setting change.",
+    "remaining": "Physical iPhone Safari, the exact hosted build and connected providers, and physical Certified Mail are separate checks. The Android pass used a fictional SFMTA ticket."
+  },
   "release": "Public health returned fake mode on 908ac80. Hosted filing, joined checkout, interrupted recovery, standing host, physical fulfillment and owner activation still require their gate evidence."
 }
