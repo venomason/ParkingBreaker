@@ -21,12 +21,12 @@ BASE = Path.home() / "Vault/Ops"
 RUNS = BASE / "runs"
 HISTORY = RUNS / "pb-launch-next-20261203.Rn527Qjt"
 STATE = HISTORY / "checkout3-execution"
-RUNNER = HISTORY / "checkout3-preparation/qualified-runner"
+RUNNER = HISTORY / "checkout3-settlement-preparation/qualified-runner"
 ARCHIVE = HISTORY / "component-replacement-02/after-action"
 ALLOCATION = "saugus-extraction-02"
 SCORER = ARCHIVE / "component-replay.py"
 CANDIDATE = "86a0c4c3b5d9778aed2f3903b7e370085988065c"
-MANIFEST = "f0dd036cd3d2454147bd221e18055da920ada683b4d5cb0aced26d6c648fffc4"
+MANIFEST = "d7a034e5b18f52bf2b936e4b95f9f3214d299b4a98f39ff817e6f2db55095bde"
 PINNED = {
     RUNNER / "preflight-evidence.sha256": MANIFEST,
     ARCHIVE
@@ -651,6 +651,13 @@ def cleanup_window():
     for attempt in range(3):
         try:
             script("cleanup.py", timeout=310)
+            receipt = RUNNER / "cleanup.json"
+            if receipt.is_file() and read(receipt).get(
+                "retained_authority_for_reconciliation"
+            ):
+                print(
+                    "Private service stopped. Its restricted checkout authority needs original-provider reconciliation."
+                )
             return
         except (Stop, subprocess.TimeoutExpired):
             if attempt == 2:
