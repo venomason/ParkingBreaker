@@ -1,5 +1,7 @@
 # Controlled-beta readiness
 
+**Next decision.** One private rehearsal on signed `00913b0` awaits a fresh owner allocation. Public paid capacity is zero. The launch checklist defines the pass evidence and the stopping rule for further work. [Definition of done](ROADMAP.md#definition-of-done-for-the-first-paid-order) · [Handoff](../HANDOFF.md)
+
 **December 3 private checkout stopped before ticket confirmation.** Signed `00913b0` accepted both owner ticket photos and completed two real OCR operations. The test browser stopped when the comparison returned five conflicts and two issuance fields marked absent. Four visible lines included a label around the exact fixture value. The issuer line showed the full name that the scripted customer entered. The run recorded zero confirmations, authorizations, payment operations and mail attempts. The scoped cleanup passed. [Hosted stop and local replay](verification/saugus-comparison-2026-12-03.json)
 
 **Retained model evidence.** The first archived Saugus response was lost. The approved replacement was saved and passed the registered-owner offer and specific non-owner permission-letter checks offline on the corrected filing code. The December 3 private checkout did not reach filing. [Original operation](verification/saugus-launch-continuation-2026-12-03.json) · [Recovered filing score and rehearsal scope](verification/saugus-comparison-2026-12-03.json)

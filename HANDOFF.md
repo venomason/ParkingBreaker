@@ -1,0 +1,16 @@
+# ParkingBreaker launch handoff
+
+**Public preview only. Paid intake is closed.** The next gate is one private Saugus checkout rehearsal. The window is unopened and needs fresh approval for this exact scope. [Launch checklist](docs/ROADMAP.md#definition-of-done-for-the-first-paid-order) · [Release decision](docs/BETA-READINESS.md#one-order-release-decision)
+
+| Rehearsal input | Value |
+| --- | --- |
+| Signed application | `00913b093791b2e5ff48c402b4dd923e583681cb` |
+| Runner manifest SHA-256 | `af9bd170c0803c70be26380cb0d0d4bb14ab583705e39e00a2aad789e6e1ee1f` |
+| Installed private operator | `64b7d7c50b06096a162affcd1ffff84c9c578cce` |
+| Target and limits | `pb-qual-backend-01`, $1.82, 90 minutes, one Stripe test capture, one Lob test letter, zero public paid slots |
+
+1. On the operator workstation, `pb-saugus-post-login offline` verifies the signed source, sealed runner and saved filing response. Use `pb-saugus-post-login run` after the exact owner allocation is recorded. The eligible owner must reach the verified offer and the non-owner must receive the specific permission-letter stop before checkout proceeds. [Private run procedure](docs/operations/controlled-beta.md#december-3-post-login-command)
+2. Verify the approved PDF and envelope, original-order interruption recovery, one test capture, one test letter and teardown. The prior hosted run completed OCR and stopped at ticket comparison before authorization. The saved filing reply and exact packet passed local checks. The Android checkout result used a physical phone with local simulated services. [Hosted and local evidence](docs/verification/saugus-comparison-2026-12-03.json)
+3. For the first live slot, qualify the distinct standing target, off-host restore, actual phone and email access, physical mail, live callbacks and timed human acknowledgment. The project had zero Cloud Monitoring checks, policies or channels on the last readback. Production cutover requires signed `R07`, including the owner’s funding and activation decision. [Standing and activation procedure](docs/operations/controlled-beta.md#live-activation-through-the-same-command)
+
+Cleanup lives on `codex/repository-cleanup-20261204`. Use the pinned signed candidate and runner for the rehearsal. The roadmap directs follow-up work to the first open gate and sends unrelated findings to the post-launch list. [Repository map](README.md) · [Legacy archive](legacy/README.md)
