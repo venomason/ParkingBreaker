@@ -1,6 +1,8 @@
 """A disputed date cannot authorize a replacement or delay a verified full refund."""
 
 import hashlib
+import json
+from collections.abc import Callable
 from dataclasses import replace
 from datetime import timedelta
 from pathlib import Path
@@ -162,7 +164,11 @@ async def test_returned_packet_review_across_source_expiry(
 @pytest.mark.parametrize("when", ["before", "at", "after"])
 @pytest.mark.parametrize("printer", ["accept", "reject"])
 async def test_approved_replacement_explains_a_local_stop_or_printer_refusal(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, when: str, printer: str
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    when: str,
+    printer: str,
+    record_property: Callable[[str, str], None],
 ) -> None:
     async with mailed_case(tmp_path, monkeypatch) as mailing:
         original = mailing.store.get(mailing.token, 1)
@@ -186,7 +192,8 @@ async def test_approved_replacement_explains_a_local_stop_or_printer_refusal(
         ]
         mailing.restart()
         mailing.sweep()
-        status = mailing.real.status(mailing.case_id).return_remedy
+        customer = mailing.real.status(mailing.case_id)
+        status = customer.return_remedy
         assert status is not None
         assert mailing.store.get(mailing.token, 1) == original
         assert mailing.store.get(mailing.token, 2) == replacement
@@ -210,3 +217,17 @@ async def test_approved_replacement_explains_a_local_stop_or_printer_refusal(
                 assert status.reason_code == "SERVICE_FAILURE"
                 assert "verify" in status.message
                 assert "provider rejected" not in status.message
+        screen = customer.model_dump(
+            mode="json",
+            include={
+                "state",
+                "payment_state",
+                "amount_cents",
+                "selected_tier",
+                "nonmailing_refund",
+                "original_capture_basis",
+                "original_mailing_evidence",
+            },
+        )
+        screen["return_remedy"] = status.model_dump(mode="json", exclude={"proof_packet"})
+        record_property("customer_screen", json.dumps(screen, sort_keys=True))
