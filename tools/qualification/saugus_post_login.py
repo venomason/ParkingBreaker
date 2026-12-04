@@ -22,13 +22,13 @@ RUNS = BASE / "runs"
 STATE = RUNS / "pb-launch-next-20261203.Rn527Qjt"
 RUNNER = STATE / "release-569c4f0/qualified-runner"
 ARCHIVE = RUNS / "pb-saugus-runner-9e58138-window-f3mnoaee/after-action"
-TRANSPORT = RUNS / "pb-instructions-20261203.HeJ1eMmm/component-via-standing.py"
+TRANSPORT = Path(__file__).with_name("saugus_component_transport.py")
+HISTORICAL_CALL = RUNS / "pb-instructions-20261203.HeJ1eMmm/component-call.json"
 SCORER = ARCHIVE / "component-replay.py"
 CANDIDATE = "569c4f01825a66171b9d41cb413b1f85efd4a958"
 MANIFEST = "224980480ceb1ea807d451c01bb62592787a00482a2192d0318ae5f9913a55c2"
 PINNED = {
     RUNNER / "preflight-evidence.sha256": MANIFEST,
-    TRANSPORT: "f3968fcad9fcad9d04c3470619afb2ac920f59e62f10d3b53bb04ea3f3e53206",
     SCORER: "ad070efa0130db109aea8d389b9b049d86afd68ea625bd7f66a58b86af8c1936",
     ARCHIVE
     / "component-request.private.json": "e89389aec78da3402fab5174db1f3d50dda31920e461c159d684aa5cb29fc08d",
@@ -207,18 +207,21 @@ def authenticate():
 def score_component():
     reply = ARCHIVE / "component-reply.private.json"
     reservation = ARCHIVE / "component-call-20261203.reserved.json"
-    if not reply.exists():
-        require(
-            not reservation.exists(),
-            "The original extraction was reserved. Reconcile it before taking further action.",
-        )
+    durable = STATE / "component-durable-call.json"
+    historical_saved = (
+        HISTORICAL_CALL.is_file()
+        and read(HISTORICAL_CALL).get("state") == "reply_saved"
+    )
+    if not reply.exists() or not (durable.is_file() or historical_saved):
         stopped()
-        execute([PYTHON, str(TRANSPORT)], timeout=250)
+        mode = "recover" if reservation.exists() else "run"
+        require(mode != "run" or not reply.exists(), "Unreserved original reply.")
+        execute([PYTHON, str(TRANSPORT), mode], timeout=260)
     require(
         reply.is_file() and reservation.is_file(),
         "Extraction outcome unknown. Preserve the original reservation.",
     )
-    committed = read(TRANSPORT.parent / "component-call.json")
+    committed = read(durable if durable.is_file() else HISTORICAL_CALL)
     require(
         read(reservation)["request_sha256"]
         == PINNED[ARCHIVE / "component-request.private.json"]

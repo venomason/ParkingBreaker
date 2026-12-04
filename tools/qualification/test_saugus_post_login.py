@@ -20,6 +20,7 @@ def isolated(tmp_path, monkeypatch):
     (tmp_path / "qualified-runner").symlink_to(runner, target_is_directory=True)
     monkeypatch.setattr(launch, "RUNNER", runner)
     monkeypatch.setattr(launch, "STATE", tmp_path)
+    monkeypatch.setattr(launch, "HISTORICAL_CALL", tmp_path / "historical.json")
     monkeypatch.setattr(launch, "verify_local", lambda: None)
     monkeypatch.setattr(launch, "authenticate", lambda: None)
     monkeypatch.setattr(launch, "stopped", lambda: None)
@@ -132,12 +133,17 @@ def test_only_an_open_window_runs_teardown_and_never_runs_twice(
 
 def test_reserved_component_cannot_send_again(tmp_path, monkeypatch):
     monkeypatch.setattr(launch, "ARCHIVE", tmp_path)
+    monkeypatch.setattr(launch, "HISTORICAL_CALL", tmp_path / "historical.json")
     (tmp_path / "component-call-20261203.reserved.json").touch()
-    send = Mock()
+    monkeypatch.setattr(launch, "STATE", tmp_path)
+    monkeypatch.setattr(launch, "stopped", lambda: None)
+    send = Mock(side_effect=launch.Stop("No saved original"))
     monkeypatch.setattr(launch, "execute", send)
-    with pytest.raises(launch.Stop, match="reserved"):
+    with pytest.raises(launch.Stop, match="saved original"):
         launch.score_component()
-    send.assert_not_called()
+    send.assert_called_once_with(
+        [launch.PYTHON, str(launch.TRANSPORT), "recover"], timeout=260
+    )
 
 
 def test_real_response_requires_both_scores(tmp_path, monkeypatch):
@@ -145,7 +151,7 @@ def test_real_response_requires_both_scores(tmp_path, monkeypatch):
     archive.mkdir()
     monkeypatch.setattr(launch, "ARCHIVE", archive)
     monkeypatch.setattr(launch, "STATE", tmp_path)
-    monkeypatch.setattr(launch, "TRANSPORT", tmp_path / "one.py")
+    monkeypatch.setattr(launch, "HISTORICAL_CALL", tmp_path / "component-call.json")
     wire = archive / "component-request.private.json"
     monkeypatch.setattr(launch, "PINNED", {wire: "a" * 64})
     reply = archive / "component-reply.private.json"
