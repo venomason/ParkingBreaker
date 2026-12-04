@@ -742,5 +742,24 @@
     "new_provider_requests_or_spend": 0,
     "carbon": "Unavailable due to Antigravity Code 429 quota."
   },
+  "carrier_callback_across_private_link_recovery": {
+    "signed_test_commit": "06b79fe88d201367de96aaf792b41b6ef4c69f7a",
+    "application_commit": "00913b093791b2e5ff48c402b4dd923e583681cb",
+    "test_command": "PB_PROVIDER_MODE=preview PYTHONPATH=backend/src:backend/tests backend/.venv/bin/python -m pytest -o addopts= -o junit_family=xunit1 -q --basetemp=/var/tmp/pb-callback-private-final --junitxml=carrier-access.xml backend/tests/test_callback_private_access.py",
+    "junit_sha256": "ae8e445d1a2ae6b4687358debf9ab22063501435eb9e0e9292abff7080f83063",
+    "environment": "Actual local signed carrier ingress, private HTTP auth, customer status and tracking, and SQLite close and reopen. Synthetic tickets and simulated mail, payment and email.",
+    "existing_scope": "The earlier signed callback sweep used direct customer status without authenticated private renewal. The earlier private-link sweep used registration copies before carrier acceptance.",
+    "result": "All 12 combinations passed. Ruff, formatting and strict mypy passed.",
+    "verified": [
+      "The original access link expired before the carrier arrived. Callback replay checked the same event across SQLite closes and reopens.",
+      "Only a verified original letter attached one event and tracking number to the original order. A conflicting letter stayed in the unmatched queue, an unclaimed letter in backlog, and a bad signature produced HTTP 400 on both attempts.",
+      "An expired link got HTTP 401. An unrelated authenticated account got HTTP 404. A renewed owner recovered the exact original workspace, case and available tracking through the customer APIs. A carrier event did not become proof of delivery.",
+      "Every combination preserved the original authorization and approved packet. There was one original simulated letter and capture with zero additional provider operations after the callback."
+    ],
+    "ledger": "ticket-scenarios/launch-pair-evidence.json",
+    "ledger_verification": "The existing ledger reproduced byte for byte. The callback and session pair alone gained credit across the 12 listed conditions. The evidence reader refused a missing case and a forged tracking disclosure.",
+    "new_provider_requests_or_spend": 0,
+    "carbon": "Unavailable due to Antigravity Code 429 quota."
+  },
   "release": "Public health returned fake mode on 908ac80. Hosted filing, joined checkout, interrupted recovery, standing host, physical fulfillment and owner activation still require their gate evidence."
 }

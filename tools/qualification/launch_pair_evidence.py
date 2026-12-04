@@ -267,6 +267,51 @@ def official_form_dispatch_rows(receipt):
     return rows
 
 
+def callback_private_access_rows(receipt):
+    prefix = "test_carrier_callback_across_private_link_recovery"
+    cases = list(
+        product(
+            ("original", "conflicting", "unclaimed", "bad-signature"),
+            ("expired", "renewed", "unrelated"),
+        )
+    )
+    names = {f"{prefix}[{event}-{access}]" for event, access in cases}
+    tests = [node for node in passed(receipt) if node.get("name") in names]
+    by_name = {node.get("name"): node for node in tests}
+    if set(by_name) != names or len(tests) != len(names):
+        raise ValueError("Carrier access receipt lacks the exact passing test sweep.")
+    rows = []
+    for event, access in cases:
+        name = f"{prefix}[{event}-{access}]"
+        prop = by_name[name].find("properties/property[@name='observed']")
+        if prop is None:
+            raise ValueError(f"Missing observed outcome for {name}")
+        observed = json.loads(prop.get("value", ""))
+        access_http = {"expired": 401, "renewed": 200, "unrelated": 404}[access]
+        expected = {
+            "callback_http": [400, 400] if event == "bad-signature" else [200, 200],
+            "status_http": access_http,
+            "tracking_http": access_http,
+            "original_event_count": int(event == "original"),
+            "owner_sees_carrier_event": event == "original" and access == "renewed",
+            "unclaimed_event_parked": event == "unclaimed",
+            "conflicting_event_archived": event == "conflicting",
+            "original_authorization_preserved": True,
+            "mail_creates": 1,
+            "payment_operations_after_callback": 0,
+        }
+        if observed != expected:
+            raise ValueError(f"Unexpected carrier access outcome for {name}")
+        rows.append(
+            {
+                "test": f"backend/tests/test_callback_private_access.py::{name}",
+                "levels": {"carrier_event": event, "private_access": access},
+                "observed_outcome": observed,
+            }
+        )
+    return rows
+
+
 def collect(
     receipts,
     inventory,
@@ -275,6 +320,7 @@ def collect(
     copy_access=None,
     reading_recovery=None,
     form_dispatch=None,
+    callback_access=None,
 ):
     original = read(inventory / "family-interactions.json")["pairs"]
     families = read(inventory / "fields.json")["families"]
@@ -792,6 +838,18 @@ def collect(
             "recovered without any new payment write. Simulated provider boundaries.",
         )
 
+    if callback_access is not None:
+        add(
+            "carrier_callback_private_access",
+            {"carrier_event": "callback", "private_access": "session"},
+            callback_private_access_rows(callback_access),
+            "Actual local signed carrier ingress, original private customer status and tracking, "
+            "and reopened SQLite. The original link expires before the first event. Callback identity "
+            "and signature vary independently from renewed, expired and unrelated access. Original "
+            "events appear once and remain visible only to the renewed owner. Simulated mail, payment "
+            "and in-process email clients.",
+        )
+
     def priority(pair):
         financial = {"hold", "mail", "packet", "callback", "recovery", "remedy"}
         eligibility = {
@@ -899,6 +957,17 @@ def collect(
                 if form_dispatch is not None
                 else {}
             ),
+            **(
+                {
+                    "carrier_callback_private_access": {
+                        "test_revision": "06b79fe88d201367de96aaf792b41b6ef4c69f7a",
+                        "application_revision": "00913b093791b2e5ff48c402b4dd923e583681cb",
+                        "evidence": "../saugus-comparison-2026-12-03.json",
+                    }
+                }
+                if callback_access is not None
+                else {}
+            ),
         },
         "scope": "Local evidence, independently varied named axes only. The original 54 named interactions retain their scope. This audit enumerates the other 156. No nationwide or hosted inference.",
         "totals": dict(Counter(row["status"] for row in pairs)),
@@ -915,6 +984,7 @@ if __name__ == "__main__":
     parser.add_argument("--copy-access-receipt", type=Path)
     parser.add_argument("--reading-recovery-receipt", type=Path)
     parser.add_argument("--form-dispatch-receipt", type=Path)
+    parser.add_argument("--callback-access-receipt", type=Path)
     args = parser.parse_args()
     directory = (
         Path(__file__).resolve().parents[2] / "docs/verification/ticket-scenarios"
@@ -929,6 +999,7 @@ if __name__ == "__main__":
                 args.copy_access_receipt,
                 args.reading_recovery_receipt,
                 args.form_dispatch_receipt,
+                args.callback_access_receipt,
             ),
             indent=2,
         )

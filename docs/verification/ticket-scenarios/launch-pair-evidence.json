@@ -36,12 +36,17 @@
       "test_revision": "69f0ec8ad6fbd43562eeb90afb7e906d1898f18f",
       "application_revision": "00913b093791b2e5ff48c402b4dd923e583681cb",
       "evidence": "../saugus-comparison-2026-12-03.json"
+    },
+    "carrier_callback_private_access": {
+      "test_revision": "06b79fe88d201367de96aaf792b41b6ef4c69f7a",
+      "application_revision": "00913b093791b2e5ff48c402b4dd923e583681cb",
+      "evidence": "../saugus-comparison-2026-12-03.json"
     }
   },
   "scope": "Local evidence, independently varied named axes only. The original 54 named interactions retain their scope. This audit enumerates the other 156. No nationwide or hosted inference.",
   "totals": {
-    "verified for listed state axes": 58,
-    "independent sweep open": 98
+    "verified for listed state axes": 59,
+    "independent sweep open": 97
   },
   "tables": {
     "journeys": {
@@ -6962,6 +6967,279 @@
         }
       ],
       "scope": "Real local form research, preview, exact frozen approval, customer status HTTP and reopened SQLite. The saved form satisfies the current validator or a synthetic revision refuses it. The first mail request is still unsent or was accepted with a lost reply. After expiry and an incomplete lookup the accepted original is recovered without any new payment write. Simulated provider boundaries."
+    },
+    "carrier_callback_private_access": {
+      "axes": {
+        "carrier_event": "callback",
+        "private_access": "session"
+      },
+      "cases": [
+        {
+          "test": "backend/tests/test_callback_private_access.py::test_carrier_callback_across_private_link_recovery[original-expired]",
+          "levels": {
+            "carrier_event": "original",
+            "private_access": "expired"
+          },
+          "observed_outcome": {
+            "callback_http": [
+              200,
+              200
+            ],
+            "conflicting_event_archived": false,
+            "mail_creates": 1,
+            "original_authorization_preserved": true,
+            "original_event_count": 1,
+            "owner_sees_carrier_event": false,
+            "payment_operations_after_callback": 0,
+            "status_http": 401,
+            "tracking_http": 401,
+            "unclaimed_event_parked": false
+          }
+        },
+        {
+          "test": "backend/tests/test_callback_private_access.py::test_carrier_callback_across_private_link_recovery[original-renewed]",
+          "levels": {
+            "carrier_event": "original",
+            "private_access": "renewed"
+          },
+          "observed_outcome": {
+            "callback_http": [
+              200,
+              200
+            ],
+            "conflicting_event_archived": false,
+            "mail_creates": 1,
+            "original_authorization_preserved": true,
+            "original_event_count": 1,
+            "owner_sees_carrier_event": true,
+            "payment_operations_after_callback": 0,
+            "status_http": 200,
+            "tracking_http": 200,
+            "unclaimed_event_parked": false
+          }
+        },
+        {
+          "test": "backend/tests/test_callback_private_access.py::test_carrier_callback_across_private_link_recovery[original-unrelated]",
+          "levels": {
+            "carrier_event": "original",
+            "private_access": "unrelated"
+          },
+          "observed_outcome": {
+            "callback_http": [
+              200,
+              200
+            ],
+            "conflicting_event_archived": false,
+            "mail_creates": 1,
+            "original_authorization_preserved": true,
+            "original_event_count": 1,
+            "owner_sees_carrier_event": false,
+            "payment_operations_after_callback": 0,
+            "status_http": 404,
+            "tracking_http": 404,
+            "unclaimed_event_parked": false
+          }
+        },
+        {
+          "test": "backend/tests/test_callback_private_access.py::test_carrier_callback_across_private_link_recovery[conflicting-expired]",
+          "levels": {
+            "carrier_event": "conflicting",
+            "private_access": "expired"
+          },
+          "observed_outcome": {
+            "callback_http": [
+              200,
+              200
+            ],
+            "conflicting_event_archived": true,
+            "mail_creates": 1,
+            "original_authorization_preserved": true,
+            "original_event_count": 0,
+            "owner_sees_carrier_event": false,
+            "payment_operations_after_callback": 0,
+            "status_http": 401,
+            "tracking_http": 401,
+            "unclaimed_event_parked": false
+          }
+        },
+        {
+          "test": "backend/tests/test_callback_private_access.py::test_carrier_callback_across_private_link_recovery[conflicting-renewed]",
+          "levels": {
+            "carrier_event": "conflicting",
+            "private_access": "renewed"
+          },
+          "observed_outcome": {
+            "callback_http": [
+              200,
+              200
+            ],
+            "conflicting_event_archived": true,
+            "mail_creates": 1,
+            "original_authorization_preserved": true,
+            "original_event_count": 0,
+            "owner_sees_carrier_event": false,
+            "payment_operations_after_callback": 0,
+            "status_http": 200,
+            "tracking_http": 200,
+            "unclaimed_event_parked": false
+          }
+        },
+        {
+          "test": "backend/tests/test_callback_private_access.py::test_carrier_callback_across_private_link_recovery[conflicting-unrelated]",
+          "levels": {
+            "carrier_event": "conflicting",
+            "private_access": "unrelated"
+          },
+          "observed_outcome": {
+            "callback_http": [
+              200,
+              200
+            ],
+            "conflicting_event_archived": true,
+            "mail_creates": 1,
+            "original_authorization_preserved": true,
+            "original_event_count": 0,
+            "owner_sees_carrier_event": false,
+            "payment_operations_after_callback": 0,
+            "status_http": 404,
+            "tracking_http": 404,
+            "unclaimed_event_parked": false
+          }
+        },
+        {
+          "test": "backend/tests/test_callback_private_access.py::test_carrier_callback_across_private_link_recovery[unclaimed-expired]",
+          "levels": {
+            "carrier_event": "unclaimed",
+            "private_access": "expired"
+          },
+          "observed_outcome": {
+            "callback_http": [
+              200,
+              200
+            ],
+            "conflicting_event_archived": false,
+            "mail_creates": 1,
+            "original_authorization_preserved": true,
+            "original_event_count": 0,
+            "owner_sees_carrier_event": false,
+            "payment_operations_after_callback": 0,
+            "status_http": 401,
+            "tracking_http": 401,
+            "unclaimed_event_parked": true
+          }
+        },
+        {
+          "test": "backend/tests/test_callback_private_access.py::test_carrier_callback_across_private_link_recovery[unclaimed-renewed]",
+          "levels": {
+            "carrier_event": "unclaimed",
+            "private_access": "renewed"
+          },
+          "observed_outcome": {
+            "callback_http": [
+              200,
+              200
+            ],
+            "conflicting_event_archived": false,
+            "mail_creates": 1,
+            "original_authorization_preserved": true,
+            "original_event_count": 0,
+            "owner_sees_carrier_event": false,
+            "payment_operations_after_callback": 0,
+            "status_http": 200,
+            "tracking_http": 200,
+            "unclaimed_event_parked": true
+          }
+        },
+        {
+          "test": "backend/tests/test_callback_private_access.py::test_carrier_callback_across_private_link_recovery[unclaimed-unrelated]",
+          "levels": {
+            "carrier_event": "unclaimed",
+            "private_access": "unrelated"
+          },
+          "observed_outcome": {
+            "callback_http": [
+              200,
+              200
+            ],
+            "conflicting_event_archived": false,
+            "mail_creates": 1,
+            "original_authorization_preserved": true,
+            "original_event_count": 0,
+            "owner_sees_carrier_event": false,
+            "payment_operations_after_callback": 0,
+            "status_http": 404,
+            "tracking_http": 404,
+            "unclaimed_event_parked": true
+          }
+        },
+        {
+          "test": "backend/tests/test_callback_private_access.py::test_carrier_callback_across_private_link_recovery[bad-signature-expired]",
+          "levels": {
+            "carrier_event": "bad-signature",
+            "private_access": "expired"
+          },
+          "observed_outcome": {
+            "callback_http": [
+              400,
+              400
+            ],
+            "conflicting_event_archived": false,
+            "mail_creates": 1,
+            "original_authorization_preserved": true,
+            "original_event_count": 0,
+            "owner_sees_carrier_event": false,
+            "payment_operations_after_callback": 0,
+            "status_http": 401,
+            "tracking_http": 401,
+            "unclaimed_event_parked": false
+          }
+        },
+        {
+          "test": "backend/tests/test_callback_private_access.py::test_carrier_callback_across_private_link_recovery[bad-signature-renewed]",
+          "levels": {
+            "carrier_event": "bad-signature",
+            "private_access": "renewed"
+          },
+          "observed_outcome": {
+            "callback_http": [
+              400,
+              400
+            ],
+            "conflicting_event_archived": false,
+            "mail_creates": 1,
+            "original_authorization_preserved": true,
+            "original_event_count": 0,
+            "owner_sees_carrier_event": false,
+            "payment_operations_after_callback": 0,
+            "status_http": 200,
+            "tracking_http": 200,
+            "unclaimed_event_parked": false
+          }
+        },
+        {
+          "test": "backend/tests/test_callback_private_access.py::test_carrier_callback_across_private_link_recovery[bad-signature-unrelated]",
+          "levels": {
+            "carrier_event": "bad-signature",
+            "private_access": "unrelated"
+          },
+          "observed_outcome": {
+            "callback_http": [
+              400,
+              400
+            ],
+            "conflicting_event_archived": false,
+            "mail_creates": 1,
+            "original_authorization_preserved": true,
+            "original_event_count": 0,
+            "owner_sees_carrier_event": false,
+            "payment_operations_after_callback": 0,
+            "status_http": 404,
+            "tracking_http": 404,
+            "unclaimed_event_parked": false
+          }
+        }
+      ],
+      "scope": "Actual local signed carrier ingress, original private customer status and tracking, and reopened SQLite. The original link expires before the first event. Callback identity and signature vary independently from renewed, expired and unrelated access. Original events appear once and remain visible only to the renewed owner. Simulated mail, payment and in-process email clients."
     }
   },
   "pairs": [
@@ -7194,18 +7472,18 @@
         "callback",
         "session"
       ],
-      "status": "independent sweep open",
+      "status": "verified for listed state axes",
       "risk": "upstream state preservation",
-      "tables": [],
-      "next_local_case": {
-        "first_condition": "Webhook signature, timestamp, provider account, event/object id, type, occurrence vs arrival, duplicates, letter route and original capture basis",
-        "second_condition": "Owner authentication, email access grant, browser session, token expiry, CSRF, workspace ownership and revision, command id, edited/reopened workspace",
-        "expected_fallbacks": [
-          "Never mark delivered on attempted delivery. Apply only to original case; keep unresolved conflicts queued and prevent duplicate effects.",
-          "Ask for new access or resume the original order; deny unauthorized resources and require a fresh review after material edits."
-        ],
-        "test_basis": "Select independent valid and adverse states at the first shared decision. Verify the customer result, saved record and permitted operations. If the first decision terminates the journey, prove the downstream operation cannot start."
-      }
+      "tables": [
+        {
+          "table": "carrier_callback_private_access",
+          "axes": [
+            "carrier_event",
+            "private_access"
+          ],
+          "all_declared_state_pairs": 12
+        }
+      ]
     },
     {
       "families": [
