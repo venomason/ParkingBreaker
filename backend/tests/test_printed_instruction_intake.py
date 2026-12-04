@@ -18,7 +18,7 @@ from pydantic import ValidationError
 from parkingbreaker.api import schemas as s
 from parkingbreaker.api.app import create_app
 from parkingbreaker.json_types import JsonValue
-from parkingbreaker.research.resolution import VehicleRelationship
+from parkingbreaker.research.resolution import PriorAppeal, VehicleRelationship
 from parkingbreaker.research_records import answers_json, research_json
 from test_case_service import ALICE, BOB, PNG_B64
 from test_case_service import anyio_backend as anyio_backend
@@ -190,8 +190,10 @@ async def test_reviewed_printed_instructions(
     assert record.ticket.stage
     clock = [record.finished_at + timedelta(seconds=1)]
     research = research_for(evidence, stage)
+    # The driver is filing for the first time in these ticket-instruction scenarios.
     answers = replace(
         answers,
+        prior_appeal=PriorAppeal.NOT_FILED,
         vehicle_relationship=VehicleRelationship.REGISTERED_OWNER
         if owner
         else VehicleRelationship.DRIVER_NOT_OWNER,

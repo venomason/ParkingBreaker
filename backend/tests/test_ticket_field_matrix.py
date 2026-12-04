@@ -18,7 +18,7 @@ from parkingbreaker.api.app import create_app
 from parkingbreaker.json_types import JsonValue
 from parkingbreaker.research.extractor import build_prompt, parse_findings
 from parkingbreaker.research.questions import FactKey
-from parkingbreaker.research.resolution import ResearchAnswers, VehicleRelationship
+from parkingbreaker.research.resolution import PriorAppeal, ResearchAnswers, VehicleRelationship
 from parkingbreaker.research.run import ResearchResult
 from parkingbreaker.research_records import (
     answers_json,
@@ -115,8 +115,10 @@ async def test_saugus_checkout(
     record, answers = archived()
     research = research_for(given["evidence"], given.get("stage"))
     printed = PRINTED[given["printed"]]
+    # The driver is filing for the first time in these ticket-field scenarios.
     answers = replace(
         answers,
+        prior_appeal=PriorAppeal.NOT_FILED,
         printed_deadline=printed,
         vehicle_relationship=VehicleRelationship.REGISTERED_OWNER
         if given["relation"] == "owner"
