@@ -23,6 +23,7 @@ def isolated(tmp_path, monkeypatch):
     monkeypatch.setattr(launch, "verify_local", lambda: None)
     monkeypatch.setattr(launch, "authenticate", lambda: None)
     monkeypatch.setattr(launch, "stopped", lambda: None)
+    launch.record(tmp_path / "owner-selection.json", launch.PRIVATE_SCOPE)
     return runner
 
 
@@ -629,7 +630,7 @@ def test_preupload_recovery_preserves_one_window(isolated, monkeypatch, edge):
             "candidate": launch.CANDIDATE,
             "target": launch.TARGET,
             "scheduled_end_utc": end.isoformat(),
-            "timer": "pb-checkout2-" + launch.CANDIDATE[:7] + "-expiry.timer",
+            "timer": "pb-checkout3-" + launch.CANDIDATE[:7] + "-expiry.timer",
         },
     )
     steps = ["provider-preflight.py", "build-site.py submit"]
@@ -685,3 +686,34 @@ def test_preupload_recovery_preserves_one_window(isolated, monkeypatch, edge):
         assert original.call_count == 1
     else:
         original.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("missing", None),
+        ("allocation", "saugus-checkout2-86a0c4c"),
+        ("candidate", "0" * 40),
+        ("runner_manifest_sha256", "0" * 64),
+        ("target", "standing-host"),
+        ("incremental_max_cents", 183),
+        ("maximum_minutes", 91),
+        ("stripe_test_capture_limit", True),
+        ("lob_test_letter_limit", 2),
+        ("public_capacity", 1),
+    ],
+)
+def test_new_private_window_needs_its_exact_owner_selection(
+    isolated, monkeypatch, field, value
+):
+    selection = launch.STATE / "owner-selection.json"
+    selection.unlink()
+    if field != "missing":
+        launch.record(selection, {**launch.PRIVATE_SCOPE, field: value})
+    actions = Mock(side_effect=AssertionError("No external actions"))
+    monkeypatch.setattr(launch, "authenticate", actions)
+    monkeypatch.setattr(launch, "arm", actions)
+    with pytest.raises(launch.Stop, match="fresh owner allocation"):
+        launch.run("run")
+    actions.assert_not_called()
+    assert not (isolated / "window.json").exists()

@@ -3,7 +3,7 @@
 set -euo pipefail
 umask 077
 revision=${1:?signed operator revision required}
-mode=${2:-cutover}
+mode=${2:-offline}
 [[ $revision =~ ^[a-f0-9]{40}$ && ( $mode == offline || $mode == run || $mode == resume-before-upload || $mode == cutover ) && $# -le 2 ]]
 repo=$(git -C "$(dirname -- "$(realpath -- "$0")")" rev-parse --show-toplevel)
 git -C "$repo" verify-commit "$revision" >/dev/null

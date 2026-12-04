@@ -19,13 +19,14 @@ from pathlib import Path
 
 BASE = Path.home() / "Vault/Ops"
 RUNS = BASE / "runs"
-STATE = RUNS / "pb-launch-next-20261203.Rn527Qjt"
-RUNNER = STATE / "release-86a0c4c/qualified-runner"
-ARCHIVE = STATE / "component-replacement-02/after-action"
+HISTORY = RUNS / "pb-launch-next-20261203.Rn527Qjt"
+STATE = HISTORY / "checkout3-execution"
+RUNNER = HISTORY / "checkout3-preparation/qualified-runner"
+ARCHIVE = HISTORY / "component-replacement-02/after-action"
 ALLOCATION = "saugus-extraction-02"
 SCORER = ARCHIVE / "component-replay.py"
 CANDIDATE = "86a0c4c3b5d9778aed2f3903b7e370085988065c"
-MANIFEST = "6d0b3eabc927ccee0a8e7ef9c53593018c4ca57121c6ef9858842335e53fcbc0"
+MANIFEST = "f0dd036cd3d2454147bd221e18055da920ada683b4d5cb0aced26d6c648fffc4"
 PINNED = {
     RUNNER / "preflight-evidence.sha256": MANIFEST,
     ARCHIVE
@@ -39,6 +40,29 @@ TARGET = "pb-qual-backend-01"
 APPLICATION = Path.home() / "Workspace/pb-release-86a0c4c"
 PYTHON = str(APPLICATION / "backend/.venv/bin/python")
 PRIVATE = ["--project=" + PROJECT, "--region=us-west1", "--quiet"]
+
+
+# The consumed December 3 window is historical. A new allocation is a separate
+# owner decision. Pin its scope and the primary receipts for the previous run.
+PRIVATE_SCOPE = {
+    "allocation": "saugus-checkout3-86a0c4c",
+    "candidate": CANDIDATE,
+    "runner_manifest_sha256": MANIFEST,
+    "target": TARGET,
+    "incremental_max_cents": 182,
+    "maximum_minutes": 90,
+    "stripe_test_capture_limit": 1,
+    "lob_test_letter_limit": 1,
+    "public_capacity": 0,
+}
+PINNED.update(
+    {
+        HISTORY
+        / "release-86a0c4c/qualified-runner/window.json": "a129480be05ebe60e96fabd7a38269b13553bb6378383b422768312566b4e22f",
+        HISTORY
+        / "device-stops-gut3ca8l/hosted-finish/cleanup-initial.json": "4fe9d8cc35d895b64582cb9f4278b35f9e082ab9f063e4a0739ab0f16d62ba62",
+    }
+)
 
 
 class Stop(RuntimeError):
@@ -186,6 +210,14 @@ def verify_local():
             and control["both_controls_passed"] is passes,
             "Archived request or scorer controls changed.",
         )
+    replay = json.loads(
+        script("replay_saugus_filing_inspector.py", str(HISTORY), output=True)
+    )
+    require(
+        replay["original_refused_hosted_period"] is True
+        and replay["corrected_passed_both_period_encodings_and_both_controls"] is True,
+        "The sealed independent inspector failed its saved-response replay.",
+    )
     if not (RUNNER / "window.json").exists():
         script("filing-pair-session.py", "--prepare-fixtures")
     if not (RUNNER / "filing-pair-started").exists():
@@ -333,7 +365,7 @@ def preflight_target():
                     "list",
                     "--project=" + PROJECT,
                     "--region=" + region,
-                    "--filter=tags:pb-checkout2-"
+                    "--filter=tags:pb-checkout3-"
                     + CANDIDATE[:7]
                     + " AND status=(QUEUED OR WORKING OR PENDING)",
                     "--limit=1",
@@ -348,6 +380,17 @@ def preflight_target():
         )
 
 
+def require_allocation():
+    path = STATE / "owner-selection.json"
+    require(
+        path.is_file()
+        and not path.is_symlink()
+        and json.dumps(read(path), sort_keys=True)
+        == json.dumps(PRIVATE_SCOPE, sort_keys=True),
+        "A fresh owner allocation for this private rehearsal and its exact limits is required.",
+    )
+
+
 def arm():
     now = datetime.now(UTC)
     cutoff = now + timedelta(minutes=74)
@@ -357,7 +400,8 @@ def arm():
         "target": TARGET,
         "private_origin": "https://pb-qual-" + CANDIDATE[:7] + ".parkingbreaker.test",
         "public_capacity": 0,
-        "approval": "December 3 owner approval for one private hosted Saugus checkout",
+        "approval": PRIVATE_SCOPE["allocation"],
+        "owner_selection_sha256": digest(STATE / "owner-selection.json"),
         "incremental_max_cents": 182,
         "stripe_test_capture_limit": 1,
         "lob_test_letter_limit": 1,
@@ -701,7 +745,7 @@ def resumed_build_cutoff():
         timer["candidate"] == CANDIDATE
         and timer["target"] == TARGET
         and datetime.fromisoformat(timer["scheduled_end_utc"]) == end
-        and timer["timer"] == "pb-checkout2-" + CANDIDATE[:7] + "-expiry.timer",
+        and timer["timer"] == "pb-checkout3-" + CANDIDATE[:7] + "-expiry.timer",
         "The original expiry timer must still protect this window.",
     )
     execute(["systemctl", "--user", "is-active", "--quiet", timer["timer"]])
@@ -787,6 +831,7 @@ def run(mode):
             all(not (folder / "window.json").exists() for folder in previous_runners),
             "An earlier runner used this rehearsal window. Reconcile its allocation.",
         )
+        require_allocation()
         resume = mode == "resume-before-upload"
         if resume:
             require(
