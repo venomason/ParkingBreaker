@@ -800,7 +800,7 @@ def run_research(
                     f"cost_cents={exc.usage.cost_cents}; pages={len(sources)}"
                 )
             elif isinstance(exc, LlmProviderError):
-                detail = f"{exc.kind.value}; http={exc.http_status}; retryable={exc.retryable}"
+                detail = exc.diagnostic
             else:
                 detail = "budget exhausted"
             if not optional:

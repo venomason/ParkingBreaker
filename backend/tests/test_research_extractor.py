@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from datetime import date
 
 import pytest
@@ -76,6 +77,24 @@ def test_prompt_lists_every_question_and_wraps_every_page() -> None:
     assert f"<<<PAGE 2 sha256={HOSTILE.sha256} authority=SECONDARY" in prompt.user
     assert prompt.schema is FINDINGS_SCHEMA
     assert prompt.system == SYSTEM_PROMPT
+
+
+def test_deadline_references_require_an_attributable_procedure() -> None:
+    quote = "Your appeal must be received within 21 days of the ticket date."
+    initial = source(f"Parking Citation Initial Review\n\n{quote}")
+    ambiguous = source(f"{initial.text}\n\nParking Citation Administrative Hearing\n\n{quote}")
+    secondary = source(initial.text, AuthorityClass.SECONDARY)
+    heading = "Deadline references copied from the pages above:\n"
+
+    reference = json.loads(build_prompt(QUESTIONS, [initial]).user.split(heading)[1])
+    assert reference == {
+        "source_sha256": initial.sha256,
+        "source_stage": "first-level review",
+        "verbatim_quote": quote,
+        "scope_quote": quote,
+    }
+    assert heading not in build_prompt(QUESTIONS, [ambiguous]).user
+    assert heading not in build_prompt(QUESTIONS, [secondary]).user
 
 
 def test_page_text_cannot_forge_or_close_a_block() -> None:

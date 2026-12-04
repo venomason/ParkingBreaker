@@ -56,6 +56,7 @@ from parkingbreaker.research.procedure import (
     jurisdiction_in_text,
     normal,
     parse_assessment,
+    procedure_sections,
     quote_jurisdiction_matches,
     quote_procedure_sections,
     quote_procedure_stage,
@@ -113,6 +114,9 @@ assessment fields out on these findings.
 sentence that states the specific value. If the sentence occurs in multiple FAQ answers, \
 copy a longer contiguous passage as scope_quote that contains the sentence and uniquely \
 identifies one answer. Never borrow scope from an answer that does not contain the fact.
+    When an applicable deadline reference is supplied below, copy its verbatim_quote, \
+scope_quote and source_sha256 exactly. Confirm that the reference answers this question \
+for the requested issuer and stage and report any conflict with the full pages.
   - For non-empty list values (REQUIRED_ITEMS, CONTEST_ELIGIBILITY, MANDATORY_FORMS, \
 SIGNATURE_REQUIREMENT, PRIOR_STEP_REQUIREMENT, TICKET_SPECIFIC_REQUIREMENTS, \
 REQUIRED_DECLARATIONS), every string in "value" must appear character for character \
@@ -430,6 +434,61 @@ def _eligibility_references(pages: Mapping[str, SourceRecord]) -> list[str]:
     return references
 
 
+def _deadline_references(pages: Mapping[str, SourceRecord]) -> list[str]:
+    """Give the model short, uniquely scoped quotes for explicit mail timing rules."""
+    references: list[str] = []
+    for artifact, page in pages.items():
+        if page.authority_class is not AuthorityClass.OFFICIAL_PROCEDURE:
+            continue
+        seen: set[str] = set()
+        for section in procedure_sections(page.text):
+            if section.stage is None:
+                continue
+            sentences = re.split(r"(?<=[.!?])\s+|\n+", section.text.strip())
+            for index, quote in enumerate(sentences):
+                if (
+                    quote in seen
+                    or not 12 <= len(quote) <= 300
+                    or not any(
+                        value_supported_by_quote(FactKey.DEADLINE_RULE, rule, quote)
+                        for rule in ("RECEIPT", "POSTMARK")
+                    )
+                    or quote_procedure_stage(page.text, quote) != section.stage
+                ):
+                    continue
+                scopes = (
+                    quote,
+                    " ".join(sentences[max(index - 1, 0) : index + 1]),
+                    " ".join(sentences[index : index + 2]),
+                )
+                scope = next(
+                    (
+                        candidate
+                        for candidate in scopes
+                        if len(candidate) <= 600
+                        and quote_procedure_sections(page.text, candidate) == (section,)
+                    ),
+                    None,
+                )
+                if scope is None:
+                    continue
+                references.append(
+                    json.dumps(
+                        {
+                            "source_sha256": artifact,
+                            "source_stage": section.stage,
+                            "verbatim_quote": quote,
+                            "scope_quote": scope,
+                        },
+                        ensure_ascii=False,
+                    )
+                )
+                if len(references) == 4:
+                    return references
+                seen.add(quote)
+    return references
+
+
 def _bind_full_page_assessment(
     assessment: ProcedureAssessment, page: SourceRecord
 ) -> ProcedureAssessment | None:
@@ -518,6 +577,10 @@ def build_prompt(
     if eligibility_references := _eligibility_references(indexed):
         user += "\nPositive requirement references copied from the pages above:\n" + "\n".join(
             eligibility_references
+        )
+    if deadline_references := _deadline_references(indexed):
+        user += "\nDeadline references copied from the pages above:\n" + "\n".join(
+            deadline_references
         )
     return Prompt(system=SYSTEM_PROMPT, user=user, schema=FINDINGS_SCHEMA)
 
