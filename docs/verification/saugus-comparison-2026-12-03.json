@@ -100,5 +100,59 @@
     "new_paid_spend_or_deployment": false,
     "carbon": "Unavailable due to Antigravity Code 429 quota."
   },
+  "standing_host_cost_preflight": {
+    "as_of_utc": "2026-12-04T06:57:17Z",
+    "region": "us-west1",
+    "existing_resources": {
+      "vm": "pb-qual-backend-01",
+      "machine_type": "e2-medium",
+      "boot_pd_standard_gib": 30,
+      "regional_pd_standard_gib": 200,
+      "observed_regional_used_bytes": 19869696,
+      "observed_boot_used_bytes": 9214464000,
+      "nat_gateways": 1,
+      "nat_external_ip_mappings": 1,
+      "public_frontend_direct_vpc_configured": false,
+      "filestore_inventory": "Unavailable because the Filestore API is disabled. No API or resources were enabled."
+    },
+    "rate_assumptions": {
+      "month_hours": 730,
+      "vm_usd_per_hour": "0.03350571",
+      "zonal_pd_standard_usd_per_gib_hour": "0.000054795",
+      "regional_pd_standard_usd_per_gib_hour": "0.000109589",
+      "regional_pd_balanced_usd_per_gib_hour": "0.000273973",
+      "nat_usd_per_vm_hour": "0.0014",
+      "nat_usd_per_external_ip_hour": "0.005",
+      "nat_usd_per_gib_processed": "0.045",
+      "filestore_basic_hdd_minimum_gib": 1024,
+      "filestore_basic_hdd_usd_per_gib_month": "0.16"
+    },
+    "gross_list_price_cases_usd": {
+      "existing_vm_compute_only_per_730_hours": "24.46",
+      "existing_compute_and_disk_per_730_hours": "41.66",
+      "existing_base_including_one_nat_ip_per_730_hours": "46.33",
+      "new_like_for_like_per_24_hours_shared_nat": "1.40",
+      "new_like_for_like_per_24_hours_extra_nat_ip": "1.52",
+      "new_like_for_like_per_730_hours_shared_nat": "42.68",
+      "new_like_for_like_per_730_hours_extra_nat_ip": "46.33",
+      "new_50_gib_regional_balanced_trial_per_730_hours_shared_nat": "36.68",
+      "new_50_gib_regional_balanced_trial_per_730_hours_extra_nat_ip": "40.33",
+      "new_filestore_basic_hdd_minimum_per_month": "163.84"
+    },
+    "limitations": "Illustrative USD list prices excluding credits, taxes, traffic, storage retained beyond the window, Cloud Run and load balancing, build and logging usage, and backup unless listed. The 50 GiB option is a sizing trial and needs load, backup and rollback qualification. The observed test volume use does not establish a production retention requirement. Shared NAT assumes no extra external address and requires network qualification.",
+    "reported_charge": "Unattributed. The earlier private report recorded a $24.99 test quote with zero payment operations. The $24.46 Compute Engine price is also an estimate rather than invoice evidence.",
+    "previous_billing_readback_sha256": "b416feea9072ffb6651f6c37e194e6ca9d3b6599caa47c1f07eae839ab1dd9d3",
+    "local_validation": "Deployment syntax and explicit private firewall plan passed. The plan refused a public-range backend address. There is no deployed production target or qualified independent receiver in this evidence.",
+    "production_decision": "Choose a named production resource scope, independently verified encrypted backup receiver, and time and spend limits before any provisioning. Price the active-order retention period and the final backup verification. No production allocation was created.",
+    "sources": [
+      "https://cloud.google.com/products/compute/pricing/general-purpose?hl=en",
+      "https://cloud.google.com/compute/disks-image-pricing",
+      "https://cloud.google.com/vpc/network-pricing",
+      "https://cloud.google.com/filestore/pricing",
+      "https://docs.cloud.google.com/filestore/docs/creating-instances",
+      "https://docs.cloud.google.com/billing/docs/how-to/budgets"
+    ],
+    "carbon": "Unavailable due to Antigravity Code 429 quota."
+  },
   "release": "Public health returned fake mode on 908ac80. Hosted filing, joined checkout, interrupted recovery, standing host, physical fulfillment and owner activation still require their gate evidence."
 }

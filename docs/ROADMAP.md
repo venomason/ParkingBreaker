@@ -10,6 +10,8 @@
 
 **Production standing target.** The Google Cloud project lists one VM, the private qualification host excluded by R07. Signed operator `f84de12` locally verified the activation guards for the standing registry, timer activity, and existing Compose project. The remaining proof requires a distinct production host with paid intake closed, deployed API and worker, a verified off-host copy, upgraded-data rollback and a successful admission-close rehearsal. [Production activation procedure](operations/controlled-beta.md#live-activation-through-the-same-command)
 
+The priced like-for-like production host adds $42.68–$46.33 per 730 hours before the backup destination and usage. Select the independent backup receiver and fund the validation window before provisioning. The public frontend still requires its private-network route. [Production hosting cost](operations/controlled-beta.md#production-hosting-cost-before-provisioning)
+
 November 30, 2026 · **Public preview only. Paid intake is closed.** [Release decision](BETA-READINESS.md)
 
 At launch, a driver anywhere in the U.S. should be able to bring a first-stage municipal parking ticket. The driver confirms their facts and wording. ParkingBreaker offers Certified Mail only when official instructions establish where, how and by when that appeal can be filed. If the route cannot be verified, the driver gets an explanation before a card hold.

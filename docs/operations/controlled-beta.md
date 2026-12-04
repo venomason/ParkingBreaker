@@ -416,6 +416,21 @@ Three terminal declines or confirmed cancellations on an appeal within 24 hours
 pause new card attempts for that appeal. Existing intent replay and reconciliation
 continue. The window starts from each intent's original reservation time.
 
+## Production hosting cost before provisioning
+
+The Oregon qualification VM has an `e2-medium`, a 30 GiB standard boot disk, a 200 GiB regional standard data disk, and one shared Cloud NAT gateway. The existing frontend revision still needs the reviewed Direct VPC connection for production. The table uses 730 hours and gross USD list rates. [Read-only footprint, price assumptions, and prior billing readback](../verification/saugus-comparison-2026-12-03.json)
+
+| Resource scenario | Estimated cost over 730 hours |
+| --- | ---: |
+| Existing qualification VM and disks with its current NAT address | $46.33 |
+| Additional like-for-like production host, shared NAT or one extra address | $42.68–$46.33 |
+| Additional production host with a trial 50 GiB regional balanced data disk | $36.68–$40.33 |
+| New Basic HDD Filestore for a standalone Compute Engine client | $163.84 monthly minimum, additional |
+
+The new VM and disks could be qualified at the smaller size only after load, backup, and full rollback checks. The test volume's measured use is about 19 MiB. Set production size with the retained artifacts, backup cadence and disk reserve. Use an independently qualified, encrypted backup destination and include its capacity, transfer and retention costs in the owner allocation. [Compute rates](https://cloud.google.com/products/compute/pricing/general-purpose?hl=en) · [Disk rates](https://cloud.google.com/compute/disks-image-pricing) · [NAT rates](https://cloud.google.com/vpc/network-pricing) · [Filestore size and pricing](https://cloud.google.com/filestore/pricing)
+
+Choose the host, backup destination and funded duration before provisioning. Include frontend and load balancer, network, logs, backup, physical proof and provider costs in the approval. Budgets send alerts. The qualified close service controls paid intake, and the operator must verify resource cleanup or retain resources needed for an unsettled order. [Google Cloud budget behavior](https://docs.cloud.google.com/billing/docs/how-to/budgets)
+
 ## Target security acceptance
 
 Historical November 15 GCP inventory (not refreshed for this publication):
