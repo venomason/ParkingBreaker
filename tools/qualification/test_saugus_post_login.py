@@ -5,6 +5,7 @@ import json
 import shutil
 import sys
 from datetime import UTC, datetime, timedelta
+from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
@@ -611,6 +612,9 @@ def test_qualified_choreography_preserves_original_operation(
         "wrong-tag",
         "wrong-egress",
         "public-ingress",
+        "unreconciled",
+        "unobserved-generation",
+        "missing-etag",
     ],
 )
 def test_frontend_promotion_moves_only_the_qualified_revision(monkeypatch, fault):
@@ -632,69 +636,79 @@ def test_frontend_promotion_moves_only_the_qualified_revision(monkeypatch, fault
         attached["subnetwork"] = "another-subnet"
     if fault == "wrong-tag":
         attached["tags"] = ["unreviewed-tag"]
-    current = [old]
+    current = {
+        "name": cutover.FRONTEND_RESOURCE,
+        "ingress": "all"
+        if fault == "public-ingress"
+        else "INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER",
+        "generation": "7",
+        "observedGeneration": "6" if fault == "unobserved-generation" else "7",
+        "reconciling": fault == "unreconciled",
+        "terminalCondition": {"state": "CONDITION_SUCCEEDED"},
+        "etag": None if fault == "missing-etag" else "old-etag",
+        "trafficStatuses": [
+            {"revision": old, "percent": 100},
+            {"revision": new, "tag": "qualification", "percent": 0},
+        ],
+    }
+    if fault == "split":
+        current["trafficStatuses"] = [
+            {"revision": old, "percent": 50},
+            {"revision": new, "percent": 50},
+        ]
     calls = []
 
     def read(command, **options):
-        if "revisions" in command:
-            containers = [
-                {"name": role, "image": digest} for role, digest in images.items()
-            ]
-            if fault == "drift":
-                containers[0]["image"] += "a"
-            result = {
-                "metadata": {
-                    "name": new,
-                    "labels": {
-                        "serving.knative.dev/service": name
-                        if fault != "wrong-service"
-                        else "other"
+        assert "revisions" in command
+        containers = [
+            {"name": role, "image": digest} for role, digest in images.items()
+        ]
+        if fault == "drift":
+            containers[0]["image"] += "a"
+        result = {
+            "metadata": {
+                "name": new,
+                "labels": {
+                    "serving.knative.dev/service": name
+                    if fault != "wrong-service"
+                    else "other"
+                },
+                "annotations": {
+                    "run.googleapis.com/vpc-access-egress": "all-traffic"
+                    if fault == "wrong-egress"
+                    else "private-ranges-only",
+                    "run.googleapis.com/network-interfaces": {
+                        "broken-network": "{",
+                        "missing-network": "[]",
+                    }.get(fault, json.dumps([attached])),
+                },
+            },
+            "spec": {"containers": containers},
+            "status": {
+                "conditions": [
+                    {
+                        "type": "Ready",
+                        "status": "False" if fault == "not-ready" else "True",
                     },
-                    "annotations": {
-                        "run.googleapis.com/vpc-access-egress": "all-traffic"
-                        if fault == "wrong-egress"
-                        else "private-ranges-only",
-                        "run.googleapis.com/network-interfaces": {
-                            "broken-network": "{",
-                            "missing-network": "[]",
-                        }.get(fault, json.dumps([attached])),
-                    },
-                },
-                "spec": {"containers": containers},
-                "status": {
-                    "conditions": [
-                        {
-                            "type": "Ready",
-                            "status": "False" if fault == "not-ready" else "True",
-                        }
-                    ]
-                },
-            }
-        else:
-            result = {
-                "metadata": {
-                    "annotations": {
-                        "run.googleapis.com/ingress": "all"
-                        if fault == "public-ingress"
-                        else "internal-and-cloud-load-balancing"
-                    }
-                },
-                "status": {"traffic": [{"revisionName": current[0], "percent": 100}]},
-            }
-            if fault == "split":
-                result["status"]["traffic"] = [
-                    {"revisionName": old, "percent": 50},
-                    {"revisionName": new, "percent": 50},
                 ]
+            },
+        }
         return json.dumps(result).encode()
 
-    def move(command, **options):
-        assert "--to-revisions=" + new + "=100" in command
-        calls.append(command)
-        current[0] = new
+    def cloudrun(method, token, body=None):
+        assert token == "fixture-token"
+        if method == "GET":
+            return current.copy()
+        assert method == "PATCH"
+        calls.append(body)
+        current.update(
+            generation="8", observedGeneration="8", trafficStatuses=body["traffic"]
+        )
+        return {"name": "fixture-operation"}
 
     monkeypatch.setattr(cutover.subprocess, "check_output", read)
-    monkeypatch.setattr(cutover.subprocess, "run", move)
+    monkeypatch.setattr(cutover, "_traffic_token", lambda: "fixture-token")
+    monkeypatch.setattr(cutover, "_cloudrun", cloudrun)
     route = {"images": images, "from_revision": old, "to_revision": new}
     if fault != "unsigned-network":
         route["private_network"] = private_network
@@ -702,11 +716,134 @@ def test_frontend_promotion_moves_only_the_qualified_revision(monkeypatch, fault
         cutover.front_route(route)
         assert not calls
         cutover.front_route(route, apply=True)
-        assert len(calls) == 1
+        assert calls == [
+            {
+                "name": cutover.FRONTEND_RESOURCE,
+                "etag": "old-etag",
+                "traffic": [
+                    {
+                        "type": "TRAFFIC_TARGET_ALLOCATION_TYPE_REVISION",
+                        "revision": new,
+                        "tag": "qualification",
+                        "percent": 100,
+                    },
+                ],
+            }
+        ]
     else:
         with pytest.raises(RuntimeError):
             cutover.front_route(route, apply=True)
         assert not calls
+
+
+@pytest.mark.parametrize(
+    ("fault", "failure"),
+    [
+        ("lost-reply", None),
+        ("conflict-409", "rejected a stale traffic observation"),
+        ("conflict-412", "rejected a stale traffic observation"),
+        ("traffic-drift", "need reconciliation"),
+        ("lost-readbacks", "could not be verified"),
+    ],
+)
+def test_frontend_promotion_never_repeats_an_uncertain_update(
+    monkeypatch, fault, failure
+):
+    old, new = cutover.FRONTEND + "-one", cutover.FRONTEND + "-two"
+    calls = []
+    tags = {"qual": new, "previous": old}
+    clock = iter(range(0, 1000, 35))
+    monkeypatch.setattr(
+        cutover,
+        "time",
+        SimpleNamespace(monotonic=lambda: next(clock), sleep=lambda seconds: None),
+    )
+
+    def cloudrun(method, token, body=None):
+        assert token == "fixture-token"
+        calls.append((method, body))
+        if method == "PATCH":
+            assert body["etag"] == "observation-etag"
+            assert body["traffic"] == [
+                {
+                    "type": "TRAFFIC_TARGET_ALLOCATION_TYPE_REVISION",
+                    "revision": new,
+                    "tag": "qual",
+                    "percent": 100,
+                },
+                {
+                    "type": "TRAFFIC_TARGET_ALLOCATION_TYPE_REVISION",
+                    "revision": old,
+                    "tag": "previous",
+                    "percent": 0,
+                },
+            ]
+            if fault.startswith("conflict-"):
+                raise cutover.CloudRunResponseError(int(fault.split("-")[-1]))
+            if fault == "lost-reply":
+                raise TimeoutError("accepted, response lost")
+            return {"name": "fixture-operation"}
+        assert method == "GET"
+        if fault == "lost-readbacks":
+            raise TimeoutError("readback unavailable")
+        return {
+            "name": cutover.FRONTEND_RESOURCE,
+            "ingress": "INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER",
+            "generation": "8",
+            "observedGeneration": "8",
+            "terminalCondition": {"state": "CONDITION_SUCCEEDED"},
+            "reconciling": len(calls) == 2,
+            "trafficStatuses": [
+                {"revision": new, "tag": "qual", "percent": 100},
+                {
+                    "revision": old,
+                    "tag": "previous",
+                    "percent": 0 if fault != "traffic-drift" else 1,
+                },
+            ],
+        }
+
+    monkeypatch.setattr(cutover, "_cloudrun", cloudrun)
+    if failure is None:
+        cutover._promote_traffic("fixture-token", "observation-etag", 7, new, tags)
+        assert [method for method, _ in calls] == ["PATCH", "GET", "GET"]
+    else:
+        with pytest.raises(RuntimeError, match=failure):
+            cutover._promote_traffic("fixture-token", "observation-etag", 7, new, tags)
+    assert [method for method, _ in calls].count("PATCH") == 1
+    if fault.startswith("conflict-"):
+        assert len(calls) == 1
+
+
+def test_frontend_v2_write_requests_only_traffic_and_refuses_redirect(monkeypatch):
+    response = Mock(status=302)
+    context = Mock()
+    context.__enter__ = Mock(return_value=response)
+    context.__exit__ = Mock(return_value=False)
+    conn = Mock()
+    conn.getresponse.return_value = context
+    https = Mock(return_value=conn)
+    monkeypatch.setattr(cutover, "HTTPSConnection", https)
+    with pytest.raises(cutover.CloudRunResponseError, match="HTTP 302"):
+        cutover._cloudrun(
+            "PATCH",
+            "fixture-token",
+            {
+                "name": cutover.FRONTEND_RESOURCE,
+                "etag": "observation-etag",
+                "traffic": [],
+            },
+        )
+    https.assert_called_once_with("run.googleapis.com", timeout=12)
+    conn.request.assert_called_once()
+    request = conn.request.call_args
+    assert request.args == (
+        "PATCH",
+        f"/v2/{cutover.FRONTEND_RESOURCE}?updateMask=traffic",
+    )
+    assert request.kwargs["headers"]["Authorization"] == "Bearer fixture-token"
+    assert not response.read.called
+    conn.close.assert_called_once()
 
 
 def test_restart_after_verified_order_only_finishes_teardown(isolated, monkeypatch):

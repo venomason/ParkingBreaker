@@ -10,7 +10,9 @@ import json
 import re
 import shlex
 import subprocess
+import time
 from datetime import UTC, datetime
+from http.client import HTTPException, HTTPSConnection
 from pathlib import Path
 
 from saugus_disclosures import valid_hashes, verify_public
@@ -43,6 +45,12 @@ GATE_ENVIRONMENTS = {
 }
 SIGNER = "FCED50096316EB2DFC03B4E2432F5C1590D959EC"
 PROJECT = "neuraldraft-parkingbreaker"
+FRONTEND = "parkingbreaker-frontend"
+FRONTEND_RESOURCE = f"projects/{PROJECT}/locations/us-west1/services/{FRONTEND}"
+FRONTEND_FIELDS = (
+    "name,etag,generation,observedGeneration,reconciling,terminalCondition(state),"
+    "trafficStatuses(revision,percent,tag),ingress"
+)
 
 
 def require(ok, reason):
@@ -184,9 +192,137 @@ def public_health(candidate, *, live=False):
         require(ready, f"The public {provider} callback does not advertise POST.")
 
 
+class CloudRunResponseError(RuntimeError):
+    def __init__(self, status: int) -> None:
+        super().__init__(f"Cloud Run request returned HTTP {status}.")
+        self.status = status
+
+
+def _cloudrun(method, token, body=None):
+    """Use the exact service resource. This client does not follow redirects."""
+    path = "/v2/" + FRONTEND_RESOURCE
+    path += "?fields=" + FRONTEND_FIELDS if method == "GET" else "?updateMask=traffic"
+    conn = HTTPSConnection("run.googleapis.com", timeout=12)
+    try:
+        payload = None if body is None else json.dumps(body).encode()
+        conn.request(
+            method,
+            path,
+            body=payload,
+            headers={
+                "Authorization": "Bearer " + token,
+                "Content-Type": "application/json",
+            },
+        )
+        with conn.getresponse() as response:
+            if response.status != 200:
+                raise CloudRunResponseError(response.status)
+            return json.loads(response.read(256 * 1024))
+    finally:
+        conn.close()
+
+
+def _traffic_token():
+    token = subprocess.check_output(
+        ["gcloud", "auth", "print-access-token", "--quiet"],
+        text=True,
+        stderr=subprocess.DEVNULL,
+        timeout=15,
+    ).strip()
+    require(re.fullmatch(r"[!-~]+", token), "Cloud Run authentication is unavailable.")
+    return token
+
+
+def _serving_state(current):
+    """Treat an in-flight or failed Cloud Run reconciliation as unverified."""
+    require(
+        current.get("name") == FRONTEND_RESOURCE
+        and current.get("ingress") == "INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER",
+        "The public frontend must use its reviewed load-balancer ingress.",
+    )
+    if current.get("reconciling", False):
+        return None
+    require(
+        current.get("terminalCondition", {}).get("state") == "CONDITION_SUCCEEDED"
+        and current.get("generation") == current.get("observedGeneration")
+        and re.fullmatch(r"[1-9][0-9]*", str(current.get("generation", ""))),
+        "Cloud Run does not show a reconciled serving generation.",
+    )
+    rows = current["trafficStatuses"]
+    tags = {row["tag"]: row["revision"] for row in rows if row.get("tag")}
+    require(
+        len(tags) == sum(bool(row.get("tag")) for row in rows),
+        "Frontend traffic tags are ambiguous.",
+    )
+    traffic = [
+        (row.get("revision"), row["percent"]) for row in rows if row.get("percent", 0)
+    ]
+    return int(current["generation"]), traffic, tags
+
+
+def _promote_traffic(token, etag, generation, desired, tags):
+    traffic = [
+        {
+            "type": "TRAFFIC_TARGET_ALLOCATION_TYPE_REVISION",
+            "revision": revision,
+            "tag": tag,
+            "percent": 0,
+        }
+        for tag, revision in tags.items()
+    ]
+    destination = next((row for row in traffic if row["revision"] == desired), None)
+    if destination is None:
+        destination = {
+            "type": "TRAFFIC_TARGET_ALLOCATION_TYPE_REVISION",
+            "revision": desired,
+        }
+        traffic.append(destination)
+    destination["percent"] = 100
+    try:
+        operation = _cloudrun(
+            "PATCH",
+            token,
+            {"name": FRONTEND_RESOURCE, "etag": etag, "traffic": traffic},
+        )
+    except CloudRunResponseError as error:
+        require(
+            error.status not in {409, 412},
+            "Cloud Run rejected a stale traffic observation.",
+        )
+        if error.status < 500 and error.status not in {408, 429}:
+            raise
+    except (OSError, HTTPException, ValueError):
+        # An accepted client write can lose its reply. Observe only, never repeat it.
+        pass
+    else:
+        require(not operation.get("error"), "Cloud Run rejected frontend promotion.")
+
+    deadline = time.monotonic() + 130
+    while time.monotonic() < deadline:
+        try:
+            current = _cloudrun("GET", token)
+        except CloudRunResponseError as error:
+            if error.status < 500 and error.status not in {408, 429}:
+                raise
+            current = None
+        except (OSError, HTTPException, ValueError):
+            current = None
+        after = _serving_state(current) if current is not None else None
+        if after is not None and after[0] > generation:
+            require(
+                after[1:] == ([(desired, 100)], tags),
+                "Frontend traffic or qualification tags need reconciliation.",
+            )
+            return
+        time.sleep(3)
+    raise RuntimeError(
+        "Frontend traffic could not be verified. Reconcile the original request."
+    )
+
+
 def front_route(route, *, apply=False):
     """Promote only the Ready revision with the approved images and private network."""
-    service = "parkingbreaker-frontend"
+    service = FRONTEND
     flags = ["--project=" + PROJECT, "--region=us-west1", "--quiet"]
     old, new = (route[k] for k in ("from_revision", "to_revision"))
     require(
@@ -217,6 +353,18 @@ def front_route(route, *, apply=False):
             for name in network.values()
         ),
         "The approved frontend network and subnetwork are required.",
+    )
+    token = _traffic_token()
+    current = _cloudrun("GET", token)
+    observed = _serving_state(current)
+    require(
+        observed is not None and observed[1] == [(old, 100)],
+        "The serving revision changed or is reconciling since R07 approval.",
+    )
+    etag = current.get("etag")
+    require(
+        isinstance(etag, str) and etag.strip(),
+        "Cloud Run did not return a traffic concurrency token.",
     )
 
     def describe(kind, name):
@@ -271,37 +419,8 @@ def front_route(route, *, apply=False):
         "The staged frontend differs from its approved VPC, subnet or firewall tag.",
     )
 
-    def traffic():
-        current = describe("services", service)
-        require(
-            current["metadata"].get("annotations", {}).get("run.googleapis.com/ingress")
-            == "internal-and-cloud-load-balancing",
-            "The public frontend must use its reviewed load-balancer ingress.",
-        )
-        return [
-            (t.get("revisionName"), t["percent"])
-            for t in current["status"]["traffic"]
-            if t.get("percent", 0)
-        ]
-
-    require(
-        traffic() == [(old, 100)], "The serving revision changed since R07 approval."
-    )
     if apply:
-        subprocess.run(
-            [
-                "gcloud",
-                "run",
-                "services",
-                "update-traffic",
-                service,
-                "--to-revisions=" + new + "=100",
-                *flags,
-            ],
-            check=True,
-            timeout=160,
-        )
-        require(traffic() == [(new, 100)], "Frontend traffic needs reconciliation.")
+        _promote_traffic(token, etag, observed[0], new, observed[2])
 
 
 def release(candidate, state, apply):
