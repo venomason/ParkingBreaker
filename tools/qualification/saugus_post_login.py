@@ -20,13 +20,13 @@ from pathlib import Path
 BASE = Path.home() / "Vault/Ops"
 RUNS = BASE / "runs"
 HISTORY = RUNS / "pb-launch-next-20261203.Rn527Qjt"
-STATE = HISTORY / "checkout3-execution"
-RUNNER = HISTORY / "checkout3-settlement-preparation/qualified-runner"
+STATE = HISTORY / "checkout4-execution"
+RUNNER = HISTORY / "android-rotation.w1oeAxXF/runner-preparation/qualified-runner"
 ARCHIVE = HISTORY / "component-replacement-02/after-action"
 ALLOCATION = "saugus-extraction-02"
 SCORER = ARCHIVE / "component-replay.py"
-CANDIDATE = "86a0c4c3b5d9778aed2f3903b7e370085988065c"
-MANIFEST = "d7a034e5b18f52bf2b936e4b95f9f3214d299b4a98f39ff817e6f2db55095bde"
+CANDIDATE = "00913b093791b2e5ff48c402b4dd923e583681cb"
+MANIFEST = "ab7a52f4282d220eaaf37029719bedcb53f74c0903a367d392b262e53e1bbdc1"
 PINNED = {
     RUNNER / "preflight-evidence.sha256": MANIFEST,
     ARCHIVE
@@ -37,7 +37,7 @@ PINNED = {
 }
 PROJECT = "neuraldraft-parkingbreaker"
 TARGET = "pb-qual-backend-01"
-APPLICATION = Path.home() / "Workspace/pb-release-86a0c4c"
+APPLICATION = Path.home() / "Workspace/pb-release-android-landscape-20261203"
 PYTHON = str(APPLICATION / "backend/.venv/bin/python")
 PRIVATE = ["--project=" + PROJECT, "--region=us-west1", "--quiet"]
 
@@ -45,7 +45,7 @@ PRIVATE = ["--project=" + PROJECT, "--region=us-west1", "--quiet"]
 # The consumed December 3 window is historical. A new allocation is a separate
 # owner decision. Pin its scope and the primary receipts for the previous run.
 PRIVATE_SCOPE = {
-    "allocation": "saugus-checkout3-86a0c4c",
+    "allocation": "saugus-checkout4-00913b0",
     "candidate": CANDIDATE,
     "runner_manifest_sha256": MANIFEST,
     "target": TARGET,
@@ -365,7 +365,7 @@ def preflight_target():
                     "list",
                     "--project=" + PROJECT,
                     "--region=" + region,
-                    "--filter=tags:pb-checkout3-"
+                    "--filter=tags:pb-checkout4-"
                     + CANDIDATE[:7]
                     + " AND status=(QUEUED OR WORKING OR PENDING)",
                     "--limit=1",
@@ -752,7 +752,7 @@ def resumed_build_cutoff():
         timer["candidate"] == CANDIDATE
         and timer["target"] == TARGET
         and datetime.fromisoformat(timer["scheduled_end_utc"]) == end
-        and timer["timer"] == "pb-checkout3-" + CANDIDATE[:7] + "-expiry.timer",
+        and timer["timer"] == "pb-checkout4-" + CANDIDATE[:7] + "-expiry.timer",
         "The original expiry timer must still protect this window.",
     )
     execute(["systemctl", "--user", "is-active", "--quiet", timer["timer"]])
