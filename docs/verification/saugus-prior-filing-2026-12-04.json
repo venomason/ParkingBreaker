@@ -1,0 +1,151 @@
+{
+  "shipping_writer": "7392bcf774ca6aec36013ed3dec43214ade4b395",
+  "local_rollback_reader": "5bf26287dcabfbd9b68b17a240fc344de43771c7",
+  "fallback_branch": "qualification/saugus-prior-filing-fallback",
+  "first_application_commit": "5bda892b055573c3f86494b3d983f513b64d5e43",
+  "source": "https://www.saugus-ma.gov/m/faq?cat=21",
+  "customer_outcomes": {
+    "no_previous_submission": "May continue when all other requirements pass.",
+    "previous_submission": "appeal_already_filed",
+    "unsure": "prior_filing_uncertain",
+    "missing_answer": "No new hold."
+  },
+  "local_checks": {
+    "signed_writer_and_reader_verified": true,
+    "browser_saugus_ui_cases": 3,
+    "browser_saugus_ui_transport": "Chromium with stubbed API responses. The backend cases exercised the actual SQLite and customer API.",
+    "focused_api_cases": 4,
+    "fallback_api_cases": 5,
+    "exact_pdf_and_envelope_packet_test": true,
+    "rollback_copies": {
+      "writer_stops_restored": [
+        "appeal_already_filed",
+        "prior_filing_uncertain"
+      ],
+      "authorization_http_status": 409,
+      "provider_calls_on_refusals": 0,
+      "interrupted_order": {
+        "original_letter_creates": 1,
+        "captures": 1,
+        "approved_pdf_and_envelope_preserved": true
+      },
+      "pending_and_issued_refund_messages_preserved": true,
+      "reviewed_backup_records": {
+        "intake": {
+          "examined": 1,
+          "unreadable": 0
+        },
+        "form": {
+          "examined": 1,
+          "unreadable": 0
+        },
+        "research": {
+          "examined": 1,
+          "unreadable": 0
+        },
+        "answers": {
+          "examined": 1,
+          "unreadable": 0
+        }
+      },
+      "local_encrypted_restore_quarantined": true
+    },
+    "backend_shards": [
+      {
+        "shard": 0,
+        "collected": 2501,
+        "exit": 0,
+        "tests_sha256": "10b572ab00945cbced46674e842b70a6bbeeba840ff3d5901f51ce4393ffb2f5"
+      },
+      {
+        "shard": 1,
+        "collected": 2501,
+        "exit": 0,
+        "tests_sha256": "763515bda3328e7e5daf77108459886ed530d990effd8804743d81795bd3b599"
+      },
+      {
+        "shard": 2,
+        "collected": 2501,
+        "exit": 0,
+        "tests_sha256": "42d45305ecc80f906d1c73013987db1aa87826df7d80a8bff51514a9546d227f"
+      },
+      {
+        "shard": 3,
+        "collected": 2501,
+        "exit": 0,
+        "tests_sha256": "5bad9a39abe98e56253f2c75dcd1029db32923d18b537425847680ebeb0444e9"
+      },
+      {
+        "shard": 4,
+        "collected": 2501,
+        "exit": 0,
+        "tests_sha256": "fff03a61fc2a76e6b1a5b7cb7f775afb8235f39e5cc2ab5b77e5ed44d587954f"
+      },
+      {
+        "shard": 5,
+        "collected": 2500,
+        "exit": 0,
+        "tests_sha256": "1b7c7d3573d63d6adce3e08f61ec258d5f8b3e9df34f46fbf71c1a09b9afcef1"
+      }
+    ],
+    "updated_fixtures": "87 ticket-field and printed-instruction controls passed after the fixtures identified their drivers as first-time filers. The free-beta fixtures now review the printed instructions on their current images.",
+    "superseded_browser_run": "The optional four-browser matrix on the earlier fixture set stopped after repeatable missing instruction reviews. The corrected release checks include the required mobile Chromium campaign. Other browser engines remain unqualified here.",
+    "cross_version_replay_tool": "tools/qualification/rollback_order_replay.py",
+    "backend_regression_files": [
+      "backend/tests/test_saugus_and_prehold_checkout.py",
+      "backend/tests/test_printed_instruction_intake.py",
+      "backend/tests/test_ticket_field_matrix.py"
+    ],
+    "backend_tests": 15005,
+    "ruff_and_strict_mypy": "passed",
+    "web_lint_types_and_production_build": "passed",
+    "offline_filing_and_vision_self_tests": "passed",
+    "guard_doctor": "passed",
+    "browser_campaigns": {
+      "paid": {
+        "application_fingerprint": "3924524acd8071350cfe81c8e4092aa3065fdcfacd746590d67d1829264b724c",
+        "receipt_sha256": "6618eace40b3f0447734025868f6487ee804c8a0dc25d7290f71bdf7d443008a",
+        "tests": 175
+      },
+      "paid_ticket_reading": {
+        "application_fingerprint": "3924524acd8071350cfe81c8e4092aa3065fdcfacd746590d67d1829264b724c",
+        "receipt_sha256": "a60e1ecf00b11c49955796308a7a5916f8ff6bc3942ed2fd1e631746e69d70ab",
+        "tests": 21
+      },
+      "controlled_free_beta_mobile_ticket_reading": {
+        "application_fingerprint": "3924524acd8071350cfe81c8e4092aa3065fdcfacd746590d67d1829264b724c",
+        "receipt_sha256": "20a5bec0d5490f8d18e8ee3503cfd2f26be5578a04885743b529947d480a4940",
+        "tests": 68
+      }
+    }
+  },
+  "private_rehearsal": {
+    "signed_application": "00913b093791b2e5ff48c402b4dd923e583681cb",
+    "signed_operator": "64b7d7c50b06096a162affcd1ffff84c9c578cce",
+    "runner_manifest_sha256": "af9bd170c0803c70be26380cb0d0d4bb14ab583705e39e00a2aad789e6e1ee1f",
+    "approved": {
+      "date": "2026-12-04",
+      "max_duration_minutes": 90,
+      "incremental_budget_usd": 1.82,
+      "synthetic_saugus_cases": 2,
+      "max_stripe_test_captures": 1,
+      "max_lob_test_letters": 1,
+      "public_paid_slots": 0
+    },
+    "offline_preflight": "passed",
+    "hosted_result": "Stopped at workstation Google reauthentication before opening the run window.",
+    "provider_activity_from_this_attempt": {
+      "gemini_calls": 0,
+      "stripe_operations": 0,
+      "lob_operations": 0
+    },
+    "next_step": "After workstation Google sign-in, use the installed signed operator with the recorded allocation."
+  },
+  "carbon_review": {
+    "tool": "agy",
+    "model": "gemini-4-carbon-high",
+    "outcome": "HTTP 429 individual quota exhausted. No independent Carbon sign-off."
+  },
+  "checked_at_utc": "2026-12-04T22:36:06+00:00",
+  "verification_revision": "7392bcf774ca6aec36013ed3dec43214ade4b395"
+}
