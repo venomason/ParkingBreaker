@@ -462,5 +462,43 @@
     "new_provider_requests_or_spend": 0,
     "carbon": "Unavailable due to Antigravity Code 429 quota."
   },
+  "current_writer_rollback_and_charge_status": {
+    "writer": "00913b093791b2e5ff48c402b4dd923e583681cb",
+    "replaced_local_fallback": "849f9e57d990a1a582d588e6b29394c12dbd63c5",
+    "signed_fallback_for_qualification": "735d85c33ec619dccfeb69f6b9f1e35eff9cee7d",
+    "signed_fallback_source_fix": "babe0be2c57c8916e2e47b4942cb0e6159271620",
+    "fallback_branch": "codex/launch-fallback-paid-status-20261204",
+    "reused_change_commits": ["9dedd07", "569c4f0"],
+    "test_only_followup": "735d85c carries the shipping cutoff test assertions from 5fb72e1. Backend source and web files are identical to babe0be.",
+    "environment": "Two signed application checkouts and local SQLite copies with simulated Stripe and Lob. A production-mode Next.js build and local Chromium replayed the same two API outcomes and four existing controls.",
+    "previous_outcome": "The older fallback displayed no charge for both the original captured order with a pending refund and that order with a confirmed refund. It retained the old record readers. The new fallback changes payment status presentation and restores the shipping browser restart guard.",
+    "verified": [
+      "The current writer stopped an order before mailing and recorded the simulated bank's original capture and pending refund. The simulated original refund then completed. The fallback matched the writer's exact message, reason, saved-work flag and no-charge flag on both independent SQLite snapshots. Integrity checks passed and the logical authorities were unchanged.",
+      "A separate interrupted original order written by the same candidate survived fallback. Two original lookups, one total simulated create and one capture produced the original in-transit order with the exact approved PDF and envelope.",
+      "A copied earlier test snapshot still exposed its intake, research and answer records to the new fallback. The original archive remained unchanged. The archived snapshot contained no saved form. The form and intake readers remain unchanged from the earlier joined readback.",
+      "Six browser scenarios passed using the fallback frontend. The pending and issued refund fixtures matched the exact cross-version readbacks. The browser displayed the charge and proper action after reload."
+    ],
+    "checks": {
+      "focused_backend": "103 passed. Both offline qualification self-tests and the guard doctor passed. No provider call.",
+      "web": "Lint, types and production build passed. Six local Chromium stop and reload tests passed.",
+      "private_preflight": "The workstation issued a gcloud access token. The installed operator verified the signed source, sealed runner and archived real filing response offline on December 4. The next window was unopened.",
+      "wider_backend": "All 14,571 collected backend test cases have passing results across the initial run, focused coverage and subsequent shards. The benchmark recorded the earlier HEAD when the first run overlapped signing and passed on the fixed revision. The temporary filesystem reported disk quota errors in the initial shards. All 361 affected or failing cases passed on disk-backed scratch storage, including the three observed outdated copy assertions corrected by the test-only followup. All seven affected cutoff assertions passed on 735d85c. Ruff, formatting and strict mypy passed."
+    },
+    "replay": "PB_PROVIDER_MODE=preview backend/.venv/bin/python tools/qualification/rollback_order_replay.py <writer-checkout> <fallback-checkout> --candidate-revision 00913b093791b2e5ff48c402b4dd923e583681cb --fallback-revision 735d85c33ec619dccfeb69f6b9f1e35eff9cee7d",
+    "stopped_charge_option": "--stopped-charge",
+    "evidence_sha256": {
+      "before": "063aa6dff2241d4dad068caabf56dce6ab8e7f6b25df3b5db9f405cf5da49d85",
+      "stopped_charge": "e989ed0e9fc0d089a401eef3269b584b44413a85fdd73ad357b14669352a62c4",
+      "interrupted_order": "1c3fa604a4b70673f3e31a6bb053b0154d6a2d418845bb2485bd06f035678717",
+      "focused_backend": "0790a8b5def336c99bd9f7339b9d5d31f3ab14b0dbcbec4a69d96bdfa30578e8",
+      "backend_coverage": "05262dcc335dd28e9194dcc69e5be151370f659aa1ed7432bebf3ae433e1e676",
+      "web_build": "a1ec52cdc27c061fb93e539d5d38323b13616bc5c212dfe94d0f67cb28d5036f",
+      "browser": "2d85ecbfebd3c5e72241a7c69effe2068d20dc0f368da385998c364961ea096d",
+      "private_preflight": "1d2b6334a427ede2233bb80b9377aedbd62fa0a5937ad1fcd4475b253493e146"
+    },
+    "remaining": "Build immutable fallback images and verify actual standing rollback, durable authority, original provider IDs and customer outcomes against the approved off-host restore.",
+    "new_provider_requests_or_spend": 0,
+    "carbon": "Unavailable due to Antigravity Code 429 quota."
+  },
   "release": "Public health returned fake mode on 908ac80. Hosted filing, joined checkout, interrupted recovery, standing host, physical fulfillment and owner activation still require their gate evidence."
 }

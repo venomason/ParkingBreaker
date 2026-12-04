@@ -5,11 +5,14 @@ import asyncio
 import base64
 import json
 import os
+import re
+import sqlite3
 import subprocess
 import sys
 import tempfile
 import uuid
-from datetime import datetime
+from contextlib import closing
+from datetime import datetime, timedelta
 from pathlib import Path
 
 CANDIDATE = "95eafc51ab9e2045b062156f27360ebecac2d38b"
@@ -64,7 +67,7 @@ async def interrupt(folder):
             (folder / "fixture.json").write_text(json.dumps(data))
 
 
-def resume(folder):
+def resume(folder, candidate_revision, fallback_revision):
     from unittest.mock import patch
 
     from parkingbreaker.case_state import CaseState
@@ -121,8 +124,8 @@ def resume(folder):
         print(
             json.dumps(
                 {
-                    "candidate": CANDIDATE,
-                    "fallback": FALLBACK,
+                    "candidate": candidate_revision,
+                    "fallback": fallback_revision,
                     "environment": "two local signed checkouts, simulated providers",
                     "state": state.state.value,
                     "payment": state.payment_state.value,
@@ -137,19 +140,161 @@ def resume(folder):
         svc._store.close()
 
 
+def charge_status(service, case_id):
+    status = service.status(case_id)
+    stop = status.stop
+    assert stop is not None and status.payment_state is not None
+    return {
+        "payment": status.payment_state.value,
+        "reason": stop.reason_key,
+        "no_charge": stop.no_charge,
+        "message": stop.message,
+        "work_preserved": stop.work_preserved,
+    }
+
+
+async def write_stopped_charge(folder):
+    import pytest
+    from parkingbreaker.lob_fakes import FakeLobClient
+    from parkingbreaker.payment_fakes import FakePaymentClient
+    from test_appeal_packet import image
+    from test_case_service import stripe
+    from test_effect_dispatch import payment_fixture
+    from test_route_revocation_dispatch import (
+        SCOPE,
+        change_route,
+        ready_case,
+        resolved_issuer_matches_saved_research,
+    )
+
+    with pytest.MonkeyPatch.context() as patches:
+        resolved_issuer_matches_saved_research.__wrapped__(patches)
+        async with ready_case(
+            folder,
+            patches,
+            free_beta=False,
+            required_copy_pages=(image(),),
+            copy_source_age=timedelta(days=1),
+        ) as ready:
+            change_route(ready.store, SCOPE, 0, ready.clock(), address=ready.recipient)
+            ready.approve()
+            printer = FakeLobClient()
+            payments, _ = stripe(
+                payment_fixture(), payment_fixture(), payment_fixture("succeeded")
+            )
+            object.__setattr__(ready.service._deps, "lob", printer)
+            object.__setattr__(ready.service._deps, "payments", payments)
+            for _ in range(3):
+                ready.dispatch()
+            case = ready.store.get_case(ready.token)
+            assert case is not None
+            assert case.letter_state.value == "STOPPED_NO_CHARGE"
+            assert case.payment_state.value == "CAPTURED"
+            settled, _ = stripe(payment_fixture("succeeded"))
+            bank = FakePaymentClient(case.authorization_ref)
+            bank.object = settled.retrieve(case.authorization_ref)
+            object.__setattr__(ready.service._deps, "payments", bank)
+            observations = {}
+            for state, explanation in (
+                ("CAPTURED", "A full refund is pending."),
+                ("REFUNDED", "a full refund was issued."),
+            ):
+                if state == "REFUNDED":
+                    for _ in range(4):
+                        cursor = ready.store.payment_cursor(ready.token)
+                        assert cursor is not None
+                        ready.clock.now = max(cursor.next_at, ready.clock())
+                        ready.dispatch()
+                observed = charge_status(ready.service, ready.case_id)
+                assert observed["payment"] == state and observed["no_charge"] is False
+                assert explanation in observed["message"]
+                observations[state] = {
+                    "status": observed,
+                    "clock": ready.clock().isoformat(),
+                }
+                with closing(sqlite3.connect(folder / f"stop-{state}.sqlite")) as copy:
+                    ready.store._require_open().backup(copy)
+            assert not printer.calls
+            data = {
+                "case": ready.case_id,
+                "photos": [
+                    [owner, ref, base64.b64encode(value).decode()]
+                    for (owner, ref), value in ready.service._deps.photos.items.items()
+                ],
+                "observations": observations,
+            }
+            (folder / "stopped-charge.json").write_text(json.dumps(data))
+
+
+def read_stopped_charge(folder, candidate_revision, fallback_revision):
+    from rollback_record_readback import logical_digest
+    from test_case_service import Clock, service
+
+    data = json.loads((folder / "stopped-charge.json").read_text())
+    rows = []
+    for state, entry in data["observations"].items():
+        clock = Clock()
+        clock.now = datetime.fromisoformat(entry["clock"])
+        database = folder / f"stop-{state}.sqlite"
+        before = logical_digest(database)
+        svc = service(database, clock=clock)
+        try:
+            for owner, ref, value in data["photos"]:
+                assert svc._deps.photos.put(owner, base64.b64decode(value)) == ref
+            assert svc._store._require_open().execute(
+                "PRAGMA integrity_check"
+            ).fetchall() == [("ok",)]
+            observed = charge_status(svc, data["case"])
+        finally:
+            svc._store.close()
+        rows.append(
+            {
+                "writer": entry["status"],
+                "fallback": observed,
+                "matches": observed == entry["status"],
+                "authority_unchanged": logical_digest(database) == before,
+            }
+        )
+    passed = all(row["matches"] and row["authority_unchanged"] for row in rows)
+    print(
+        json.dumps(
+            {
+                "candidate": candidate_revision,
+                "fallback": fallback_revision,
+                "local_stopped_charge_readback": rows,
+                "passed": passed,
+            }
+        )
+    )
+    if not passed:
+        raise SystemExit("Rollback changed the original customer charge status.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("candidate", type=Path)
     parser.add_argument("fallback", type=Path)
-    parser.add_argument("--stage", choices=("interrupt", "resume"))
+    parser.add_argument("--candidate-revision", default=CANDIDATE)
+    parser.add_argument("--fallback-revision", default=FALLBACK)
+    parser.add_argument("--stopped-charge", action="store_true")
+    parser.add_argument(
+        "--stage", choices=("interrupt", "resume", "write-stop", "read-stop")
+    )
     parser.add_argument("--fixture", type=Path)
     opts = parser.parse_args()
     if sys.flags.optimize:
         raise SystemExit("Verification requires enabled assertions.")
+    for revision in (opts.candidate_revision, opts.fallback_revision):
+        if re.fullmatch("[0-9a-f]{40}", revision) is None:
+            parser.error("Supply full signed revisions.")
     if opts.stage:
         import parkingbreaker.case_service as loaded
 
-        expected = opts.candidate if opts.stage == "interrupt" else opts.fallback
+        expected = (
+            opts.candidate
+            if opts.stage in {"interrupt", "write-stop"}
+            else opts.fallback
+        )
         assert (
             Path(loaded.__file__)
             .resolve()
@@ -157,13 +302,24 @@ def main():
         )
         if opts.stage == "interrupt":
             asyncio.run(interrupt(opts.fixture))
+        elif opts.stage == "resume":
+            resume(opts.fixture, opts.candidate_revision, opts.fallback_revision)
+        elif opts.stage == "write-stop":
+            asyncio.run(write_stopped_charge(opts.fixture))
         else:
-            resume(opts.fixture)
+            read_stopped_charge(
+                opts.fixture, opts.candidate_revision, opts.fallback_revision
+            )
         return
     with tempfile.TemporaryDirectory(prefix="pb-cross-release-") as scratch:
+        write, read = (
+            ("write-stop", "read-stop")
+            if opts.stopped_charge
+            else ("interrupt", "resume")
+        )
         for root, revision, stage in (
-            (opts.candidate, CANDIDATE, "interrupt"),
-            (opts.fallback, FALLBACK, "resume"),
+            (opts.candidate, opts.candidate_revision, write),
+            (opts.fallback, opts.fallback_revision, read),
         ):
             root = root.resolve()
             for git_args in (
@@ -195,6 +351,10 @@ def main():
                     __file__,
                     opts.candidate,
                     opts.fallback,
+                    "--candidate-revision",
+                    opts.candidate_revision,
+                    "--fallback-revision",
+                    opts.fallback_revision,
                     "--stage",
                     stage,
                     "--fixture",
