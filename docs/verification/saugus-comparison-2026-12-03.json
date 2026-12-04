@@ -761,5 +761,191 @@
     "new_provider_requests_or_spend": 0,
     "carbon": "Unavailable due to Antigravity Code 429 quota."
   },
+  "prior_payment_answer_first_mailing": {
+    "candidate_commit": "00913b093791b2e5ff48c402b4dd923e583681cb",
+    "candidate_test_commit": "7e029fb8b8143646936ad1e9edba0827ad33db66",
+    "signed_followup_commit": "29677128614e0d66c362ce46a2bf555df6678bf3",
+    "environment": "Local HTTP customer API, SQLite reopen and backup, controlled fictional municipal payment evidence, and simulated payment and mailing. Desktop Chromium against a local optimized frontend build with intercepted synthetic API replies.",
+    "scope": "The payment policies layered on the Saugus fixture are invented test inputs. They do not represent published Saugus policy. Earlier rule tables established scoped payment rules, and earlier customer API tests stopped at interrupted authorization. They did not establish the outcome through exact packet approval and original mail recovery, or the actionable message after an unknown answer.",
+    "candidate_result": "Four targeted cases passed for financial and mailing safety. The unknown fine answer stopped with generic filing wording.",
+    "followup_result": "Nine local API cases passed, including three retained ordinary checkout variants. The three unknown answers now direct the customer to the relevant payment confirmation or the issuer. Stale evidence drops the payment-specific wording. Three new Chromium cases and the existing conflicting-date control passed across reload. Ruff, formatting, mypy, and the production frontend build passed.",
+    "test_command": "PB_PROVIDER_MODE=preview PYTHONPATH=backend/src:backend/tests backend/.venv/bin/python -m pytest -o addopts= -o junit_family=xunit1 -q --basetemp=/var/tmp/pb-prior-payment backend/tests/test_saugus_and_prehold_checkout.py -k 'prior_payment_answer_controls or customer_checkout_end_to_end_and_backup_parity'",
+    "browser_command": "In web/, build with NEXT_PUBLIC_LIVE_API=1 PB_PROVIDER_MODE=preview ./node_modules/.bin/next build --webpack. Start with PB_PROVIDER_MODE=preview ./node_modules/.bin/next start --hostname 127.0.0.1 --port 38471. Run SYNTHETIC_BASE_URL=http://127.0.0.1:38471 PLAYWRIGHT_CHROME_PATH=/usr/bin/google-chrome ./node_modules/.bin/playwright test tests/ticket-field-stops.spec.ts --grep 'prior_payment_unconfirmed|hearing_deposit_unconfirmed|payment_plan_unconfirmed|SG-13'.",
+    "scenarios": {
+      "paid-bar": {
+        "pytest_node": "backend/tests/test_saugus_and_prehold_checkout.py::test_saugus_app_prior_payment_answer_controls_first_mailing[paid-bar]",
+        "decision": "Stop and explain the quoted review bar before hold.",
+        "allowed_effects": {
+          "authorizations": 0,
+          "captures": 0,
+          "letter_creates": 0
+        },
+        "candidate": {
+          "authorizations": 0,
+          "captures": 0,
+          "customer_state": "STOPPED_NO_CHARGE",
+          "letter_creates": 0,
+          "source_quote_present": true,
+          "stop_message": "The agency requires a condition for this review that our mailed letter cannot meet. The official instructions say: \"Paying the fine waives your right to request an initial review.\" Nothing was charged. Your work is saved. You can check the agency's official instructions for other ways to proceed.",
+          "stop_reason": "stop.process_incompatible.process_incompatible.s3"
+        },
+        "followup": {
+          "authorizations": 0,
+          "captures": 0,
+          "customer_state": "STOPPED_NO_CHARGE",
+          "letter_creates": 0,
+          "source_quote_present": true,
+          "stop_message": "The agency requires a condition for this review that our mailed letter cannot meet. The official instructions say: \"Paying the fine waives your right to request an initial review.\" Nothing was charged. Your work is saved. You can check the agency's official instructions for other ways to proceed.",
+          "stop_reason": "stop.process_incompatible.process_incompatible.s3"
+        }
+      },
+      "unknown-bar": {
+        "pytest_node": "backend/tests/test_saugus_and_prehold_checkout.py::test_saugus_app_prior_payment_answer_controls_first_mailing[unknown-bar]",
+        "decision": "Save the refusal and direct the customer to the receipt or issuer. A stale source cannot support the payment-specific explanation.",
+        "allowed_effects": {
+          "authorizations": 0,
+          "captures": 0,
+          "letter_creates": 0
+        },
+        "candidate": {
+          "authorizations": 0,
+          "captures": 0,
+          "customer_state": "STOPPED_NO_CHARGE",
+          "letter_creates": 0,
+          "source_quote_present": false,
+          "stop_message": "We could not verify on-time filing at the correct office. Check your ticket for the issuer's filing instructions.",
+          "stop_reason": "filing_evidence_unverified"
+        },
+        "followup": {
+          "authorizations": 0,
+          "captures": 0,
+          "customer_state": "STOPPED_NO_CHARGE",
+          "letter_creates": 0,
+          "source_quote_present": false,
+          "stop_message": "We could not confirm whether you already paid this ticket. Check your payment receipt or ask the issuer before continuing. Your work is saved. No card hold was placed.",
+          "stop_reason": "filing_evidence_unverified"
+        }
+      },
+      "unknown-deposit": {
+        "pytest_node": "backend/tests/test_saugus_and_prehold_checkout.py::test_saugus_app_prior_payment_answer_controls_first_mailing[unknown-deposit]",
+        "decision": "Save the refusal and direct the customer to the deposit receipt or issuer.",
+        "allowed_effects": {
+          "authorizations": 0,
+          "captures": 0,
+          "letter_creates": 0
+        },
+        "candidate": null,
+        "followup": {
+          "authorizations": 0,
+          "captures": 0,
+          "customer_state": "STOPPED_NO_CHARGE",
+          "letter_creates": 0,
+          "source_quote_present": false,
+          "stop_message": "We could not confirm whether you paid the hearing deposit. Check your deposit receipt or ask the issuer before continuing. Your work is saved. No card hold was placed.",
+          "stop_reason": "filing_evidence_unverified"
+        }
+      },
+      "unknown-plan": {
+        "pytest_node": "backend/tests/test_saugus_and_prehold_checkout.py::test_saugus_app_prior_payment_answer_controls_first_mailing[unknown-plan]",
+        "decision": "Save the refusal and direct the customer to the plan confirmation or issuer.",
+        "allowed_effects": {
+          "authorizations": 0,
+          "captures": 0,
+          "letter_creates": 0
+        },
+        "candidate": null,
+        "followup": {
+          "authorizations": 0,
+          "captures": 0,
+          "customer_state": "STOPPED_NO_CHARGE",
+          "letter_creates": 0,
+          "source_quote_present": false,
+          "stop_message": "We could not confirm whether you enrolled in a payment plan for this ticket. Check your plan confirmation or ask the issuer before continuing. Your work is saved. No card hold was placed.",
+          "stop_reason": "filing_evidence_unverified"
+        }
+      },
+      "unpaid-sends": {
+        "pytest_node": "backend/tests/test_saugus_and_prehold_checkout.py::test_saugus_app_prior_payment_answer_controls_first_mailing[unpaid-sends]",
+        "decision": "Send the exact approved PDF and envelope once through normal dispatch.",
+        "allowed_effects": {
+          "authorizations": 1,
+          "captures": 1,
+          "letter_creates": 1
+        },
+        "candidate": {
+          "attention": "Parking Hearings Officer",
+          "authorizations": 1,
+          "captures": 1,
+          "customer_state": "IN_TRANSIT",
+          "envelope_verified": true,
+          "letter_creates": 1,
+          "letters": 1,
+          "office": "Town of Saugus",
+          "original_lookups": 0,
+          "payment_state": "CAPTURED",
+          "restored_letter_state": "IN_TRANSIT"
+        },
+        "followup": {
+          "attention": "Parking Hearings Officer",
+          "authorizations": 1,
+          "captures": 1,
+          "customer_state": "IN_TRANSIT",
+          "envelope_verified": true,
+          "letter_creates": 1,
+          "letters": 1,
+          "office": "Town of Saugus",
+          "original_lookups": 0,
+          "payment_state": "CAPTURED",
+          "restored_letter_state": "IN_TRANSIT"
+        }
+      },
+      "unpaid-original-recovers": {
+        "pytest_node": "backend/tests/test_saugus_and_prehold_checkout.py::test_saugus_app_prior_payment_answer_controls_first_mailing[unpaid-original-recovers]",
+        "decision": "After acceptance, lost reply and restart at retry expiry, resolve the original letter by lookup and capture once.",
+        "allowed_effects": {
+          "authorizations": 1,
+          "captures": 1,
+          "letter_creates": 1
+        },
+        "candidate": {
+          "attention": "Parking Hearings Officer",
+          "authorizations": 1,
+          "captures": 1,
+          "customer_state": "IN_TRANSIT",
+          "envelope_verified": true,
+          "letter_creates": 1,
+          "letters": 1,
+          "office": "Town of Saugus",
+          "original_lookups": 1,
+          "payment_state": "CAPTURED",
+          "restored_letter_state": "IN_TRANSIT"
+        },
+        "followup": {
+          "attention": "Parking Hearings Officer",
+          "authorizations": 1,
+          "captures": 1,
+          "customer_state": "IN_TRANSIT",
+          "envelope_verified": true,
+          "letter_creates": 1,
+          "letters": 1,
+          "office": "Town of Saugus",
+          "original_lookups": 1,
+          "payment_state": "CAPTURED",
+          "restored_letter_state": "IN_TRANSIT"
+        }
+      }
+    },
+    "exclusions": "A stopped case cannot reach printer acceptance. The table does not add full Cartesian pair credit. The new wording is a local follow-up and is absent from the sealed candidate. Hosted provider and physical-device proof remain separate.",
+    "evidence_sha256": {
+      "first.xml": "340e305d27260a49cda5d731eae9387003f367268333cd6692f3d6341103bdec",
+      "copy-before.xml": "8034d270c8bcac762ea89cd2e0f9b51deaa8d92639492b5b724f3fe1a41a1334",
+      "deposit-before.xml": "69a2b92b514365ae12bf3a6990a51421353220340dbe52fe3ca2ad8da45813ff",
+      "copy-after.xml": "e8bb25200ceb48af15701c9d3c9c526e1a082ced063b1b0cc0589cc152127a4c",
+      "browser-production.xml": "3fd4b0d9d77fa7c3c353b733f45a6c7a8033548be6651e5741f93e5984299159"
+    },
+    "offline_launcher_check": "After gcloud issued a token, the installed offline command verified the signature, source, runner, archived real filing pair and scorer controls. The exact new hosted allocation is unopened and awaits owner approval.",
+    "carbon": "Unavailable due to Antigravity Code 429 quota.",
+    "new_provider_requests_or_spend": 0
+  },
   "release": "Public health returned fake mode on 908ac80. Hosted filing, joined checkout, interrupted recovery, standing host, physical fulfillment and owner activation still require their gate evidence."
 }
