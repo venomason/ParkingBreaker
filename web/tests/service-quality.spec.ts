@@ -86,6 +86,29 @@ test.describe("M2 authoritative fulfillment", () => {
     expect(decide("fulfillment","paymentCopy",{...status,payment_state:"REFUNDED"})).toMatch(/refunded/i);
     expect(decide("fulfillment","paymentCopy",{...status,payment_state:null})).not.toMatch(/nothing was charged/i);
   });
+  test("late original postal scan stays visible across payment lookup and write-off", () => {
+    const originalTracking = {
+      ...tracking,
+      tracking_number: "9400123",
+      events: [{ event: "letter.in_transit", occurred_at: "2026-12-03T21:55:00Z", description: "USPS reported an in-transit scan." }],
+    };
+    for (const [payment_state, copy] of [
+      ["CAPTURE_PENDING", "There is no need to authorize another payment."],
+      ["WRITTEN_OFF", "Payment collection has closed."],
+    ]) {
+      const html = render("LiveFulfillment", {
+        status: { ...status, payment_state, original_mailing_evidence: "usps_scan" },
+        tracking: originalTracking,
+        busy: false,
+        error: null,
+      });
+      expect(html).toContain("Your letter has postal updates.");
+      expect(html).toContain("9400123");
+      expect(html).toContain(copy);
+      expect(html).not.toContain("card payment confirmed");
+      expect(html).not.toContain("livePrepareMailingRecord");
+    }
+  });
   test("delivery needs matching saved tracking; production and late scans remain pending", () => {
     expect(decide("fulfillment","fulfillmentCopy",{...status,state:"FROZEN"},null).title).toMatch(/authorized/i);
     expect(decide("fulfillment","fulfillmentCopy",status,tracking).title).toMatch(/postal updates/i);

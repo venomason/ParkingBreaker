@@ -618,6 +618,42 @@
     "environment": "local API, SQLite and simulated providers"
   },
   {
+    "id": "LOST-MAIL-LATE-SCAN-CANCELED-HOLD",
+    "fixture": {
+      "original_create": "accepted, response lost",
+      "route": "revoked after original attempt",
+      "retry_key_and_hold": "expired",
+      "mail_lookup": "incomplete",
+      "process": "reopened SQLite",
+      "signed_callback": "late postal scan for the original submission, repeated across restarts",
+      "payment_lookup": "original authorization canceled"
+    },
+    "basis": "A matching postal callback can recover the original frozen letter. A confirmed canceled authorization closes collection without a capture or replacement.",
+    "expected": "One original postal scan remains visible with payment collection closed. The stored PDF and envelope stay bound to the original provider letter.",
+    "allowed_side_effects": "One simulated Lob create, one metadata lookup, two reads of the original Stripe authorization including the initial readiness read, zero Stripe mutations and zero replacement attempts.",
+    "test": "backend/tests/test_launch_callback_interactions.py::test_expired_paid_order_recovers_original_mail_from_late_scan[canceled]",
+    "customer_render_test": "web/tests/service-quality.spec.ts::late original postal scan stays visible across payment lookup and write-off",
+    "environment": "local service, SQLite, simulated providers, and React server rendering"
+  },
+  {
+    "id": "LOST-MAIL-LATE-SCAN-PAYMENT-OUTAGE",
+    "fixture": {
+      "original_create": "accepted, response lost",
+      "route": "revoked after original attempt",
+      "retry_key_and_hold": "expired",
+      "mail_lookup": "incomplete",
+      "process": "reopened SQLite",
+      "signed_callback": "late postal scan for the original submission, repeated across restarts",
+      "payment_lookup": "timeout then original authorization canceled"
+    },
+    "basis": "Local expiry and a failed original-object lookup do not establish a canceled hold. Preserve the same letter and show payment as pending until the provider confirms the outcome.",
+    "expected": "The original postal scan remains visible while the existing payment is checked. After the confirmed cancellation, collection closes. No second send or payment is requested.",
+    "allowed_side_effects": "One simulated Lob create, one metadata lookup, three reads of the same original Stripe authorization including the initial readiness read and timeout, zero Stripe mutations and zero replacement attempts.",
+    "test": "backend/tests/test_launch_callback_interactions.py::test_expired_paid_order_recovers_original_mail_from_late_scan[timeout-then-canceled]",
+    "customer_render_test": "web/tests/service-quality.spec.ts::late original postal scan stays visible across payment lookup and write-off",
+    "environment": "local service, SQLite, simulated providers, and React server rendering"
+  },
+  {
     "id": "BIND-ALL",
     "fixture": {
       "ordering": "ADOPTED_FIELD_ORDER from ticket_fact_binding.py",
