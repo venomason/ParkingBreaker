@@ -114,6 +114,26 @@ def collect(receipts, inventory):
         add(name, axes, rows, scope)
     for name, file, prefix, module, axes, labels, scope in [
         (
+            "return_source_approval",
+            "return-source-approval.xml",
+            "test_returned_packet_review_across_source_expiry",
+            "test_launch_return_deadline",
+            {"actor": "session", "clock": "clock", "source": "source"},
+            [
+                ["owner", "other-user"],
+                ["before", "at", "after"],
+                ["current-source", "aging-source"],
+            ],
+            "Returned paid letter, different verified destination and an exact preview made "
+            "while all sources were current. After reopening SQLite, the acting customer "
+            "submits the saved packet and envelope hashes one microsecond before, exactly at, "
+            "or one microsecond after the older source's 24-hour limit. A recently retrieved "
+            "source independently controls for time. A foreign account cannot approve. An "
+            "expired source blocks replacement and the worker refunds the original charge once. "
+            "An eligible owner produces one replacement with identical previewed bytes and no "
+            "extra charge. Local HTTP, real store and simulated providers.",
+        ),
+        (
             "return_date",
             "return-date-final.xml",
             "test_returned_original_and_printed_date",
