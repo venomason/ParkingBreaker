@@ -475,7 +475,22 @@ backend/.venv/bin/python tools/qualification/encrypted_backup_object.py restore 
   "$PB_RECOVERY_PRIVATE_KEY" "$PB_RECOVERY_ISOLATED_DATA"
 ```
 
-Before using this transport on the standing host, qualify the receiver, writer and recovery identities, retention and deletion controls, independent key custody, and restore with the source machine unavailable. Measure the backup age and restore time, and prove the scheduled stale-backup alert. The local tool produces an object receipt only. The scheduler still requires its configured off-host mount and the monitor still checks the verified mount receipt. [Local qualification and remaining proof](../verification/saugus-comparison-2026-12-03.json)
+The scheduler keeps the network mount as its default. Signed `96e002f` adds an explicit object-storage option for the private VM. It preserves the existing SQLite snapshot step. The monitor receives the original snapshot timestamp only after a generation-pinned readback matches the staged ciphertext and the source bundle still verifies. A failed upload or readback leaves the last verified snapshot age in place. The staging directory retains the same ciphertext and destination for a retry. [Local qualification and remaining proof](../verification/saugus-comparison-2026-12-03.json)
+
+On the approved target, add the following settings to the protected backup service environment for this transport. Use the signed backup operator with the reviewed host dependencies and configured account. Leave `PB_REPLICA_DIRECTORY` unset when using object storage.
+
+| Setting | Approved value |
+| --- | --- |
+| `PB_BACKUP_TRANSPORT` | `object` |
+| `PB_OBJECT_BACKUP_PYTHON` | Absolute interpreter path with the locked backend dependencies |
+| `PB_OBJECT_BACKUP_STAGE` | Absolute existing root-owned 0700 staging directory on a qualified disk |
+| `PB_OBJECT_BACKUP_CERT` | Absolute regular public recipient certificate path |
+| `PB_OBJECT_BACKUP_PREFIX` | Exact private `gs://bucket/prefix` |
+| `PB_OBJECT_BACKUP_BUCKET_PROJECT` | Numeric project number of the approved receiver |
+| `PB_OBJECT_BACKUP_PROJECT` | Explicit project for the configured host Cloud SDK identity |
+| `PB_OBJECT_BACKUP_MAX_BYTES` | Approved per-snapshot byte ceiling |
+
+For an interrupted publication, use the `replicate` action with the original bundle, stage and ordered destination arguments from the approved configuration. The next timer tick takes its own snapshot. Review storage and retention for both the backup bundles and staged ciphertext. The operator retains both for recovery. Before standing use, qualify the real receiver and identity, restricted access, retention and deletion controls, independent key custody, restore from a second machine with the source unavailable, cadence, and the stale-backup alert.
 
 ## Target security acceptance
 

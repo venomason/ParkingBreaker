@@ -214,7 +214,7 @@
       "Wrong project, non-enforced public access prevention, same-size unrelated ciphertext, staged ciphertext corruption and a too-small size limit failed safely."
     ],
     "cloud_calls_or_spend": 0,
-    "standing_schedule": "The installed backup mechanism still requires its off-host mount and existing replication receipt. The qualification tool leaves that receipt untouched.",
+    "standing_schedule": "The original transport test did not write the monitor receipt. The optional scheduled handoff is covered by scheduled_object_backup below.",
     "remaining": "A funded named receiver, custody and role access, retention and deletion controls, real generation readback, independent restore, cadence and stale-backup alert evidence on the standing target.",
     "carbon": "Unavailable due to Antigravity Code 429 quota.",
     "sources": [
@@ -222,6 +222,21 @@
       "https://docs.cloud.google.com/storage/docs/using-versioned-objects",
       "https://docs.cloud.google.com/storage/docs/json_api/v1/buckets"
     ]
+  },
+  "scheduled_object_backup": {
+    "signed_commit": "96e002f4d9ffe0b31766fdddd2515661d2e55055",
+    "application_commit": "00913b093791b2e5ff48c402b4dd923e583681cb",
+    "command": "PB_PROVIDER_MODE=preview PYTHONPATH=backend/src:backend/tests backend/.venv/bin/python -m pytest -o addopts= -q --basetemp=/tmp/pb-obj-scheduled tools/qualification/test_encrypted_backup_object.py backend/tests/test_t22_replication.py backend/tests/test_t24_health.py",
+    "environment": "Local shell with recording stand-ins for the scheduled job. Actual recovery bundle, CMS encryption, and application freshness reader with simulated Cloud Storage.",
+    "result": "43 tests passed. Strict mypy, Ruff, formatting and backup.sh syntax passed.",
+    "verified": [
+      "The explicit object transport received the same snapshot created by the backup job. The existing private off-host mount checks still passed.",
+      "An accepted upload with unreadable remote bytes did not publish either success receipt. An exact retry verified the same object and the monitor credited the original snapshot time.",
+      "If the local snapshot changed after publication, only the remote object receipt remained. The monitor received no new freshness."
+    ],
+    "cloud_changes_or_new_spend": 0,
+    "remaining": "Approve the receiver and funded target, qualify host credentials and runtime, run the actual timer and an independent source-off restore, and observe the stale-backup alert under a failed publication.",
+    "carbon": "Unavailable due to Antigravity Code 429 quota."
   },
   "release": "Public health returned fake mode on 908ac80. Hosted filing, joined checkout, interrupted recovery, standing host, physical fulfillment and owner activation still require their gate evidence."
 }
