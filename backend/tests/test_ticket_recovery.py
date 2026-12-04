@@ -1,13 +1,18 @@
 """Failure recovery uses customer facts without inventing extracted provenance."""
 
+import json
+import sqlite3
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import pytest
+from httpx2 import ASGITransport, AsyncClient
 
 import test_ticket_intake_service as h
 from parkingbreaker import prehold
 from parkingbreaker.api import schemas as s
+from parkingbreaker.api.app import create_app
 from parkingbreaker.api.service import ServiceConflict
 from parkingbreaker.json_types import JsonValue
 from parkingbreaker.llm import Usage
@@ -15,6 +20,7 @@ from parkingbreaker.ticket_fact_binding import TicketFactBinding, TicketFactBind
 from parkingbreaker.ticket_intake_service import TicketIntakeServiceError
 from parkingbreaker.ticket_vision import FIELD_ORDER, TicketField
 from samples import SAN_FRANCISCO
+from test_case_service import ALICE
 
 
 @pytest.fixture
@@ -237,6 +243,176 @@ def test_pending_reading_cannot_be_bypassed_by_customer_supplied_facts(tmp_path:
         assert len(fixture.client.calls) == 1
     finally:
         fixture.store.close()
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("anyio_backend", ["asyncio"])
+@pytest.mark.parametrize("commit", ["saved", "interrupted"])
+@pytest.mark.parametrize("photo_pair", ["unchanged", "new-back"])
+async def test_reading_recovery_keeps_exact_paired_photos_and_directions(
+    tmp_path: Path,
+    record_property: Callable[[str, object], None],
+    commit: Literal["saved", "interrupted"],
+    photo_pair: Literal["unchanged", "new-back"],
+) -> None:
+    def reading(direction: str) -> dict[str, JsonValue]:
+        result = h.reading_payload()
+        result["printed_directions"] = [
+            {"state": "not_shown", "text": None},
+            {"state": "shown", "text": direction},
+        ]
+        return result
+
+    original_text = "Fictional instruction visible on the original back image."
+    replacement_text = "Different fictional instruction visible on the replacement back image."
+    client = h.ScriptedVisionClient(
+        (reading(original_text), Usage(cost_cents=1)),
+        (reading(replacement_text), Usage(cost_cents=2)),
+    )
+    database = tmp_path / "reading-recovery.sqlite"
+    original = h.harness(database, client, gateway=True, directions=True)
+    workspace, binding, _, _ = h.ready(original, back=True)
+    reading_id = "original-reading"
+    initial_revision = h.revision(original, workspace)
+    connection = original.store._require_open()
+    if commit == "interrupted":
+        connection.execute(
+            "CREATE TRIGGER fail_reading_finish BEFORE INSERT ON pb_journey_events "
+            "BEGIN SELECT RAISE(ABORT, 'synthetic reading completion lost'); END"
+        )
+        with pytest.raises(sqlite3.IntegrityError, match="synthetic reading completion lost"):
+            original.coordinator.request_reading(workspace, reading_id, initial_revision)
+        connection.execute("DROP TRIGGER fail_reading_finish")
+    else:
+        result = original.coordinator.request_reading(workspace, reading_id, initial_revision)
+        assert result.printed_direction_suggestion == original_text
+    attempted = original.intake.operation_claim(reading_id)
+    assert attempted is not None
+    assert len(client.calls) == 1
+    replacement = h.png_bytes((70, 80, 90))
+    if photo_pair == "new-back":
+        back = original.service.upload_photo(workspace, h.photo(replacement))
+        form = original.service.workspace_view(workspace).intake_form
+        assert form is not None
+        original.service.save_intake_form(
+            workspace,
+            s.SaveIntakeForm(
+                expected_revision=h.revision(original, workspace),
+                form=form.model_copy(update={"ticket_back_photo_ref": back.photo_ref}),
+            ),
+        )
+    original.store.close()
+
+    reopened = h.harness(database, client, gateway=True, photos=original.photos, directions=True)
+    try:
+        current_revision = h.revision(reopened, workspace)
+        prefix = f"/workspaces/{workspace}/ticket-reading"
+        async with AsyncClient(
+            transport=ASGITransport(app=create_app(reopened.service)),
+            base_url="http://local.test",
+        ) as browser:
+            restored = await browser.get(prefix, headers=ALICE)
+            assert restored.status_code == 200
+            snapshot = s.TicketReadingStatus.model_validate_json(restored.content).extraction
+            assert snapshot.status == ("success" if commit == "saved" else "pending")
+            assert snapshot.current is (photo_pair == "unchanged")
+            has_original = commit == "saved" and photo_pair == "unchanged"
+            assert snapshot.printed_direction_suggestion == (
+                original_text if has_original else None
+            )
+            repeated = await browser.post(
+                prefix,
+                headers=ALICE,
+                json={"request_id": reading_id, "expected_revision": current_revision},
+            )
+            assert len(client.calls) == 1
+            if photo_pair == "new-back":
+                assert repeated.status_code == 409
+                assert repeated.json() == {"detail": "request_id_reused_for_another_claim"}
+                with pytest.raises(
+                    TicketIntakeServiceError, match="ticket_reading_provenance_mismatch"
+                ):
+                    reopened.coordinator.request_review(
+                        workspace, "stale-review", current_revision, customer_supplied=True
+                    )
+                save_binding(reopened, workspace, h.binding_for(empty_literal()))
+                current_revision = h.revision(reopened, workspace)
+                with pytest.raises(TicketIntakeServiceError, match="ticket_reading_required"):
+                    reopened.coordinator.request_review(
+                        workspace, "early-review", current_revision, customer_supplied=True
+                    )
+                fresh = await browser.post(
+                    prefix,
+                    headers=ALICE,
+                    json={
+                        "request_id": "replacement-reading",
+                        "expected_revision": current_revision,
+                    },
+                )
+                assert fresh.status_code == 200
+                latest = s.TicketReadingSnapshot.model_validate_json(fresh.content)
+                assert latest.current
+                assert latest.printed_direction_suggestion == replacement_text
+                assert latest.status == "success"
+                assert client.calls[-1].images == (h.attachment(h.FRONT), h.attachment(replacement))
+            else:
+                assert repeated.status_code == 200
+                latest = s.TicketReadingSnapshot.model_validate_json(repeated.content)
+                assert latest == snapshot
+                alias = reopened.coordinator.request_reading(
+                    workspace, "alias-original", current_revision
+                )
+                assert alias == snapshot
+            if latest.status == "pending":
+                save_binding(reopened, workspace, h.binding_for(empty_literal()))
+                with pytest.raises(TicketIntakeServiceError, match="ticket_reading_not_completed"):
+                    reopened.coordinator.request_review(
+                        workspace,
+                        "pending-review",
+                        h.revision(reopened, workspace),
+                        customer_supplied=True,
+                    )
+            else:
+                save_binding(reopened, workspace, binding)
+                review = reopened.coordinator.request_review(
+                    workspace, "req-review", h.revision(reopened, workspace), customer_supplied=True
+                )
+                assert review.status == "success"
+                assert (
+                    reopened.coordinator.confirm(
+                        workspace, h.confirm_command(reopened, workspace)
+                    ).command_id
+                    == "cmd-confirm"
+                )
+        assert reopened.intake.operation_claim(reading_id) == attempted
+        assert len(client.calls) == (2 if photo_pair == "new-back" else 1)
+        store = reopened.store._require_open()
+        assert store.execute("SELECT count(*) FROM pb_intake_records").fetchone() == (0,)
+        assert store.execute(
+            "SELECT count(*) FROM pb_intake_authorization_attempts"
+        ).fetchone() == (0,)
+        assert store.execute("SELECT count(*) FROM pb_mail_attempts").fetchone() == (0,)
+        billed = store.execute("SELECT sum(settled_cents) FROM pb_ai_spend").fetchone()[0]
+        assert billed == (3 if photo_pair == "new-back" else 1)
+        record_property(
+            "observed",
+            json.dumps(
+                {
+                    "original_reading_current": snapshot.current,
+                    "original_suggestion_returned": snapshot.printed_direction_suggestion
+                    is not None,
+                    "original_request_http": repeated.status_code,
+                    "current_reading_status": latest.status,
+                    "confirmed": reopened.coordinator.status(workspace).confirmation.state
+                    == "current",
+                    "simulated_model_calls": len(client.calls),
+                    "simulated_settled_cents": billed,
+                },
+                sort_keys=True,
+            ),
+        )
+    finally:
+        reopened.store.close()
 
 
 def test_replaced_photos_require_their_own_ocr_attempt(tmp_path: Path) -> None:

@@ -261,6 +261,7 @@ def harness[Client: MultimodalLlmClient](
     *,
     gateway: bool = False,
     photos: FakeBlobStore | None = None,
+    directions: bool = False,
 ) -> Harness[Client]:
     store = SqliteTransactionStore(path)
     photos = FakeBlobStore() if photos is None else photos
@@ -279,8 +280,8 @@ def harness[Client: MultimodalLlmClient](
                 spend=cast(SpendLedger, store),
                 cap_cents=WORKER_CAPS_CENTS[AiWorker.INTAKE_READING],
             )
-            return TicketVisionReader(wrapped)
-        return TicketVisionReader(client)
+            return TicketVisionReader(wrapped, directions=directions)
+        return TicketVisionReader(client, directions=directions)
 
     coordinator = TicketIntakeCoordinator(
         TicketIntakeDeps(
