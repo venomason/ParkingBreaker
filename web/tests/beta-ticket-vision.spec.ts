@@ -1,4 +1,4 @@
-import { test } from "./support/printedHandset";
+import { observeHandsetRotation, test } from "./support/printedHandset";
 import { expect, type Page, type Route } from "@playwright/test";
 import { deflateSync } from "node:zlib";
 import { createHash } from "node:crypto";
@@ -440,6 +440,8 @@ test("required OCR, corrected facts and confirmed intake through the paid mailin
   expect(confirmation.generation).toBe(1);
   expect(String(confirmation.command_id)).toMatch(/^[A-Za-z0-9]/);
 
+  await observeHandsetRotation(page, testInfo, "portrait", "portrait-confirmed");
+  await observeHandsetRotation(page, testInfo, "landscape", "landscape-confirmed");
   // Refresh restores the saved confirmation and command id from GET, not local state.
   await page.reload();
   await expect(page.locator("#ticketVision")).toBeVisible({ timeout: 20000 });
@@ -520,6 +522,7 @@ test("required OCR, corrected facts and confirmed intake through the paid mailin
     await page.getByRole("button", { name: "Next page", exact: true }).click();
     await expect(page.locator("#livePacketPage")).toHaveAccessibleName("Exact PDF, page 2");
     await expect(page.locator("#livePacketPage")).toBeVisible();
+    await observeHandsetRotation(page, testInfo, "landscape", "landscape-exact-packet-page-two");
     await expect(page.locator("#liveCorrectBeforeMail")).toBeVisible();
     await page.getByRole("heading", { name: "Inspect your exact mailing" }).screenshot({ path: testInfo.outputPath("exact-packet-heading.png") });
     await expect(page.locator("#liveApprove")).toBeDisabled();
@@ -545,6 +548,12 @@ test("required OCR, corrected facts and confirmed intake through the paid mailin
       approved_envelope_sha256: preview.envelope_sha256,
       dispatched_pdf_sha256: preview.packet_sha256,
     } });
+    if (process.env.PB_ANDROID_ROTATION_SERIAL) {
+      await observeHandsetRotation(page, testInfo, "portrait", "portrait-tracking");
+      await page.reload();
+      await expect(page.locator("#liveTracking")).toContainText("Certified tracking number");
+      expect(await call(page, "GET", `/cases/${caseId}/status`)).toMatchObject({ state: "IN_TRANSIT", payment_state: "CAPTURED" });
+    }
   }
 });
 

@@ -59,6 +59,11 @@ def main() -> int:
     parser.add_argument("--desktop-receipt", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument(
+        "--rotate",
+        action="store_true",
+        help="Check physical landscape and portrait during packet approval.",
+    )
+    parser.add_argument(
         "--case",
         choices=(
             "ocr-suggestion",
@@ -70,6 +75,8 @@ def main() -> int:
         default="printed-refusal",
     )
     args = parser.parse_args()
+    if args.rotate and args.case != "packet-approval":
+        parser.error("--rotate requires --case packet-approval")
     title = {
         "ocr-suggestion": "a photo-bound OCR suggestion",
         "printed-refusal": "reviewed printed direction",
@@ -182,11 +189,19 @@ def main() -> int:
             output / "proxy.log",
         )
         rehearsal.wait_fake(f"https://127.0.0.1:{tls_port}/api/health", [api, app, tls])
+        serial = subprocess.check_output(
+            ["adb", "get-serialno"], text=True, timeout=10
+        ).strip()
+        if not serial or serial == "unknown":
+            raise RuntimeError("Exactly one authorized Android device is required.")
+        adb = ["adb", "-s", serial]
         port = subprocess.check_output(
-            ["adb", "forward", "tcp:0", "localabstract:chrome_devtools_remote"],
+            [*adb, "forward", "tcp:0", "localabstract:chrome_devtools_remote"],
             text=True,
+            timeout=10,
         ).strip()
         assert port.isdigit()
+        rotation = None
         try:
             test_env = {
                 **env,
@@ -198,6 +213,18 @@ def main() -> int:
                 "INGRESS_API_BASE": env["PB_API_ORIGIN"],
                 "PLAYWRIGHT_CHROME_PATH": tools["chrome"],
             }
+            if args.rotate:
+                rotation_command = [*adb, "shell", "wm", "user-rotation"]
+                previous = subprocess.check_output(
+                    rotation_command, text=True, timeout=10
+                ).strip()
+                if previous not in ("free", "lock 0", "lock 1", "lock 2", "lock 3"):
+                    raise RuntimeError(
+                        "Could not save the Android display rotation setting."
+                    )
+                rotation = previous.split()
+                subprocess.run([*rotation_command, "lock", "0"], check=True, timeout=10)
+                test_env["PB_ANDROID_ROTATION_SERIAL"] = serial
             with (output / "result.json").open("w") as log:
                 subprocess.run(
                     [
@@ -226,7 +253,22 @@ def main() -> int:
                 f"Physical Android {args.case} passed with local HTTPS and simulated providers."
             )
         finally:
-            subprocess.run(["adb", "forward", "--remove", "tcp:" + port], check=True)
+            try:
+                if rotation is not None:
+                    subprocess.run(
+                        [*rotation_command, *rotation], check=True, timeout=10
+                    )
+                    restored = subprocess.check_output(
+                        rotation_command, text=True, timeout=10
+                    ).strip()
+                    if restored != previous:
+                        raise RuntimeError(
+                            "Android did not restore the original display rotation setting."
+                        )
+            finally:
+                subprocess.run(
+                    [*adb, "forward", "--remove", "tcp:" + port], check=True, timeout=10
+                )
     finally:
         assert owned.close()
     return 0

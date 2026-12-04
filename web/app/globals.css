@@ -472,6 +472,16 @@ img {
   backdrop-filter: saturate(1.2) blur(12px);
 }
 
+@media (orientation: landscape) and (max-height: 480px) {
+  html {
+    scroll-padding-top: 0;
+  }
+
+  .top {
+    position: static;
+  }
+}
+
 .top-in {
   display: flex;
   align-items: center;

@@ -1,4 +1,25 @@
-import { expect, test as baseTest } from "@playwright/test";
+import { expect, test as baseTest, type Page, type TestInfo } from "@playwright/test";
+import { execFileSync } from "node:child_process";
+
+export async function observeHandsetRotation(
+  page: Page, testInfo: TestInfo, orientation: "portrait" | "landscape", checkpoint: string,
+) {
+  const serial = process.env.PB_ANDROID_ROTATION_SERIAL;
+  if (!serial || process.env.PB_ANDROID_PRINTED !== "1") return;
+  const rotation = orientation === "portrait" ? "0" : "1";
+  execFileSync("adb", ["-s", serial, "shell", "wm", "user-rotation", "lock", rotation], { timeout: 10_000 });
+  const viewport = () => page.evaluate(() => ({
+    screenOrientation: screen.orientation.type,
+    width: document.documentElement.clientWidth,
+    height: window.innerHeight,
+    scrollWidth: document.documentElement.scrollWidth,
+  }));
+  await expect.poll(async () => (await viewport()).screenOrientation, { timeout: 10_000 }).toContain(orientation);
+  const observed = await viewport();
+  expect(observed.width > observed.height).toBe(orientation === "landscape");
+  expect(observed.scrollWidth, "the page fits inside the actual handset viewport").toBeLessThanOrEqual(observed.width + 2);
+  await testInfo.attach(checkpoint, { body: JSON.stringify(observed), contentType: "application/json" });
+}
 
 // Run the ordinary browser test on a connected phone through a local synthetic HTTPS relay.
 export const test = baseTest.extend({
@@ -21,6 +42,7 @@ export const test = baseTest.extend({
     try {
       expect(await phone.evaluate(() => navigator.userAgent)).toContain("Android");
       expect(await phone.evaluate(() => navigator.maxTouchPoints)).toBeGreaterThan(0);
+      if (process.env.PB_ANDROID_ROTATION_SERIAL) await phone.bringToFront();
       await phone.route("**/*", async route => {
         const request = route.request();
         const url = new URL(request.url());
