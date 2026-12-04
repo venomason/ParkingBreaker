@@ -444,5 +444,23 @@
     "remaining": "Observe delivered access email and actual click-through and expiry on the standing release. The connected Android phone was in another foreground app and was left alone. This check provides no new device or email delivery proof.",
     "carbon": "Unavailable due to Antigravity Code 429 quota."
   },
+  "paired_photo_reading_recovery": {
+    "signed_test_commit": "12f1953b6a28e078fb6b2df451a274ef6169e3d0",
+    "application_commit": "00913b093791b2e5ff48c402b4dd923e583681cb",
+    "test_command": "cd backend && PB_PROVIDER_MODE=preview PYTHONPATH=src:tests .venv/bin/python -m pytest -o addopts= -o junit_family=xunit1 -q --basetemp=/tmp/pb-pair-ocr --junitxml=photo-recovery-final.xml tests/test_ticket_recovery.py tests/test_ticket_intake_service.py tests/test_ticket_vision.py",
+    "junit_sha256": "272bb6a10a57a00639c26a96ef89af9051d1cc88e44f48def4a8282378f42625",
+    "existing_scope": "Earlier tests covered pending replays and photo replacement independently. They did not reopen a store containing each original reading outcome and test whether the back-side directions and request identity remained bound to the actual photo pair.",
+    "environment": "Local HTTP, synthetic ordered front and back images, recording vision adapter, durable OCR and spend rows and SQLite close/reopen. A database trigger interrupted the original result commit after the simulated reply. No live model, browser or devices.",
+    "result": "137 passed, including four new paired-photo recovery combinations. Ruff, formatting and strict mypy passed for both affected test files.",
+    "verified": [
+      "With the same photos, a completed result returned its exact original suggestion and accepted customer confirmation. A pending result remained pending, with no suggestion or permitted review. A retry or different request alias produced zero extra model calls for either state.",
+      "Replacing only the back made the original result noncurrent. The old key was refused and old directions were withheld. The original facts could not be presented as extracted from the replacement pair.",
+      "One explicitly requested simulated reading on the unchanged front and new back exposed the replacement suggestion. Review and confirmation used that pair. The original claim remained intact.",
+      "One simulated cent remained settled on each original attempt, including the interrupted commit. The explicit replacement accounted for two additional simulated cents. No intake, authorization or mail attempt was created."
+    ],
+    "ledger": "ticket-scenarios/launch-pair-evidence.json",
+    "new_provider_requests_or_spend": 0,
+    "carbon": "Unavailable due to Antigravity Code 429 quota."
+  },
   "release": "Public health returned fake mode on 908ac80. Hosted filing, joined checkout, interrupted recovery, standing host, physical fulfillment and owner activation still require their gate evidence."
 }

@@ -174,7 +174,52 @@ def copy_access_rows(receipt):
     return rows
 
 
-def collect(receipts, inventory, callback_cutoff=None, hold_route=None, copy_access=None):
+def reading_recovery_rows(receipt):
+    """Require each original-reading interruption and photo-binding observation."""
+    prefix = "test_reading_recovery_keeps_exact_paired_photos_and_directions"
+    photo_pairs = ("unchanged", "new-back")
+    outcomes = ("saved", "interrupted")
+    tests = [test for test in passed(receipt) if (test.get("name") or "").startswith(prefix + "[")]
+    by_name = {test.get("name"): test for test in tests}
+    names = {
+        f"{prefix}[{pair}-{outcome}-asyncio]" for pair, outcome in product(photo_pairs, outcomes)
+    }
+    if set(by_name) != names or len(tests) != len(names):
+        raise ValueError("Reading recovery receipt lacks the exact passing test sweep.")
+    rows = []
+    for pair, outcome in product(photo_pairs, outcomes):
+        name = f"{prefix}[{pair}-{outcome}-asyncio]"
+        prop = by_name[name].find("properties/property[@name='observed']")
+        if prop is None:
+            raise ValueError(f"Missing observed outcome for {name}")
+        observed = json.loads(prop.get("value", ""))
+        unchanged = pair == "unchanged"
+        has_original = unchanged and outcome == "saved"
+        completed = has_original or not unchanged
+        expected = {
+            "original_reading_current": unchanged,
+            "original_suggestion_returned": has_original,
+            "original_request_http": 200 if unchanged else 409,
+            "current_reading_status": "success" if completed else "pending",
+            "confirmed": completed,
+            "simulated_model_calls": 1 if unchanged else 2,
+            "simulated_settled_cents": 1 if unchanged else 3,
+        }
+        if observed != expected:
+            raise ValueError(f"Unexpected recovered reading for {name}")
+        rows.append(
+            {
+                "test": f"backend/tests/test_ticket_recovery.py::{name}",
+                "levels": {"ticket_photos": pair, "original_reading_commit": outcome},
+                "observed_outcome": observed,
+            }
+        )
+    return rows
+
+
+def collect(
+    receipts, inventory, callback_cutoff=None, hold_route=None, copy_access=None, reading_recovery=None
+):
     original = read(inventory / "family-interactions.json")["pairs"]
     families = read(inventory / "fields.json")["families"]
     debt = {
@@ -667,6 +712,18 @@ def collect(receipts, inventory, callback_cutoff=None, hold_route=None, copy_acc
             "operation is recorded.",
         )
 
+    if reading_recovery is not None:
+        add(
+            "paired_photos_reading_recovery",
+            {"ticket_photos": "photo", "original_reading_commit": "recovery"},
+            reading_recovery_rows(reading_recovery),
+            "Actual local HTTP, committed OCR identity and SQLite reopen. An unchanged pair "
+            "can reuse a saved suggestion or stay pending if the result could not be recorded. "
+            "Changing only the back invalidates the original suggestion and replay key. "
+            "One new simulated extraction on the exact pair permits explicit customer "
+            "confirmation. No intake submission, authorization or mail attempt.",
+        )
+
     def priority(pair):
         financial = {"hold", "mail", "packet", "callback", "recovery", "remedy"}
         eligibility = {
@@ -752,6 +809,17 @@ def collect(receipts, inventory, callback_cutoff=None, hold_route=None, copy_acc
                 if copy_access is not None
                 else {}
             ),
+            **(
+                {
+                    "paired_photos_reading_recovery": {
+                        "test_revision": "12f1953b6a28e078fb6b2df451a274ef6169e3d0",
+                        "application_revision": "00913b093791b2e5ff48c402b4dd923e583681cb",
+                        "evidence": "../saugus-comparison-2026-12-03.json",
+                    }
+                }
+                if reading_recovery is not None
+                else {}
+            ),
         },
         "scope": "Local evidence, independently varied named axes only. The original 54 named interactions retain their scope. This audit enumerates the other 156. No nationwide or hosted inference.",
         "totals": dict(Counter(row["status"] for row in pairs)),
@@ -766,6 +834,7 @@ if __name__ == "__main__":
     parser.add_argument("--callback-cutoff-receipt", type=Path)
     parser.add_argument("--hold-route-receipt", type=Path)
     parser.add_argument("--copy-access-receipt", type=Path)
+    parser.add_argument("--reading-recovery-receipt", type=Path)
     args = parser.parse_args()
     directory = (
         Path(__file__).resolve().parents[2] / "docs/verification/ticket-scenarios"
@@ -778,6 +847,7 @@ if __name__ == "__main__":
                 args.callback_cutoff_receipt,
                 args.hold_route_receipt,
                 args.copy_access_receipt,
+                args.reading_recovery_receipt,
             ),
             indent=2,
         )

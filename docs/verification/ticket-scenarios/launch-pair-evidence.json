@@ -26,12 +26,17 @@
       "test_revision": "51e5a0abce35279f9cd0d9cec68b4f358abb2b1e",
       "application_revision": "00913b093791b2e5ff48c402b4dd923e583681cb",
       "evidence": "../saugus-comparison-2026-12-03.json"
+    },
+    "paired_photos_reading_recovery": {
+      "test_revision": "12f1953b6a28e078fb6b2df451a274ef6169e3d0",
+      "application_revision": "00913b093791b2e5ff48c402b4dd923e583681cb",
+      "evidence": "../saugus-comparison-2026-12-03.json"
     }
   },
   "scope": "Local evidence, independently varied named axes only. The original 54 named interactions retain their scope. This audit enumerates the other 156. No nationwide or hosted inference.",
   "totals": {
-    "verified for listed state axes": 56,
-    "independent sweep open": 100
+    "verified for listed state axes": 57,
+    "independent sweep open": 99
   },
   "tables": {
     "journeys": {
@@ -6794,6 +6799,79 @@
         }
       ],
       "scope": "Actual private customer HTTP auth, access-link outbox and SQLite reopen. At expiry there is no session; a renewed link restores the exact original appeal. The authenticated owner gets the exact saved copy or the specific open requirement. An unrelated account and a mismatched CSRF token cannot change the evidence. The recording mailbox is in-process, and no new authorization, payment or mail operation is recorded."
+    },
+    "paired_photos_reading_recovery": {
+      "axes": {
+        "ticket_photos": "photo",
+        "original_reading_commit": "recovery"
+      },
+      "cases": [
+        {
+          "test": "backend/tests/test_ticket_recovery.py::test_reading_recovery_keeps_exact_paired_photos_and_directions[unchanged-saved-asyncio]",
+          "levels": {
+            "ticket_photos": "unchanged",
+            "original_reading_commit": "saved"
+          },
+          "observed_outcome": {
+            "confirmed": true,
+            "current_reading_status": "success",
+            "original_reading_current": true,
+            "original_request_http": 200,
+            "original_suggestion_returned": true,
+            "simulated_model_calls": 1,
+            "simulated_settled_cents": 1
+          }
+        },
+        {
+          "test": "backend/tests/test_ticket_recovery.py::test_reading_recovery_keeps_exact_paired_photos_and_directions[unchanged-interrupted-asyncio]",
+          "levels": {
+            "ticket_photos": "unchanged",
+            "original_reading_commit": "interrupted"
+          },
+          "observed_outcome": {
+            "confirmed": false,
+            "current_reading_status": "pending",
+            "original_reading_current": true,
+            "original_request_http": 200,
+            "original_suggestion_returned": false,
+            "simulated_model_calls": 1,
+            "simulated_settled_cents": 1
+          }
+        },
+        {
+          "test": "backend/tests/test_ticket_recovery.py::test_reading_recovery_keeps_exact_paired_photos_and_directions[new-back-saved-asyncio]",
+          "levels": {
+            "ticket_photos": "new-back",
+            "original_reading_commit": "saved"
+          },
+          "observed_outcome": {
+            "confirmed": true,
+            "current_reading_status": "success",
+            "original_reading_current": false,
+            "original_request_http": 409,
+            "original_suggestion_returned": false,
+            "simulated_model_calls": 2,
+            "simulated_settled_cents": 3
+          }
+        },
+        {
+          "test": "backend/tests/test_ticket_recovery.py::test_reading_recovery_keeps_exact_paired_photos_and_directions[new-back-interrupted-asyncio]",
+          "levels": {
+            "ticket_photos": "new-back",
+            "original_reading_commit": "interrupted"
+          },
+          "observed_outcome": {
+            "confirmed": true,
+            "current_reading_status": "success",
+            "original_reading_current": false,
+            "original_request_http": 409,
+            "original_suggestion_returned": false,
+            "simulated_model_calls": 2,
+            "simulated_settled_cents": 3
+          }
+        }
+      ],
+      "scope": "Actual local HTTP, committed OCR identity and SQLite reopen. An unchanged pair can reuse a saved suggestion or stay pending if the result could not be recorded. Changing only the back invalidates the original suggestion and replay key. One new simulated extraction on the exact pair permits explicit customer confirmation. No intake submission, authorization or mail attempt."
     }
   },
   "pairs": [
@@ -8990,18 +9068,18 @@
         "photo",
         "recovery"
       ],
-      "status": "independent sweep open",
+      "status": "verified for listed state axes",
       "risk": "upstream state preservation",
-      "tables": [],
-      "next_local_case": {
-        "first_condition": "Uploaded ticket front/back and selected exhibits",
-        "second_condition": "Durable pre-interruption intent, original provider anchors, restore generation, cursor, snapshot integrity, lookup completeness, attempt count, quarantine",
-        "expected_fallbacks": [
-          "Read only the attached original. Request a readable replacement on the refused side. An attachment change invalidates confirmation; no provider call on invalid upload.",
-          "Recover exactly once if identity is proven; otherwise leave processing blocked for named human review. Preserve evidence and existing charge or letter."
-        ],
-        "test_basis": "Select independent valid and adverse states at the first shared decision. Verify the customer result, saved record and permitted operations. If the first decision terminates the journey, prove the downstream operation cannot start."
-      }
+      "tables": [
+        {
+          "table": "paired_photos_reading_recovery",
+          "axes": [
+            "ticket_photos",
+            "original_reading_commit"
+          ],
+          "all_declared_state_pairs": 4
+        }
+      ]
     },
     {
       "families": [
