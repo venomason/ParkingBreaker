@@ -376,6 +376,10 @@ async function startCustomer(page: Page) {
   await expect.poll(async () => (await call(page, "GET", "/auth/appeal"))?.intake_form?.ticket_photo_ref).toBeTruthy();
   await page.locator("#liveEvidencePhoto").setInputFiles({ name: "synthetic-supporting.png", mimeType: "image/png", buffer: syntheticPng(80) });
   await expect.poll(async () => (await call(page, "GET", "/auth/appeal"))?.intake_form?.evidence_photo_refs?.length).toBe(1);
+  if (visionRequired) {
+    await page.locator("#livePrintedState").selectOption("NONE");
+    await page.locator("#livePrintedConfirmed").check();
+  }
   await page.locator("#liveSubmit").click();
   let caseId = "";
   await expect.poll(async () => { caseId = (await call(page, "GET", "/auth/appeal"))?.case_id ?? ""; return caseId; }).toMatch(/^case_/);

@@ -259,7 +259,10 @@ async function intakeCase(page: Page): Promise<string> {
     },
     customer_position: { statement: "The sign was covered. The kiosk was blank." },
     citation_photo_ref: photo.photo_ref, rental_company_paid: "NOT_RENTAL",
-    ...(ticketConfirmationCommandId ? { ticket_confirmation_command_id: ticketConfirmationCommandId } : {}),
+    ...(ticketConfirmationCommandId ? {
+      ticket_confirmation_command_id: ticketConfirmationCommandId,
+      printed_instructions: { state: "NONE", text: "", photo_refs: [photo.photo_ref], confirmation_id: ticketConfirmationCommandId },
+    } : {}),
   }) as { case_id: string };
   return receipt.case_id;
 }

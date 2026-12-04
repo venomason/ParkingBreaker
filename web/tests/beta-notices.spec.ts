@@ -270,7 +270,10 @@ async function intakeCase(page: Page): Promise<{ caseId: string; workspaceId: st
     },
     customer_position: { statement: "I received a notice after the initial review." },
     citation_photo_ref: photo.photo_ref, rental_company_paid: "NOT_RENTAL",
-    ...(ticketConfirmationCommandId ? { ticket_confirmation_command_id: ticketConfirmationCommandId } : {}),
+    ...(ticketConfirmationCommandId ? {
+      ticket_confirmation_command_id: ticketConfirmationCommandId,
+      printed_instructions: { state: "NONE", text: "", photo_refs: [photo.photo_ref], confirmation_id: ticketConfirmationCommandId },
+    } : {}),
   }) as { case_id: string };
   return { caseId: receipt.case_id, workspaceId: workspace.workspace_id };
 }
