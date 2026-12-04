@@ -213,6 +213,11 @@ def _review_result_json(
     input_hash: str,
     synthetic: bool,
 ) -> str:
+    printed_lines = {
+        item.field.value: item.source_visible_line
+        for item in review_fields
+        if item.source_visible_line is not None
+    }
     return json.dumps(
         {
             "v": RESULT_VERSION,
@@ -232,6 +237,7 @@ def _review_result_json(
                 }
                 for item in review_fields
             },
+            **({"printed_lines": printed_lines} if printed_lines else {}),
         },
         ensure_ascii=False,
         separators=(",", ":"),

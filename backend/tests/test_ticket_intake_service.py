@@ -15,7 +15,7 @@ from typing import Any, cast
 import pytest
 from PIL import Image
 
-from parkingbreaker import prehold
+from parkingbreaker import prehold, ticket_vision
 from parkingbreaker.ai_spend_store import WORKER_CAPS_CENTS
 from parkingbreaker.api import schemas as s
 from parkingbreaker.api.service import ServiceConflict
@@ -638,6 +638,104 @@ def test_pretransport_photo_limit_preserves_allowance_and_records_refusal(tmp_pa
 # ---------------------------------------------------------------------------
 # Confirmation rules
 # ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("legacy", [False, True], ids=["fresh-review", "saved-legacy-review"])
+def test_saugus_labeled_review_preserves_evidence_and_original_confirmation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, legacy: bool
+) -> None:
+    literal = {
+        **dict.fromkeys(field.value for field in FIELD_ORDER),
+        "citation_number": "PB-SIM-A0123",
+        "issuer_name": "TOWN OF SAUGUS",
+        "issue_date": "2026-12-03",
+        "violation_text": "Expired meter",
+        "issued_city": "SAUGUS",
+        "issued_state": "MA",
+        "stage_text": "Initial appeal",
+    }
+    adopted_values = adopted() | {
+        "citation_number": "PB-SIM-A0123",
+        "issuer_hint": "TOWN OF SAUGUS, MA",
+        "issue_date": "2026-12-03",
+        "violation_description": "Expired meter",
+        "issued_city": "SAUGUS",
+        "issued_state": "MA",
+        "stage": "Initial appeal",
+    }
+    binding = binding_for(literal, adopted_values)
+    printed = {
+        "citation_number": "TICKET NUMBER: PB-SIM-A0123",
+        "issuer_name": "TOWN OF SAUGUS, MA",
+        "issue_date": "ISSUE DATE: 2026-12-03",
+        "violation_text": "VIOLATION: Expired meter",
+        "stage_text": "STAGE: Initial appeal",
+    }
+    absent = ("issued_city", "issued_state")
+    reading: dict[str, JsonValue] = {
+        field: {"state": "shown" if value is not None else "not_shown", "value": value}
+        for field, value in literal.items()
+    }
+    compared = review_payload(
+        binding.review_fields(),
+        comparisons=dict.fromkeys(printed, "conflict") | dict.fromkeys(absent, "not_shown"),
+        visible=printed,
+    )
+    client = ScriptedVisionClient((reading, Usage(cost_cents=1)), (compared, Usage(cost_cents=1)))
+    harnessed = harness(tmp_path / "pb.sqlite", client)
+    workspace, _, _, _ = ready(harnessed, binding=binding, back=True)
+    harnessed.coordinator.request_reading(workspace, "req-extract", 2)
+    with monkeypatch.context() as simulation:
+        if legacy:
+            simulation.setattr(ticket_vision, "_match_printed_label", lambda item, _: item)
+        comparison = harnessed.coordinator.request_review(workspace, "req-review", 2)
+    assert comparison.current
+    assert comparison.status == "success"
+
+    captions = {field: text for field, text in printed.items() if field != "issuer_name"}
+    claim = harnessed.intake.operation_claim("req-review")
+    assert claim is not None
+    assert claim.result_json is not None
+    saved = json.loads(claim.result_json)
+    assert saved.get("printed_lines", {}) == ({} if legacy else captions)
+    for field in comparison.fields:
+        name = field.field.value
+        if name in captions and not legacy:
+            assert field.comparison == "match"
+            assert field.visible_text == printed[name].split(":", 1)[1].strip()
+        elif name in printed:
+            assert field.comparison == "conflict"
+            assert field.visible_text == printed[name]
+        elif name in absent:
+            assert field.comparison == "not_shown"
+            assert field.visible_text is None
+
+    conflict_fields = tuple(printed) if legacy else ("issuer_name",)
+    resolutions = dict.fromkeys(
+        conflict_fields, s.TicketDiscrepancyResolution.CONFIRMED_VALUE_STANDS
+    ) | dict.fromkeys(absent, s.TicketDiscrepancyResolution.ABSENCE_ACKNOWLEDGED)
+    with pytest.raises(TicketIntakeServiceError, match="discrepancy_resolution_required"):
+        harnessed.coordinator.confirm(
+            workspace,
+            confirm_command(
+                harnessed, workspace, resolved={"issuer_name": resolutions["issuer_name"]}
+            ),
+        )
+    command = confirm_command(harnessed, workspace, resolved=resolutions)
+    receipt = harnessed.coordinator.confirm(workspace, command)
+    assert receipt.discrepancy_status == "resolved"
+    assert len(client.calls) == 2
+    assert harnessed.store.intake_for_workspace(workspace) is None
+    harnessed.store.close()
+
+    silent = ScriptedVisionClient()
+    restored = harness(tmp_path / "pb.sqlite", silent, photos=harnessed.photos)
+    try:
+        assert restored.coordinator.request_review(workspace, "req-review", 2) == comparison
+        assert restored.coordinator.confirm(workspace, command) == receipt
+        assert silent.calls == []
+    finally:
+        restored.store.close()
 
 
 def test_confirmation_requires_review_binding_and_explicit_resolutions(tmp_path: Path) -> None:
