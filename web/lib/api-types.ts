@@ -1055,7 +1055,7 @@ export interface components {
             seconds_remaining: number | null;
             window_status: components["schemas"]["WindowStatus"] | null;
             /** Question */
-            question: (components["schemas"]["ClosedQuestion"] | components["schemas"]["PaymentClosedQuestion"]) | null;
+            question: (components["schemas"]["ClosedQuestion"] | components["schemas"]["PaymentClosedQuestion"] | components["schemas"]["PriorFilingQuestion"]) | null;
             stop: components["schemas"]["Stop"] | null;
             research?: components["schemas"]["ResearchView"] | null;
             required_copies?: components["schemas"]["RequiredCopiesView"] | null;
@@ -1580,6 +1580,28 @@ export interface components {
             /** Confirmation Id */
             confirmation_id?: string | null;
         };
+        /** PriorFilingAnswer */
+        PriorFilingAnswer: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            question_id: "PRIOR_APPEAL_SUBMITTED";
+            /** Answer */
+            answer: boolean | null;
+        };
+        /** PriorFilingQuestion */
+        PriorFilingQuestion: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            question_id: "PRIOR_APPEAL_SUBMITTED";
+            /** Prompt */
+            prompt: string;
+            /** Choices */
+            choices: (boolean | null)[];
+        };
         /**
          * RemedyKind
          * @enum {string}
@@ -1655,6 +1677,8 @@ export interface components {
             sources: components["schemas"]["ResearchSource"][];
             /** Findings */
             findings: components["schemas"]["ResearchFinding"][];
+            /** Duplicate Filing Notice */
+            duplicate_filing_notice?: string | null;
             /** Jurisdiction */
             jurisdiction?: string | null;
             /** Stage */
@@ -4098,7 +4122,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AnswerQuestion"] | components["schemas"]["PaymentAnswerQuestion"];
+                "application/json": components["schemas"]["AnswerQuestion"] | components["schemas"]["PaymentAnswerQuestion"] | components["schemas"]["PriorFilingAnswer"];
             };
         };
         responses: {

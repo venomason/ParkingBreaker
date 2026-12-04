@@ -1,6 +1,7 @@
 """Customer checkout on the durable site, including filing research before payment."""
 
 from collections.abc import Sequence
+from dataclasses import replace
 from datetime import date
 
 from parkingbreaker.api import schemas as s
@@ -22,12 +23,14 @@ from parkingbreaker.case_state import (
     StopReason,
     stop_family,
 )
-from parkingbreaker.filing_answers import filing_answers
+from parkingbreaker.filing_answers import SAUGUS_FILING_FAQ, filing_answers, saugus_first_appeal
+from parkingbreaker.intake_store import IntakeConflict
 from parkingbreaker.lob_run import production_date
 from parkingbreaker.mail_config import MailClass
 from parkingbreaker.prehold import PROVIDER_ERRORS
 from parkingbreaker.research.ladder import CustomerQuestion
 from parkingbreaker.research.resolution import (
+    PriorAppeal,
     ResearchAnswers,
     ResearchResolution,
     answer_question,
@@ -209,7 +212,7 @@ class CustomerCheckout(CaseService):
         evaluated = self._prehold_resolution(case_id)
         if evaluated is None:
             return None
-        research, _answers, resolution = evaluated
+        research, answers, resolution = evaluated
         now = self._deps.clock()
         if not (
             research.evidence_current_at(now)
@@ -223,16 +226,27 @@ class CustomerCheckout(CaseService):
         event = resolution_event(resolution)
         if isinstance(event, CustomerNeeded) and event.question in _VISIBLE_QUESTIONS:
             return _question_view(event.question)
+        if (
+            resolution.research_complete
+            and saugus_first_appeal(research)
+            and answers.prior_appeal is None
+        ):
+            return s.PriorFilingQuestion(
+                question_id="PRIOR_APPEAL_SUBMITTED",
+                prompt="Have you already submitted an appeal online or in writing for this ticket?",
+                choices=[True, False, None],
+            )
         return None
 
     def _filing_verified_for_reservation(self, case_id: str) -> bool:
         evaluated = self._prehold_resolution(case_id)
         if evaluated is None:
             return False
-        research, _answers, resolution = evaluated
+        research, answers, resolution = evaluated
         now = self._deps.clock()
         return (
-            research.evidence_current_at(now)
+            (not saugus_first_appeal(research) or answers.prior_appeal is PriorAppeal.NOT_FILED)
+            and research.evidence_current_at(now)
             and resolution.research_complete
             and resolution.filing_deadline_verified
             and not resolution.notice_conflicts
@@ -295,19 +309,30 @@ class CustomerCheckout(CaseService):
             raise ServiceConflict("question_mismatch")
         result = decode_research(saved.research_json)
         previous_answers = _advance_unasked_questions(result, filing_answers(saved, record))
-        question = CustomerQuestion(body.question_id)
-        answers = answer_question(previous_answers, question, body.answer)
-        if question in previous_answers.answered and answers != previous_answers:
-            raise ServiceConflict("question_mismatch")
-        answers = _advance_unasked_questions(result, answers)
+        if isinstance(body, s.PriorFilingAnswer):
+            prior = {
+                True: PriorAppeal.FILED,
+                False: PriorAppeal.NOT_FILED,
+                None: PriorAppeal.UNSURE,
+            }
+            answers = replace(previous_answers, prior_appeal=prior[body.answer])
+        else:
+            question = CustomerQuestion(body.question_id)
+            answers = answer_question(previous_answers, question, body.answer)
+            if question in previous_answers.answered and answers != previous_answers:
+                raise ServiceConflict("question_mismatch")
+            answers = _advance_unasked_questions(result, answers)
         if answers != decode_answers(saved.answers_json):
-            self._store.save_research(
-                case_id,
-                saved.research_json,
-                answers_json(answers),
-                self._deps.clock(),
-                saved.revision,
-            )
+            try:
+                self._store.save_research(
+                    case_id,
+                    saved.research_json,
+                    answers_json(answers),
+                    self._deps.clock(),
+                    saved.revision,
+                )
+            except IntakeConflict as exc:
+                raise ServiceConflict(str(exc)) from exc
         return self.status(case_id)
 
     def pre_hold(self, case_id: str, *, today: date | None = None) -> s.PreHoldResult:
@@ -339,6 +364,29 @@ class CustomerCheckout(CaseService):
                     refusal := self._incompatible_filing_stop(case_id, research, resolution)
                 ):
                     return refusal
+                if saugus_first_appeal(research) and _answers.prior_appeal in (
+                    PriorAppeal.FILED,
+                    PriorAppeal.UNSURE,
+                ):
+                    filed = _answers.prior_appeal is PriorAppeal.FILED
+                    return s.Stop(
+                        case_id=case_id,
+                        family=StopFamily.PROCESS_INCOMPATIBLE
+                        if filed
+                        else StopFamily.NOT_YET_VERIFIED,
+                        hard_stop=HardStop.S3 if filed else HardStop.S2,
+                        reason_key="appeal_already_filed" if filed else "prior_filing_uncertain",
+                        message=(
+                            "You said you already submitted an appeal. "
+                            if filed
+                            else "You are unsure whether an appeal was submitted. "
+                        )
+                        + (
+                            "Saugus considers the first appeal it receives. Contact the town "
+                            "to check your filing. Your work is saved. No card hold was placed."
+                        ),
+                        official_url=SAUGUS_FILING_FAQ,
+                    )
                 if resolution.printed_instructions_unverified:
                     unreadable = _answers.printed_instruction_check == "UNREADABLE"
                     return s.Stop(

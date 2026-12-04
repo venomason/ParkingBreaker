@@ -321,6 +321,51 @@ test("last paid place taken during checkout shows saved work and the issuer link
   expect(authorizationRequests).toBe(1);
 });
 
+for (const [choice, answer] of [["Yes", true], ["I’m not sure", null]] as const) {
+  test(`Saugus prior filing ${choice} stops before card entry and survives reload`, async ({ page }) => {
+    await instrument(page);
+    await mockUnselectedIntake(page, "paid");
+    const prompt = "Have you already submitted an appeal online or in writing for this ticket?";
+    const message = "Contact Saugus about the first appeal it received.";
+    const stop = { kind: "stop", case_id: "case_gate", reason_key: answer ? "appeal_already_filed" : "prior_filing_uncertain",
+      family: answer ? "PROCESS_INCOMPATIBLE" : "NOT_YET_VERIFIED", message, no_charge: true, work_preserved: true };
+    let answered = false;
+    const snapshot = () => answered
+      ? { ...status, payment_state: null, state: "STOPPED_NO_CHARGE", stop }
+      : { ...status, payment_state: null, state: "NEEDS_CUSTOMER", question: {
+        question_id: "PRIOR_APPEAL_SUBMITTED", prompt, choices: [true, false, null],
+      } };
+    await page.route("**/api/cases/case_gate/status", route => route.fulfill({ json: snapshot() }));
+    await page.route("**/api/cases/case_gate/answers", route => {
+      expect(route.request().postDataJSON()).toEqual({ question_id: "PRIOR_APPEAL_SUBMITTED", answer });
+      answered = true;
+      return route.fulfill({ json: snapshot() });
+    });
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: prompt })).toBeVisible();
+    await page.getByRole("button", { name: choice, exact: true }).click();
+    await expect(page.locator("#liveStopMessage")).toHaveText(message);
+    await page.reload();
+    await expect(page.locator("#liveStopMessage")).toHaveText(message);
+    expect(await activity(page)).toMatchObject({ stripe: 0, card: 0 });
+  });
+}
+
+test("Saugus approved packet displays the saved duplicate filing warning after reload", async ({ page }) => {
+  await instrument(page);
+  await mockUnselectedIntake(page, "paid");
+  const notice = "Saugus considers only the first appeal it receives for this ticket. Once you approve this mailing, do not submit another appeal online or in writing.";
+  await page.route("**/api/cases/case_gate/status", route => route.fulfill({
+    json: { ...status, payment_state: "AUTHORIZED", selected_tier: "CERTIFIED", state: "FROZEN",
+      research: { sources: [], findings: [], duplicate_filing_notice: notice } },
+  }));
+  await page.route("**/api/cases/case_gate/tracking", route => route.fulfill({ status: 404, json: { detail: "not_found" } }));
+  await page.goto("/");
+  await expect(page.getByText(notice, { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(notice, { exact: true })).toBeVisible();
+});
+
 for (const selectedOwner of [true, false]) {
   const scenario = selectedOwner ? "selected Saugus owner" : "Saugus driver missing permission";
   test(`${scenario} keeps the original case when the sandbox slot opens`, async ({ page }) => {

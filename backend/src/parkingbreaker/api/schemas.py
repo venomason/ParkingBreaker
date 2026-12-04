@@ -476,8 +476,23 @@ class PaymentAnswerQuestion(Model):
     answer: StrictBool | None
 
 
-CaseAnswer = Annotated[AnswerQuestion | PaymentAnswerQuestion, Field(discriminator="question_id")]
-CaseQuestion = Annotated[ClosedQuestion | PaymentClosedQuestion, Field(discriminator="question_id")]
+class PriorFilingQuestion(Model):
+    question_id: Literal["PRIOR_APPEAL_SUBMITTED"]
+    prompt: str
+    choices: list[StrictBool | None]
+
+
+class PriorFilingAnswer(Model):
+    question_id: Literal["PRIOR_APPEAL_SUBMITTED"]
+    answer: StrictBool | None
+
+
+CaseAnswer = Annotated[
+    AnswerQuestion | PaymentAnswerQuestion | PriorFilingAnswer, Field(discriminator="question_id")
+]
+CaseQuestion = Annotated[
+    ClosedQuestion | PaymentClosedQuestion | PriorFilingQuestion, Field(discriminator="question_id")
+]
 
 
 class ResearchSource(Model):
@@ -504,6 +519,9 @@ class ResearchView(Model):
 
     sources: list[ResearchSource]
     findings: list[ResearchFinding]
+    duplicate_filing_notice: str | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     jurisdiction: str | None = None
     stage: str | None = None
 

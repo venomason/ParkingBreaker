@@ -148,7 +148,12 @@ async def test_api_packet_has_both_exact_ticket_sides_and_binds_approval(
                     "answer": "REGISTERED_OWNER",
                 },
             )
-            assert owner.json()["state"] == "INTAKE", owner.text
+            assert owner.json()["question"]["question_id"] == "PRIOR_APPEAL_SUBMITTED", owner.text
+            prior = await api.post(
+                path + "/answers", headers=ALICE,
+                json={"question_id": "PRIOR_APPEAL_SUBMITTED", "answer": False},
+            )
+            assert prior.json()["state"] == "INTAKE", prior.text
             assert (
                 await api.put(path + "/tier", headers=ALICE, json={"tier": "CERTIFIED"})
             ).status_code == 200
