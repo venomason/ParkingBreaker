@@ -154,5 +154,26 @@
     ],
     "carbon": "Unavailable due to Antigravity Code 429 quota."
   },
+  "encrypted_object_backup": {
+    "signed_commit": "fa3c0f3e71c26477a27abf566b4c7ce1d2531e93",
+    "environment": "Local Python 3.12, SQLite authority, actual photo and PDF bytes, OpenSSL CMS with a synthetic recipient certificate, simulated Cloud Storage",
+    "command": "PYTHONPATH=backend/src:backend/tests backend/.venv/bin/python -m pytest -o addopts= -q --basetemp=/tmp/pb-object-replay tools/qualification/test_encrypted_backup_object.py backend/tests/test_t23_recovery.py backend/tests/test_t22_replication.py backend/tests/test_t18_rollback_coverage.py",
+    "result": "35 passed, including eight transport tests. Ruff, format check and strict mypy passed. The operator CLI exposed seal, publish, and restore.",
+    "verified": [
+      "Normal completion and an upload accepted before response loss both yielded one object generation. The readback matched the staged ciphertext before the durable success receipt.",
+      "An unavailable readback left no success receipt. A retry with the same staged seal verified the original object without making a duplicate.",
+      "A restore stayed quarantined and preserved the workspace statement, exact photo, and exact approved PDF.",
+      "Wrong project, non-enforced public access prevention, same-size unrelated ciphertext, staged ciphertext corruption and a too-small size limit failed safely."
+    ],
+    "cloud_calls_or_spend": 0,
+    "standing_schedule": "The installed backup mechanism still requires its off-host mount and existing replication receipt. The qualification tool leaves that receipt untouched.",
+    "remaining": "A funded named receiver, custody and role access, retention and deletion controls, real generation readback, independent restore, cadence and stale-backup alert evidence on the standing target.",
+    "carbon": "Unavailable due to Antigravity Code 429 quota.",
+    "sources": [
+      "https://docs.cloud.google.com/storage/docs/request-preconditions",
+      "https://docs.cloud.google.com/storage/docs/using-versioned-objects",
+      "https://docs.cloud.google.com/storage/docs/json_api/v1/buckets"
+    ]
+  },
   "release": "Public health returned fake mode on 908ac80. Hosted filing, joined checkout, interrupted recovery, standing host, physical fulfillment and owner activation still require their gate evidence."
 }

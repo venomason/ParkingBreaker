@@ -431,6 +431,38 @@ The new VM and disks could be qualified at the smaller size only after load, bac
 
 Choose the host, backup destination and funded duration before provisioning. Include frontend and load balancer, network, logs, backup, physical proof and provider costs in the approval. Budgets send alerts. The qualified close service controls paid intake, and the operator must verify resource cleanup or retain resources needed for an unsettled order. [Google Cloud budget behavior](https://docs.cloud.google.com/billing/docs/how-to/budgets)
 
+### Cloud Storage backup qualification
+
+The local operator seals the verified backup with the recovery recipient's public certificate. The same staged ciphertext is used after an uncertain upload. Publication uses a create-only object precondition and a readback of the specific generation. The local receipt binds that generation to the ciphertext SHA-256. The recovery operator decrypts a downloaded copy and restores it to a new quarantined data directory. [Google Cloud write preconditions](https://docs.cloud.google.com/storage/docs/request-preconditions) · [Version-specific object access](https://docs.cloud.google.com/storage/docs/using-versioned-objects)
+
+Replay the local qualification from the repository root with the backend development environment installed.
+
+```sh
+PYTHONPATH=backend/src:backend/tests backend/.venv/bin/python -m pytest -o addopts= -q \
+  tools/qualification/test_encrypted_backup_object.py \
+  backend/tests/test_t23_recovery.py backend/tests/test_t22_replication.py \
+  backend/tests/test_t18_rollback_coverage.py
+```
+
+For a separately approved synthetic drill, set the named paths, byte limit and exact destination to the approved values. Keep the private key on the independent recovery machine. Use the same stage if publication needs reconciliation. Copy the receipt to independent restricted storage. On the recovery machine, read the recorded URI and generation from that receipt and set `PB_RECOVERY_OBJECT_VERSION` to `gs://bucket/prefix/object.cms#generation`. Download into a new path and recover into a new isolated directory.
+
+```sh
+export PYTHONPATH=backend/src
+backend/.venv/bin/python tools/qualification/encrypted_backup_object.py seal \
+  "$PB_RECOVERY_BUNDLE" "$PB_RECOVERY_STAGE" "$PB_RECOVERY_CERT" \
+  "$PB_RECOVERY_PREFIX" "$PB_RECOVERY_BUCKET_PROJECT_NUMBER" "$PB_RECOVERY_MAX_BYTES"
+backend/.venv/bin/python tools/qualification/encrypted_backup_object.py publish \
+  "$PB_RECOVERY_STAGE" "$PB_RECOVERY_WRITER_PROJECT"
+
+gcloud storage cp "$PB_RECOVERY_OBJECT_VERSION" "$PB_RECOVERY_DOWNLOAD" \
+  --project="$PB_RECOVERY_READER_PROJECT"
+backend/.venv/bin/python tools/qualification/encrypted_backup_object.py restore \
+  "$PB_RECOVERY_DOWNLOAD" "$PB_RECOVERY_RECEIPT" "$PB_RECOVERY_CERT" \
+  "$PB_RECOVERY_PRIVATE_KEY" "$PB_RECOVERY_ISOLATED_DATA"
+```
+
+Before using this transport on the standing host, qualify the receiver, writer and recovery identities, retention and deletion controls, independent key custody, and restore with the source machine unavailable. Measure the backup age and restore time, and prove the scheduled stale-backup alert. The local tool produces an object receipt only. The scheduler still requires its configured off-host mount and the monitor still checks the verified mount receipt. [Local qualification and remaining proof](../verification/saugus-comparison-2026-12-03.json)
+
 ## Target security acceptance
 
 Historical November 15 GCP inventory (not refreshed for this publication):
