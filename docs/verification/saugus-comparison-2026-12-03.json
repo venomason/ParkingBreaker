@@ -539,5 +539,113 @@
     "new_provider_requests_or_spend": 0,
     "carbon": "Unavailable due to Antigravity Code 429 quota."
   },
+  "standing_release_source_and_staging_preflight": {
+    "standing_target_inventory": {
+      "observed_utc": "2026-12-04T09:05:47+00:00",
+      "project": "neuraldraft-parkingbreaker",
+      "region": "us-west1",
+      "compute_vms": [
+        {
+          "name": "pb-qual-backend-01",
+          "status": "RUNNING",
+          "role": "private qualification"
+        }
+      ],
+      "project_buckets": [
+        {
+          "name": "neuraldraft-parkingbreaker_cloudbuild",
+          "role": "Cloud Build source staging"
+        }
+      ],
+      "serving_frontend": "parkingbreaker-frontend-00013-rdw",
+      "serving_percent": 100,
+      "direct_vpc_attached": false,
+      "public_health": {
+        "build_commit": "908ac8007120e12748112fc4752809b51691358a",
+        "mode": "fake",
+        "http": 200
+      },
+      "public_health_observation": "The first health request timed out. The retry reached the homepage and health with HTTP 200."
+    },
+    "artifact_registry": {
+      "manifests_checked": 22,
+      "git_revision_labels": 10,
+      "remaining_without_git_revision_label": 12,
+      "packages": {
+        "backend": 12,
+        "frontend": 10
+      },
+      "verified_candidate_or_fallback_images": 0,
+      "basis": "Read only the OCI manifests and image configs. Verified the manifest and config content digests and looked for the exact signed revision in the label or build metadata. Unlabeled images supplied no reusable signed-release identity."
+    },
+    "source_archives": [
+      {
+        "role": "candidate",
+        "signed_commit": "00913b093791b2e5ff48c402b4dd923e583681cb",
+        "archive": "source-candidate-00913b0.tar.gz",
+        "files_matched_to_git": 469,
+        "bytes": 11614019,
+        "sha256": "75e3756a27bf56e43610bdbea2d3678a3ffd6246083d37659d841725e4552d64",
+        "cloud_build_definitions": [
+          "cloudbuild-backend.yaml",
+          "cloudbuild.yaml"
+        ]
+      },
+      {
+        "role": "fallback",
+        "signed_commit": "735d85c33ec619dccfeb69f6b9f1e35eff9cee7d",
+        "archive": "source-fallback-735d85c.tar.gz",
+        "files_matched_to_git": 469,
+        "bytes": 11609971,
+        "sha256": "b95d665eb7a44ae1c5ce946edc88839f71641204f85feb5f571f268b72bf7336",
+        "cloud_build_definitions": [
+          "cloudbuild-backend.yaml",
+          "cloudbuild.yaml"
+        ]
+      }
+    ],
+    "archive_receipt_location": "~/Vault/Ops/runs/pb-standing-artifacts.0j5n64Vh",
+    "upload_preview": {
+      "candidate": {
+        "source_commit": "00913b093791b2e5ff48c402b4dd923e583681cb",
+        "local_list_count": 469,
+        "ignored_files": [],
+        "local_list_sha256": "d440a3922f12b21a8e385f79793e8080434b5c38161182de13a4dd5f4c8d82a3"
+      },
+      "fallback": {
+        "source_commit": "735d85c33ec619dccfeb69f6b9f1e35eff9cee7d",
+        "local_list_count": 469,
+        "ignored_files": [],
+        "local_list_sha256": "d440a3922f12b21a8e385f79793e8080434b5c38161182de13a4dd5f4c8d82a3"
+      }
+    },
+    "compiled_frontend_staging": {
+      "compiled_routes_sha256": "68de56c76ed8b3be558df3450221aa3e6aee8d758ab5229f1237d8b5b3d8bc94",
+      "serving_revision": "parkingbreaker-frontend-00013-rdw",
+      "project_snapshot_concurrency_version_preserved": true,
+      "serving_percent": 100,
+      "synthetic_stage_percent": 0,
+      "adverse_controls_refused": [
+        "moved-traffic",
+        "missing-concurrency-version",
+        "wrong-rewrite-even-with-updated-hash"
+      ],
+      "images_and_private_target": "synthetic local-only inputs",
+      "applied": false,
+      "renderer_commit": "5dd95fcdb3bb44c29c2b0eb2e67c3496b148e785",
+      "environment": "Candidate source archive, offline dependency installation, local Next.js production build with a synthetic private origin and Stripe test configuration. The renderer used fresh real Cloud Run metadata and synthetic candidate images.",
+      "verified_build_only_definitions": "The two signed Cloud Build definitions only build and publish images to Artifact Registry. The frontend smoke runs offline. Both exact full-SHA tag checks passed and both refused short SHAs and rolling tags."
+    },
+    "proof_sha256": {
+      "image-provenance.json": "51308e2144e6e1f7977eea2c866b1a4e996bfd11de8d7905fb88f6f429011d61",
+      "staging-render-proof.json": "650bfeee570061686d8f3af005bc65c26b39999754d77e3c28948dea046a37be",
+      "context-build-guards.json": "0bf58d876352d4f1cd765b57118a3d5d68945cca25f51415d31be1f4e486f9e9",
+      "build-context-upload-preview.json": "feac36bba358ad890781674772f751e9302133ea6637c42bb724e160f0edaa5d",
+      "local-web-build.log": "809503bd753a3d979de64b196429a623cb73c38e3ba3621b31682d006155f1a3"
+    },
+    "remaining": "After approval, build and verify immutable candidate and fallback images and the reviewed ingress image, qualify the funded standing host and backup receiver, then server-validate the zero-traffic staging manifest using the production digests, private origin and fresh resource version.",
+    "cloud_mutations_artifact_uploads_or_new_spend": 0,
+    "carbon": "Unavailable due to Antigravity Code 429 quota."
+  },
   "release": "Public health returned fake mode on 908ac80. Hosted filing, joined checkout, interrupted recovery, standing host, physical fulfillment and owner activation still require their gate evidence."
 }
