@@ -500,5 +500,26 @@
     "new_provider_requests_or_spend": 0,
     "carbon": "Unavailable due to Antigravity Code 429 quota."
   },
+  "standing_job_completion_cutover_guard": {
+    "prior_operator": "f9b5af61384726fdfb6ed669f13aa51bb10061d9",
+    "signed_installed_operator": "64b7d7c50b06096a162affcd1ffff84c9c578cce",
+    "candidate": "00913b093791b2e5ff48c402b4dd923e583681cb",
+    "runner_sha256": "af9bd170c0803c70be26380cb0d0d4bb14ab583705e39e00a2aad789e6e1ee1f",
+    "installed_wrapper_sha256": "83faf3ef1c9747e2c6d8e79926cfcc18f51f9317c9f552b10690eae36ad28dc0",
+    "red_junit_sha256": "a6c63353adea5411d8d646822295e2ffbf0b59a5c94cf6c82d9b1268768b2756",
+    "green_junit_sha256": "325fa345af8cf0e284c5dc108ab7912532ac1faa3154faeb54ad307b16ec2666",
+    "installed_offline_log_sha256": "1d2b6334a427ede2233bb80b9377aedbd62fa0a5937ad1fcd4475b253493e146",
+    "environment": "Local operator with real SQLite fixtures and simulated host services. Raw D-Bus timer microseconds and systemctl service properties also checked on the workstation using the existing apt-daily timer and service.",
+    "result": "Seven new cases reproduced erroneous acceptance on the prior operator. The signed correction passed 139 operator and host checks. The installed launcher passed offline with the exact same application, runner and archived real filing pair.",
+    "verified": [
+      "Admission refuses a failed or still-running job, an omitted completion, a missing trigger, a superseded completion and a stale loaded unit before apply. A successful completion exactly at the trigger is accepted.",
+      "A post-deploy failed backup check requests the previously bound close service once. The valid out-of-window emergency close remains independent of standing timer health.",
+      "The signed correction changes only the standing target guard and its tests. Private rehearsal scope, limits and runner are byte-identical."
+    ],
+    "remaining": "Verify completed backups, independent restore, current municipal route evidence and effective closure on the funded standing host.",
+    "fresh_allocation_present": false,
+    "new_cloud_changes_or_spend": 0,
+    "carbon": "Unavailable due to Antigravity Code 429 quota."
+  },
   "release": "Public health returned fake mode on 908ac80. Hosted filing, joined checkout, interrupted recovery, standing host, physical fulfillment and owner activation still require their gate evidence."
 }
