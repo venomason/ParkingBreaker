@@ -64,8 +64,14 @@ PINNED.update(
         / "device-stops-gut3ca8l/hosted-finish/cleanup-initial.json": "4fe9d8cc35d895b64582cb9f4278b35f9e082ab9f063e4a0739ab0f16d62ba62",
         HISTORY
         / "checkout4-execution/qualified-runner/window.json": "ab16a10ece02bf3b8844218f38454290d35a963b5f2deca36e84d4bb5b4f998f",
+        # The independent expiry run refreshed the original mutable report.
+        # These copies match its service journal and the original durable case readback.
         HISTORY
-        / "checkout4-execution/qualified-runner/cleanup.json": "9e964970e224e35e7af88e6f3c33d22854eef4fc2aef646040435dbb7e5d4ab0",
+        / "checkout4-execution/expiry-receipt/cleanup.json": "ec9c3f9ab61cdeeb8816518d8b09e6f444d1f409f0a5331f261204d1996f1822",
+        HISTORY
+        / "checkout4-execution/expiry-receipt/teardown-evidence.json": "2a677ecb7a3b028b90a62a781d857c837f0fb7de2167fded77d44c307561f9df",
+        HISTORY
+        / "checkout4-execution/qualified-runner/durable-final.json": "1eb019d5244cd0c82af4f10d170af1ead27b09a3a622049f5892fbabc220ded5",
     }
 )
 
@@ -674,7 +680,10 @@ def cleanup_window():
 def finish_qualification():
     precleanup = read(STATE / "private-before-cleanup.json")
     settled = read(RUNNER / "callbacks/settled-readback.json")
-    cleanup = read(RUNNER / "cleanup.json")
+    receipt = STATE / "private-cleanup.json"
+    require(not receipt.is_symlink(), "Invalid private cleanup receipt.")
+    recorded = receipt.is_file()
+    cleanup = read(receipt if recorded else RUNNER / "cleanup.json")
     require(
         precleanup
         == {
@@ -705,13 +714,17 @@ def finish_qualification():
         ),
         "Teardown could not be verified.",
     )
+    # Expiry can independently repeat cleanup and refresh the runner's report.
+    # Publish the verified observation once before binding it to the pass record.
+    if not recorded:
+        record(receipt, cleanup)
     record(
         STATE / "private-pass.json",
         {
             "candidate": CANDIDATE,
             "runner": MANIFEST,
             "settled_sha256": precleanup["settled_sha256"],
-            "cleanup_sha256": digest(RUNNER / "cleanup.json"),
+            "cleanup_sha256": digest(receipt),
             "test_captures": 1,
             "test_letters": 1,
         },
@@ -932,12 +945,15 @@ def run(mode):
                         cleanup_window()
                 finish_qualification()
         qualification = read(STATE / "private-pass.json")
+        cleanup_receipt = STATE / "private-cleanup.json"
         require(
             qualification.get("candidate") == CANDIDATE
             and qualification.get("runner") == MANIFEST
             and qualification.get("settled_sha256")
             == digest(RUNNER / "callbacks/settled-readback.json")
-            and qualification.get("cleanup_sha256") == digest(RUNNER / "cleanup.json"),
+            and cleanup_receipt.is_file()
+            and not cleanup_receipt.is_symlink()
+            and qualification.get("cleanup_sha256") == digest(cleanup_receipt),
             "Qualification receipt mismatch.",
         )
         from saugus_cutover import release

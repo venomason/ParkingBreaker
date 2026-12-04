@@ -207,14 +207,15 @@ def test_real_response_requires_both_scores(tmp_path, monkeypatch):
 def test_passing_private_receipts_cannot_open_public_intake(isolated, monkeypatch):
     receipt = isolated / "callbacks/settled-readback.json"
     launch.record(receipt, {"mode": "test", "letters": 1, "captured_count": 1})
-    launch.record(isolated / "cleanup.json", {"observed": True})
+    cleanup_receipt = launch.STATE / "private-cleanup.json"
+    launch.record(cleanup_receipt, {"observed": True})
     launch.record(
         launch.STATE / "private-pass.json",
         {
             "candidate": launch.CANDIDATE,
             "runner": launch.MANIFEST,
             "settled_sha256": launch.digest(receipt),
-            "cleanup_sha256": launch.digest(isolated / "cleanup.json"),
+            "cleanup_sha256": launch.digest(cleanup_receipt),
         },
     )
     action = Mock()
@@ -976,8 +977,19 @@ def test_restart_after_verified_order_only_finishes_teardown(isolated, monkeypat
     for fn in ("arm", "run_private", "score_component"):
         monkeypatch.setattr(launch, fn, send)
     launch.run("run")
-    assert launch.read(launch.STATE / "private-pass.json")["test_captures"] == 1
+    pass_receipt = launch.read(launch.STATE / "private-pass.json")
+    assert pass_receipt["test_captures"] == 1
+    report = isolated / "cleanup.json"
+    # The independent expiry run rewrites the latest observation after qualification.
+    original = launch.read(report)
+    report.write_text(json.dumps({**original, "observed_utc": "expiry follow-up"}))
     launch.run("run")
+    sealed = launch.STATE / "private-cleanup.json"
+    assert launch.read(sealed) == original
+    assert pass_receipt["cleanup_sha256"] == launch.digest(sealed)
+    sealed.write_text("{}")
+    with pytest.raises(launch.Stop, match="Qualification receipt mismatch"):
+        launch.run("run")
     send.assert_not_called()
 
 
