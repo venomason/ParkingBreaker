@@ -277,8 +277,9 @@ async def test_expiry_margin_and_both_paths_show_truthful_fixed_stop(
             assert not lob.calls
             assert stop is not None
             assert stop.reason_key == "stop.transaction_failure.authorization_expired"
+            assert stop.no_charge is True
             assert stop.message == (
-                "Your payment hold expired before mailing; you were not charged. "
+                "Your payment hold expired before mailing. "
                 "Nothing was charged. Your work is saved. "
                 "You can review your saved details and try again."
             )
