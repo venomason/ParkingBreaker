@@ -585,6 +585,61 @@ if (paid) test("required OCR with an unverified destination releases the hold wi
   expect(await proof(page, caseId)).toMatchObject({ prepared_attempts: 0, dispatch_manifest: null });
 });
 
+if (paid) test("an older packet preview recovers the saved wording before a new approval", async ({ page }) => {
+  await beginVision(page);
+  await uploadAndRead(page);
+  await fillFacts(page);
+  await reviewFacts(page);
+  await resolveEveryDifference(page);
+  await confirmFacts(page);
+  const caseId = await submitDetails(page);
+  await authorizeAndResearch(page, caseId);
+  await workerStep(page, caseId, "draft");
+  await page.reload();
+  await page.locator("#liveAdopt").click();
+  const preview = async () => {
+    const reply = page.waitForResponse(r => r.url().endsWith("/packet-preview") && r.ok());
+    await page.locator("#livePreview").click();
+    const packet = await (await reply).json();
+    await expect(page.locator("#livePacketPage")).toBeVisible();
+    await expect(page.locator("#liveApprove")).toBeDisabled();
+    await page.locator("#livePacketReviewed").check();
+    return packet;
+  };
+  const oldPacket = await preview();
+
+  // A second client of the same owner saves and adopts new wording through the real API.
+  const route = `/cases/${caseId}`;
+  const current = await call(page, "GET", route + "/draft");
+  const newText = current.text + "\nMy receipt shows 8:41.";
+  const revised = await call(page, "PUT", route + "/draft", { text: newText, expected_sha256: current.text_sha256 });
+  await call(page, "POST", route + "/adoption", { text: revised.text, text_sha256: revised.text_sha256 });
+  const refusal = page.waitForResponse(r => r.url().endsWith("/approval"));
+  await page.locator("#liveApprove").click();
+  const refused = await refusal;
+  expect(refused.status()).toBe(409);
+  expect(await refused.json()).toMatchObject({ detail: "adopt_current_text_first" });
+  await expect(page.locator("#liveLetterText")).toHaveValue(newText);
+  await expect(page.locator("#liveOpenPacket")).toHaveCount(0);
+  expect(await proof(page, caseId)).toMatchObject({ prepared_attempts: 0, dispatch_manifest: null });
+
+  const revisedPacket = await preview();
+  expect(revisedPacket.letter_text_sha256).toBe(revised.text_sha256);
+  expect(revisedPacket.packet_sha256).not.toBe(oldPacket.packet_sha256);
+  const frozen = page.waitForResponse(r => r.url().endsWith("/approval") && r.ok());
+  await page.locator("#liveApprove").click();
+  await frozen;
+  await expect.poll(async () => {
+    await workerStep(page, caseId, "dispatch");
+    return (await call(page, "GET", route + "/status")).payment_state;
+  }).toBe("CAPTURED");
+  expect(await proof(page, caseId)).toMatchObject({ prepared_attempts: 1, dispatch_manifest: {
+    approved_pdf_sha256: revisedPacket.packet_sha256,
+    approved_envelope_sha256: revisedPacket.envelope_sha256,
+    dispatched_pdf_sha256: revisedPacket.packet_sha256,
+  } });
+});
+
 if (paid) test("unprintable customer wording stays editable before any hold and corrected accents survive", async ({ page }) => {
   await beginVision(page);
   await uploadAndRead(page);

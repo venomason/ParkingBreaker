@@ -246,6 +246,94 @@ def adopt(current: base.Scenario) -> str:
 
 
 @pytest.mark.parametrize("boundary", BOUNDARIES, ids=lambda b: b.name)
+@pytest.mark.parametrize("offset", [-1, 0, 1], ids=["before", "at", "after"])
+@pytest.mark.parametrize("tab", ["current-preview", "previous-preview"])
+async def test_revised_packet_approval_at_print_cutoff(
+    tmp_path: Path, boundary: Boundary, offset: int, tab: str
+) -> None:
+    from test_case_service import approve_with_preview
+
+    on_time = offset < 0
+    current, clock, lob = await timing_case(tmp_path, boundary, boundary.latest, accepted=on_time)
+    try:
+        case = current.case
+        original = approve_with_preview(current.real, case, adopt(current))
+        draft = current.real.draft(case)
+        revised = current.real.edit(
+            case,
+            s.EditDraft(
+                text=draft.text + "\nI kept my receipt.", expected_sha256=draft.text_sha256
+            ),
+        )
+        current.real.adopt_text(
+            case, s.AdoptText(text=revised.text, text_sha256=revised.text_sha256)
+        )
+        reviewed = approve_with_preview(current.real, case, revised.text_sha256)
+        assert reviewed.packet_sha256 != original.packet_sha256
+        assert reviewed.envelope_sha256 == original.envelope_sha256
+        token = current.real._intake(case).case_token
+        assert token is not None
+        clock.now += timedelta(minutes=1, microseconds=offset)
+        current.reopen()
+        async with AsyncClient(
+            transport=ASGITransport(app=create_app(current.real)), base_url="http://timing.test"
+        ) as client:
+            if tab == "previous-preview":
+                stale = await client.post(
+                    f"/cases/{case}/approval", headers=ALICE, json=original.model_dump(mode="json")
+                )
+                assert (stale.status_code, stale.json()["detail"]) == (
+                    409,
+                    "adopt_current_text_first",
+                )
+                assert current.real._store.get(token, 1) is None
+                assert current.real._store.get_approval_manifest(token, 1) is None
+                assert current.real.draft(case).text_sha256 == revised.text_sha256
+                assert not lob.calls
+            decision = await client.post(
+                f"/cases/{case}/approval", headers=ALICE, json=reviewed.model_dump(mode="json")
+            )
+            if on_time:
+                assert decision.status_code == 200, decision.text
+                assert decision.json()["state"] == "FROZEN"
+            else:
+                assert (decision.status_code, decision.json()["detail"]) == (
+                    409,
+                    "deadline_not_feasible",
+                )
+        current.reopen()
+        current.real.dispatch(case)
+        current.real.dispatch(case)
+        status = current.real.status(case)
+        manifest = current.real._store.get_approval_manifest(token, 1)
+        if on_time:
+            assert status.state == "IN_TRANSIT" and status.payment_state == "CAPTURED"
+            assert len(lob.calls) == 1
+            assert manifest is not None
+            assert manifest.approved_text_sha256 == revised.text_sha256
+            assert manifest.envelope_sha256 == reviewed.envelope_sha256
+            assert manifest.dispatched_pdf_sha256 == hashlib.sha256(lob.calls[0][1].pdf).hexdigest()
+            assert (
+                manifest.dispatched_pdf_sha256
+                == manifest.packet_pdf_sha256
+                == reviewed.packet_sha256
+            )
+        else:
+            assert status.state == "STOPPED_NO_CHARGE" and status.payment_state == "RELEASED"
+            assert status.stop is not None and status.stop.no_charge
+            assert status.stop.reason_key == "stop.process_incompatible.not_feasible"
+            assert "mailing timing" in status.stop.message
+            assert manifest is None and current.real._store.get(token, 1) is None
+            assert not lob.calls
+        effects = [path for method, path, *_ in current.transport.calls if method.upper() == "POST"]
+        assert effects.count("/v1/payment_intents") == 1
+        assert sum(path.endswith("/capture") for path in effects) == int(on_time)
+        assert sum(path.endswith("/cancel") for path in effects) == int(not on_time)
+    finally:
+        current.real._store.close()
+
+
+@pytest.mark.parametrize("boundary", BOUNDARIES, ids=lambda b: b.name)
 @pytest.mark.parametrize("late", [False, True], ids=["safe", "unsafe"])
 async def test_initial_timing_boundary(tmp_path: Path, boundary: Boundary, late: bool) -> None:
     send = boundary.latest + timedelta(days=int(late))

@@ -60,7 +60,13 @@ def main() -> int:
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument(
         "--case",
-        choices=("ocr-suggestion", "printed-refusal", "packet-approval", "text-fidelity"),
+        choices=(
+            "ocr-suggestion",
+            "printed-refusal",
+            "packet-approval",
+            "text-fidelity",
+            "stale-packet",
+        ),
         default="printed-refusal",
     )
     args = parser.parse_args()
@@ -69,6 +75,7 @@ def main() -> int:
         "printed-refusal": "reviewed printed direction",
         "packet-approval": "required OCR, corrected facts and confirmed intake through the paid mailing record",
         "text-fidelity": "unprintable customer wording stays editable",
+        "stale-packet": "an older packet preview recovers the saved wording",
     }[args.case]
     web, api_port = verified_web(args.desktop_receipt)
     output = rehearsal.new_evidence_directory(args.out)
