@@ -303,6 +303,102 @@ def test_cutover_requires_correct_authority_time_target_and_evidence(tmp_path, w
         cutover.decision(packet, launch.CANDIDATE, tmp_path, now)
 
 
+@pytest.mark.parametrize(
+    ("fault", "error"),
+    [
+        (None, None),
+        ("missing-stripe", "stripe callback"),
+        ("wrong-lob-method", "lob callback"),
+        ("redirected-lob", "lob callback"),
+        ("unexpected-success", "stripe callback"),
+    ],
+)
+def test_public_cutover_requires_both_post_callback_paths(monkeypatch, fault, error):
+    import io
+    import urllib.request
+    from email.message import Message
+    from urllib.error import HTTPError
+    from urllib.response import addinfourl
+
+    origin = "https://parkingbreaker.com"
+    urls = []
+
+    def read(url, *, timeout):
+        assert 0 < timeout <= 12
+        urls.append(url)
+        if url == f"{origin}/api/health" or fault == "unexpected-success":
+            health = json.dumps(
+                {"status": "ok", "build_commit": launch.CANDIDATE, "mode": "preview"}
+            )
+            return addinfourl(io.BytesIO(health.encode()), Message(), url)
+        headers = Message()
+        headers["Allow"] = (
+            "GET"
+            if fault == "wrong-lob-method" and url.endswith("/lob")
+            else "OPTIONS, POST"
+        )
+        status = 404 if fault == "missing-stripe" and url.endswith("/stripe") else 405
+        final = (
+            "https://wrong.example.invalid"
+            if fault == "redirected-lob" and url.endswith("/lob")
+            else url
+        )
+        raise HTTPError(final, status, "fixture", headers, io.BytesIO())
+
+    monkeypatch.setattr(urllib.request, "urlopen", read)
+    if error is None:
+        cutover.public_health(launch.CANDIDATE)
+        assert urls == [
+            f"{origin}/api/health",
+            f"{origin}/api/webhooks/stripe",
+            f"{origin}/api/webhooks/lob",
+        ]
+    else:
+        with pytest.raises(RuntimeError, match=error):
+            cutover.public_health(launch.CANDIDATE)
+
+
+@pytest.mark.parametrize("promote", [False, True])
+def test_missing_public_callback_stops_before_paid_admission(
+    tmp_path, monkeypatch, promote
+):
+    import subprocess
+
+    _, packet = packet_fixture(tmp_path)
+    if promote:
+        packet["frontend_route"] = {"synthetic": True}
+    launch.record(tmp_path / "r07.json", packet)
+    monkeypatch.setattr(launch, "authenticate", lambda: None)
+    monkeypatch.setattr(launch, "stopped", lambda: None)
+    host_checks = []
+    promotions = []
+
+    def run(command, **kwargs):
+        if command[0] == "gpg":
+            return subprocess.CompletedProcess(
+                command, 0, stdout=f"[GNUPG:] VALIDSIG {cutover.SIGNER} fixture\n"
+            )
+        assert command[:3] == ["gcloud", "compute", "ssh"]
+        host_checks.append(kwargs["input"].splitlines()[0])
+        return subprocess.CompletedProcess(command, 0)
+
+    def refused(candidate):
+        assert candidate == launch.CANDIDATE
+        raise RuntimeError("The public lob callback does not advertise POST.")
+
+    monkeypatch.setattr(cutover.subprocess, "run", run)
+    monkeypatch.setattr(cutover, "public_health", refused)
+    monkeypatch.setattr(
+        cutover, "front_route", lambda route, apply=False: promotions.append(apply)
+    )
+    with pytest.raises(RuntimeError, match="lob callback"):
+        cutover.release(launch.CANDIDATE, tmp_path, apply=True)
+    assert host_checks == [b"apply = False"]
+    assert promotions == ([False, True] if promote else [])
+    assert (tmp_path / "cutover-attempt.json").exists() == promote
+    assert not (tmp_path / "cutover-observed.json").exists()
+
+
 def test_private_packet_machine_review_requires_all_optical_pages(
     tmp_path, monkeypatch
 ):

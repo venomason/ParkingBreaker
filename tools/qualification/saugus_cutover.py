@@ -151,9 +151,11 @@ def decision(packet, candidate, state, now):
 
 
 def public_health(candidate, *, live=False):
+    from urllib.error import HTTPError
     from urllib.request import urlopen
 
-    url = "https://parkingbreaker.com/api/health"
+    origin = "https://parkingbreaker.com"
+    url = origin + "/api/health"
     with urlopen(url, timeout=12) as response:
         require(response.geturl() == url, "Unexpected public redirect.")
         health = json.load(response)
@@ -163,6 +165,23 @@ def public_health(candidate, *, live=False):
         and health.get("mode") in ({"live"} if live else {"live", "preview"}),
         "The public route has not verified the approved release and provider mode.",
     )
+    # An unauthenticated GET can prove the route advertises POST without sending
+    # an unsigned event or touching an original provider object.
+    for provider in ("stripe", "lob"):
+        callback = f"{origin}/api/webhooks/{provider}"
+        ready = False
+        try:
+            with urlopen(callback, timeout=12):
+                pass
+        except HTTPError as response:
+            with response:
+                methods = response.headers.get("Allow", "").split(",")
+                ready = (
+                    response.geturl() == callback
+                    and response.code == 405
+                    and any(method.strip() == "POST" for method in methods)
+                )
+        require(ready, f"The public {provider} callback does not advertise POST.")
 
 
 def front_route(route, *, apply=False):
