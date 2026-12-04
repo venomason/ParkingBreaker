@@ -185,7 +185,7 @@ def public_health(candidate, *, live=False):
 
 
 def front_route(route, *, apply=False):
-    """Promote only an existing Ready frontend revision with the two signed image digests."""
+    """Promote only the Ready revision with the approved images and private network."""
     service = "parkingbreaker-frontend"
     flags = ["--project=" + PROJECT, "--region=us-west1", "--quiet"]
     old, new = (route[k] for k in ("from_revision", "to_revision"))
@@ -208,6 +208,16 @@ def front_route(route, *, apply=False):
         ),
         "Both approved frontend image digests are required.",
     )
+    network = route.get("private_network")
+    require(
+        isinstance(network, dict)
+        and set(network) == {"network", "subnetwork"}
+        and all(
+            isinstance(name, str) and re.fullmatch(r"[a-z][a-z0-9-]{0,62}", name)
+            for name in network.values()
+        ),
+        "The approved frontend network and subnetwork are required.",
+    )
 
     def describe(kind, name):
         return json.loads(
@@ -228,11 +238,49 @@ def front_route(route, *, apply=False):
         and {c["name"]: c["image"] for c in revision["spec"]["containers"]} == images,
         "The staged frontend differs from its qualified images or is unready.",
     )
+    annotations = revision["metadata"].get("annotations", {})
+    try:
+        interfaces = json.loads(
+            annotations.get("run.googleapis.com/network-interfaces", "[]")
+        )
+    except (TypeError, ValueError) as exc:
+        raise RuntimeError(
+            "The staged frontend has invalid Direct VPC configuration."
+        ) from exc
+    require(
+        annotations.get("run.googleapis.com/vpc-access-egress") == "private-ranges-only"
+        and isinstance(interfaces, list)
+        and len(interfaces) == 1
+        and isinstance(interfaces[0], dict),
+        "The staged frontend requires Direct VPC access for private ranges.",
+    )
+    interface = interfaces[0]
+    require(
+        interface.get("network")
+        in (
+            network["network"],
+            f"projects/{PROJECT}/global/networks/{network['network']}",
+        )
+        and interface.get("subnetwork")
+        in (
+            network["subnetwork"],
+            f"projects/{PROJECT}/regions/us-west1/subnetworks/{network['subnetwork']}",
+        )
+        and interface.get("tags")
+        in (["parkingbreaker-frontend"], "parkingbreaker-frontend"),
+        "The staged frontend differs from its approved VPC, subnet or firewall tag.",
+    )
 
     def traffic():
+        current = describe("services", service)
+        require(
+            current["metadata"].get("annotations", {}).get("run.googleapis.com/ingress")
+            == "internal-and-cloud-load-balancing",
+            "The public frontend must use its reviewed load-balancer ingress.",
+        )
         return [
             (t.get("revisionName"), t["percent"])
-            for t in describe("services", service)["status"]["traffic"]
+            for t in current["status"]["traffic"]
             if t.get("percent", 0)
         ]
 

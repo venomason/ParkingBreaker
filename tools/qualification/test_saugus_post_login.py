@@ -579,7 +579,22 @@ def test_qualified_choreography_preserves_original_operation(
 
 
 @pytest.mark.parametrize(
-    "fault", ["none", "split", "drift", "not-ready", "wrong-service"]
+    "fault",
+    [
+        "none",
+        "qualified-references",
+        "split",
+        "drift",
+        "not-ready",
+        "wrong-service",
+        "unsigned-network",
+        "missing-network",
+        "broken-network",
+        "wrong-subnet",
+        "wrong-tag",
+        "wrong-egress",
+        "public-ingress",
+    ],
 )
 def test_frontend_promotion_moves_only_the_qualified_revision(monkeypatch, fault):
     name = "parkingbreaker-frontend"
@@ -589,6 +604,17 @@ def test_frontend_promotion_moves_only_the_qualified_revision(monkeypatch, fault
         + digit * 64
         for role, digit in [("web", "a"), ("ingress", "b")]
     }
+    private_network = {"network": "pb-private", "subnetwork": "pb-frontend"}
+    attached = {**private_network, "tags": ["parkingbreaker-frontend"]}
+    if fault == "qualified-references":
+        attached["network"] = f"projects/{cutover.PROJECT}/global/networks/pb-private"
+        attached["subnetwork"] = (
+            f"projects/{cutover.PROJECT}/regions/us-west1/subnetworks/pb-frontend"
+        )
+    if fault == "wrong-subnet":
+        attached["subnetwork"] = "another-subnet"
+    if fault == "wrong-tag":
+        attached["tags"] = ["unreviewed-tag"]
     current = [old]
     calls = []
 
@@ -607,6 +633,15 @@ def test_frontend_promotion_moves_only_the_qualified_revision(monkeypatch, fault
                         if fault != "wrong-service"
                         else "other"
                     },
+                    "annotations": {
+                        "run.googleapis.com/vpc-access-egress": "all-traffic"
+                        if fault == "wrong-egress"
+                        else "private-ranges-only",
+                        "run.googleapis.com/network-interfaces": {
+                            "broken-network": "{",
+                            "missing-network": "[]",
+                        }.get(fault, json.dumps([attached])),
+                    },
                 },
                 "spec": {"containers": containers},
                 "status": {
@@ -620,7 +655,14 @@ def test_frontend_promotion_moves_only_the_qualified_revision(monkeypatch, fault
             }
         else:
             result = {
-                "status": {"traffic": [{"revisionName": current[0], "percent": 100}]}
+                "metadata": {
+                    "annotations": {
+                        "run.googleapis.com/ingress": "all"
+                        if fault == "public-ingress"
+                        else "internal-and-cloud-load-balancing"
+                    }
+                },
+                "status": {"traffic": [{"revisionName": current[0], "percent": 100}]},
             }
             if fault == "split":
                 result["status"]["traffic"] = [
@@ -637,7 +679,9 @@ def test_frontend_promotion_moves_only_the_qualified_revision(monkeypatch, fault
     monkeypatch.setattr(cutover.subprocess, "check_output", read)
     monkeypatch.setattr(cutover.subprocess, "run", move)
     route = {"images": images, "from_revision": old, "to_revision": new}
-    if fault == "none":
+    if fault != "unsigned-network":
+        route["private_network"] = private_network
+    if fault in ("none", "qualified-references"):
         cutover.front_route(route)
         assert not calls
         cutover.front_route(route, apply=True)
