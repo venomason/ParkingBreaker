@@ -114,6 +114,36 @@ def collect(receipts, inventory):
         add(name, axes, rows, scope)
     for name, file, prefix, module, axes, labels, scope in [
         (
+            "copy_dispatch",
+            "release-8aadfc2/copy-dispatch.xml",
+            "test_original_mailing_preserves_required_copies",
+            "test_launch_copy_dispatch",
+            {"pages": "copies", "printer_reply": "mail", "process": "recovery", "funding": "terms"},
+            [
+                ["one-page", "two-pages"],
+                ["acknowledged", "reply-lost"],
+                ["same-process", "reopened"],
+                ["paid", "no-charge"],
+            ],
+            "Locally prepared and approved registration pages. Every previewed pixel and the "
+            "frozen envelope are checked against the original simulated letter. After a lost "
+            "response and expiry of the original printer key, an incomplete lookup leaves the "
+            "order pending. A positive lookup identifies one original letter. An expired hold "
+            "confirmed canceled is written off. Promptly acknowledged paid orders capture once.",
+        ),
+        (
+            "copy_source_clock",
+            "release-8aadfc2/copy-dispatch.xml",
+            "test_required_copy_source_cutoff_before_first_mailing",
+            "test_launch_copy_dispatch",
+            {"pages": "copies", "source_age": "clock"},
+            [["one-page", "two-pages"], ["before", "at", "after"]],
+            "One microsecond before, at and after 24 hours since retrieval of the enclosure "
+            "instruction. The reopened first submission sends the approved packet only before "
+            "expiry. At and after the limit it releases the hold once, offers review of saved "
+            "details and leaves the original approval without a dispatched letter.",
+        ),
+        (
             "packet_print_cutoff",
             "packet-print-cutoff.xml",
             "test_revised_packet_approval_at_print_cutoff",
@@ -473,6 +503,11 @@ def collect(receipts, inventory):
         "candidate": "95eafc51ab9e2045b062156f27360ebecac2d38b",
         "revision_scope": {
             "candidate": "Application baseline of the original combination audit.",
+            "copy_dispatch_and_copy_source_clock": {
+                "test_revision": "b609aae9a5058f8cea7d7d89dd05e21cbde83c84",
+                "application_revision": "8aadfc21e8fce2bd14972336d744ecc3d7522cd2",
+                "evidence": "../saugus-launch-continuation-2026-12-03.json",
+            },
             "packet_print_cutoff": {
                 "test_revision": "423231cc70dd63609b374be67530fbc3dd9b4835",
                 "verified_release": "8aadfc21e8fce2bd14972336d744ecc3d7522cd2",

@@ -2,6 +2,11 @@
   "candidate": "95eafc51ab9e2045b062156f27360ebecac2d38b",
   "revision_scope": {
     "candidate": "Application baseline of the original combination audit.",
+    "copy_dispatch_and_copy_source_clock": {
+      "test_revision": "b609aae9a5058f8cea7d7d89dd05e21cbde83c84",
+      "application_revision": "8aadfc21e8fce2bd14972336d744ecc3d7522cd2",
+      "evidence": "../saugus-launch-continuation-2026-12-03.json"
+    },
     "packet_print_cutoff": {
       "test_revision": "423231cc70dd63609b374be67530fbc3dd9b4835",
       "verified_release": "8aadfc21e8fce2bd14972336d744ecc3d7522cd2",
@@ -10,8 +15,8 @@
   },
   "scope": "Local evidence, independently varied named axes only. The original 54 named interactions retain their scope. This audit enumerates the other 156. No nationwide or hosted inference.",
   "totals": {
-    "independent sweep open": 108,
-    "verified for listed state axes": 48
+    "independent sweep open": 103,
+    "verified for listed state axes": 53
   },
   "tables": {
     "journeys": {
@@ -587,6 +592,212 @@
         }
       ],
       "scope": "Saugus filing decision and attempted authorization on each refusal. Saved research output and source snapshots."
+    },
+    "copy_dispatch": {
+      "axes": {
+        "pages": "copies",
+        "printer_reply": "mail",
+        "process": "recovery",
+        "funding": "terms"
+      },
+      "cases": [
+        {
+          "test": "backend/tests/test_launch_copy_dispatch.py::test_original_mailing_preserves_required_copies[one-page-acknowledged-same-process-paid]",
+          "levels": {
+            "pages": "one-page",
+            "printer_reply": "acknowledged",
+            "process": "same-process",
+            "funding": "paid"
+          }
+        },
+        {
+          "test": "backend/tests/test_launch_copy_dispatch.py::test_original_mailing_preserves_required_copies[one-page-acknowledged-same-process-no-charge]",
+          "levels": {
+            "pages": "one-page",
+            "printer_reply": "acknowledged",
+            "process": "same-process",
+            "funding": "no-charge"
+          }
+        },
+        {
+          "test": "backend/tests/test_launch_copy_dispatch.py::test_original_mailing_preserves_required_copies[one-page-acknowledged-reopened-paid]",
+          "levels": {
+            "pages": "one-page",
+            "printer_reply": "acknowledged",
+            "process": "reopened",
+            "funding": "paid"
+          }
+        },
+        {
+          "test": "backend/tests/test_launch_copy_dispatch.py::test_original_mailing_preserves_required_copies[one-page-acknowledged-reopened-no-charge]",
+          "levels": {
+            "pages": "one-page",
+            "printer_reply": "acknowledged",
+            "process": "reopened",
+            "funding": "no-charge"
+          }
+        },
+        {
+          "test": "backend/tests/test_launch_copy_dispatch.py::test_original_mailing_preserves_required_copies[one-page-reply-lost-same-process-paid]",
+          "levels": {
+            "pages": "one-page",
+            "printer_reply": "reply-lost",
+            "process": "same-process",
+            "funding": "paid"
+          }
+        },
+        {
+          "test": "backend/tests/test_launch_copy_dispatch.py::test_original_mailing_preserves_required_copies[one-page-reply-lost-same-process-no-charge]",
+          "levels": {
+            "pages": "one-page",
+            "printer_reply": "reply-lost",
+            "process": "same-process",
+            "funding": "no-charge"
+          }
+        },
+        {
+          "test": "backend/tests/test_launch_copy_dispatch.py::test_original_mailing_preserves_required_copies[one-page-reply-lost-reopened-paid]",
+          "levels": {
+            "pages": "one-page",
+            "printer_reply": "reply-lost",
+            "process": "reopened",
+            "funding": "paid"
+          }
+        },
+        {
+          "test": "backend/tests/test_launch_copy_dispatch.py::test_original_mailing_preserves_required_copies[one-page-reply-lost-reopened-no-charge]",
+          "levels": {
+            "pages": "one-page",
+            "printer_reply": "reply-lost",
+            "process": "reopened",
+            "funding": "no-charge"
+          }
+        },
+        {
+          "test": "backend/tests/test_launch_copy_dispatch.py::test_original_mailing_preserves_required_copies[two-pages-acknowledged-same-process-paid]",
+          "levels": {
+            "pages": "two-pages",
+            "printer_reply": "acknowledged",
+            "process": "same-process",
+            "funding": "paid"
+          }
+        },
+        {
+          "test": "backend/tests/test_launch_copy_dispatch.py::test_original_mailing_preserves_required_copies[two-pages-acknowledged-same-process-no-charge]",
+          "levels": {
+            "pages": "two-pages",
+            "printer_reply": "acknowledged",
+            "process": "same-process",
+            "funding": "no-charge"
+          }
+        },
+        {
+          "test": "backend/tests/test_launch_copy_dispatch.py::test_original_mailing_preserves_required_copies[two-pages-acknowledged-reopened-paid]",
+          "levels": {
+            "pages": "two-pages",
+            "printer_reply": "acknowledged",
+            "process": "reopened",
+            "funding": "paid"
+          }
+        },
+        {
+          "test": "backend/tests/test_launch_copy_dispatch.py::test_original_mailing_preserves_required_copies[two-pages-acknowledged-reopened-no-charge]",
+          "levels": {
+            "pages": "two-pages",
+            "printer_reply": "acknowledged",
+            "process": "reopened",
+            "funding": "no-charge"
+          }
+        },
+        {
+          "test": "backend/tests/test_launch_copy_dispatch.py::test_original_mailing_preserves_required_copies[two-pages-reply-lost-same-process-paid]",
+          "levels": {
+            "pages": "two-pages",
+            "printer_reply": "reply-lost",
+            "process": "same-process",
+            "funding": "paid"
+          }
+        },
+        {
+          "test": "backend/tests/test_launch_copy_dispatch.py::test_original_mailing_preserves_required_copies[two-pages-reply-lost-same-process-no-charge]",
+          "levels": {
+            "pages": "two-pages",
+            "printer_reply": "reply-lost",
+            "process": "same-process",
+            "funding": "no-charge"
+          }
+        },
+        {
+          "test": "backend/tests/test_launch_copy_dispatch.py::test_original_mailing_preserves_required_copies[two-pages-reply-lost-reopened-paid]",
+          "levels": {
+            "pages": "two-pages",
+            "printer_reply": "reply-lost",
+            "process": "reopened",
+            "funding": "paid"
+          }
+        },
+        {
+          "test": "backend/tests/test_launch_copy_dispatch.py::test_original_mailing_preserves_required_copies[two-pages-reply-lost-reopened-no-charge]",
+          "levels": {
+            "pages": "two-pages",
+            "printer_reply": "reply-lost",
+            "process": "reopened",
+            "funding": "no-charge"
+          }
+        }
+      ],
+      "scope": "Locally prepared and approved registration pages. Every previewed pixel and the frozen envelope are checked against the original simulated letter. After a lost response and expiry of the original printer key, an incomplete lookup leaves the order pending. A positive lookup identifies one original letter. An expired hold confirmed canceled is written off. Promptly acknowledged paid orders capture once."
+    },
+    "copy_source_clock": {
+      "axes": {
+        "pages": "copies",
+        "source_age": "clock"
+      },
+      "cases": [
+        {
+          "test": "backend/tests/test_launch_copy_dispatch.py::test_required_copy_source_cutoff_before_first_mailing[one-page-before]",
+          "levels": {
+            "pages": "one-page",
+            "source_age": "before"
+          }
+        },
+        {
+          "test": "backend/tests/test_launch_copy_dispatch.py::test_required_copy_source_cutoff_before_first_mailing[one-page-at]",
+          "levels": {
+            "pages": "one-page",
+            "source_age": "at"
+          }
+        },
+        {
+          "test": "backend/tests/test_launch_copy_dispatch.py::test_required_copy_source_cutoff_before_first_mailing[one-page-after]",
+          "levels": {
+            "pages": "one-page",
+            "source_age": "after"
+          }
+        },
+        {
+          "test": "backend/tests/test_launch_copy_dispatch.py::test_required_copy_source_cutoff_before_first_mailing[two-pages-before]",
+          "levels": {
+            "pages": "two-pages",
+            "source_age": "before"
+          }
+        },
+        {
+          "test": "backend/tests/test_launch_copy_dispatch.py::test_required_copy_source_cutoff_before_first_mailing[two-pages-at]",
+          "levels": {
+            "pages": "two-pages",
+            "source_age": "at"
+          }
+        },
+        {
+          "test": "backend/tests/test_launch_copy_dispatch.py::test_required_copy_source_cutoff_before_first_mailing[two-pages-after]",
+          "levels": {
+            "pages": "two-pages",
+            "source_age": "after"
+          }
+        }
+      ],
+      "scope": "One microsecond before, at and after 24 hours since retrieval of the enclosure instruction. The reopened first submission sends the approved packet only before expiry. At and after the limit it releases the hold once, offers review of saved details and leaves the original approval without a dispatched letter."
     },
     "packet_print_cutoff": {
       "axes": {
@@ -6173,18 +6384,18 @@
         "clock",
         "copies"
       ],
-      "status": "independent sweep open",
+      "status": "verified for listed state axes",
       "risk": "filing eligibility or deadline",
-      "tables": [],
-      "next_local_case": {
-        "first_condition": "Period unit, issue/notice trigger, receipt vs postmark, local cutoff, mail class, service time, holidays/printer backlog, expiry",
-        "second_condition": "Required ticket, exhibits, photo page binding and submitted order, evidence of placard or permission, page count",
-        "expected_fallbacks": [
-          "Offer while feasible. Refuse or release an unsubmitted order if the date becomes infeasible at a later gate. Do not promise delivery.",
-          "Request the specific required exhibit or stop. Reject stale or foreign selections and invalidate old preview after change."
-        ],
-        "test_basis": "Select independent valid and adverse states at the first shared decision. Verify the customer result, saved record and permitted operations. If the first decision terminates the journey, prove the downstream operation cannot start."
-      }
+      "tables": [
+        {
+          "table": "copy_source_clock",
+          "axes": [
+            "pages",
+            "source_age"
+          ],
+          "all_declared_state_pairs": 6
+        }
+      ]
     },
     {
       "families": [
@@ -6531,18 +6742,18 @@
         "copies",
         "mail"
       ],
-      "status": "independent sweep open",
+      "status": "verified for listed state axes",
       "risk": "upstream state preservation",
-      "tables": [],
-      "next_local_case": {
-        "first_condition": "Required ticket, exhibits, photo page binding and submitted order, evidence of placard or permission, page count",
-        "second_condition": "Frozen request, mode, exact bytes, envelope, class, printer acceptance, submission key/token, letter ID and deadline cutoff",
-        "expected_fallbacks": [
-          "Request the specific required exhibit or stop. Reject stale or foreign selections and invalidate old preview after change.",
-          "Submit at most once; search/reconcile the same accepted piece or hold for human review. Capture only with the required exact evidence."
-        ],
-        "test_basis": "Select independent valid and adverse states at the first shared decision. Verify the customer result, saved record and permitted operations. If the first decision terminates the journey, prove the downstream operation cannot start."
-      }
+      "tables": [
+        {
+          "table": "copy_dispatch",
+          "axes": [
+            "pages",
+            "printer_reply"
+          ],
+          "all_declared_state_pairs": 4
+        }
+      ]
     },
     {
       "families": [
@@ -6585,18 +6796,18 @@
         "copies",
         "recovery"
       ],
-      "status": "independent sweep open",
+      "status": "verified for listed state axes",
       "risk": "upstream state preservation",
-      "tables": [],
-      "next_local_case": {
-        "first_condition": "Required ticket, exhibits, photo page binding and submitted order, evidence of placard or permission, page count",
-        "second_condition": "Durable pre-interruption intent, original provider anchors, restore generation, cursor, snapshot integrity, lookup completeness, attempt count, quarantine",
-        "expected_fallbacks": [
-          "Request the specific required exhibit or stop. Reject stale or foreign selections and invalidate old preview after change.",
-          "Recover exactly once if identity is proven; otherwise leave processing blocked for named human review. Preserve evidence and existing charge or letter."
-        ],
-        "test_basis": "Select independent valid and adverse states at the first shared decision. Verify the customer result, saved record and permitted operations. If the first decision terminates the journey, prove the downstream operation cannot start."
-      }
+      "tables": [
+        {
+          "table": "copy_dispatch",
+          "axes": [
+            "pages",
+            "process"
+          ],
+          "all_declared_state_pairs": 4
+        }
+      ]
     },
     {
       "families": [
@@ -6675,18 +6886,18 @@
         "copies",
         "terms"
       ],
-      "status": "independent sweep open",
+      "status": "verified for listed state axes",
       "risk": "upstream state preservation",
-      "tables": [],
-      "next_local_case": {
-        "first_condition": "Required ticket, exhibits, photo page binding and submitted order, evidence of placard or permission, page count",
-        "second_condition": "Price arm/tier, jurisdiction experiment, holder, terms fingerprint, service phase, owner capacity, selected intake and near-simultaneous admissions",
-        "expected_fallbacks": [
-          "Request the specific required exhibit or stop. Reject stale or foreign selections and invalidate old preview after change.",
-          "Quote only the saved price; refuse stale consent or wrong case before a hold. Recover the existing original reservation across restarts."
-        ],
-        "test_basis": "Select independent valid and adverse states at the first shared decision. Verify the customer result, saved record and permitted operations. If the first decision terminates the journey, prove the downstream operation cannot start."
-      }
+      "tables": [
+        {
+          "table": "copy_dispatch",
+          "axes": [
+            "pages",
+            "funding"
+          ],
+          "all_declared_state_pairs": 4
+        }
+      ]
     },
     {
       "families": [
@@ -7903,18 +8114,18 @@
         "mail",
         "terms"
       ],
-      "status": "independent sweep open",
+      "status": "verified for listed state axes",
       "risk": "upstream state preservation",
-      "tables": [],
-      "next_local_case": {
-        "first_condition": "Frozen request, mode, exact bytes, envelope, class, printer acceptance, submission key/token, letter ID and deadline cutoff",
-        "second_condition": "Price arm/tier, jurisdiction experiment, holder, terms fingerprint, service phase, owner capacity, selected intake and near-simultaneous admissions",
-        "expected_fallbacks": [
-          "Submit at most once; search/reconcile the same accepted piece or hold for human review. Capture only with the required exact evidence.",
-          "Quote only the saved price; refuse stale consent or wrong case before a hold. Recover the existing original reservation across restarts."
-        ],
-        "test_basis": "Select independent valid and adverse states at the first shared decision. Verify the customer result, saved record and permitted operations. If the first decision terminates the journey, prove the downstream operation cannot start."
-      }
+      "tables": [
+        {
+          "table": "copy_dispatch",
+          "axes": [
+            "printer_reply",
+            "funding"
+          ],
+          "all_declared_state_pairs": 4
+        }
+      ]
     },
     {
       "families": [
@@ -8570,6 +8781,14 @@
       "status": "verified for listed state axes",
       "risk": "upstream state preservation",
       "tables": [
+        {
+          "table": "copy_dispatch",
+          "axes": [
+            "process",
+            "funding"
+          ],
+          "all_declared_state_pairs": 4
+        },
         {
           "table": "interrupted_dispatch",
           "axes": [

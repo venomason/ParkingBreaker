@@ -1,6 +1,6 @@
 # Ticket decision and fallback rehearsal
 
-For the current signed candidate `95eafc5`, read the [release evidence](../saugus-launch-continuation-2026-12-03.json) and the [45 newly attributed family pairs and 111 open sweeps](launch-pair-evidence.json). The [coverage report](coverage.md) explains the tested states and the remaining hosted and device limits.
+For the current signed candidate `95eafc5`, read the [release evidence](../saugus-launch-continuation-2026-12-03.json) and the [53 newly attributed family pairs and 103 open sweeps](launch-pair-evidence.json). The [coverage report](coverage.md) explains the tested states and the remaining hosted and device limits.
 
 For predecessor `10818ff`, start with the [printed-direction matrix and provider status](../saugus-printed-instructions-2026-12-03.json). Each of the 30 rows has an executable test ID, chosen inputs, expected result, observed customer message and database counts. Eleven new declared fields are classified in the updated indexes. The inherited typed-assertion index and trial counts retain the revisions that produced them.
 
@@ -28,7 +28,7 @@ The [coverage audit](audit.md) and [field decision table](field-decisions.tsv) r
 | [Checkout decisions](matrix.json) | Do the saved research, source scope, printed date, standing, freshness and restart result in the correct offer or specific refusal? Each refused customer attempts checkout. SQLite and both provider seams are inspected. |
 | [Full local journeys](journeys.json) | Ten inputs vary across captured-source discovery, ticket and contact facts, saved terms, packet inspection and interrupted dispatch. Each owner must reach exactly one test capture and one test letter at the verified office. |
 | [Other interactions and boundaries](interactions.json) | Explicit versus imputed notice dates, old approvals, source priority, unknown mandatory items, exact source age, loss of provider response and lookup after expiry. Each row points to an executable pytest ID. |
-| [Browser fixture](browser-fixtures.json) | Three real backend stop responses captured from local tests. Chromium renders the saved-case page, including its exact message, issuer link, edit button, lack of a card field and its behavior after reload. This layer routes saved API replies. |
+| [Browser fixture](browser-fixtures.json) | Six local stop fixtures cover three filing refusals, a charge pending refund, its confirmed full refund, and a saved historical charge with insufficient refund evidence. Chromium renders the saved-case page, including its exact message, issuer link, edit button, lack of a card field and its behavior after reload. This layer routes saved API replies. |
 
 ## Replay
 
@@ -46,7 +46,7 @@ The measured [per-case results](observations.json), [browser results](ui-observa
 
 The focused runner checks the two pairwise design denominators and rejects missing, extra or duplicate scenario IDs. The report gives the Git revision, working-tree status, individual outcomes and captured observations. Full regression counts are a separate engineering check.
 
-For the three local Chromium cases, use a production build of the signed frontend. Its content security policy applies during the test. In one terminal, from the root with the repository's web dependencies installed:
+For the six local Chromium cases, use a production build of the signed frontend. Its content security policy applies during the test. In one terminal, from the root with the repository's web dependencies installed:
 
 ```sh
 NEXT_PUBLIC_LIVE_API=1 PB_PROVIDER_MODE=preview NEXT_TELEMETRY_DISABLED=1 make web-check

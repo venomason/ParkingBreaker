@@ -1,6 +1,6 @@
 {
-  "as_of_utc": "2026-12-04T02:57:31.791680+00:00",
-  "decision": "Public preview only. Local qualification advanced; hosted and public activation evidence outstanding.",
+  "as_of_utc": "2026-12-04T03:44:08.658348+00:00",
+  "decision": "Public preview. Original archived model operation reserved and executed. No saved response to score. Private checkout unopened. Staged replacement qualified locally.",
   "candidate": "95eafc51ab9e2045b062156f27360ebecac2d38b",
   "fallback": "849f9e57d990a1a582d588e6b29394c12dbd63c5",
   "operator": "2ce0e1820382a8f996cd0c035fb555ea1eea960b",
@@ -1264,8 +1264,8 @@
   },
   "decision_area_audit": {
     "previously_without_sweep": 156,
-    "bounded_state_axes_verified": 48,
-    "still_without_independent_sweep": 108,
+    "bounded_state_axes_verified": 53,
+    "still_without_independent_sweep": 103,
     "originally_named_pairs_separate": 54,
     "matrix": "ticket-scenarios/launch-pair-evidence.json",
     "inference": "All 156 had no direct coupling identified in the original audit. This is a count of family pairs and bounded axes, not a count of defects or launch blockers.",
@@ -1286,6 +1286,39 @@
       ],
       "environment": "local HTTP, SQLite reopened and simulated payment and letter clients",
       "receipt": "return-source-approval.xml"
+    },
+    "copy_dispatch": {
+      "test_revision": "b609aae9a5058f8cea7d7d89dd05e21cbde83c84",
+      "path": "backend/tests/test_launch_copy_dispatch.py",
+      "cases": 22,
+      "new_pairs": [
+        [
+          "clock",
+          "copies"
+        ],
+        [
+          "copies",
+          "mail"
+        ],
+        [
+          "copies",
+          "recovery"
+        ],
+        [
+          "copies",
+          "terms"
+        ],
+        [
+          "mail",
+          "terms"
+        ]
+      ],
+      "details": "16 combinations of 1 or 2 customer-selected enclosure pages, paid or free, provider acknowledged or reply lost, process uninterrupted or reopened. Each replay preserved the approved bytes, page pixels and order. An unacknowledged send used original lookup after expiry or stayed pending. 6 one-microsecond source-age boundary cases across both page counts.",
+      "environment": "local HTTP, SQLite, simulated payment and printer",
+      "evidence": {
+        "release-8aadfc2/copy-dispatch.xml": "3e8dd53212969891cef4bc41a66c401c5864481ddb63299c849276605ac4835d",
+        "refund-status-9dedd07/replayed-ledger.json": "2ec184181e44e1606e1738a6b2b4f28041e29ebe1bcfa528d0bf608067e4010f"
+      }
     }
   },
   "model": {
@@ -1293,21 +1326,29 @@
     "positive_control_passed": true,
     "negative_control_was_refused": true,
     "real_response_received": false,
-    "original_hosted_raw_response": "Unavailable. Earlier hosted output cannot establish whether the previous model omitted the fixed-date answer."
+    "original_hosted_raw_response": "Unavailable. Earlier hosted output cannot establish whether the previous model omitted the fixed-date answer.",
+    "real_call_reserved": true,
+    "registered_owner_real_result": null,
+    "nonowner_real_result": null
   },
   "hosted": {
-    "cloud_auth": "CLI credential could not refresh noninteractively",
+    "cloud_auth": "gcloud issued a token for neuraldraft-parkingbreaker after personal sign-in",
     "window_opened": false,
-    "new_model_reservation": false,
-    "new_provider_actions": 0,
-    "new_spend_initiated_cents": 0,
+    "new_model_reservation": true,
+    "new_provider_actions": 1,
+    "new_spend_initiated_cents": null,
     "last_public_health": {
-      "at": "2026-12-03T19:04:10Z",
+      "at": "2026-12-04T03:40:36.235084+00:00",
       "commit": "908ac8007120e12748112fc4752809b51691358a",
       "mode": "fake",
       "status": "ok"
     },
-    "cutover_attempted": false
+    "cutover_attempted": false,
+    "model_maximum_reserved_cents": 6,
+    "model_billed_cents": null,
+    "private_window_reserved_cents": 0,
+    "test_card_captures": 0,
+    "test_letters": 0
   },
   "carbon": {
     "planning_consultation": "carbon-sequence.json",
@@ -1510,7 +1551,7 @@
       "before_cutoff": "The current, revised PDF and envelope were dispatched once, with one simulated capture. An obsolete approval produced HTTP 409 and no prepared dispatch or manifest.",
       "at_or_after": "The current approval stopped on timing. The original hold was released once. No approved dispatch manifest, capture or mail."
     },
-    "browser_test": "web/tests/beta-ticket-vision.spec.ts \u2014 an older packet preview recovers the saved wording before a new approval",
+    "browser_test": "web/tests/beta-ticket-vision.spec.ts — an older packet preview recovers the saved wording before a new approval",
     "customer_defect": "The API rejected approval of an obsolete preview. The browser kept the obsolete read-only wording after that response, leaving the newer saved text out of reach.",
     "before_patch": "Local desktop Chromium had one reproducible failure in 21 cases. The saved newer wording never appeared in the editor.",
     "after_patch": "On a definite stale-packet response the customer sees the current saved wording, can adopt it if needed, inspect the new PDF and approve. Also checked a second same-owner API client that had already adopted different wording. One eventual simulated capture and one eventual simulated mailing.",
@@ -1531,7 +1572,7 @@
     "operator": "43f5d69f65a782e63d7444344d79dd729321ad07",
     "operator_branch": "codex/return-dispatch-20261203",
     "workstation_default_candidate": "95eafc51ab9e2045b062156f27360ebecac2d38b",
-    "status": "Sealed locally. The existing login completion command still points at the earlier candidate pending the owner\u2019s selection.",
+    "status": "Sealed locally. The existing login completion command still points at the earlier candidate pending the owner’s selection.",
     "runner": {
       "manifest_sha256": "86d0378d104d416021f5b7a214e2aac7968b48eb720efb2f2a580e8618007df7",
       "manifest_entries": 66,
@@ -1607,6 +1648,130 @@
       "packet-clock-desktop-after/rehearsal.json": "78442f1862c68c2c4394a9fe8732431452c31f0d2a0bd1db2c0cea2cb27fab1f",
       "packet-print-cutoff.xml": "3acc007f71eab34ceb5b916384e8326e9499e30783acb11fa4b4c4aaa79e9c01",
       "packet-clock-neighbors.xml": "89d425dcc59aef2c5c06317b1d11a72cbb567acb39b23eaa1ca453d2d189570d"
+    }
+  },
+  "original_extraction_after_login": {
+    "candidate_queued": "95eafc51ab9e2045b062156f27360ebecac2d38b",
+    "sealed_request_sha256": "e89389aec78da3402fab5174db1f3d50dda31920e461c159d684aa5cb29fc08d",
+    "source": "Two archived official Saugus source snapshots in the pinned original request.",
+    "reserved_utc": "2026-12-04T03:28:49Z",
+    "guest_started_utc": "2026-12-04T03:28:52Z",
+    "guest_exited_utc": "2026-12-04T03:29:02Z",
+    "unique_guest_execs": 1,
+    "guest_exit": "0",
+    "local_model_reply": false,
+    "guest_recovery_retrieved_body": false,
+    "interpretation": "The original remote program returned success only after receiving the completion and printing it. The transfer used stdout without persisting a guest copy. The local receipt still says unresolved and lacks a completion hash. The exact cause of the interrupted local capture is unknown.",
+    "lookup": "No matching service audit entries in the authorized project; no original completion in the local SDK log or new guest checkpoint. An AI Studio log export may contain the original, depending on project storage. Dashboard access was unavailable in this session.",
+    "remaining_decision": "Supply a privately saved original AI Studio entry for the exact request if available. A second generation would need a new explicit allowance. Do not overwrite the original reservation.",
+    "google_log_dashboard": "https://aistudio.google.com/logs",
+    "google_logging_guide": "https://ai.google.dev/gemini-api/docs/logs-datasets",
+    "evidence": {
+      "component-original-guest-events.json": "fb721b78880fbdede16731f0230509e4a76b344895340c09d61a4530498c54bc",
+      "component-original-cloud-log-index.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "component-original-log-names.json": "3c4dd7170e4037ddf712ebfbe66c0067800af3b5feb253943952379de9486cf9",
+      "component-original-readback.json": "3ff31f791ad274a3d39cb56c94e4bad7c236ff65c31ae5dd4d4b61c966c898f0"
+    }
+  },
+  "private_test_host_after_login": {
+    "observed_utc": "2026-12-04T03:40:14.333213+00:00",
+    "target": "pb-qual-backend-01",
+    "api_revision": "a1496b1cead49432a21b77c045415a95a6a499f8",
+    "worker_revision": "a1496b1cead49432a21b77c045415a95a6a499f8",
+    "registry_rows": 1,
+    "registry_sha256": "b9a0331f6cd26bcc5dbc8d0492e976324aac05fed382e8aeccb28f5d82984ec6",
+    "private_runner_pinned_full_registry_rows": 17151,
+    "backup_timer": "not-found",
+    "route_monitor_timer": "not-found",
+    "scope": "Read-only inspection of existing private test host. The production standing topology and release rollback remain unqualified.",
+    "evidence": {
+      "post-auth-standing-readback.json": "c3a28ece0dfb0c5b75a36bf0ecefd1d716a9aabf6197e9e5c0988b437976b03d",
+      "post-auth-public-health.json": "219dd10f49b530c106e2928ee96624e4c3119b9e0d005b136a040d6d544d52ef"
+    }
+  },
+  "stopped_original_charge_status": {
+    "application": "569c4f01825a66171b9d41cb413b1f85efd4a958",
+    "first_fix": "9dedd073bae4e0df23ca356153b7b01fab45ad21",
+    "test_contract_revision": "5fb72e1ab75e146e3ebaa63e7f734641213f9804",
+    "regression": "The local stopped-mail case reported no_charge=true after a capture. The updated API and saved-case UI distinguish a pending refund, issued refund and a captured original without refund evidence. Only a confirmed refund re-enables starting another attempt in these three charged states.",
+    "browser": {
+      "cases": 6,
+      "environment": "Local Chrome, production frontend, routed synthetic API replies. Filing and paid/refunded fixtures were captured locally. The unmatched historical charge uses its verified stored-state projection."
+    },
+    "backend": {
+      "application": "569c4f01825a66171b9d41cb413b1f85efd4a958",
+      "distinct_collected": 14923,
+      "original_full_run": {
+        "passed": 14919,
+        "failed": 4,
+        "errors": 0,
+        "skipped": 0,
+        "matching_collected_nodes": true
+      },
+      "first_failures": [
+        "tests/test_t16_review_regressions.py::test_expiry_margin_and_both_paths_show_truthful_fixed_stop[29-frozen]",
+        "tests/test_t16_review_regressions.py::test_expiry_margin_and_both_paths_show_truthful_fixed_stop[29-guard]",
+        "tests/test_t30_mail_gate.py::test_first_send_stop_copy_is_true_to_whether_lob_was_called[gate]",
+        "tests/test_t30_mail_gate.py::test_first_send_stop_copy_is_true_to_whether_lob_was_called[local_refusal]"
+      ],
+      "replayed_modules_passed": 65,
+      "verified_distinct_passing_nodes_with_test_updates": 14923,
+      "replay_changes": "Assertions check exact current no-charge copy and no_charge=true. Application source is identical."
+    },
+    "static": "Backend lint, format and strict mypy including 542 files, offline campaign self-tests and frontend lint/type/build passed.",
+    "affected_tests": "backend/tests/test_launch_copy_dispatch.py, backend/tests/test_t18_service_bounds.py, web/tests/ticket-field-stops.spec.ts",
+    "limits": "No hosted provider or physical-device evidence on this replacement. Only the original signed app 95eafc5 has the previously listed handset evidence.",
+    "evidence": {
+      "refund-status-9dedd07/full-final.json": "a5541af4e052871e54ca630fb0dbe0ae5a3f7df35af77a6d56ffe59c0944eb84",
+      "refund-status-9dedd07/full/exact-collected.txt": "0bfbd9f11db911dee74c2623c423bebb81221e70766ffebb46c293352fff1535",
+      "refund-status-9dedd07/full/shard-0.xml": "61e175305c1b775acc5521cf526ea5dfc46f3bf2226eb40af29864dfb9f777be",
+      "refund-status-9dedd07/full/shard-1.xml": "15bf9a5e7266908348e2c04e656b2a2d9fb60954db48833e067aa4a56a864542",
+      "refund-status-9dedd07/full/shard-2.xml": "887be0a36e52a28be4f0a6d7f2378dc8910533869207e20a670e66878c42033b",
+      "refund-status-9dedd07/full/shard-3.xml": "9f59d0b23679182303de5fc23e3af68f3d6b157ac9b081e123dc4076325ee76f",
+      "refund-status-9dedd07/full/shard-4.xml": "f5042f197c4f02f69d6fe16de9bff71ae7a0128f8f4d58a713ebd3eb7ed8a754",
+      "refund-status-9dedd07/fixed-copy-expectations.xml": "083060aa405851a20df8501bb8327846a605e73b771ae1f1e49752599b498b47",
+      "refund-status-9dedd07/historical-stop.xml": "e2eef3234ab921a359b900190caef90443bacbf9c24e3e3b5d8e98355f2720ab",
+      "refund-status-9dedd07/refund-state.xml": "ac8a2c1981111dd22271c556a47b2496cf28ba8827c0429006ac744ab093fb0e",
+      "refund-status-9dedd07/browser.json": "cc0621d01459f1abacd088baf815b54a77af2fab9960eb29ffeed90c378f5ae2",
+      "refund-status-9dedd07/static-final.log": "3d0a280660979a72da8efdc2fea0c6fa7f6f058eb532935807bb6a9b137366da",
+      "release-8aadfc2/stop-capture-before.xml": "d60c02b571d583c6685a47d0a6e603f00bdff1459e3aaf9e4cfdad1b2224e1f6",
+      "release-8aadfc2/stop-web-check.log": "c568f372427e7835eafab836c8e5f8a23ae926c93f86577fefba58ec198abfe4"
+    }
+  },
+  "staged_refund_release": {
+    "candidate": "569c4f01825a66171b9d41cb413b1f85efd4a958",
+    "operator": "ec90a242888450f195e662bc6e66a8e14c569b6c",
+    "operator_branch": "codex/refund-stop-operator-20261203",
+    "status": "Staged offline. The installed launcher still selects 95eafc5 and the original request reservation prevents reuse.",
+    "runner_sha256": "224980480ceb1ea807d451c01bb62592787a00482a2192d0318ae5f9913a55c2",
+    "runner_entries": 66,
+    "source_files": 469,
+    "source_sha256": "164a6516712193f7f4aa1a1faf08d42537b85f3087f3f6336a0c1015a3e953c8",
+    "offline_checks": {
+      "registry/test_registry.py": 0,
+      "test-admission-restart.py": 0,
+      "test-browser-window.cjs": 0,
+      "test-checkout-terms.cjs": 0,
+      "test-checkout-window.cjs": 0,
+      "test-next-checkpoint.py": 0,
+      "test-paired-browser.py": 0,
+      "test-recovery-binding.py": 0,
+      "test-restart-health.py": 0,
+      "test-teardown.py": 0,
+      "test-window-scope.py": 0,
+      "test-local-browser.py": 0,
+      "test-inspect-filing.py": 0
+    },
+    "operator_checks_passed": 51,
+    "durability": "A detached private worker journals an attempt and persists the original model response to the mounted private volume. Readback recovers that response without a generation. Repeated work with an uncertain outcome refuses another call. Faults and concurrent starts were exercised locally. Only the read-only lookup was exercised on the private host.",
+    "evidence": {
+      "release-569c4f0/offline-results.json": "58c2ddff91e4d0684175d50dbfd345cedb69bac9d35d0efd2df38eee2c280d0b",
+      "release-569c4f0/operator-transfer-final.xml": "75432136c60ca86c3bc7e676b0ffa676c99dd400e508354328b3d14e20a330d8",
+      "release-569c4f0/post-login-staged-offline.log": "0982669e71dd8e238116d8a7c963e72ff2cd25a567a8c64b41bdf6f1a221e9e8",
+      "release-569c4f0/seal.log": "1f38eaf58c427340adc1108561665c07a3ef5300728468a61f307c277e183d68",
+      "refund-status-9dedd07/carbon-final.json": "c899716ad8993ed24abf5d20991b21c087c1425effd3f65263beb3cfe2ec5011",
+      "refund-status-9dedd07/carbon-transfer-plan.json": "c899716ad8993ed24abf5d20991b21c087c1425effd3f65263beb3cfe2ec5011",
+      "refund-status-9dedd07/carbon-transfer-final.json": "94c5600eae64dbfa77bc1b6b01631cef6ad35b4abe3eebd618365b4ed8471622"
     }
   }
 }
