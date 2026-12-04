@@ -13,6 +13,23 @@ import saugus_disclosures as disclosures
 import saugus_post_login as launch
 
 
+def test_submission_uses_same_host_python_as_its_import_check(monkeypatch):
+    execute = Mock()
+    monkeypatch.setattr(launch, "execute", execute)
+    launch.script("build-site.py", "submit")
+    launch.script("order-op.py", "prepare")
+    assert execute.call_args_list[0].args[0] == [
+        launch.BUILD_PYTHON,
+        str(launch.RUNNER / "build-site.py"),
+        "submit",
+    ]
+    assert execute.call_args_list[1].args[0] == [
+        launch.PYTHON,
+        str(launch.RUNNER / "order-op.py"),
+        "prepare",
+    ]
+
+
 @pytest.fixture
 def isolated(tmp_path, monkeypatch):
     runner = tmp_path / "runner"

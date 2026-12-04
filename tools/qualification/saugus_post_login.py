@@ -26,7 +26,7 @@ ARCHIVE = HISTORY / "component-replacement-02/after-action"
 ALLOCATION = "saugus-extraction-02"
 SCORER = ARCHIVE / "component-replay.py"
 CANDIDATE = "00913b093791b2e5ff48c402b4dd923e583681cb"
-MANIFEST = "ab7a52f4282d220eaaf37029719bedcb53f74c0903a367d392b262e53e1bbdc1"
+MANIFEST = "47dff7ac3b214b64609117bd5bac3fe541afb5c58bd56ac004f929e416756508"
 PINNED = {
     RUNNER / "preflight-evidence.sha256": MANIFEST,
     ARCHIVE
@@ -39,6 +39,7 @@ PROJECT = "neuraldraft-parkingbreaker"
 TARGET = "pb-qual-backend-01"
 APPLICATION = Path.home() / "Workspace/pb-release-android-landscape-20261203"
 PYTHON = str(APPLICATION / "backend/.venv/bin/python")
+BUILD_PYTHON = "/usr/bin/python3"  # Build submission uses the host's PyYAML package.
 PRIVATE = ["--project=" + PROJECT, "--region=us-west1", "--quiet"]
 
 
@@ -139,8 +140,9 @@ def execute(args, *, timeout=130, cwd=RUNNER, output=False):
 
 
 def script(name, *arguments, timeout=130, output=False):
+    interpreter = BUILD_PYTHON if name == "build-site.py" else PYTHON
     return execute(
-        [PYTHON, str(RUNNER / name), *arguments], timeout=timeout, output=output
+        [interpreter, str(RUNNER / name), *arguments], timeout=timeout, output=output
     )
 
 
@@ -201,7 +203,7 @@ def verify_local():
         "Missing callback relay.",
     )
     # Import the actual submission program without executing its main entry point.
-    execute([PYTHON, "-c", "import runpy; runpy.run_path('build-site.py')"])
+    execute([BUILD_PYTHON, "-c", "import runpy; runpy.run_path('build-site.py')"])
     for mode, passes in (("positive-control", True), ("self-test", False)):
         control = json.loads(execute([PYTHON, str(SCORER), mode], output=True))
         require(
