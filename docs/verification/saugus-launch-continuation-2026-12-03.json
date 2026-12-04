@@ -1256,7 +1256,11 @@
     "signed-command-final.log": "cacb175affcae8a78189507cbb5056bb2641071c4d0dc6292b4cf361baf4c6a5",
     "guard-final.log": "b88dfd91586003075a8ee467a58b31528e74a21e5fa2f2b84ec81abf5cdeb88c",
     "post-login": "36e20109ae4512f06e3ae459180fbccf02c9fee73da13c5c97140adbecc846e7",
-    "return-source-approval.xml": "8ec0431174acb00a5be2bc11002679ad36500e54b813ff6273d9eb73909db756"
+    "return-source-approval.xml": "8ec0431174acb00a5be2bc11002679ad36500e54b813ff6273d9eb73909db756",
+    "return-dispatch-before.xml": "b767696e351f3ae54efa69a9e12ba8e43c9e15bd135b1026f1d58aa38f73be4f",
+    "return-dispatch-after.xml": "6052ab3d31238d60ca7da1ee46fd10ce494d72c0ba792e57b7d12594df10a9a1",
+    "return-screen.xml": "f26e6afe4d8c095a81537b13518901e40987a2f58fb947125a3d5e2a60dbb21f",
+    "return-screen-final.json": "0cdf34b8ad685f6ff171cddd5e7d159c6f53c04e4d927c6fe61797a894c868f2"
   },
   "test_and_pair_audit_revision": "6546314bd8d2e48054fc9374d8ccf74651f81386",
   "environment_limits": [
@@ -1264,5 +1268,121 @@
     "Earliest hosted Saugus raw model reply is missing. The new extraction is a controlled replay of an archived request, not a reconstruction of that missing reply.",
     "Cross-version fallback ran against local SQLite, synthetic providers and a retained restored test backup. Production standing images, timer, off-host restore and original-object readback need standing evidence.",
     "An R07 packet and all named host, physical, provider and funding evidence are required for public paid activation. The current sandbox and public preview are different targets."
-  ]
+  ],
+  "returned_letter_followup": {
+    "application_fix": "904637b8592b473d213c6d550e8d57a2c6e0bd01",
+    "replay_revision": "f8b5a97c4202ef4b8c08505fb7f4939a0ef65f57",
+    "branch": "codex/return-dispatch-20261203",
+    "status": "Verified locally in a separate signed checkout. The private operator still pins 95eafc5. Integrate the correction into the eventual live release and verify the deployed status view.",
+    "before": "Four local expiry cases on shipping source reported REMAIL_NOT_SENT and attributed the rejection to the mail provider. The provider received zero replacement calls and the original charge was refunded. Both cases before expiry passed.",
+    "after": "115 focused backend checks passed with simulated providers. Six recorded service outcomes rendered in the production React component in offline Chrome at widths 390 and 1280.",
+    "replay": [
+      "backend/.venv/bin/python -m pytest backend/tests/test_launch_return_deadline.py -k explains_a_local_stop --junitxml=/tmp/pb-return-screen.xml",
+      "node tools/qualification/returned-mail-screen.cjs /tmp/pb-return-screen.xml"
+    ],
+    "scenarios": [
+      {
+        "id": "SAUGUS-RETURN-DISPATCH-ACCEPT-BEFORE",
+        "fixture": {
+          "replacement_printer": "accept",
+          "time_relative_to_source_expiry": "before"
+        },
+        "test": "backend/tests/test_launch_return_deadline.py::test_approved_replacement_explains_a_local_stop_or_printer_refusal[accept-before]",
+        "expected": "Approved replacement reaches the printer once with no extra charge.",
+        "asserted_replacement_calls": 1,
+        "asserted_total_captures": 1,
+        "asserted_original_refunds": 0,
+        "observed": "Your letter was returned. The free re-mail is in transit to a different verified address. You will not be charged again.",
+        "browser_widths": [
+          390,
+          1280
+        ]
+      },
+      {
+        "id": "SAUGUS-RETURN-DISPATCH-ACCEPT-AT",
+        "fixture": {
+          "replacement_printer": "accept",
+          "time_relative_to_source_expiry": "at"
+        },
+        "test": "backend/tests/test_launch_return_deadline.py::test_approved_replacement_explains_a_local_stop_or_printer_refusal[accept-at]",
+        "expected": "Stop locally before sending a replacement. Refund the original charge once and explain the local verification failure.",
+        "asserted_replacement_calls": 0,
+        "asserted_total_captures": 1,
+        "asserted_original_refunds": 1,
+        "observed": "Your letter was returned. We could not verify the replacement packet for mailing, so it was not sent. Your full refund is confirmed.",
+        "browser_widths": [
+          390,
+          1280
+        ]
+      },
+      {
+        "id": "SAUGUS-RETURN-DISPATCH-ACCEPT-AFTER",
+        "fixture": {
+          "replacement_printer": "accept",
+          "time_relative_to_source_expiry": "after"
+        },
+        "test": "backend/tests/test_launch_return_deadline.py::test_approved_replacement_explains_a_local_stop_or_printer_refusal[accept-after]",
+        "expected": "Stop locally before sending a replacement. Refund the original charge once and explain the local verification failure.",
+        "asserted_replacement_calls": 0,
+        "asserted_total_captures": 1,
+        "asserted_original_refunds": 1,
+        "observed": "Your letter was returned. We could not verify the replacement packet for mailing, so it was not sent. Your full refund is confirmed.",
+        "browser_widths": [
+          390,
+          1280
+        ]
+      },
+      {
+        "id": "SAUGUS-RETURN-DISPATCH-REJECT-BEFORE",
+        "fixture": {
+          "replacement_printer": "reject",
+          "time_relative_to_source_expiry": "before"
+        },
+        "test": "backend/tests/test_launch_return_deadline.py::test_approved_replacement_explains_a_local_stop_or_printer_refusal[reject-before]",
+        "expected": "Printer rejects the replacement. Refund the original charge once and identify the printer rejection.",
+        "asserted_replacement_calls": 1,
+        "asserted_total_captures": 1,
+        "asserted_original_refunds": 1,
+        "observed": "Your letter was returned. The free re-mail could not be sent because the mail provider rejected the request. Your full refund is confirmed.",
+        "browser_widths": [
+          390,
+          1280
+        ]
+      },
+      {
+        "id": "SAUGUS-RETURN-DISPATCH-REJECT-AT",
+        "fixture": {
+          "replacement_printer": "reject",
+          "time_relative_to_source_expiry": "at"
+        },
+        "test": "backend/tests/test_launch_return_deadline.py::test_approved_replacement_explains_a_local_stop_or_printer_refusal[reject-at]",
+        "expected": "Stop locally before sending a replacement. Refund the original charge once and explain the local verification failure.",
+        "asserted_replacement_calls": 0,
+        "asserted_total_captures": 1,
+        "asserted_original_refunds": 1,
+        "observed": "Your letter was returned. We could not verify the replacement packet for mailing, so it was not sent. Your full refund is confirmed.",
+        "browser_widths": [
+          390,
+          1280
+        ]
+      },
+      {
+        "id": "SAUGUS-RETURN-DISPATCH-REJECT-AFTER",
+        "fixture": {
+          "replacement_printer": "reject",
+          "time_relative_to_source_expiry": "after"
+        },
+        "test": "backend/tests/test_launch_return_deadline.py::test_approved_replacement_explains_a_local_stop_or_printer_refusal[reject-after]",
+        "expected": "Stop locally before sending a replacement. Refund the original charge once and explain the local verification failure.",
+        "asserted_replacement_calls": 0,
+        "asserted_total_captures": 1,
+        "asserted_original_refunds": 1,
+        "observed": "Your letter was returned. We could not verify the replacement packet for mailing, so it was not sent. Your full refund is confirmed.",
+        "browser_widths": [
+          390,
+          1280
+        ]
+      }
+    ]
+  }
 }
