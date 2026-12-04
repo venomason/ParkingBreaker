@@ -21,9 +21,9 @@ BASE = Path.home() / "Vault/Ops"
 RUNS = BASE / "runs"
 STATE = RUNS / "pb-launch-next-20261203.Rn527Qjt"
 RUNNER = STATE / "release-569c4f0/qualified-runner"
-ARCHIVE = RUNS / "pb-saugus-runner-9e58138-window-f3mnoaee/after-action"
+ARCHIVE = STATE / "component-replacement-02/after-action"
 TRANSPORT = Path(__file__).with_name("saugus_component_transport.py")
-HISTORICAL_CALL = RUNS / "pb-instructions-20261203.HeJ1eMmm/component-call.json"
+ALLOCATION = "saugus-extraction-02"
 SCORER = ARCHIVE / "component-replay.py"
 CANDIDATE = "569c4f01825a66171b9d41cb413b1f85efd4a958"
 MANIFEST = "224980480ceb1ea807d451c01bb62592787a00482a2192d0318ae5f9913a55c2"
@@ -206,13 +206,9 @@ def authenticate():
 
 def score_component():
     reply = ARCHIVE / "component-reply.private.json"
-    reservation = ARCHIVE / "component-call-20261203.reserved.json"
-    durable = STATE / "component-durable-call.json"
-    historical_saved = (
-        HISTORICAL_CALL.is_file()
-        and read(HISTORICAL_CALL).get("state") == "reply_saved"
-    )
-    if not reply.exists() or not (durable.is_file() or historical_saved):
+    reservation = ARCHIVE / "component-reservation.json"
+    durable = ARCHIVE / "component-durable-call.json"
+    if not reply.exists() or not durable.is_file():
         stopped()
         mode = "recover" if reservation.exists() else "run"
         require(mode != "run" or not reply.exists(), "Unreserved original reply.")
@@ -221,10 +217,13 @@ def score_component():
         reply.is_file() and reservation.is_file(),
         "Extraction outcome unknown. Preserve the original reservation.",
     )
-    committed = read(durable if durable.is_file() else HISTORICAL_CALL)
+    committed = read(durable)
     require(
         read(reservation)["request_sha256"]
         == PINNED[ARCHIVE / "component-request.private.json"]
+        and read(reservation).get("allocation")
+        == committed.get("allocation")
+        == ALLOCATION
         and committed.get("state") == "reply_saved"
         and committed.get("reply_sha256") == digest(reply),
         "Saved reply does not match the original request and transport receipt.",
@@ -235,7 +234,7 @@ def score_component():
         and scored["request_sha256"] == read(reservation)["request_sha256"],
         "Expected a real saved response to the sealed request.",
     )
-    receipt = STATE / "real-component-score.json"
+    receipt = ARCHIVE / "real-component-score.json"
     if receipt.exists():
         require(read(receipt) == scored, "Previous extraction score differs.")
     else:

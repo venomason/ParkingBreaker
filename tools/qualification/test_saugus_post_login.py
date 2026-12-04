@@ -20,7 +20,6 @@ def isolated(tmp_path, monkeypatch):
     (tmp_path / "qualified-runner").symlink_to(runner, target_is_directory=True)
     monkeypatch.setattr(launch, "RUNNER", runner)
     monkeypatch.setattr(launch, "STATE", tmp_path)
-    monkeypatch.setattr(launch, "HISTORICAL_CALL", tmp_path / "historical.json")
     monkeypatch.setattr(launch, "verify_local", lambda: None)
     monkeypatch.setattr(launch, "authenticate", lambda: None)
     monkeypatch.setattr(launch, "stopped", lambda: None)
@@ -133,8 +132,7 @@ def test_only_an_open_window_runs_teardown_and_never_runs_twice(
 
 def test_reserved_component_cannot_send_again(tmp_path, monkeypatch):
     monkeypatch.setattr(launch, "ARCHIVE", tmp_path)
-    monkeypatch.setattr(launch, "HISTORICAL_CALL", tmp_path / "historical.json")
-    (tmp_path / "component-call-20261203.reserved.json").touch()
+    (tmp_path / "component-reservation.json").touch()
     monkeypatch.setattr(launch, "STATE", tmp_path)
     monkeypatch.setattr(launch, "stopped", lambda: None)
     send = Mock(side_effect=launch.Stop("No saved original"))
@@ -151,17 +149,21 @@ def test_real_response_requires_both_scores(tmp_path, monkeypatch):
     archive.mkdir()
     monkeypatch.setattr(launch, "ARCHIVE", archive)
     monkeypatch.setattr(launch, "STATE", tmp_path)
-    monkeypatch.setattr(launch, "HISTORICAL_CALL", tmp_path / "component-call.json")
     wire = archive / "component-request.private.json"
     monkeypatch.setattr(launch, "PINNED", {wire: "a" * 64})
     reply = archive / "component-reply.private.json"
     reply.write_bytes(b"synthetic reply for scorer interface test")
     launch.record(
-        archive / "component-call-20261203.reserved.json", {"request_sha256": "a" * 64}
+        archive / "component-reservation.json",
+        {"request_sha256": "a" * 64, "allocation": launch.ALLOCATION},
     )
     launch.record(
-        tmp_path / "component-call.json",
-        {"state": "reply_saved", "reply_sha256": launch.digest(reply)},
+        archive / "component-durable-call.json",
+        {
+            "state": "reply_saved",
+            "reply_sha256": launch.digest(reply),
+            "allocation": launch.ALLOCATION,
+        },
     )
     score = {
         "mode": "score",
@@ -176,7 +178,7 @@ def test_real_response_requires_both_scores(tmp_path, monkeypatch):
     )
     with pytest.raises(launch.Stop, match="failed a filing control"):
         launch.score_component()
-    assert launch.read(tmp_path / "real-component-score.json") == score
+    assert launch.read(archive / "real-component-score.json") == score
 
 
 def test_passing_private_receipts_cannot_open_public_intake(isolated, monkeypatch):

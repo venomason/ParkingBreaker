@@ -13,10 +13,16 @@ from pathlib import Path
 
 REQUEST_SHA = "e89389aec78da3402fab5174db1f3d50dda31920e461c159d684aa5cb29fc08d"
 RUNS = Path.home() / "Vault/Ops/runs"
-ARCHIVE = RUNS / "pb-saugus-runner-9e58138-window-f3mnoaee/after-action"
 OPERATIONS = RUNS / "pb-launch-next-20261203.Rn527Qjt"
-RESERVATION = "component-call-20261203.reserved.json"
-GUEST = Path("/data") / (".saugus-archived-" + REQUEST_SHA)
+ALLOCATION = "saugus-extraction-02"
+ARCHIVE = OPERATIONS / "component-replacement-02/after-action"
+RESERVATION = "component-reservation.json"
+PRIOR = (
+    RUNS
+    / "pb-saugus-runner-9e58138-window-f3mnoaee/after-action/component-call-20261203.reserved.json"
+)
+PRIOR_SHA = "a23a1ae48b8c13024fd591bb7cfe7686b02b669780475e5fb53d20f58caf063e"
+GUEST = Path("/data") / ("." + ALLOCATION + "-" + REQUEST_SHA)
 PRESET = "gemini-3.5-flash-lite"
 
 
@@ -58,6 +64,32 @@ def checked_request(wire):
     if sha(wire) != REQUEST_SHA:
         raise ValueError("Wrong archived request")
     return json.loads(wire)
+
+
+def expected_approval():
+    return {
+        "allocation": ALLOCATION,
+        "prior_reservation_sha256": PRIOR_SHA,
+        "request_sha256": REQUEST_SHA,
+        "requests_allowed": 1,
+        "max_model_cents": 6,
+        "candidate": "569c4f01825a66171b9d41cb413b1f85efd4a958",
+    }
+
+
+def verify_approval():
+    path = ARCHIVE.parent / "owner-approval.json"
+    if not path.is_file() or path.is_symlink() or path.stat().st_mode & 0o077:
+        raise RuntimeError(
+            "A private owner approval for the replacement call is required"
+        )
+    if (
+        json.loads(path.read_bytes()) != expected_approval()
+        or sha(PRIOR.read_bytes()) != PRIOR_SHA
+    ):
+        raise RuntimeError(
+            "Replacement approval or original reservation does not match"
+        )
 
 
 def validate_reply(raw):
@@ -120,9 +152,23 @@ def work(directory, create):
         json.dumps({"started_utc": utc(), "request_sha256": REQUEST_SHA}).encode(),
     )
     # An uncertain failure after this point is terminal until the original is reconciled.
-    raw = create(request).model_dump_json().encode()
-    validate_reply(raw)
+    try:
+        raw = create(request).model_dump_json().encode()
+    except Exception as exc:
+        status = getattr(exc, "status_code", None)
+        failure = {
+            "allocation": ALLOCATION,
+            "request_sha256": REQUEST_SHA,
+            "state": "original_provider_error",
+            "http_status": status
+            if type(status) is int and 100 <= status <= 599
+            else None,
+        }
+        publish(directory / "provider-failure.json", json.dumps(failure).encode())
+        raise
+    # Preserve refusals and incomplete answers before the local scoring checks.
     result = {
+        "allocation": ALLOCATION,
         "request_sha256": REQUEST_SHA,
         "reply_sha256": sha(raw),
         "body": raw.decode(),
@@ -133,6 +179,9 @@ def work(directory, create):
 def fetch(directory):
     result = directory / "result.json"
     if not result.is_file():
+        failure = directory / "provider-failure.json"
+        if failure.is_file():
+            return json.loads(failure.read_bytes())
         return {
             "state": "waiting" if (directory / "attempt.json").is_file() else "absent"
         }
@@ -195,19 +244,24 @@ def ssh(action, data=None):
 
 def import_checkpoint(result):
     raw = result["body"].encode()
-    if result["request_sha256"] != REQUEST_SHA or result["reply_sha256"] != sha(raw):
+    if (
+        result.get("allocation") != ALLOCATION
+        or result["request_sha256"] != REQUEST_SHA
+        or result["reply_sha256"] != sha(raw)
+    ):
         raise ValueError("Original request or reply digest did not match")
+    publish(ARCHIVE / "component-reply.private.json", raw, accept_existing=True)
     validate_reply(raw)
     # No chronological guess about when the original request succeeded is needed for replay.
     receipt = {
+        "allocation": ALLOCATION,
         "request_sha256": REQUEST_SHA,
         "reply_sha256": sha(raw),
         "state": "reply_saved",
         "source": "mounted-private-guest-checkpoint",
     }
-    publish(ARCHIVE / "component-reply.private.json", raw, accept_existing=True)
     publish(
-        OPERATIONS / "component-durable-call.json",
+        ARCHIVE / "component-durable-call.json",
         json.dumps(receipt).encode(),
         accept_existing=True,
     )
@@ -220,6 +274,7 @@ def local(mode):
         raise RuntimeError("Operations stop is active")
     reserved = ARCHIVE / RESERVATION
     if mode == "run":
+        verify_approval()
         if reserved.exists() or (ARCHIVE / "component-reply.private.json").exists():
             raise RuntimeError("The original call is already allocated")
         ssh("stage", wire)
@@ -229,6 +284,7 @@ def local(mode):
             reserved,
             json.dumps(
                 {
+                    "allocation": ALLOCATION,
                     "utc": utc(),
                     "request_sha256": REQUEST_SHA,
                     "cap_cents": 6,
@@ -239,11 +295,29 @@ def local(mode):
         ssh("work")
     elif mode != "recover":
         raise ValueError("Unknown operator command")
-    if json.loads(reserved.read_bytes())["request_sha256"] != REQUEST_SHA:
+    allocation = json.loads(reserved.read_bytes())
+    if (
+        allocation.get("allocation") != ALLOCATION
+        or allocation["request_sha256"] != REQUEST_SHA
+    ):
         raise ValueError("Reservation does not match the archive")
     until = time.monotonic() + (60 if mode == "run" else 0)
     while True:
         original = json.loads(ssh("fetch"))
+        if original.get("state") == "original_provider_error":
+            if (
+                original.get("allocation") != ALLOCATION
+                or original.get("request_sha256") != REQUEST_SHA
+            ):
+                raise ValueError("Failure belongs to a different operation")
+            publish(
+                ARCHIVE / "component-provider-failure.json",
+                json.dumps(original).encode(),
+                accept_existing=True,
+            )
+            raise RuntimeError(
+                "The provider call failed. Its reservation and failure receipt are preserved."
+            )
         if "body" in original:
             import_checkpoint(original)
             return

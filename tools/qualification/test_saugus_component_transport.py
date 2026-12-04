@@ -24,6 +24,13 @@ def fixture(tmp_path, monkeypatch):
     ):
         monkeypatch.setattr(transfer, name, value)
     (archive / "component-request.private.json").write_bytes(wire)
+    prior = tmp_path / "first.reserved"
+    prior.write_bytes(b"independent first reservation")
+    monkeypatch.setattr(transfer, "PRIOR", prior)
+    monkeypatch.setattr(transfer, "PRIOR_SHA", transfer.sha(prior.read_bytes()))
+    consent = archive.parent / "owner-approval.json"
+    consent.write_text(json.dumps(transfer.expected_approval()))
+    consent.chmod(0o600)
     raw = '{"object":"chat.completion","choices":[{"message":{"content":"fictional"}}]}'
     client = Mock()
     client.return_value.model_dump_json.return_value = raw
@@ -68,9 +75,9 @@ def test_recovery_of_only_the_reserved_request(fixture, monkeypatch, loss):
     assert actions == ["stage", "work", "fetch", "fetch"]
     client.assert_called_once_with(json.loads(wire))
     assert (transfer.ARCHIVE / "component-reply.private.json").read_bytes() == body
-    assert json.loads(
-        (transfer.OPERATIONS / "component-durable-call.json").read_bytes()
-    )["reply_sha256"] == transfer.sha(body)
+    assert json.loads((transfer.ARCHIVE / "component-durable-call.json").read_bytes())[
+        "reply_sha256"
+    ] == transfer.sha(body)
     assert (volume / "result.json").stat().st_mode & 0o077 == 0
 
 
@@ -80,7 +87,8 @@ def test_unknown_provider_outcome_refuses_second_attempt(fixture):
     client.side_effect = TimeoutError()
     with pytest.raises(TimeoutError):
         transfer.work(volume, client)
-    assert transfer.fetch(volume) == {"state": "waiting"}
+    assert transfer.fetch(volume)["state"] == "original_provider_error"
+    assert transfer.fetch(volume)["http_status"] is None
     with pytest.raises(FileExistsError):
         transfer.work(volume, client)
     client.assert_called_once()
@@ -105,7 +113,9 @@ def test_concurrent_workers_send_only_once(fixture):
     client.assert_called_once()
 
 
-@pytest.mark.parametrize("field", ["request_sha256", "reply_sha256", "body"])
+@pytest.mark.parametrize(
+    "field", ["allocation", "request_sha256", "reply_sha256", "body"]
+)
 def test_wrong_checkpoint_cannot_replace_evidence(fixture, field):
     volume, wire, client, _ = fixture
     transfer.stage(volume, wire)
@@ -124,3 +134,39 @@ def test_unrecognized_request_stops_before_contact(fixture, monkeypatch):
     with pytest.raises(ValueError, match="Wrong archived request"):
         transfer.local("run")
     remote.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "issue", ["missing", "wrong_project_allocation", "original_changed"]
+)
+def test_first_attempt_cannot_authorize_a_replacement(fixture, monkeypatch, issue):
+    approval = transfer.ARCHIVE.parent / "owner-approval.json"
+    if issue == "missing":
+        approval.unlink()
+    elif issue == "original_changed":
+        transfer.PRIOR.write_bytes(b"changed")
+    else:
+        approval.write_text(
+            json.dumps({**transfer.expected_approval(), "allocation": "first"})
+        )
+    remote = Mock()
+    monkeypatch.setattr(transfer, "ssh", remote)
+    with pytest.raises(RuntimeError, match="approval"):
+        transfer.local("run")
+    remote.assert_not_called()
+    assert not (transfer.ARCHIVE / transfer.RESERVATION).exists()
+
+
+def test_unscorable_completion_is_saved_before_validation(fixture):
+    volume, wire, client, _ = fixture
+    transfer.stage(volume, wire)
+    raw = '{"object":"chat.completion","choices":[]}'
+    client.return_value.model_dump_json.return_value = raw
+    transfer.work(volume, client)
+    with pytest.raises(ValueError, match="incomplete"):
+        transfer.import_checkpoint(transfer.fetch(volume))
+    assert (transfer.ARCHIVE / "component-reply.private.json").read_text() == raw
+    assert not (transfer.ARCHIVE / "component-durable-call.json").exists()
+    with pytest.raises(FileExistsError):
+        transfer.work(volume, client)
+    client.assert_called_once()
