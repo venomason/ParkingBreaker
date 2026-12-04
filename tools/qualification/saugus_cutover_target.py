@@ -153,6 +153,38 @@ def verify_registry(container, path, expected):
     )
 
 
+def verify_fresh_off_host_backup(container):
+    # Use the running release's existing verification and source-snapshot cutoff.
+    probe = """\
+import sys
+from datetime import datetime, timedelta
+from pathlib import Path
+from parkingbreaker.health import OFF_HOST_STALE_AFTER
+from parkingbreaker.health_service import _last_off_host_replica
+
+backups = Path(sys.argv[1])
+now = datetime.fromisoformat(sys.argv[2])
+if backups.is_dir() and not backups.is_symlink():
+    snapshot = _last_off_host_replica(backups, now)
+    if snapshot is not None and timedelta(0) <= now - snapshot <= OFF_HOST_STALE_AFTER:
+        print('verified')
+"""
+    observed = command(
+        "docker",
+        "exec",
+        container,
+        "python",
+        "-c",
+        probe,
+        "/data/recovery",
+        datetime.now(UTC).isoformat(),
+    )
+    check(
+        observed == "verified",
+        "The order authority needs a fresh verified off-host backup. Check the recovery receipt and backup job.",
+    )
+
+
 def verify_close(closing, scope):
     unit = closing["service"]
     check(
@@ -419,6 +451,7 @@ def main(apply_release, close_release=False):
         not (directory / "RESTORE_QUARANTINE.json").exists(),
         "Original authority requires reconciliation.",
     )
+    verify_fresh_off_host_backup(current)
     with sqlite3.connect(
         (directory / "parkingbreaker.sqlite").as_uri() + "?mode=ro", uri=True
     ) as db:
@@ -512,6 +545,8 @@ def main(apply_release, close_release=False):
                     timeout=15,
                 )
                 verify_registry(running, registry_path, registry_digest)
+                if role == "api":
+                    verify_fresh_off_host_backup(running)
             verify_standing_timers()
             verify_close(closing, scope)
         except (OSError, subprocess.SubprocessError, SystemExit, ValueError, KeyError):

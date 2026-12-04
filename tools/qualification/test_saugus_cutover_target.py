@@ -6,6 +6,7 @@ import sqlite3
 import subprocess
 import sys
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 import pytest
 import saugus_cutover_target as host
@@ -75,6 +76,8 @@ def closing_inputs(tmp_path, monkeypatch, hostname, fault):
         "route-finishes-at-trigger",
         "route-stale-unit",
         "backup-service-failed-after-deploy",
+        "off-host-backup-missing",
+        "off-host-backup-lost-after-deploy",
         "wrong-scope-intake",
         "wrong-scope-directory",
         "changed-program",
@@ -290,6 +293,14 @@ def test_host_applies_only_the_qualified_offer(tmp_path, monkeypatch, fault):
                 else str(tmp_path.parent if fault == "wrong-volume" else tmp_path)
             )
         if args[:2] == ("docker", "exec"):
+            if args[-2] == "/data/recovery":
+                backup_reads.append(args[2])
+                if fault == "off-host-backup-missing" or (
+                    fault == "off-host-backup-lost-after-deploy"
+                    and args[2] != "synthetic"
+                ):
+                    return ""
+                return "verified"
             assert args[-1] == registry
             if fault == "registry-drift" or (
                 fault == "registry-drift-after-deploy" and args[2] != "synthetic"
@@ -306,6 +317,7 @@ def test_host_applies_only_the_qualified_offer(tmp_path, monkeypatch, fault):
         lambda args, **opts: close_unit if args[-1] == closer else clock_unit,
     )
     calls = []
+    backup_reads = []
 
     def run(args, **opts):
         calls.append(args)
@@ -314,14 +326,14 @@ def test_host_applies_only_the_qualified_offer(tmp_path, monkeypatch, fault):
         return subprocess.CompletedProcess(args, 0)
 
     monkeypatch.setattr(host.subprocess, "run", run)
-    if fault in {"registry-drift-after-deploy", "backup-service-failed-after-deploy"}:
+    post_deploy_failures = {
+        "registry-drift-after-deploy": "different official registry snapshot",
+        "backup-service-failed-after-deploy": "parkingbreaker-backup.service must complete successfully",
+        "off-host-backup-lost-after-deploy": "fresh verified off-host",
+    }
+    if fault in post_deploy_failures:
         host.main(False)
-        reason = (
-            "different official registry snapshot"
-            if fault == "registry-drift-after-deploy"
-            else "parkingbreaker-backup.service must complete successfully"
-        )
-        with pytest.raises(SystemExit, match=reason):
+        with pytest.raises(SystemExit, match=post_deploy_failures[fault]):
             host.main(True)
         assert sum("--apply" in c for c in calls) == 1
         assert calls[-1] == ["systemctl", "start", "--no-block", closer]
@@ -341,7 +353,66 @@ def test_host_applies_only_the_qualified_offer(tmp_path, monkeypatch, fault):
     host.main(True)
     assert sum("--apply" in c for c in calls) == 1
     assert sum(c[:3] == ["docker", "exec", "a" * 12] for c in calls) == 2
+    assert backup_reads == ["synthetic", "synthetic", "a" * 12]
     assert ["systemctl", "start", "--no-block", closer] not in calls
+
+
+@pytest.mark.parametrize(
+    ("snapshot_age", "fault", "passes"),
+    [
+        (3_599_999_999, None, True),
+        (3_600_000_000, None, True),
+        (3_600_000_001, None, False),
+        (-1, None, False),
+        (0, "missing-receipt", False),
+        (0, "changed-manifest", False),
+        (0, "incomplete", False),
+    ],
+)
+def test_off_host_guard_runs_real_receipt_reader(
+    tmp_path, monkeypatch, snapshot_age, fault, passes
+):
+    from parkingbreaker.recovery import OFF_HOST_RECEIPT, SNAPSHOT_TIME
+
+    backups = tmp_path / "recovery"
+    bundle = backups / "scheduled-20261204T090000Z-1"
+    bundle.mkdir(parents=True)
+    (bundle / "COMPLETE").touch()
+    (bundle / "manifest.json").write_text("{}")
+
+    def command(*args):
+        assert args[:5] == ("docker", "exec", "tested-api", "python", "-c")
+        assert args[-2] == "/data/recovery"
+        now = datetime.fromisoformat(args[-1])
+        snapshot_time = (now - timedelta(microseconds=snapshot_age)).isoformat()
+        (bundle / SNAPSHOT_TIME).write_text(snapshot_time)
+        if fault != "missing-receipt":
+            manifest = b"old" if fault == "changed-manifest" else b"{}"
+            (bundle / OFF_HOST_RECEIPT).write_text(
+                json.dumps(
+                    {
+                        "snapshot_at": snapshot_time,
+                        "manifest_sha256": hashlib.sha256(manifest).hexdigest(),
+                    }
+                )
+            )
+        if fault == "incomplete":
+            (bundle / "INCOMPLETE").touch()
+        backend = Path(__file__).resolve().parents[2] / "backend/src"
+        result = subprocess.check_output(
+            [sys.executable, "-c", args[5], str(backups), args[-1]],
+            env={"PYTHONPATH": str(backend)},
+            text=True,
+            timeout=20,
+        )
+        return result.strip()
+
+    monkeypatch.setattr(host, "command", command)
+    if passes:
+        host.verify_fresh_off_host_backup("tested-api")
+    else:
+        with pytest.raises(SystemExit, match="fresh verified off-host"):
+            host.verify_fresh_off_host_backup("tested-api")
 
 
 @pytest.mark.parametrize(
