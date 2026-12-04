@@ -48,6 +48,18 @@ Use signed operator `f84de12` for the live activation guard. The protected host 
 
 Signed `855a196` supplies a closing service that uses the existing durable service-phase command. The local exercise blocked a new hold and preserved recovery of an existing hold. Qualify the unit and its timer on the named standing host while the cohort is closed. [Closing service scope and rehearsal](service-mode.md#scheduled-paid-admission-stop) · [Local test receipt](../verification/saugus-comparison-2026-12-03.json)
 
+### Stage the private frontend at zero traffic
+
+The renderer in signed `5dd95fc` takes fresh Cloud Run service metadata and status, a reviewed staging plan, and `.next/routes-manifest.json` extracted from the identified web image. The renderer checks the six customer API rewrites against the exact private HTTPS origin on TCP 8443. It writes a new local manifest with the existing revision pinned at 100%, one zero-percent qualification tag, and the observed `metadata.resourceVersion`. The version is the optimistic concurrency precondition for the v1 replacement request. [Cloud Run v1 replacement](https://docs.cloud.google.com/run/docs/reference/rest/v1/namespaces.services/replaceService) · [Cloud Run revision tags](https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration#use-tags-for-testing-traffic-migration-and-rollbacks)
+
+Use the approved names and the digests of the two reviewed regional images. The staging plan contains `serving_revision`, `staged_revision`, `qualification_tag`, `network`, `subnetwork`, `private_api_origin`, `compiled_routes_sha256`, and `images.web` and `images.ingress`. Preserve the image-build evidence that ties the extracted rewrite manifest to the pinned digest.
+
+```sh
+python3 deploy/render-private-frontend.py current.json plan.json compiled-routes.json stage.json
+```
+
+After the target and staging action have approval, submit the rendered manifest for server validation with the v1 replacement endpoint's `dryRun=all` before applying. Use a fresh observation and its version for the approved replacement. Read back that the old revision still receives all public traffic and the tagged candidate is Ready with the exact image digests and Direct VPC configuration. From an approved private source, verify DNS, trusted TLS, authorization cookies, uploads and callback ingress through the staged route while paid intake is closed. The later signed R07 step owns traffic promotion. [Direct VPC configuration](https://docs.cloud.google.com/run/docs/configuring/vpc-direct-vpc) · [Local staging result](../verification/saugus-comparison-2026-12-03.json)
+
 ## Checking the government domain directory on a qualification target
 
 Read the file mounted at `PB_DOTGOV_SNAPSHOT` inside the running customer backend. Record its source date, record count and SHA-256. Compare its bytes with the full CISA directory at the selected public revision. For each rehearsal ticket, record the issuer candidates before starting billable research. On November 26 a recent, valid one-row fixture prevented both test cities from matching. The full registry corrected candidate selection. Verify the running worker as well as the API. Both standing containers still read a one-row file after the isolated rehearsal was corrected. The private VM Compose file mounts the host data directory at `/data` in both roles. A date-stamped registry stored there must use its container-visible path in `PB_DOTGOV_SNAPSHOT`. Compare each role’s file hash with the pinned source before qualification. [CISA source](https://get.gov/about/data/) · [Deployment receipt](../verification/r01-candidate-2026-11-26.json).

@@ -280,5 +280,23 @@
       "https://cloud.google.com/secret-manager/pricing"
     ]
   },
+  "private_frontend_staging": {
+    "signed_commit": "5dd95fcdb3bb44c29c2b0eb2e67c3496b148e785",
+    "application_commit_built_locally": "00913b093791b2e5ff48c402b4dd923e583681cb",
+    "test_command": "PYTHONPATH=backend/src:backend/tests backend/.venv/bin/python -m pytest -o addopts= -q --basetemp=/tmp/pb-front-stage-final backend/tests/test_private_frontend_stage.py backend/tests/test_t22_cloudrun_overlay.py",
+    "result": "24 tests passed. Strict mypy, Ruff, formatting and the local production Next.js build passed.",
+    "observed_state": "Cloud Run was Ready on parkingbreaker-frontend-00013-rdw with 100 percent of public traffic, no existing tags, and a resource version present. Read-only us-west1 inventory showed only the default subnet. This did not select or qualify the production network.",
+    "rendered_proof": "Local rendering used live read-only service metadata, real compiled rewrites from the signed-source local build, and synthetic digests and VPC values. It pinned the observed old revision at 100 percent, the candidate qualification tag at zero, and the exact resourceVersion. The renderer rejected a stale state, altered routes, a foreign API origin and image tags.",
+    "compiled_routes_sha256": "f7de32c0032ac6769685df440cabbf96b210ed438d80c807850f931e1208a849",
+    "restricted_artifact_manifest_sha256": "c545de8e47f1c9db1bed44801c06ac802c1ce7edcdfb6b5eb4205ebd6ea9b723",
+    "deployments_or_traffic_changes": 0,
+    "remaining": "Approve the exact network, standing host, frontend identity, image digests and budget. Validate and stage on the actual provider, verify old traffic and the Ready zero-percent candidate, then exercise the private route and closed intake before signed promotion.",
+    "carbon": "Unavailable due to Antigravity Code 429 quota.",
+    "sources": [
+      "https://docs.cloud.google.com/run/docs/reference/rest/v1/namespaces.services/replaceService",
+      "https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration#use-tags-for-testing-traffic-migration-and-rollbacks",
+      "https://docs.cloud.google.com/run/docs/configuring/vpc-direct-vpc"
+    ]
+  },
   "release": "Public health returned fake mode on 908ac80. Hosted filing, joined checkout, interrupted recovery, standing host, physical fulfillment and owner activation still require their gate evidence."
 }
