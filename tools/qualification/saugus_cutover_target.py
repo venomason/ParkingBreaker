@@ -39,6 +39,46 @@ def command(*args):
     )
 
 
+def verify_standing_timers():
+    for timer in ("parkingbreaker-backup.timer", "parkingbreaker-route-monitor.timer"):
+        observed = command(
+            "systemctl",
+            "show",
+            timer,
+            "-p",
+            "UnitFileState",
+            "-p",
+            "ActiveState",
+            "-p",
+            "LastTriggerUSec",
+        )
+        state = dict(line.split("=", 1) for line in observed.splitlines())
+        check(
+            state.get("UnitFileState") == "enabled"
+            and state.get("ActiveState") == "active"
+            and state.get("LastTriggerUSec") not in (None, "", "n/a"),
+            f"The qualified {timer} must be enabled, active and previously fired.",
+        )
+
+
+def verify_registry(container, path, expected):
+    actual = command(
+        "docker",
+        "exec",
+        container,
+        "python",
+        "-c",
+        "import hashlib,os,sys; from pathlib import Path; "
+        "print(hashlib.sha256(Path(sys.argv[1]).read_bytes()).hexdigest() "
+        "if os.getenv('PB_DOTGOV_SNAPSHOT') == sys.argv[1] else '')",
+        path,
+    )
+    check(
+        actual == expected,
+        "The running service has a different official registry snapshot.",
+    )
+
+
 def main(apply_release):
     host, revision, descriptor, env_digest, intake_hash, offer_hash, price, expiry = (
         sys.argv[1:]
@@ -54,6 +94,13 @@ def main(apply_release):
         )
     )
     plan = descriptor_data["environment"]
+    registry_digest = descriptor_data.get("official_registry_sha256")
+    check(
+        isinstance(registry_digest, str)
+        and re.fullmatch(r"[0-9a-f]{64}", registry_digest),
+        "The staged descriptor must pin the qualified official registry snapshot.",
+    )
+    verify_standing_timers()
     # Read all facts again on the target immediately before applying the reviewed transition.
     # This existing timer must have been proven to close new intake without dropping active orders.
     closing = descriptor_data["scheduled_close"]
@@ -177,8 +224,19 @@ def main(apply_release):
         == "api",
         "Standing container is not the customer API.",
     )
+    check(
+        command(
+            "docker",
+            "inspect",
+            "-f",
+            '{{index .Config.Labels "com.docker.compose.project"}}',
+            current,
+        )
+        == plan["PB_OLD_PROJECT"],
+        "Standing API belongs to a different Compose project.",
+    )
     data = controlled(Path(plan["PB_ENV_FILE"]), env_digest)
-    # Accept only unambiguous, plain staged values for the five consequential runtime settings.
+    # Accept only unambiguous, plain staged values for consequential runtime settings.
     keys = {
         "PB_PROVIDER_MODE",
         "PB_ALLOW_LIVE",
@@ -186,6 +244,7 @@ def main(apply_release):
         "PB_PAID_INTAKE_ID",
         "PB_SERVICE_PHASE",
         "PB_BUILD_COMMIT",
+        "PB_DOTGOV_SNAPSHOT",
     }
     settings = {}
     for raw in data.decode().splitlines():
@@ -210,6 +269,11 @@ def main(apply_release):
         selected and hashlib.sha256(selected.encode()).hexdigest() == intake_hash,
         "Wrong selected order.",
     )
+    registry_path = settings.get("PB_DOTGOV_SNAPSHOT", "")
+    check(
+        registry_path.startswith("/"), "The staged registry must use an explicit path."
+    )
+    verify_registry(current, registry_path, registry_digest)
     directory = Path(plan["PB_DATA_PATH"]).resolve(strict=True)
     check(
         not (directory / "RESTORE_QUARANTINE.json").exists(),
@@ -271,41 +335,69 @@ def main(apply_release):
             closes_at - datetime.now(UTC).timestamp() > 570,
             "Insufficient time to finish or fence deployment before the close timer.",
         )
-        subprocess.run(
-            ["/usr/bin/timeout", "--kill-after=5s", "550s", *program, "--apply"],
-            cwd=root,
-            env=env,
-            check=True,
-            timeout=560,
-        )
-
-        # Verify effective settings in both running processes without returning the selected ID.
-        probe = (
-            "import hashlib,os,sys; e=os.environ; "
-            "sys.exit(0 if (e.get('PB_BUILD_COMMIT'),e.get('PB_PROVIDER_MODE'),e.get('PB_ALLOW_LIVE'),e.get('PB_SERVICE_PHASE'),e.get('PB_PAID_COHORT_CAP'),hashlib.sha256(e.get('PB_PAID_INTAKE_ID','').encode()).hexdigest()) == "
-            + repr((revision, "live", "1", "paid", "1", intake_hash))
-            + " else 1)"
-        )
-        for role in ("api", "worker"):
-            running = command(
-                "docker",
-                "ps",
-                "--filter",
-                "label=com.docker.compose.project=parkingbreaker",
-                "--filter",
-                "label=com.docker.compose.service=" + role,
-                "--format",
-                "{{.ID}}",
-            )
-            check(
-                re.fullmatch("[0-9a-f]{12,64}", running),
-                "Expected exactly one running " + role,
-            )
+        try:
             subprocess.run(
-                ["docker", "exec", running, "python", "-c", probe],
+                ["/usr/bin/timeout", "--kill-after=5s", "550s", *program, "--apply"],
+                cwd=root,
+                env=env,
                 check=True,
-                timeout=15,
+                timeout=560,
             )
+
+            # Verify effective settings in both running processes without returning the selected ID.
+            probe = (
+                "import hashlib,os,sys; e=os.environ; "
+                "sys.exit(0 if (e.get('PB_BUILD_COMMIT'),e.get('PB_PROVIDER_MODE'),e.get('PB_ALLOW_LIVE'),e.get('PB_SERVICE_PHASE'),e.get('PB_PAID_COHORT_CAP'),hashlib.sha256(e.get('PB_PAID_INTAKE_ID','').encode()).hexdigest()) == "
+                + repr((revision, "live", "1", "paid", "1", intake_hash))
+                + " else 1)"
+            )
+            for role in ("api", "worker"):
+                running = command(
+                    "docker",
+                    "ps",
+                    "--filter",
+                    "label=com.docker.compose.project=parkingbreaker",
+                    "--filter",
+                    "label=com.docker.compose.service=" + role,
+                    "--format",
+                    "{{.ID}}",
+                )
+                check(
+                    re.fullmatch("[0-9a-f]{12,64}", running),
+                    "Expected exactly one running " + role,
+                )
+                subprocess.run(
+                    ["docker", "exec", running, "python", "-c", probe],
+                    check=True,
+                    timeout=15,
+                )
+                verify_registry(running, registry_path, registry_digest)
+            verify_standing_timers()
+        except (OSError, subprocess.SubprocessError, SystemExit):
+            # A candidate may have begun serving. Request the already qualified
+            # admission close and preserve the error for checkout reconciliation.
+            try:
+                definition = subprocess.check_output(
+                    ["systemctl", "cat", unit], timeout=15
+                )
+                check(
+                    hashlib.sha256(definition).hexdigest() == closing["service_sha256"],
+                    "The qualified closing service changed.",
+                )
+                subprocess.run(
+                    ["systemctl", "start", "--no-block", unit], check=True, timeout=15
+                )
+            except (OSError, subprocess.SubprocessError, SystemExit):
+                print(
+                    "Automatic admission close could not be queued. Verify the live cap now.",
+                    file=sys.stderr,
+                )
+            else:
+                print(
+                    "Requested the qualified admission close. Verify the live cap now.",
+                    file=sys.stderr,
+                )
+            raise
 
 
 if __name__ == "__main__":

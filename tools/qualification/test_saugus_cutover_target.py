@@ -4,6 +4,7 @@ import hashlib
 import json
 import sqlite3
 import subprocess
+import sys
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -24,6 +25,13 @@ import saugus_post_login as launch
         "wrong-volume",
         "late-close",
         "close-during-deploy",
+        "unarmed-backup",
+        "unfired-route-monitor",
+        "wrong-compose-project",
+        "registry-unpinned",
+        "registry-drift",
+        "registry-drift-after-deploy",
+        "deploy-failure",
     ],
 )
 def test_host_applies_only_the_qualified_offer(tmp_path, monkeypatch, fault):
@@ -64,8 +72,11 @@ def test_host_applies_only_the_qualified_offer(tmp_path, monkeypatch, fault):
     clock_unit = b"synthetic verified unit"
     timer = "parkingbreaker-test.timer"
     closer = "parkingbreaker-test.service"
+    registry = "/data/registry/dotgov-2026-12-03.csv"
+    registry_digest = sha(b"fictional qualified full registry")
     env = b"PB_ALLOW_LIVE=1\nPB_SERVICE_PHASE=paid\nPB_PAID_COHORT_CAP=1\nPB_PROVIDER_MODE=live\nPB_PAID_INTAKE_ID=fictional\n"
     env += ("PB_BUILD_COMMIT=" + revision + "\n").encode()
+    env += ("PB_DOTGOV_SNAPSHOT=" + registry + "\n").encode()
     conf = {
         k: str(tmp_path)
         for k in (
@@ -91,6 +102,9 @@ def test_host_applies_only_the_qualified_offer(tmp_path, monkeypatch, fault):
         {
             "environment": conf,
             "serving_api_container": "synthetic",
+            "official_registry_sha256": None
+            if fault == "registry-unpinned"
+            else registry_digest,
             "scheduled_close": {
                 "timer": timer,
                 "service": closer,
@@ -128,6 +142,15 @@ def test_host_applies_only_the_qualified_offer(tmp_path, monkeypatch, fault):
         if args[:2] == ("systemctl", "is-active"):
             return "active"
         if args[0] == "systemctl":
+            if "LastTriggerUSec" in args:
+                enabled = "disabled" if fault == "unarmed-backup" else "enabled"
+                last_trigger = (
+                    ""
+                    if fault == "unfired-route-monitor"
+                    and args[2] == "parkingbreaker-route-monitor.timer"
+                    else "2026-12-03 12:00:00 UTC"
+                )
+                return f"UnitFileState={enabled}\nActiveState=active\nLastTriggerUSec={last_trigger}"
             return closer if "Triggers" in args else "synthetic time"
         if args[0] == "date":
             return str(
@@ -138,11 +161,24 @@ def test_host_applies_only_the_qualified_offer(tmp_path, monkeypatch, fault):
         if args[0] == "git":
             return revision if "rev-parse" in args else ""
         if args[:2] == ("docker", "inspect"):
+            if "com.docker.compose.project" in args[3]:
+                return (
+                    "different-project"
+                    if fault == "wrong-compose-project"
+                    else conf["PB_OLD_PROJECT"]
+                )
             return (
                 "api"
                 if "Labels" in args[3]
                 else str(tmp_path.parent if fault == "wrong-volume" else tmp_path)
             )
+        if args[:2] == ("docker", "exec"):
+            assert args[-1] == registry
+            if fault == "registry-drift" or (
+                fault == "registry-drift-after-deploy" and args[2] != "synthetic"
+            ):
+                return "0" * 64
+            return registry_digest
         assert args[:2] == ("docker", "ps")
         return "a" * 12
 
@@ -154,9 +190,23 @@ def test_host_applies_only_the_qualified_offer(tmp_path, monkeypatch, fault):
 
     def run(args, **opts):
         calls.append(args)
+        if fault == "deploy-failure" and "--apply" in args:
+            raise subprocess.CalledProcessError(1, args)
         return subprocess.CompletedProcess(args, 0)
 
     monkeypatch.setattr(host.subprocess, "run", run)
+    if fault == "registry-drift-after-deploy":
+        host.main(False)
+        with pytest.raises(SystemExit, match="different official registry snapshot"):
+            host.main(True)
+        assert sum("--apply" in c for c in calls) == 1
+        assert calls[-1] == ["systemctl", "start", "--no-block", closer]
+        return
+    if fault == "deploy-failure":
+        with pytest.raises(subprocess.CalledProcessError):
+            host.main(True)
+        assert calls[-1] == ["systemctl", "start", "--no-block", closer]
+        return
     if fault != "none":
         with pytest.raises(SystemExit):
             host.main(True)
@@ -167,3 +217,25 @@ def test_host_applies_only_the_qualified_offer(tmp_path, monkeypatch, fault):
     host.main(True)
     assert sum("--apply" in c for c in calls) == 1
     assert sum(c[:3] == ["docker", "exec", "a" * 12] for c in calls) == 2
+    assert ["systemctl", "start", "--no-block", closer] not in calls
+
+
+def test_registry_readback_requires_effective_path_and_verified_bytes(
+    tmp_path, monkeypatch
+):
+    registry = tmp_path / "dotgov-2026-12-03.csv"
+    registry.write_bytes(b"qualified registry bytes")
+    accepted = hashlib.sha256(registry.read_bytes()).hexdigest()
+    monkeypatch.setenv("PB_DOTGOV_SNAPSHOT", str(registry))
+
+    def execute(*args):
+        assert args[:4] == ("docker", "exec", "api", "python")
+        return subprocess.check_output([sys.executable, *args[4:]], text=True).strip()
+
+    monkeypatch.setattr(host, "command", execute)
+    host.verify_registry("api", str(registry), accepted)
+    with pytest.raises(SystemExit, match="different official registry snapshot"):
+        host.verify_registry("api", str(tmp_path / "other.csv"), accepted)
+    registry.write_bytes(b"different registry bytes")
+    with pytest.raises(SystemExit, match="different official registry snapshot"):
+        host.verify_registry("api", str(registry), accepted)
