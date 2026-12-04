@@ -521,5 +521,23 @@
     "new_cloud_changes_or_spend": 0,
     "carbon": "Unavailable due to Antigravity Code 429 quota."
   },
+  "official_form_dispatch_after_reply_loss": {
+    "signed_test_commit": "69f0ec8ad6fbd43562eeb90afb7e906d1898f18f",
+    "application_commit": "00913b093791b2e5ff48c402b4dd923e583681cb",
+    "test_command": "cd backend && PB_PROVIDER_MODE=preview PYTHONPATH=src:tests .venv/bin/python -m pytest -o addopts= -o junit_family=xunit1 -q --basetemp=/tmp/pb-form-final --junitxml=form-dispatch.xml tests/test_forms_runtime.py",
+    "junit_sha256": "af5c928b1b56db32828b297e4613480226bd1439e37e215c1c02aae1b794ad86",
+    "environment": "Local customer API, exact PDF and envelope approval, reopened SQLite database and simulated Lob and Stripe. The old form-validation path uses the full application. The changed rule is a deliberately failing form-validator fixture.",
+    "existing_scope": "The 72 official-form combinations stopped at packet construction or approval. The prior API test kept one uncertain send pending without reopening SQLite or proving original acceptance and payment after the retry key expired.",
+    "result": "Nine cases passed, including all four new valid/changed form by unsent/lost reply combinations. Ruff, formatting and strict mypy passed.",
+    "outcomes": {
+      "current_unsubmitted": "The original form, PDF and envelope mailed once and the original authorization was captured once.",
+      "changed_unsubmitted": "The owner saw that mailing stopped and the original hold was released without a charge. The saved packet remained available. No printer request was made.",
+      "accepted_reply_lost": "For both form states the first incomplete lookup left the original case submitting. The second lookup found the original accepted letter and exact packet after SQLite reopen and retry expiry. Stripe confirmed the expired authorization was canceled. The app wrote off collection with no new authorization, cancellation, capture or mail operation."
+    },
+    "ledger": "ticket-scenarios/launch-pair-evidence.json",
+    "ledger_verification": "The existing ledger reproduced byte for byte. Only the forms and mailing pair gained credit across the four named combinations. The evidence reader rejected both a missing case and an altered post-expiry capture result.",
+    "new_provider_requests_or_spend": 0,
+    "carbon": "Unavailable due to Antigravity Code 429 quota."
+  },
   "release": "Public health returned fake mode on 908ac80. Hosted filing, joined checkout, interrupted recovery, standing host, physical fulfillment and owner activation still require their gate evidence."
 }

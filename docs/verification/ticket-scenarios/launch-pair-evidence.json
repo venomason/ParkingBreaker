@@ -31,12 +31,17 @@
       "test_revision": "12f1953b6a28e078fb6b2df451a274ef6169e3d0",
       "application_revision": "00913b093791b2e5ff48c402b4dd923e583681cb",
       "evidence": "../saugus-comparison-2026-12-03.json"
+    },
+    "approved_official_form_dispatch": {
+      "test_revision": "69f0ec8ad6fbd43562eeb90afb7e906d1898f18f",
+      "application_revision": "00913b093791b2e5ff48c402b4dd923e583681cb",
+      "evidence": "../saugus-comparison-2026-12-03.json"
     }
   },
   "scope": "Local evidence, independently varied named axes only. The original 54 named interactions retain their scope. This audit enumerates the other 156. No nationwide or hosted inference.",
   "totals": {
-    "verified for listed state axes": 57,
-    "independent sweep open": 99
+    "verified for listed state axes": 58,
+    "independent sweep open": 98
   },
   "tables": {
     "journeys": {
@@ -6872,6 +6877,91 @@
         }
       ],
       "scope": "Actual local HTTP, committed OCR identity and SQLite reopen. An unchanged pair can reuse a saved suggestion or stay pending if the result could not be recorded. Changing only the back invalidates the original suggestion and replay key. One new simulated extraction on the exact pair permits explicit customer confirmation. No intake submission, authorization or mail attempt."
+    },
+    "approved_official_form_dispatch": {
+      "axes": {
+        "form_after_reopen": "forms",
+        "original_submission": "mail"
+      },
+      "cases": [
+        {
+          "test": "backend/tests/test_forms_runtime.py::test_real_form_research_to_inspected_frozen_packet[current-unsubmitted]",
+          "levels": {
+            "form_after_reopen": "current",
+            "original_submission": "unsubmitted"
+          },
+          "observed_outcome": {
+            "approved_bytes_preserved": true,
+            "customer_message": null,
+            "customer_stop": null,
+            "original_authorization_preserved": true,
+            "original_lookups": 0,
+            "payment": "CAPTURED",
+            "payment_writes": [
+              "capture"
+            ],
+            "provider_creates": 1,
+            "state": "IN_TRANSIT"
+          }
+        },
+        {
+          "test": "backend/tests/test_forms_runtime.py::test_real_form_research_to_inspected_frozen_packet[current-reply-lost]",
+          "levels": {
+            "form_after_reopen": "current",
+            "original_submission": "reply-lost"
+          },
+          "observed_outcome": {
+            "approved_bytes_preserved": true,
+            "customer_message": null,
+            "customer_stop": null,
+            "original_authorization_preserved": true,
+            "original_lookups": 2,
+            "payment": "WRITTEN_OFF",
+            "payment_writes": [],
+            "provider_creates": 1,
+            "state": "IN_TRANSIT"
+          }
+        },
+        {
+          "test": "backend/tests/test_forms_runtime.py::test_real_form_research_to_inspected_frozen_packet[changed-unsubmitted]",
+          "levels": {
+            "form_after_reopen": "changed",
+            "original_submission": "unsubmitted"
+          },
+          "observed_outcome": {
+            "approved_bytes_preserved": true,
+            "customer_message": "We stopped before mailing because this letter could not be prepared for mailing. Nothing was charged. Your work is saved. You can review your saved details and try again.",
+            "customer_stop": "stop.transaction_failure.letter_not_submittable",
+            "original_authorization_preserved": true,
+            "original_lookups": 0,
+            "payment": "RELEASED",
+            "payment_writes": [
+              "cancel"
+            ],
+            "provider_creates": 0,
+            "state": "STOPPED_NO_CHARGE"
+          }
+        },
+        {
+          "test": "backend/tests/test_forms_runtime.py::test_real_form_research_to_inspected_frozen_packet[changed-reply-lost]",
+          "levels": {
+            "form_after_reopen": "changed",
+            "original_submission": "reply-lost"
+          },
+          "observed_outcome": {
+            "approved_bytes_preserved": true,
+            "customer_message": null,
+            "customer_stop": null,
+            "original_authorization_preserved": true,
+            "original_lookups": 2,
+            "payment": "WRITTEN_OFF",
+            "payment_writes": [],
+            "provider_creates": 1,
+            "state": "IN_TRANSIT"
+          }
+        }
+      ],
+      "scope": "Real local form research, preview, exact frozen approval, customer status HTTP and reopened SQLite. The saved form satisfies the current validator or a synthetic revision refuses it. The first mail request is still unsent or was accepted with a lost reply. After expiry and an incomplete lookup the accepted original is recovered without any new payment write. Simulated provider boundaries."
     }
   },
   "pairs": [
@@ -8286,18 +8376,18 @@
         "forms",
         "mail"
       ],
-      "status": "independent sweep open",
+      "status": "verified for listed state axes",
       "risk": "filing eligibility or deadline",
-      "tables": [],
-      "next_local_case": {
-        "first_condition": "Mandatory government form, source bytes and fingerprint, signature kind, declarations, required fields, language instructions, accessibility",
-        "second_condition": "Frozen request, mode, exact bytes, envelope, class, printer acceptance, submission key/token, letter ID and deadline cutoff",
-        "expected_fallbacks": [
-          "Ask only for permitted missing material. Stop for a verified mandatory original, in-person or wet signature. Never supply a translation or sworn facts as if authorized.",
-          "Submit at most once; search/reconcile the same accepted piece or hold for human review. Capture only with the required exact evidence."
-        ],
-        "test_basis": "Select independent valid and adverse states at the first shared decision. Verify the customer result, saved record and permitted operations. If the first decision terminates the journey, prove the downstream operation cannot start."
-      }
+      "tables": [
+        {
+          "table": "approved_official_form_dispatch",
+          "axes": [
+            "form_after_reopen",
+            "original_submission"
+          ],
+          "all_declared_state_pairs": 4
+        }
+      ]
     },
     {
       "families": [

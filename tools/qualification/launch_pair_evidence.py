@@ -217,8 +217,64 @@ def reading_recovery_rows(receipt):
     return rows
 
 
+def official_form_dispatch_rows(receipt):
+    prefix = "test_real_form_research_to_inspected_frozen_packet"
+    combinations = list(product(("current", "changed"), ("unsubmitted", "reply-lost")))
+    expected_names = {f"{prefix}[{form}-{mail}]" for form, mail in combinations}
+    tests = [node for node in passed(receipt) if node.get("name") in expected_names]
+    by_name = {node.get("name"): node for node in tests}
+    if set(by_name) != expected_names or len(tests) != len(expected_names):
+        raise ValueError(
+            "Official form dispatch receipt lacks the exact passing test sweep."
+        )
+    rows = []
+    for form, mail in combinations:
+        name = f"{prefix}[{form}-{mail}]"
+        prop = by_name[name].find("properties/property[@name='observed']")
+        if prop is None:
+            raise ValueError(f"Missing observed outcome for {name}")
+        observed = json.loads(prop.get("value", ""))
+        lost = mail == "reply-lost"
+        stopped = form == "changed" and not lost
+        expected = {
+            "state": "STOPPED_NO_CHARGE" if stopped else "IN_TRANSIT",
+            "payment": "RELEASED" if stopped else "WRITTEN_OFF" if lost else "CAPTURED",
+            "customer_stop": "stop.transaction_failure.letter_not_submittable"
+            if stopped
+            else None,
+            "customer_message": (
+                "We stopped before mailing because this letter could not be prepared for mailing. "
+                "Nothing was charged. Your work is saved. "
+                "You can review your saved details and try again."
+                if stopped
+                else None
+            ),
+            "provider_creates": int(not stopped),
+            "original_lookups": 2 if lost else 0,
+            "payment_writes": ["cancel"] if stopped else [] if lost else ["capture"],
+            "approved_bytes_preserved": True,
+            "original_authorization_preserved": True,
+        }
+        if observed != expected:
+            raise ValueError(f"Unexpected official form dispatch outcome for {name}")
+        rows.append(
+            {
+                "test": f"backend/tests/test_forms_runtime.py::{name}",
+                "levels": {"form_after_reopen": form, "original_submission": mail},
+                "observed_outcome": observed,
+            }
+        )
+    return rows
+
+
 def collect(
-    receipts, inventory, callback_cutoff=None, hold_route=None, copy_access=None, reading_recovery=None
+    receipts,
+    inventory,
+    callback_cutoff=None,
+    hold_route=None,
+    copy_access=None,
+    reading_recovery=None,
+    form_dispatch=None,
 ):
     original = read(inventory / "family-interactions.json")["pairs"]
     families = read(inventory / "fields.json")["families"]
@@ -724,6 +780,18 @@ def collect(
             "confirmation. No intake submission, authorization or mail attempt.",
         )
 
+    if form_dispatch is not None:
+        add(
+            "approved_official_form_dispatch",
+            {"form_after_reopen": "forms", "original_submission": "mail"},
+            official_form_dispatch_rows(form_dispatch),
+            "Real local form research, preview, exact frozen approval, customer status HTTP "
+            "and reopened SQLite. The saved form satisfies the current validator or a synthetic "
+            "revision refuses it. The first mail request is still unsent or was accepted with "
+            "a lost reply. After expiry and an incomplete lookup the accepted original is "
+            "recovered without any new payment write. Simulated provider boundaries.",
+        )
+
     def priority(pair):
         financial = {"hold", "mail", "packet", "callback", "recovery", "remedy"}
         eligibility = {
@@ -820,6 +888,17 @@ def collect(
                 if reading_recovery is not None
                 else {}
             ),
+            **(
+                {
+                    "approved_official_form_dispatch": {
+                        "test_revision": "69f0ec8ad6fbd43562eeb90afb7e906d1898f18f",
+                        "application_revision": "00913b093791b2e5ff48c402b4dd923e583681cb",
+                        "evidence": "../saugus-comparison-2026-12-03.json",
+                    }
+                }
+                if form_dispatch is not None
+                else {}
+            ),
         },
         "scope": "Local evidence, independently varied named axes only. The original 54 named interactions retain their scope. This audit enumerates the other 156. No nationwide or hosted inference.",
         "totals": dict(Counter(row["status"] for row in pairs)),
@@ -835,6 +914,7 @@ if __name__ == "__main__":
     parser.add_argument("--hold-route-receipt", type=Path)
     parser.add_argument("--copy-access-receipt", type=Path)
     parser.add_argument("--reading-recovery-receipt", type=Path)
+    parser.add_argument("--form-dispatch-receipt", type=Path)
     args = parser.parse_args()
     directory = (
         Path(__file__).resolve().parents[2] / "docs/verification/ticket-scenarios"
@@ -848,6 +928,7 @@ if __name__ == "__main__":
                 args.hold_route_receipt,
                 args.copy_access_receipt,
                 args.reading_recovery_receipt,
+                args.form_dispatch_receipt,
             ),
             indent=2,
         )
