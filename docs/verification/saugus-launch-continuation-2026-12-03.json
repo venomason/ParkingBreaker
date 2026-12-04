@@ -1,5 +1,5 @@
 {
-  "as_of_utc": "2026-12-03T19:30:06.395852+00:00",
+  "as_of_utc": "2026-12-04T02:57:31.791680+00:00",
   "decision": "Public preview only. Local qualification advanced; hosted and public activation evidence outstanding.",
   "candidate": "95eafc51ab9e2045b062156f27360ebecac2d38b",
   "fallback": "849f9e57d990a1a582d588e6b29394c12dbd63c5",
@@ -1264,8 +1264,8 @@
   },
   "decision_area_audit": {
     "previously_without_sweep": 156,
-    "bounded_state_axes_verified": 47,
-    "still_without_independent_sweep": 109,
+    "bounded_state_axes_verified": 48,
+    "still_without_independent_sweep": 108,
     "originally_named_pairs_separate": 54,
     "matrix": "ticket-scenarios/launch-pair-evidence.json",
     "inference": "All 156 had no direct coupling identified in the original audit. This is a count of family pairs and bounded axes, not a count of defects or launch blockers.",
@@ -1479,5 +1479,134 @@
         ]
       }
     ]
+  },
+  "packet_cutoff_and_stale_approval": {
+    "test_revision": "423231cc70dd63609b374be67530fbc3dd9b4835",
+    "verified_release": "8aadfc21e8fce2bd14972336d744ecc3d7522cd2",
+    "newly_credited_pair": [
+      "clock",
+      "packet"
+    ],
+    "test": "backend/tests/test_t21_initial_timing.py::test_revised_packet_approval_at_print_cutoff",
+    "factors": {
+      "preview": [
+        "current",
+        "previous followed by current"
+      ],
+      "instant": [
+        "one microsecond before",
+        "exact cutoff",
+        "one microsecond after"
+      ],
+      "rule_fixture": [
+        "J31-receipt",
+        "J32-postmark",
+        "J15-cutoff"
+      ]
+    },
+    "results": {
+      "independent_combinations_passed": 18,
+      "neighbors_including_those_18": 63,
+      "before_cutoff": "The current, revised PDF and envelope were dispatched once, with one simulated capture. An obsolete approval produced HTTP 409 and no prepared dispatch or manifest.",
+      "at_or_after": "The current approval stopped on timing. The original hold was released once. No approved dispatch manifest, capture or mail."
+    },
+    "browser_test": "web/tests/beta-ticket-vision.spec.ts \u2014 an older packet preview recovers the saved wording before a new approval",
+    "customer_defect": "The API rejected approval of an obsolete preview. The browser kept the obsolete read-only wording after that response, leaving the newer saved text out of reach.",
+    "before_patch": "Local desktop Chromium had one reproducible failure in 21 cases. The saved newer wording never appeared in the editor.",
+    "after_patch": "On a definite stale-packet response the customer sees the current saved wording, can adopt it if needed, inspect the new PDF and approve. Also checked a second same-owner API client that had already adopted different wording. One eventual simulated capture and one eventual simulated mailing.",
+    "observed_layers": [
+      "in-process ASGI HTTP, reopened SQLite, controlled clock and synthetic providers",
+      "production frontend served locally, desktop Chrome/Chromium, simulated provider services"
+    ],
+    "physical_device": "The stale-packet case on the A56 stopped before intake because the browser was in the background. No physical pass for this case. Earlier device results refer to their original build.",
+    "replay": [
+      "cd backend && uv run pytest -q tests/test_t21_initial_timing.py -k revised_packet_approval_at_print_cutoff",
+      "python3 tools/qualification/launch_pair_evidence.py <private_evidence_directory>",
+      "TMPDIR=/var/tmp backend/.venv/bin/python build-kit/scripts/synthetic_rehearsal.py --ticket-reading-preview --service-phase paid --out <new-private-directory>"
+    ]
+  },
+  "prepared_release": {
+    "candidate": "8aadfc21e8fce2bd14972336d744ecc3d7522cd2",
+    "contains_returned_letter_fix": "904637b8592b473d213c6d550e8d57a2c6e0bd01",
+    "operator": "43f5d69f65a782e63d7444344d79dd729321ad07",
+    "operator_branch": "codex/return-dispatch-20261203",
+    "workstation_default_candidate": "95eafc51ab9e2045b062156f27360ebecac2d38b",
+    "status": "Sealed locally. The existing login completion command still points at the earlier candidate pending the owner\u2019s selection.",
+    "runner": {
+      "manifest_sha256": "86d0378d104d416021f5b7a214e2aac7968b48eb720efb2f2a580e8618007df7",
+      "manifest_entries": 66,
+      "source_tar_sha256": "03bdd5891b6e50379acbcccfc6815baf728e85c18ddf7b731a865dd8a086df5a",
+      "source_files": 469,
+      "source_archive_bytes": 11612662,
+      "offline_tests": {
+        "registry/test_registry.py": 0,
+        "test-admission-restart.py": 0,
+        "test-browser-window.cjs": 0,
+        "test-checkout-terms.cjs": 0,
+        "test-checkout-window.cjs": 0,
+        "test-next-checkpoint.py": 0,
+        "test-paired-browser.py": 0,
+        "test-recovery-binding.py": 0,
+        "test-restart-health.py": 0,
+        "test-teardown.py": 0,
+        "test-window-scope.py": 0,
+        "test-local-browser.py": 0,
+        "test-inspect-filing.py": 0
+      }
+    },
+    "backend": {
+      "collected_and_passed": 14900,
+      "unique": 14900,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0,
+      "shard_count": 5,
+      "matching_node_sets": true,
+      "lint_format_types_and_offline_campaign_self_tests": "passed"
+    },
+    "desktop": {
+      "tests_passed": 21,
+      "skipped": 0,
+      "application_fingerprint": "018048e193d78906823b1c17a755ad87c9488f6489af25f7aae2839ad4e54f6a",
+      "web_check": "passed",
+      "owned_services_stopped": true,
+      "exact_candidate_checkout": true
+    },
+    "operator_tests_passed": 39,
+    "available_offline_command": "tools/qualification/saugus-post-login 43f5d69f65a782e63d7444344d79dd729321ad07 offline",
+    "common_lock_and_reservation": true,
+    "observed": {
+      "archived_call_reserved": false,
+      "archived_provider_reply_saved": false,
+      "queued_private_window_open": false,
+      "replacement_private_window_open": false,
+      "no_provider_delivery_claim": true
+    },
+    "carbon": {
+      "planning": "Antigravity returned account ineligible",
+      "final_review": "Antigravity returned account ineligible"
+    },
+    "artifacts_sha256": {
+      "release-8aadfc2/full/shard-0.xml": "98ebd9dec51d82ad656a88cb05de4efe91b3f082510841c817db0a9d880f85b8",
+      "release-8aadfc2/full/shard-1.xml": "e23753162d5e710a0798281a90177180c24f1e4b957760abe13c509a9e4f4800",
+      "release-8aadfc2/full/shard-2.xml": "59c1f45ae35f1434f1d9a10a1615efede832926a6df55b3f501f9683441c9afb",
+      "release-8aadfc2/full/shard-3.xml": "bfcbfb0cd56a221328494a3e7298d76b4709e1aec619406477ac1278627a53bc",
+      "release-8aadfc2/full/shard-4.xml": "0aa653e2e00c15e08a4ad5912fbf6489a4ad5dc4ac8c54c68c4abac4254d5229",
+      "release-8aadfc2/full/exact-collected.txt": "d24477172c3c074c1be903072938e3cb8573c1c21a3bbd70f568f5dbfe1cd31b",
+      "release-8aadfc2/full/run.log": "ee356e3fb90be126f25772a6c8c67ba564a00903f306cd3beb9656cadc4837a0",
+      "release-8aadfc2/static-qualification.log": "5cfa95998b322acded75e298ced0d4de85bafd9fd1239527f5f3da52c298fd9b",
+      "release-8aadfc2/desktop/rehearsal.json": "41b5e8c6527fda1c7bd58038a668c71bf4224c03cec42c730d5066c92445bb0b",
+      "release-8aadfc2/offline-final.json": "cf49ef9c4180457181057bb346be727e78bbfe40314fa3a1468c5616a74e0524",
+      "release-8aadfc2/operator-tests.xml": "a077e33c2f5e114d4a095bacd5f97254c29a235e3ec08991b5a76fd07446493c",
+      "release-8aadfc2/post-login-staged": "ae34d16afccbf7b76a791550f2bb9dd1e1756453b1c8acd97125cfa72fd3676e",
+      "release-8aadfc2/post-login-staged-offline.log": "b9163de1c33fba195877219f65d7a3eba8bcdb15c4aa1ba2d9a21e62de299905",
+      "release-8aadfc2/carbon-final.json": "a1672c879fbd8b8e96e92a1238713a2be85e41f9b878dcc7c1ceea6a1d2192c6",
+      "carbon-clock-packet-plan.json": "326504875aa88af5a2037688a050e28f988e4a617d5865fad06f864ead205cc0",
+      "packet-clock-web-check.log": "407a7d8ed231cafebbbd760fb3e5595747c18583874768239068e599b4d92252",
+      "packet-clock-desktop-before/rehearsal.json": "aff44c6d7fa9842af4529654bee5e7d0fe104f9b7249d5c1c069c875487a991a",
+      "packet-clock-desktop-after/rehearsal.json": "78442f1862c68c2c4394a9fe8732431452c31f0d2a0bd1db2c0cea2cb27fab1f",
+      "packet-print-cutoff.xml": "3acc007f71eab34ceb5b916384e8326e9499e30783acb11fa4b4c4aaa79e9c01",
+      "packet-clock-neighbors.xml": "89d425dcc59aef2c5c06317b1d11a72cbb567acb39b23eaa1ca453d2d189570d"
+    }
   }
 }

@@ -20,6 +20,14 @@ The operator first replays the archived Saugus request controls. After sign-in, 
 
 The workstation retains the archived input, raw provider replies and private operator state under `~/Vault/Ops/runs`. The current run directory is `pb-launch-next-20261203.Rn527Qjt`. Inspect `private-first-failure.json`, `private-steps.jsonl` and the stage receipts there if a window fails. A repeated invocation refuses a second reservation. If the original checkout completed all its checks and only teardown remains, the command resumes teardown and publishes the original qualification receipt. If a test failed earlier, the failure and spent reservation remain available for reconciliation.
 
+The corrected application `8aadfc2` has a separately sealed runner with manifest `86d0378d…007df7`. The installed command still targets `95eafc5`. From the `codex/return-dispatch-20261203` checkout the replacement can be verified locally with:
+
+```sh
+tools/qualification/saugus-post-login 43f5d69f65a782e63d7444344d79dd729321ad07 offline
+```
+
+Use the owner's choice of candidate for the single private window. Both operators use the same workstation lock and archived-call reservation. The staged operator also checks earlier runner directories for a spent window. Preserve the original reservation, result and provider identifiers if either run has started. [Candidate details and local qualification](../verification/saugus-launch-continuation-2026-12-03.json)
+
 ### Standing rollback
 
 Keep the production data mount read-only during compatibility checks. Point the lifecycle rollback **target** at the exact fallback release and immutable images, and the outgoing release at the actual writer. Signed `849f9e5` passed on candidate-produced and restored synthetic data. Lifecycle first opens a fresh copy using the target application's own schema readers before stopping anything. It takes another fresh copy after fencing the writer. The validator round-trips every saved intake, web form, research record and research answer. A mismatch at the second check leaves the writer fenced. Preserve the newer authority for recovery. A restored order marked `NEEDS_EXTERNAL` requires original Stripe and Lob evidence before processing. [Cross-version order replay](../../tools/qualification/rollback_order_replay.py) · [Target record validation](../../tools/qualification/rollback_record_readback.py)

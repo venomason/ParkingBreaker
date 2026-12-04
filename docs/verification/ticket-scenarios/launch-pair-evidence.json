@@ -1,9 +1,17 @@
 {
   "candidate": "95eafc51ab9e2045b062156f27360ebecac2d38b",
+  "revision_scope": {
+    "candidate": "Application baseline of the original combination audit.",
+    "packet_print_cutoff": {
+      "test_revision": "423231cc70dd63609b374be67530fbc3dd9b4835",
+      "verified_release": "8aadfc21e8fce2bd14972336d744ecc3d7522cd2",
+      "evidence": "../saugus-launch-continuation-2026-12-03.json"
+    }
+  },
   "scope": "Local evidence, independently varied named axes only. The original 54 named interactions retain their scope. This audit enumerates the other 156. No nationwide or hosted inference.",
   "totals": {
-    "independent sweep open": 109,
-    "verified for listed state axes": 47
+    "independent sweep open": 108,
+    "verified for listed state axes": 48
   },
   "tables": {
     "journeys": {
@@ -579,6 +587,160 @@
         }
       ],
       "scope": "Saugus filing decision and attempted authorization on each refusal. Saved research output and source snapshots."
+    },
+    "packet_print_cutoff": {
+      "axes": {
+        "tab": "packet",
+        "instant": "clock",
+        "filing_rule": "clock"
+      },
+      "cases": [
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_revised_packet_approval_at_print_cutoff[current-preview-before-J31-receipt]",
+          "levels": {
+            "tab": "current-preview",
+            "instant": "before",
+            "filing_rule": "J31-receipt"
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_revised_packet_approval_at_print_cutoff[current-preview-before-J32-postmark]",
+          "levels": {
+            "tab": "current-preview",
+            "instant": "before",
+            "filing_rule": "J32-postmark"
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_revised_packet_approval_at_print_cutoff[current-preview-before-J15-cutoff]",
+          "levels": {
+            "tab": "current-preview",
+            "instant": "before",
+            "filing_rule": "J15-cutoff"
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_revised_packet_approval_at_print_cutoff[current-preview-at-J31-receipt]",
+          "levels": {
+            "tab": "current-preview",
+            "instant": "at",
+            "filing_rule": "J31-receipt"
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_revised_packet_approval_at_print_cutoff[current-preview-at-J32-postmark]",
+          "levels": {
+            "tab": "current-preview",
+            "instant": "at",
+            "filing_rule": "J32-postmark"
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_revised_packet_approval_at_print_cutoff[current-preview-at-J15-cutoff]",
+          "levels": {
+            "tab": "current-preview",
+            "instant": "at",
+            "filing_rule": "J15-cutoff"
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_revised_packet_approval_at_print_cutoff[current-preview-after-J31-receipt]",
+          "levels": {
+            "tab": "current-preview",
+            "instant": "after",
+            "filing_rule": "J31-receipt"
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_revised_packet_approval_at_print_cutoff[current-preview-after-J32-postmark]",
+          "levels": {
+            "tab": "current-preview",
+            "instant": "after",
+            "filing_rule": "J32-postmark"
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_revised_packet_approval_at_print_cutoff[current-preview-after-J15-cutoff]",
+          "levels": {
+            "tab": "current-preview",
+            "instant": "after",
+            "filing_rule": "J15-cutoff"
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_revised_packet_approval_at_print_cutoff[previous-preview-before-J31-receipt]",
+          "levels": {
+            "tab": "previous-preview",
+            "instant": "before",
+            "filing_rule": "J31-receipt"
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_revised_packet_approval_at_print_cutoff[previous-preview-before-J32-postmark]",
+          "levels": {
+            "tab": "previous-preview",
+            "instant": "before",
+            "filing_rule": "J32-postmark"
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_revised_packet_approval_at_print_cutoff[previous-preview-before-J15-cutoff]",
+          "levels": {
+            "tab": "previous-preview",
+            "instant": "before",
+            "filing_rule": "J15-cutoff"
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_revised_packet_approval_at_print_cutoff[previous-preview-at-J31-receipt]",
+          "levels": {
+            "tab": "previous-preview",
+            "instant": "at",
+            "filing_rule": "J31-receipt"
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_revised_packet_approval_at_print_cutoff[previous-preview-at-J32-postmark]",
+          "levels": {
+            "tab": "previous-preview",
+            "instant": "at",
+            "filing_rule": "J32-postmark"
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_revised_packet_approval_at_print_cutoff[previous-preview-at-J15-cutoff]",
+          "levels": {
+            "tab": "previous-preview",
+            "instant": "at",
+            "filing_rule": "J15-cutoff"
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_revised_packet_approval_at_print_cutoff[previous-preview-after-J31-receipt]",
+          "levels": {
+            "tab": "previous-preview",
+            "instant": "after",
+            "filing_rule": "J31-receipt"
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_revised_packet_approval_at_print_cutoff[previous-preview-after-J32-postmark]",
+          "levels": {
+            "tab": "previous-preview",
+            "instant": "after",
+            "filing_rule": "J32-postmark"
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_revised_packet_approval_at_print_cutoff[previous-preview-after-J15-cutoff]",
+          "levels": {
+            "tab": "previous-preview",
+            "instant": "after",
+            "filing_rule": "J15-cutoff"
+          }
+        }
+      ],
+      "scope": "Paid synthetic initial orders. A customer with an older tab attempts approval after a revision has been adopted. The previous wording never creates a mailing. Only the latest inspected packet can freeze, one microsecond before the printing cutoff. At or after cutoff the order stops and the original hold is released. The worker reopens SQLite. Packet hashes and simulated provider counts are checked."
     },
     "return_source_approval": {
       "axes": {
@@ -6083,18 +6245,26 @@
         "clock",
         "packet"
       ],
-      "status": "independent sweep open",
+      "status": "verified for listed state axes",
       "risk": "filing eligibility or deadline",
-      "tables": [],
-      "next_local_case": {
-        "first_condition": "Period unit, issue/notice trigger, receipt vs postmark, local cutoff, mail class, service time, holidays/printer backlog, expiry",
-        "second_condition": "Customer/adoption, draft version, affirmation/ink, every rendered page, addresses, exact PDF and envelope hashes",
-        "expected_fallbacks": [
-          "Offer while feasible. Refuse or release an unsubmitted order if the date becomes infeasible at a later gate. Do not promise delivery.",
-          "Disable approval until viewed. Refuse conflicts. Replay an uncertain approval using the same exact artifact. A changed packet needs a fresh approval."
-        ],
-        "test_basis": "Select independent valid and adverse states at the first shared decision. Verify the customer result, saved record and permitted operations. If the first decision terminates the journey, prove the downstream operation cannot start."
-      }
+      "tables": [
+        {
+          "table": "packet_print_cutoff",
+          "axes": [
+            "tab",
+            "instant"
+          ],
+          "all_declared_state_pairs": 6
+        },
+        {
+          "table": "packet_print_cutoff",
+          "axes": [
+            "tab",
+            "filing_rule"
+          ],
+          "all_declared_state_pairs": 6
+        }
+      ]
     },
     {
       "families": [

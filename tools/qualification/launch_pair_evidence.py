@@ -471,6 +471,14 @@ def collect(receipts, inventory):
         pairs.append(row)
     return {
         "candidate": "95eafc51ab9e2045b062156f27360ebecac2d38b",
+        "revision_scope": {
+            "candidate": "Application baseline of the original combination audit.",
+            "packet_print_cutoff": {
+                "test_revision": "423231cc70dd63609b374be67530fbc3dd9b4835",
+                "verified_release": "8aadfc21e8fce2bd14972336d744ecc3d7522cd2",
+                "evidence": "../saugus-launch-continuation-2026-12-03.json",
+            },
+        },
         "scope": "Local evidence, independently varied named axes only. The original 54 named interactions retain their scope. This audit enumerates the other 156. No nationwide or hosted inference.",
         "totals": dict(Counter(row["status"] for row in pairs)),
         "tables": tables,
