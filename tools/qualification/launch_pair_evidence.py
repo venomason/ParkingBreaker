@@ -114,6 +114,25 @@ def collect(receipts, inventory):
         add(name, axes, rows, scope)
     for name, file, prefix, module, axes, labels, scope in [
         (
+            "packet_print_cutoff",
+            "packet-print-cutoff.xml",
+            "test_revised_packet_approval_at_print_cutoff",
+            "test_t21_initial_timing",
+            {"tab": "packet", "instant": "clock", "filing_rule": "clock"},
+            [
+                ["current-preview", "previous-preview"],
+                ["before", "at", "after"],
+                ["J31-receipt", "J32-postmark", "J15-cutoff"],
+            ],
+            (
+                "Paid synthetic initial orders. A customer with an older tab attempts approval "
+                "after a revision has been adopted. The previous wording never creates a mailing. "
+                "Only the latest inspected packet can freeze, one microsecond before the printing "
+                "cutoff. At or after cutoff the order stops and the original hold is released. "
+                "The worker reopens SQLite. Packet hashes and simulated provider counts are checked."
+            ),
+        ),
+        (
             "return_source_approval",
             "return-source-approval.xml",
             "test_returned_packet_review_across_source_expiry",
@@ -124,14 +143,16 @@ def collect(receipts, inventory):
                 ["before", "at", "after"],
                 ["current-source", "aging-source"],
             ],
-            "Returned paid letter, different verified destination and an exact preview made "
-            "while all sources were current. After reopening SQLite, the acting customer "
-            "submits the saved packet and envelope hashes one microsecond before, exactly at, "
-            "or one microsecond after the older source's 24-hour limit. A recently retrieved "
-            "source independently controls for time. A foreign account cannot approve. An "
-            "expired source blocks replacement and the worker refunds the original charge once. "
-            "An eligible owner produces one replacement with identical previewed bytes and no "
-            "extra charge. Local HTTP, real store and simulated providers.",
+            (
+                "Returned paid letter, different verified destination and an exact preview made "
+                "while all sources were current. After reopening SQLite, the acting customer "
+                "submits the saved packet and envelope hashes one microsecond before, exactly at, "
+                "or one microsecond after the older source's 24-hour limit. A recently retrieved "
+                "source independently controls for time. A foreign account cannot approve. An "
+                "expired source blocks replacement and the worker refunds the original charge once. "
+                "An eligible owner produces one replacement with identical previewed bytes and no "
+                "extra charge. Local HTTP, real store and simulated providers."
+            ),
         ),
         (
             "return_date",

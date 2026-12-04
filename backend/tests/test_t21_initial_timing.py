@@ -307,7 +307,8 @@ async def test_revised_packet_approval_at_print_cutoff(
         status = current.real.status(case)
         manifest = current.real._store.get_approval_manifest(token, 1)
         if on_time:
-            assert status.state == "IN_TRANSIT" and status.payment_state == "CAPTURED"
+            assert status.state == "IN_TRANSIT"
+            assert status.payment_state == "CAPTURED"
             assert len(lob.calls) == 1
             assert manifest is not None
             assert manifest.approved_text_sha256 == revised.text_sha256
@@ -319,11 +320,14 @@ async def test_revised_packet_approval_at_print_cutoff(
                 == reviewed.packet_sha256
             )
         else:
-            assert status.state == "STOPPED_NO_CHARGE" and status.payment_state == "RELEASED"
-            assert status.stop is not None and status.stop.no_charge
+            assert status.state == "STOPPED_NO_CHARGE"
+            assert status.payment_state == "RELEASED"
+            assert status.stop is not None
+            assert status.stop.no_charge
             assert status.stop.reason_key == "stop.process_incompatible.not_feasible"
             assert "mailing timing" in status.stop.message
-            assert manifest is None and current.real._store.get(token, 1) is None
+            assert manifest is None
+            assert current.real._store.get(token, 1) is None
             assert not lob.calls
         effects = [path for method, path, *_ in current.transport.calls if method.upper() == "POST"]
         assert effects.count("/v1/payment_intents") == 1

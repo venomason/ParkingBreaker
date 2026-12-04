@@ -1771,6 +1771,25 @@ function Journey() {
     return () => window.removeEventListener("beforeunload", warn);
   }, [liveLetterText, liveDraft?.text]);
 
+  const showPacketError = useCallback(async (error: unknown, caseId: string, inspectedText: string) => {
+    if (liveCaseIdRef.current !== caseId) return;
+    if (!(error instanceof ApiError && error.status === 409 && error.detail === "adopt_current_text_first")) {
+      setLiveError(plainError(error));
+      return;
+    }
+    try {
+      const saved = await api.draft(caseId);
+      if (liveCaseIdRef.current !== caseId) return;
+      setLiveDraft(saved);
+      setLiveLetterText(previous => previous == null || previous === inspectedText ? saved.text : previous);
+      setLiveError(saved.adopted_sha256 === saved.text_sha256
+        ? "Your saved letter changed. Inspect a new preview of the current wording before approving it."
+        : "Your saved letter changed. Review and adopt the current wording, then inspect a new preview.");
+    } catch {
+      if (liveCaseIdRef.current === caseId) setLiveError("Your saved letter changed. Reload this page to get the latest wording before approving it.");
+    }
+  }, []);
+
   const handleLivePreview = useCallback(async (signature: Blob | null) => {
     if (!liveCase || !liveDraft || packetActionInFlight.current || liveSubmissionPending || pendingPacketApproval.current || lapsed) return;
     if (liveDraft.adopted_sha256 !== liveDraft.text_sha256 || (liveLetterText ?? liveDraft.text) !== liveDraft.text || liveDraft.flags?.length) return;
@@ -1794,12 +1813,12 @@ function Journey() {
       livePacketUrl.current = url;
       setLivePacketPreview({ packet, url, signatureRef, caseId: liveCase.caseId, adoptedSha256: liveDraft.text_sha256 });
     } catch (error) {
-      if (revision === packetPreviewRevision.current) setLiveError(plainError(error));
+      if (revision === packetPreviewRevision.current) await showPacketError(error, liveCase.caseId, liveDraft.text);
     } finally {
       packetActionInFlight.current = false;
       setLiveBusy(false);
     }
-  }, [liveCase, liveDraft, liveLetterText, liveSubmissionPending, lapsed, invalidateLivePreview]);
+  }, [liveCase, liveDraft, liveLetterText, liveSubmissionPending, lapsed, invalidateLivePreview, showPacketError]);
 
   const handleLiveApprove = useCallback(async (affirmations: { declaration_id: string; text_sha256: string }[] = []) => {
     if (!liveCase || packetActionInFlight.current || (!liveDraft && !liveSubmissionPending)) return;
@@ -1856,7 +1875,8 @@ function Journey() {
         pendingPacketApproval.current = null;
         setLiveApprovalUncertain(false);
         invalidateLivePreview();
-        setLiveError(plainError(error));
+        if (liveDraft) await showPacketError(error, pending.caseId, liveDraft.text);
+        else setLiveError(plainError(error));
       } else if (pending) {
         setLiveApprovalUncertain(true);
         setLiveError("The connection was interrupted. Approval may have been saved. Retry this same inspected packet to confirm; your original signature and packet will be reused.");
@@ -1869,7 +1889,7 @@ function Journey() {
       packetActionInFlight.current = false;
       setLiveBusy(false);
     }
-  }, [goTo, liveCase, liveDraft, livePacketPreview, liveLetterText, liveSubmissionPending, lapsed, stopFromStatus, invalidateLivePreview, betaFunding]);
+  }, [goTo, liveCase, liveDraft, livePacketPreview, liveLetterText, liveSubmissionPending, lapsed, stopFromStatus, invalidateLivePreview, betaFunding, showPacketError]);
 
 
   const refreshMailing = useCallback(async () => {

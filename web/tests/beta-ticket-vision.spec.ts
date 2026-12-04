@@ -608,23 +608,35 @@ if (paid) test("an older packet preview recovers the saved wording before a new 
   };
   const oldPacket = await preview();
 
-  // A second client of the same owner saves and adopts new wording through the real API.
+  // A second client of the same owner saves new wording through the real API.
   const route = `/cases/${caseId}`;
   const current = await call(page, "GET", route + "/draft");
   const newText = current.text + "\nMy receipt shows 8:41.";
   const revised = await call(page, "PUT", route + "/draft", { text: newText, expected_sha256: current.text_sha256 });
-  await call(page, "POST", route + "/adoption", { text: revised.text, text_sha256: revised.text_sha256 });
   const refusal = page.waitForResponse(r => r.url().endsWith("/approval"));
   await page.locator("#liveApprove").click();
   const refused = await refusal;
   expect(refused.status()).toBe(409);
   expect(await refused.json()).toMatchObject({ detail: "adopt_current_text_first" });
   await expect(page.locator("#liveLetterText")).toHaveValue(newText);
+  await expect(page.getByRole("alert").filter({ hasText: "Review and adopt the current wording" })).toBeVisible();
   await expect(page.locator("#liveOpenPacket")).toHaveCount(0);
   expect(await proof(page, caseId)).toMatchObject({ prepared_attempts: 0, dispatch_manifest: null });
 
+  await page.locator("#liveAdopt").click();
+  await expect(page.locator("#livePreview")).toBeEnabled();
+  // A further edit was already adopted elsewhere while this client was about to preview it.
+  const finalText = newText + "\nI still have the receipt.";
+  const finalDraft = await call(page, "PUT", route + "/draft", { text: finalText, expected_sha256: revised.text_sha256 });
+  await call(page, "POST", route + "/adoption", { text: finalText, text_sha256: finalDraft.text_sha256 });
+  const obsoletePreview = page.waitForResponse(r => r.url().endsWith("/packet-preview"));
+  await page.locator("#livePreview").click();
+  expect((await obsoletePreview).status()).toBe(409);
+  await expect(page.locator("#liveLetterText")).toHaveValue(finalText);
+  await expect(page.getByRole("alert").filter({ hasText: "Inspect a new preview of the current wording" })).toBeVisible();
+  await expect(page.locator("#liveApprove")).toHaveCount(0);
   const revisedPacket = await preview();
-  expect(revisedPacket.letter_text_sha256).toBe(revised.text_sha256);
+  expect(revisedPacket.letter_text_sha256).toBe(finalDraft.text_sha256);
   expect(revisedPacket.packet_sha256).not.toBe(oldPacket.packet_sha256);
   const frozen = page.waitForResponse(r => r.url().endsWith("/approval") && r.ok());
   await page.locator("#liveApprove").click();
