@@ -321,6 +321,82 @@ test("last paid place taken during checkout shows saved work and the issuer link
   expect(authorizationRequests).toBe(1);
 });
 
+for (const selectedOwner of [true, false]) {
+  const scenario = selectedOwner ? "selected Saugus owner" : "Saugus driver missing permission";
+  test(`${scenario} keeps the original case when the sandbox slot opens`, async ({ page }) => {
+    await instrument(page, selectedOwner);
+    await mockUnselectedIntake(page, "paid");
+    await page.route("**/api/auth/appeal", route => route.fulfill({
+      json: {
+        ...workspace,
+        intake: {
+          ...workspace.intake,
+          ticket: {
+            ...workspace.intake.ticket, issue_date: "2026-12-02",
+            issuer_hint: "Town of Saugus", license_plate_state: "MA",
+          },
+        },
+      },
+    }));
+
+    const casePath = "/api/cases/case_gate";
+    const offerAfterRestart = {
+      ...offer,
+      issuer: { issuer_name: "Town of Saugus", deciding_body: "Parking Hearings Officer" },
+    };
+    const stop = selectedOwner ? {
+      case_id: "case_gate", kind: "stop", family: "BUSINESS_EXCLUSION", reason_key: "paid_cohort_full",
+      message: "The paid beta is full. Your work is saved.", work_preserved: true, no_charge: true,
+    } : {
+      case_id: "case_gate", kind: "stop", family: "PROCESS_INCOMPATIBLE", hard_stop: "S3",
+      message: "You need a permission letter from the registered owner.", no_charge: true,
+    };
+    let slotBound = false;
+    await page.route(`**${casePath}/status`, route => route.fulfill({
+      json: {
+        ...status, payment_state: null, authorization_pending: false,
+        ...(slotBound && selectedOwner ? {} : { state: "STOPPED_NO_CHARGE", stop }),
+      },
+    }));
+    await page.route(`**${casePath}/pre-hold`, route =>
+      route.fulfill({ json: slotBound && selectedOwner ? offerAfterRestart : stop }),
+    );
+
+    const paymentRequests: string[] = [];
+    page.on("request", (request) => {
+      const pathname = new URL(request.url()).pathname;
+      if (pathname.startsWith("/api/cases/") && /\/(authorization|tier)$/.test(pathname)) {
+        paymentRequests.push(pathname);
+      }
+    });
+
+    await page.goto("/");
+    await expect(page.locator("#liveStopMessage")).toHaveText(stop.message);
+    await expect(page).toHaveURL(/[?]w=ws_gate&c=case_gate$/);
+    await expect(page.locator("#tierset, #cardField, #actAuthBtn")).toHaveCount(0);
+    expect(await activity(page)).toMatchObject({ stripe: 0, card: 0 });
+    expect(paymentRequests).toEqual([]);
+
+    slotBound = true;
+    await page.reload();
+    await expect(page).toHaveURL(/[?]w=ws_gate&c=case_gate$/);
+    if (selectedOwner) {
+      await expect(page.locator("#issuerCard")).toContainText("Town of Saugus");
+      await page.locator('input[value="certified"]').check();
+      await expect(page.locator("#actAuthBtn")).toHaveText(/Authorize \$24\.99 \(test card\)/);
+      await expect(page.locator("#actAuthBtn")).toBeDisabled();
+      await page.locator("#termsAccepted").check();
+      await expect(page.locator("#actAuthBtn")).toBeEnabled();
+      await expect(page.locator("#cardField")).toBeVisible();
+    } else {
+      await expect(page.locator("#liveStopMessage")).toHaveText(stop.message);
+      await expect(page.locator("#tierset, #cardField, #actAuthBtn")).toHaveCount(0);
+      expect(await activity(page)).toMatchObject({ stripe: 0, card: 0 });
+    }
+    expect(paymentRequests).toEqual([]);
+  });
+}
+
 test("a mobile review checkbox leaves the page where the customer scrolled", async ({ page }) => {
   await instrument(page, true);
   await mockUnselectedIntake(page, "paid");
