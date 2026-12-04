@@ -20,6 +20,7 @@ from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from hashlib import sha256
+from itertools import pairwise
 from typing import Protocol
 
 from parkingbreaker.json_types import JsonValue
@@ -537,6 +538,21 @@ def _bind_full_page_assessment(
             )
         ):
             return replace(bound, scope_quote=section.text)
+        # An indexed FAQ can put the ticket type in a heading immediately
+        # above the selected filing paragraph. Bind only that contiguous pair.
+        scope = normal(assessment.scope_quote)
+        if all(normal(quote) in scope for quote in anchors):
+            for heading, paragraph in pairwise(section.text.split("\n\n")):
+                if (
+                    re.fullmatch(
+                        r"(?:\d+ options for )?parking (?:ticket|citation) appeals"
+                        r"(?: as shown in the following)?[:.]?",
+                        heading.strip(),
+                        re.IGNORECASE,
+                    )
+                    and normal(paragraph) == scope
+                ):
+                    return replace(bound, scope_quote=heading + "\n\n" + paragraph)
         return bound
     sections = [
         section

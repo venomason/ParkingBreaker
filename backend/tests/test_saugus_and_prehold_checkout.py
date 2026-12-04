@@ -54,6 +54,7 @@ from parkingbreaker.research.findings import (
     Finding,
     FindingStatus,
     apply_quote_guard,
+    consolidate,
     finding_in_scope,
     normalize_whitespace,
 )
@@ -249,6 +250,11 @@ def test_shared_saugus_assessment_preserves_the_entire_original() -> None:
         "short-scope",
         "handwritten-how",
         "unverified-handwritten-how",
+        "filing-paragraph",
+        "different-ticket-heading",
+        "intervening-topic",
+        "separate-filing-anchor",
+        "required-signed-form",
         "wrong-ref",
         "wrong-page",
         "redacted",
@@ -269,13 +275,23 @@ def test_complete_visible_page_reference_is_bound_before_quote_guard(problem: st
     second_start = faq_text.rindex("You can mail your appeal letter")
     second_route = faq_text[second_start : faq_text.index("01906.", second_start) + len("01906.")]
     assert first_route != second_route
+    heading = "2 options for parking ticket appeals as shown in the following"
+    if problem == "different-ticket-heading":
+        faq_text = faq_text.replace(heading, "2 options for transit ticket appeals")
+    elif problem == "intervening-topic":
+        faq_text = faq_text.replace(heading, heading + "\n\nTransit ticket appeals")
+    elif problem == "required-signed-form":
+        assert "for review." in form_text
+        form_text = form_text.replace(
+            "for review.", "for review. You must submit the signed appeal form.", 1
+        )
     if problem == "ambiguous-anchors":
         # Neither explicit scope nor route anchors can pick one of these two copies.
         (second_section,) = quote_procedure_sections(faq_text, second_route)
         faq_text += "\n\n" + second_section.text
     faq_hash = (
         hashlib.sha256(faq_text.encode()).hexdigest()
-        if problem == "ambiguous-anchors"
+        if problem in {"ambiguous-anchors", "different-ticket-heading", "intervening-topic"}
         else SAUGUS_FAQ_SHA
     )
     faq = SourceRecord(
@@ -294,7 +310,9 @@ def test_complete_visible_page_reference_is_bound_before_quote_guard(problem: st
         SAUGUS_FORM_URL,
         NOW,
         200,
-        SAUGUS_FORM_SHA,
+        hashlib.sha256(form_text.encode()).hexdigest()
+        if problem == "required-signed-form"
+        else SAUGUS_FORM_SHA,
         "application/pdf",
         form_text,
         AuthorityClass.OFFICIAL_FORM,
@@ -339,6 +357,23 @@ def test_complete_visible_page_reference_is_bound_before_quote_guard(problem: st
         for item in assessed:
             item["scope_quote"] = short_scope
             item["verbatim_quote"] = short_scope
+    elif problem in {
+        "filing-paragraph",
+        "different-ticket-heading",
+        "intervening-topic",
+        "separate-filing-anchor",
+        "required-signed-form",
+    }:
+        start = faq_text.index("In Writing - Mail Payments and Appeals to:")
+        scope = faq_text[start : faq_text.index("\n\n", start)]
+        anchor["how_quote"] = "You can make a hand written appeal."
+        if problem == "separate-filing-anchor":
+            scope = scope[: scope.index("Your appeal must be received")].rstrip()
+        anchor["scope_quote"] = scope
+        for item in assessed:
+            item["scope_quote"] = item["verbatim_quote"] = scope
+        for item in others:
+            item.pop("evidence_basis")
     elif problem == "handwritten-how":
         anchor["how_quote"] = "You can make a hand written appeal."
     elif problem == "unverified-handwritten-how":
@@ -370,11 +405,25 @@ def test_complete_visible_page_reference_is_bound_before_quote_guard(problem: st
     )
     guarded = apply_quote_guard(extracted.findings, sources)
     mandatory = next(f for f in guarded if f.key is FactKey.MANDATORY_FORMS)
-    if problem in {"none", "missing-prefix", "same-stage-scope", "short-scope", "handwritten-how"}:
+    if problem in {
+        "none",
+        "missing-prefix",
+        "same-stage-scope",
+        "short-scope",
+        "handwritten-how",
+        "filing-paragraph",
+    }:
         assert mandatory.status is FindingStatus.CONFIRMED
         assert mandatory.procedure_assessment is not None
         assert mandatory.procedure_assessment.procedure_text == faq_text
         assert mandatory.stage == "first-level review"
+        if problem == "filing-paragraph":
+            assert mandatory.verbatim_quote is not None
+            assert mandatory.verbatim_quote.startswith(heading)
+            for item in assessed:
+                finding = next(f for f in guarded if f.key.value == item["key"])
+                assert finding.status is FindingStatus.CONFIRMED
+                assert finding.value == []
         if problem == "same-stage-scope":
             assert mandatory.verbatim_quote is not None
             assert second_route in mandatory.verbatim_quote
@@ -383,6 +432,12 @@ def test_complete_visible_page_reference_is_bound_before_quote_guard(problem: st
             f.key is FactKey.CONTEST_ELIGIBILITY and f.value and "VEHICLE OWNER" in str(f.value)
             for f in guarded
         )
+    elif problem == "required-signed-form":
+        final = {finding.key: finding for finding in consolidate(guarded)}
+        for key in (FactKey.MANDATORY_FORMS, FactKey.SIGNATURE_REQUIREMENT):
+            assert final[key].status is FindingStatus.CONFIRMED
+            assert final[key].value == ["You must submit the signed appeal form."]
+            assert final[key].source_sha256s == (form.sha256,)
     else:
         assert mandatory.status is FindingStatus.UNKNOWN
     if problem == "none":
