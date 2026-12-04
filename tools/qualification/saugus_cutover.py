@@ -433,6 +433,8 @@ def release(candidate, state, apply):
         if apply:
             raise RuntimeError("Missing owner activation packet.")
         return
+    signed_text = packet_path.read_bytes().decode("utf-8")
+    activation_sha256 = hashlib.sha256(signed_text.encode("utf-8")).hexdigest()
     signature = subprocess.run(
         [
             "gpg",
@@ -441,11 +443,12 @@ def release(candidate, state, apply):
             "1",
             "--verify",
             str(state / "r07.json.asc"),
-            str(packet_path),
+            "-",
         ],
+        input=signed_text,
         check=False,
         capture_output=True,
-        text=True,
+        encoding="utf-8",
         timeout=15,
     )
     require(
@@ -456,7 +459,10 @@ def release(candidate, state, apply):
         ),
         "R07 signature does not match the project owner.",
     )
-    packet = json.loads(packet_path.read_bytes())
+    require(
+        sha(packet_path) == activation_sha256, "The owner activation packet changed."
+    )
+    packet = json.loads(signed_text)
     documents = decision(packet, candidate, state, datetime.now(UTC))
     if not apply:
         print(
@@ -481,6 +487,7 @@ def release(candidate, state, apply):
         packet["offer_sha256"],
         str(packet["price_cents"]),
         packet["ends_at"],
+        activation_sha256,
     ]
     command = "sudo -n /usr/bin/python3 - " + shlex.join(args)
     remote = [
@@ -505,12 +512,15 @@ def release(candidate, state, apply):
         public_health(candidate)
         verify_public(documents)
     decision(packet, candidate, state, datetime.now(UTC))
+    require(
+        sha(packet_path) == activation_sha256, "The owner activation packet changed."
+    )
     stopped()
     record(
         state / "cutover-attempt.json",
         {
             "candidate": candidate,
-            "packet_sha256": sha(packet_path),
+            "packet_sha256": activation_sha256,
             "utc": datetime.now(UTC).isoformat(),
         },
     )
@@ -519,6 +529,9 @@ def release(candidate, state, apply):
         public_health(candidate)
         verify_public(documents)
     decision(packet, candidate, state, datetime.now(UTC))
+    require(
+        sha(packet_path) == activation_sha256, "The owner activation packet changed."
+    )
     stopped()
     try:
         subprocess.run(

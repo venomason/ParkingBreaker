@@ -12,19 +12,31 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
+CLOSE_PROGRAM = Path("/usr/local/libexec/parkingbreaker/close_paid_admission.py")
+CLOSE_SCOPE = Path("/etc/parkingbreaker/paid-close.json")
+
 
 def check(ok, reason):
     if not ok:
         raise SystemExit(reason)
 
 
+def root_file(path):
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd, "rb") as source:
+        item = os.fstat(source.fileno())
+        check(
+            stat.S_ISREG(item.st_mode)
+            and item.st_uid == 0
+            and not (item.st_mode & 0o022),
+            "The operational input must be a root-owned regular file without shared write access.",
+        )
+        return source.read(), stat.S_IMODE(item.st_mode)
+
+
 def controlled(path, expected):
-    item = path.lstat()
-    check(
-        stat.S_ISREG(item.st_mode) and item.st_uid == 0 and not (item.st_mode & 0o077),
-        "The operational descriptor and environment must be root-owned private files.",
-    )
-    data = path.read_bytes()
+    data, mode = root_file(path)
+    check(not mode & 0o077, "The operational input must have private permissions.")
     check(
         hashlib.sha256(data).hexdigest() == expected, "Staged production input changed."
     )
@@ -79,7 +91,7 @@ def verify_registry(container, path, expected):
     )
 
 
-def request_close(closing):
+def verify_close(closing, scope):
     unit = closing["service"]
     check(
         re.fullmatch(r"parkingbreaker-[a-z0-9-]+\.service", unit),
@@ -90,17 +102,54 @@ def request_close(closing):
         hashlib.sha256(definition).hexdigest() == closing["service_sha256"],
         "The qualified closing service changed.",
     )
-    subprocess.run(["systemctl", "start", "--no-block", unit], check=True, timeout=15)
+    commands = [
+        line.strip()
+        for line in definition.splitlines()
+        if line.lstrip().startswith(b"ExecStart=")
+    ]
+    check(
+        commands
+        == [f"ExecStart=/usr/bin/python3 {CLOSE_PROGRAM} {CLOSE_SCOPE}".encode()]
+        and command("systemctl", "show", unit, "-p", "NeedDaemonReload", "--value")
+        == "no",
+        "The loaded closing service does not match the qualified program.",
+    )
+    program, _ = root_file(CLOSE_PROGRAM)
+    check(
+        hashlib.sha256(program).hexdigest() == closing["program_sha256"],
+        "The qualified admission closing program changed.",
+    )
+    content, mode = root_file(CLOSE_SCOPE)
+    check(
+        mode == 0o600 and json.loads(content) == scope,
+        "The closing scope does not match the approved activation.",
+    )
+
+
+def request_close(closing, scope):
+    verify_close(closing, scope)
+    subprocess.run(
+        ["systemctl", "start", "--no-block", closing["service"]], check=True, timeout=15
+    )
 
 
 def main(apply_release, close_release=False):
-    host, revision, descriptor, env_digest, intake_hash, offer_hash, price, expiry = (
-        sys.argv[1:]
-    )
+    (
+        host,
+        revision,
+        descriptor,
+        env_digest,
+        intake_hash,
+        offer_hash,
+        price,
+        expiry,
+        activation,
+    ) = sys.argv[1:]
     check(
         os.geteuid() == 0
         and socket.gethostname().split(".")[0] == host
-        and re.fullmatch("[0-9a-f]{40}", revision),
+        and re.fullmatch("[0-9a-f]{40}", revision)
+        and re.fullmatch("[0-9a-f]{64}", activation),
         "Wrong target.",
     )
     expires = datetime.fromisoformat(expiry)
@@ -110,12 +159,19 @@ def main(apply_release, close_release=False):
         )
     )
     closing = descriptor_data["scheduled_close"]
+    plan = descriptor_data["environment"]
+    directory = Path(plan["PB_DATA_PATH"]).resolve(strict=True)
+    scope = {
+        "host": host,
+        "candidate": revision,
+        "intake_sha256": intake_hash,
+        "activation_sha256": activation,
+        "data_path": str(directory),
+    }
     if close_release:
         # Closure must still work after expiry or failure of the public route.
-        # The qualified unit checks the exact intake, candidate and data authority.
-        request_close(closing)
+        request_close(closing, scope)
         return
-    plan = descriptor_data["environment"]
     registry_digest = descriptor_data.get("official_registry_sha256")
     check(
         isinstance(registry_digest, str)
@@ -133,15 +189,17 @@ def main(apply_release, close_release=False):
     )
     check(
         command("systemctl", "is-active", timer) == "active"
-        and command("systemctl", "show", timer, "-p", "Triggers", "--value") == unit,
+        and command("systemctl", "show", timer, "-p", "Triggers", "--value") == unit
+        and command("systemctl", "show", timer, "-p", "NeedDaemonReload", "--value")
+        == "no",
         "The qualified closing timer is not armed.",
     )
-    for name, key in ((timer, "timer_sha256"), (unit, "service_sha256")):
-        definition = subprocess.check_output(["systemctl", "cat", name], timeout=15)
-        check(
-            hashlib.sha256(definition).hexdigest() == closing[key],
-            "Scheduled closing action changed.",
-        )
+    definition = subprocess.check_output(["systemctl", "cat", timer], timeout=15)
+    check(
+        hashlib.sha256(definition).hexdigest() == closing["timer_sha256"],
+        "Scheduled closing timer changed.",
+    )
+    verify_close(closing, scope)
     next_tick = command(
         "systemctl", "show", timer, "-p", "NextElapseUSecRealtime", "--value"
     )
@@ -295,7 +353,6 @@ def main(apply_release, close_release=False):
         registry_path.startswith("/"), "The staged registry must use an explicit path."
     )
     verify_registry(current, registry_path, registry_digest)
-    directory = Path(plan["PB_DATA_PATH"]).resolve(strict=True)
     check(
         not (directory / "RESTORE_QUARANTINE.json").exists(),
         "Original authority requires reconciliation.",
@@ -394,12 +451,19 @@ def main(apply_release, close_release=False):
                 )
                 verify_registry(running, registry_path, registry_digest)
             verify_standing_timers()
-        except (OSError, subprocess.SubprocessError, SystemExit):
+            verify_close(closing, scope)
+        except (OSError, subprocess.SubprocessError, SystemExit, ValueError, KeyError):
             # A candidate may have begun serving. Request the already qualified
             # admission close and preserve the error for checkout reconciliation.
             try:
-                request_close(closing)
-            except (OSError, subprocess.SubprocessError, SystemExit):
+                request_close(closing, scope)
+            except (
+                OSError,
+                subprocess.SubprocessError,
+                SystemExit,
+                ValueError,
+                KeyError,
+            ):
                 print(
                     "Automatic admission close could not be queued. Verify the live cap now.",
                     file=sys.stderr,

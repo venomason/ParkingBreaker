@@ -435,6 +435,7 @@ def test_unverified_paid_cutover_requests_close_without_reapplying(
 
     _, packet = packet_fixture(tmp_path)
     launch.record(tmp_path / "r07.json", packet)
+    activation = cutover.sha(tmp_path / "r07.json")
     monkeypatch.setattr(launch, "authenticate", lambda: None)
     monkeypatch.setattr(launch, "stopped", lambda: None)
     original_record = launch.record
@@ -484,6 +485,8 @@ def test_unverified_paid_cutover_requests_close_without_reapplying(
 
     host, actions = zip(*host_calls)
     assert all(command == host[0] for command in host)
+    assert host[0][-1].endswith(" " + activation)
+    assert launch.read(tmp_path / "cutover-attempt.json")["packet_sha256"] == activation
     assert actions[:2] == (b"apply = False", b"apply = True")
     assert actions[2:] == (() if fault == "none" else (b"close = True",))
     assert public_calls == (
@@ -503,6 +506,31 @@ def test_unverified_paid_cutover_requests_close_without_reapplying(
     ):
         cutover.release(launch.CANDIDATE, tmp_path, apply=True)
     assert len(host_calls) == len(actions)
+
+
+def test_mutation_during_signature_check_stops_before_any_cutover(
+    tmp_path, monkeypatch
+):
+    import subprocess
+
+    _, packet = packet_fixture(tmp_path)
+    path = tmp_path / "r07.json"
+    launch.record(path, packet)
+    signed = path.read_bytes()
+
+    def verify(command, **kwargs):
+        assert command[0] == "gpg"
+        assert command[-1] == "-"
+        assert kwargs["input"].encode("utf-8") == signed
+        path.write_text(json.dumps({**packet, "host": "other-project-host"}))
+        return subprocess.CompletedProcess(
+            command, 0, stdout=f"[GNUPG:] VALIDSIG {cutover.SIGNER} fixture\n"
+        )
+
+    monkeypatch.setattr(cutover.subprocess, "run", verify)
+    with pytest.raises(RuntimeError, match="owner activation packet changed"):
+        cutover.release(launch.CANDIDATE, tmp_path, apply=True)
+    assert not (tmp_path / "cutover-attempt.json").exists()
 
 
 def test_private_packet_machine_review_requires_all_optical_pages(

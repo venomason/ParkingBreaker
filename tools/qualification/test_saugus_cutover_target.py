@@ -12,6 +12,46 @@ import saugus_cutover_target as host
 import saugus_post_login as launch
 
 
+def closing_inputs(tmp_path, monkeypatch, hostname, fault):
+    program = b"synthetic qualified close program"
+    scope = {
+        "host": hostname,
+        "candidate": launch.CANDIDATE,
+        "intake_sha256": hashlib.sha256(b"fictional").hexdigest(),
+        "activation_sha256": "d" * 64,
+        "data_path": str(tmp_path),
+    }
+    mutations = {
+        "wrong-scope-host": ("host", "different-host"),
+        "wrong-scope-candidate": ("candidate", "0" * 40),
+        "wrong-scope-intake": ("intake_sha256", "0" * 64),
+        "wrong-scope-activation": ("activation_sha256", "0" * 64),
+        "wrong-scope-directory": ("data_path", str(tmp_path.parent)),
+    }
+    if fault in mutations:
+        name, value = mutations[fault]
+        scope[name] = value
+
+    def read_file(path):
+        if path == host.CLOSE_PROGRAM:
+            return (
+                b"changed program" if fault == "changed-program" else program
+            ), 0o644
+        assert path == host.CLOSE_SCOPE
+        return json.dumps(
+            scope
+        ).encode(), 0o640 if fault == "loose-scope-mode" else 0o600
+
+    monkeypatch.setattr(host, "root_file", read_file)
+    script = "/usr/local/libexec/parkingbreaker/close_paid_admission.py"
+    config = "/etc/parkingbreaker/paid-close.json"
+    if fault == "wrong-unit-command":
+        config = "/etc/parkingbreaker/unrelated.json"
+    return f"ExecStart=/usr/bin/python3 {script} {config}\n".encode(), hashlib.sha256(
+        program
+    ).hexdigest()
+
+
 @pytest.mark.parametrize(
     "fault",
     [
@@ -27,6 +67,10 @@ import saugus_post_login as launch
         "close-during-deploy",
         "unarmed-backup",
         "unfired-route-monitor",
+        "wrong-scope-intake",
+        "wrong-scope-directory",
+        "changed-program",
+        "stale-timer",
         "wrong-compose-project",
         "registry-unpinned",
         "registry-drift",
@@ -72,6 +116,7 @@ def test_host_applies_only_the_qualified_offer(tmp_path, monkeypatch, fault):
     clock_unit = b"synthetic verified unit"
     timer = "parkingbreaker-test.timer"
     closer = "parkingbreaker-test.service"
+    close_unit, close_program = closing_inputs(tmp_path, monkeypatch, service, fault)
     registry = "/data/registry/dotgov-2026-12-03.csv"
     registry_digest = sha(b"fictional qualified full registry")
     env = b"PB_ALLOW_LIVE=1\nPB_SERVICE_PHASE=paid\nPB_PAID_COHORT_CAP=1\nPB_PROVIDER_MODE=live\nPB_PAID_INTAKE_ID=fictional\n"
@@ -109,7 +154,8 @@ def test_host_applies_only_the_qualified_offer(tmp_path, monkeypatch, fault):
                 "timer": timer,
                 "service": closer,
                 "timer_sha256": sha(clock_unit),
-                "service_sha256": sha(clock_unit),
+                "service_sha256": sha(close_unit),
+                "program_sha256": close_program,
             },
         }
     ).encode()
@@ -128,6 +174,7 @@ def test_host_applies_only_the_qualified_offer(tmp_path, monkeypatch, fault):
             sha(offer.encode()),
             "2499",
             future.isoformat(),
+            "d" * 64,
         ],
     )
 
@@ -142,6 +189,8 @@ def test_host_applies_only_the_qualified_offer(tmp_path, monkeypatch, fault):
         if args[:2] == ("systemctl", "is-active"):
             return "active"
         if args[0] == "systemctl":
+            if "NeedDaemonReload" in args:
+                return "yes" if fault == "stale-timer" and args[2] == timer else "no"
             if "LastTriggerUSec" in args:
                 enabled = "disabled" if fault == "unarmed-backup" else "enabled"
                 last_trigger = (
@@ -184,7 +233,9 @@ def test_host_applies_only_the_qualified_offer(tmp_path, monkeypatch, fault):
 
     monkeypatch.setattr(host, "command", command)
     monkeypatch.setattr(
-        host.subprocess, "check_output", lambda *args, **opts: clock_unit
+        host.subprocess,
+        "check_output",
+        lambda args, **opts: close_unit if args[-1] == closer else clock_unit,
     )
     calls = []
 
@@ -221,19 +272,36 @@ def test_host_applies_only_the_qualified_offer(tmp_path, monkeypatch, fault):
 
 
 @pytest.mark.parametrize(
-    "fault", ["none", "wrong-host", "wrong-descriptor", "changed-unit"]
+    "fault",
+    [
+        "none",
+        "wrong-host",
+        "wrong-descriptor",
+        "changed-unit",
+        "wrong-unit-command",
+        "stale-unit",
+        "changed-program",
+        "loose-scope-mode",
+        "wrong-scope-host",
+        "wrong-scope-candidate",
+        "wrong-scope-intake",
+        "wrong-scope-activation",
+        "wrong-scope-directory",
+    ],
 )
 def test_post_cutover_close_authenticates_scope_and_works_after_expiry(
-    monkeypatch, fault
+    tmp_path, monkeypatch, fault
 ):
     candidate = launch.CANDIDATE
     unit = "parkingbreaker-paid-close.service"
-    definition = b"synthetic qualified close unit"
+    definition, close_program = closing_inputs(tmp_path, monkeypatch, "staging", fault)
     data = json.dumps(
         {
+            "environment": {"PB_DATA_PATH": str(tmp_path)},
             "scheduled_close": {
                 "service": unit,
                 "service_sha256": hashlib.sha256(definition).hexdigest(),
+                "program_sha256": close_program,
             },
         }
     ).encode()
@@ -254,10 +322,11 @@ def test_post_cutover_close_authenticates_scope_and_works_after_expiry(
             candidate,
             descriptor_digest,
             "env",
-            "intake",
+            hashlib.sha256(b"fictional").hexdigest(),
             "offer",
             "2499",
             expired,
+            "d" * 64,
         ],
     )
 
@@ -275,6 +344,9 @@ def test_post_cutover_close_authenticates_scope_and_works_after_expiry(
 
     calls = []
     monkeypatch.setattr(host, "controlled", load)
+    monkeypatch.setattr(
+        host, "command", lambda *_: "yes" if fault == "stale-unit" else "no"
+    )
     monkeypatch.setattr(host.subprocess, "check_output", unit_definition)
     monkeypatch.setattr(
         host.subprocess, "run", lambda command, **opts: calls.append(command)
