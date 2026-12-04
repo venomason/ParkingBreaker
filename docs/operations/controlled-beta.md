@@ -58,6 +58,8 @@ The private run on `00913b0` stopped at ticket comparison. The signed follow-up 
 tools/qualification/saugus-post-login 620c9a57e0603e78c83b4cd2231478e2fbe4f83d offline
 ```
 
+The browser reload test in signed `d1e9bb3` builds the `00913b0` frontend and simulates the saved-case API replies around slot binding. On loopback, the closed owner case resumed under the same case ID and $24.99 test price on reload. The non-owner still saw the permission-letter stop. Both new cases made zero tier-selection or authorization requests. The exact host restart and sandbox provider operations remain part of the private window. [Browser result](../verification/saugus-comparison-2026-12-03.json) · [Browser test](../../web/tests/beta-phase-gate.spec.ts)
+
 ## Deployed two-photo filing rehearsal
 
 **Run the existing Playwright journey with four checks.** Record Amir’s approved target, signed revision, provider scope, time window and spend cap before a billable run. [Browser runner](../../tools/qualification/saugus-browser.cjs)

@@ -51,6 +51,24 @@
       "commands_from_sealed_runner": ["python test-paired-browser.py", "python test-paired-comparison.py"],
       "result": "7 loopback Chromium cases passed. The saved response shape submitted and received one customer confirmation. The changed issue date submitted zero confirmations. Both cases ended before filing or provider actions."
     },
+    "post_binding_browser_reload": {
+      "application_commit": "00913b093791b2e5ff48c402b4dd923e583681cb",
+      "signed_test_commit": "d1e9bb37f40e8dccf934dafbc4c980ab08d35f89",
+      "test_file": "web/tests/beta-phase-gate.spec.ts",
+      "grep": "keeps the original case when the sandbox slot opens|last paid place taken during checkout",
+      "environment": "Chrome against a production-mode Next.js build of the signed application on loopback. Mocked saved-case API and Stripe adapter. The test rejected external browser requests.",
+      "result": "3 passed, including the two new reload cases and the existing reload after a waiting customer lost the last place. TypeScript, test-file ESLint and the application build passed.",
+      "verified": [
+        "Before selection the owner saw the saved-work stop, and the non-owner saw the permission-letter refusal. Neither could see a payment tier, card form or authorization control.",
+        "The original owner URL and case survived reload. The same $24.99 test checkout became available and required terms acceptance.",
+        "After selection the non-owner still had the original URL and permission-letter refusal, with no checkout controls. Neither new test issued a tier or authorization request."
+      ],
+      "display_observation": "The site-wide early-beta price was visible even on saved-work and permission-letter stops. It was distinct from the case-specific offer, which the tests checked at the checkout control.",
+      "limits": "The fixture simulates the backend response change. It does not repeat the real API and worker restart or prove filing, approval, provider actions or recovery in the hosted environment.",
+      "build_log_sha256": "1b92cde39368af1f2a6a4f49ba1aecf00ba748b9f3718440a3a0873f3ab4a65d",
+      "browser_log_sha256": "393c564e0a0e6d2b9380e9c5ed1f854b6190507e2405205dc561cb0849a07e68",
+      "carbon": "Unavailable due to Antigravity Code 429 quota."
+    },
     "other_checks": ["The real local React ticket form sent the corrected plate state", "Nine offline approval cases passed", "Browser cutoff blocked 12 writes and completed both in-flight writes once"],
     "operator": {
       "signed_commit": "620c9a57e0603e78c83b4cd2231478e2fbe4f83d",
