@@ -186,6 +186,22 @@
     ],
     "carbon": "Unavailable due to Antigravity Code 429 quota."
   },
+  "standing_admission_close_service": {
+    "signed_commit": "855a1967002d798f8f83bc25b6a3815962c151ce",
+    "application_commit": "00913b093791b2e5ff48c402b4dd923e583681cb",
+    "unit": "deploy/systemd/parkingbreaker-paid-close.service",
+    "command": "PB_PROVIDER_MODE=preview PYTHONPATH=backend/src:backend/tests backend/.venv/bin/python -m pytest -o addopts= -q --basetemp=/tmp/pb-admission-close tools/qualification/test_close_paid_admission.py",
+    "environment": "Actual app, SQLite authority and service-phase CLI in a local child process. Simulated container discovery and mounted paths, with real local validation of the candidate and intake probe. Simulated card provider.",
+    "result": "9 passed. Strict mypy, Ruff and formatting passed. systemd-analyze verified the service and synthetic timer with a stub Docker unit and parsed the explicit UTC schedule.",
+    "verified": [
+      "A durable phase write made a previously eligible case refuse a fresh authorization with zero payment operations.",
+      "A known uncertain hold recovered on the original provider reference after the close. An accepted close whose response was lost was verified by durable status readback. Repeating the service created no second phase revision.",
+      "A wrong host, mount, app revision, selected intake, capacity or ambiguous API identity blocked the write. A refused write could not report success and a later healthy invocation completed the close."
+    ],
+    "remaining": "Qualify the actual scope, installed service, timer firing, durable phase across restart, rejection of new paid operations, existing-order recovery and failed-close alert on the approved standing host.",
+    "cloud_changes_or_new_spend": 0,
+    "carbon": "Unavailable due to Antigravity Code 429 quota."
+  },
   "encrypted_object_backup": {
     "signed_commit": "fa3c0f3e71c26477a27abf566b4c7ce1d2531e93",
     "environment": "Local Python 3.12, SQLite authority, actual photo and PDF bytes, OpenSSL CMS with a synthetic recipient certificate, simulated Cloud Storage",
