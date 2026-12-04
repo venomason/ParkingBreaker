@@ -20,12 +20,12 @@ from pathlib import Path
 BASE = Path.home() / "Vault/Ops"
 RUNS = BASE / "runs"
 STATE = RUNS / "pb-launch-next-20261203.Rn527Qjt"
-RUNNER = STATE / "qualified-runner"
+RUNNER = STATE / "release-8aadfc2/qualified-runner"
 ARCHIVE = RUNS / "pb-saugus-runner-9e58138-window-f3mnoaee/after-action"
 TRANSPORT = RUNS / "pb-instructions-20261203.HeJ1eMmm/component-via-standing.py"
 SCORER = ARCHIVE / "component-replay.py"
-CANDIDATE = "95eafc51ab9e2045b062156f27360ebecac2d38b"
-MANIFEST = "b08239302b2bbac7e38e15dac3f9f6aa75658a26c231ab152a43616d368c3ccc"
+CANDIDATE = "8aadfc21e8fce2bd14972336d744ecc3d7522cd2"
+MANIFEST = "86d0378d104d416021f5b7a214e2aac7968b48eb720efb2f2a580e8618007df7"
 PINNED = {
     RUNNER / "preflight-evidence.sha256": MANIFEST,
     TRANSPORT: "f3968fcad9fcad9d04c3470619afb2ac920f59e62f10d3b53bb04ea3f3e53206",
@@ -35,7 +35,7 @@ PINNED = {
 }
 PROJECT = "neuraldraft-parkingbreaker"
 TARGET = "pb-qual-backend-01"
-APPLICATION = Path.home() / "Workspace/pb-launch-continuation-20261203"
+APPLICATION = Path.home() / "Workspace/pb-release-8aadfc2"
 PYTHON = str(APPLICATION / "backend/.venv/bin/python")
 PRIVATE = ["--project=" + PROJECT, "--region=us-west1", "--quiet"]
 
@@ -346,11 +346,6 @@ def preflight_target():
             builds == [],
             "A build for this private rehearsal is already active. The private window has not been opened.",
         )
-    other = RUNS / "pb-instructions-20261203.HeJ1eMmm/qualified-runner/window.json"
-    require(
-        not other.exists(),
-        "The prior runner for this approval has a window. Reconcile its allocation.",
-    )
 
 
 def arm():
@@ -675,6 +670,13 @@ def run(mode):
         return
     with (STATE / "post-login.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        require(
+            not (STATE / "qualified-runner/window.json").exists()
+            and not (
+                RUNS / "pb-instructions-20261203.HeJ1eMmm/qualified-runner/window.json"
+            ).exists(),
+            "An earlier runner used this rehearsal window. Reconcile its allocation.",
+        )
         if not (STATE / "private-pass.json").exists():
             if (RUNNER / "window.json").exists():
                 if not (STATE / "private-before-cleanup.json").is_file():

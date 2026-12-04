@@ -25,6 +25,25 @@ def isolated(tmp_path, monkeypatch):
     return runner
 
 
+@pytest.mark.parametrize(
+    "older", ["qualified-runner", "pb-instructions-20261203.HeJ1eMmm/qualified-runner"]
+)
+def test_spent_window_on_previous_candidate_cannot_start_new_runner(
+    isolated, monkeypatch, older
+):
+    monkeypatch.setattr(launch, "RUNS", isolated.parent)
+    previous = isolated.parent / older
+    previous.mkdir(parents=True)
+    (previous / "window.json").write_text("{}")
+    cloud = Mock(side_effect=AssertionError("No cloud or model call should occur"))
+    monkeypatch.setattr(launch, "authenticate", cloud)
+    monkeypatch.setattr(launch, "score_component", cloud)
+    with pytest.raises(launch.Stop, match="earlier runner"):
+        launch.run("run")
+    cloud.assert_not_called()
+    assert not (isolated / "window.json").exists()
+
+
 def test_expired_login_cannot_reserve_or_start(isolated, monkeypatch):
     def expired():
         raise launch.Stop("expired")
