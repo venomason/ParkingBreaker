@@ -1,5 +1,5 @@
 #!/bin/bash
-# Execute the three operator modules from one signed commit. No editable checkout is imported.
+# Execute the operator modules from one signed commit. No editable checkout is imported.
 set -euo pipefail
 umask 077
 revision=${1:?signed operator revision required}
@@ -11,7 +11,7 @@ root=${HOME}/Workspace/pb-release-86a0c4c
 python="$root/backend/.venv/bin/python"
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
-for module in saugus_post_login saugus_cutover saugus_cutover_target; do
+for module in saugus_post_login saugus_cutover saugus_cutover_target saugus_disclosures; do
     git -C "$repo" show "$revision:tools/qualification/$module.py" >"$tmp/$module.py"
 done
 "$python" -IB -c '

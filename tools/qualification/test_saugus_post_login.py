@@ -9,6 +9,7 @@ from unittest.mock import Mock
 
 import pytest
 import saugus_cutover as cutover
+import saugus_disclosures as disclosures
 import saugus_post_login as launch
 
 
@@ -249,6 +250,15 @@ def packet_fixture(tmp_path):
                 "environment": cutover.GATE_ENVIRONMENTS[k],
                 "observation": "Controlled example",
                 "artifacts": {attachment.name: cutover.sha(attachment)},
+                **(
+                    {
+                        "public_documents": {
+                            doc: "1" * 64 for doc in disclosures.DOCUMENTS
+                        }
+                    }
+                    if k == "price_disclosures_retention"
+                    else {}
+                ),
             },
         )
         packet["gates"][k] = cutover.sha(path)
@@ -717,3 +727,68 @@ def test_new_private_window_needs_its_exact_owner_selection(
         launch.run("run")
     actions.assert_not_called()
     assert not (isolated / "window.json").exists()
+
+
+@pytest.mark.parametrize("alteration", [None, {}, {"/terms": "a" * 64}, [1, 2, 3]])
+def test_owner_evidence_must_bind_each_policy_document(tmp_path, alteration):
+    now, packet = packet_fixture(tmp_path)
+    path = tmp_path / "release-evidence/price_disclosures_retention.json"
+    evidence = launch.read(path)
+    evidence["public_documents"] = alteration
+    path.write_text(json.dumps(evidence))
+    packet["gates"]["price_disclosures_retention"] = cutover.sha(path)
+    with pytest.raises(RuntimeError, match="Owner-approved public policy fingerprints"):
+        cutover.decision(packet, launch.CANDIDATE, tmp_path, now)
+
+
+@pytest.mark.parametrize("promotion", [False, True])
+@pytest.mark.parametrize("mismatch", [None, "/terms", "/privacy", "/refund-policy"])
+def test_published_copy_gates_live_admission(
+    tmp_path, monkeypatch, promotion, mismatch
+):
+    from types import SimpleNamespace
+
+    _, packet = packet_fixture(tmp_path)
+    if promotion:
+        packet["frontend_route"] = {"test": "recorded staged route"}
+    launch.record(tmp_path / "r07.json", packet)
+    events = []
+    monkeypatch.setattr(launch, "authenticate", lambda: None)
+    monkeypatch.setattr(launch, "stopped", lambda: None)
+    monkeypatch.setattr(
+        cutover, "public_health", lambda _, live=False: events.append(("health", live))
+    )
+    monkeypatch.setattr(
+        cutover, "front_route", lambda _, apply=False: events.append(("promote", apply))
+    )
+
+    def run(args, **options):
+        if args[0] == "gpg":
+            return SimpleNamespace(
+                returncode=0, stdout="[GNUPG:] VALIDSIG " + cutover.SIGNER + " test"
+            )
+        assert args[0] == "gcloud"
+        events.append(("host", options["input"].startswith(b"apply = True")))
+
+    def pages(origin):
+        assert origin == disclosures.PUBLIC_ORIGIN
+        events.append(("documents", True))
+        return {
+            path: ("2" if path == mismatch else "1") * 64
+            for path in disclosures.DOCUMENTS
+        }
+
+    monkeypatch.setattr(cutover.subprocess, "run", run)
+    monkeypatch.setattr(disclosures, "capture", pages)
+    if mismatch:
+        with pytest.raises(RuntimeError, match="Published policy differs") as failure:
+            cutover.release(launch.CANDIDATE, tmp_path, True)
+        assert mismatch in str(failure.value)
+        assert ("host", True) not in events
+        assert not (tmp_path / "cutover-observed.json").exists()
+    else:
+        cutover.release(launch.CANDIDATE, tmp_path, True)
+        assert events.index(("documents", True)) < events.index(("host", True))
+        assert launch.read(tmp_path / "cutover-observed.json")["mode"] == "live"
+    if promotion:
+        assert events.index(("promote", True)) < events.index(("documents", True))

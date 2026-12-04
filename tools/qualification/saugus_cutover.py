@@ -13,6 +13,8 @@ import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
 
+from saugus_disclosures import valid_hashes, verify_public
+
 GATES = {
     "standing_target",
     "order_rollback_and_restore",
@@ -93,6 +95,7 @@ def decision(packet, candidate, state, now):
     ):
         require(re.fullmatch("[0-9a-f]{64}", packet[key]), f"Invalid {key}.")
     require(set(packet["gates"]) == GATES, "R07 gate evidence is incomplete.")
+    documents = None
     for gate, expected in packet["gates"].items():
         path = state / "release-evidence" / (gate + ".json")
         require(
@@ -110,6 +113,12 @@ def decision(packet, candidate, state, now):
             and evidence["observation"].strip(),
             f"Missing specific observation or wrong evidence layer for {gate}.",
         )
+        if gate == "price_disclosures_retention":
+            documents = evidence.get("public_documents")
+            require(
+                valid_hashes(documents),
+                "Owner-approved public policy fingerprints are required.",
+            )
         attachments = evidence.get("artifacts")
         require(
             isinstance(attachments, dict) and bool(attachments),
@@ -138,6 +147,7 @@ def decision(packet, candidate, state, now):
         packet["private_qualification_sha256"] == sha(state / "private-pass.json"),
         "Private qualification changed.",
     )
+    return documents
 
 
 def public_health(candidate, *, live=False):
@@ -260,7 +270,7 @@ def release(candidate, state, apply):
         "R07 signature does not match the project owner.",
     )
     packet = json.loads(packet_path.read_bytes())
-    decision(packet, candidate, state, datetime.now(UTC))
+    documents = decision(packet, candidate, state, datetime.now(UTC))
     if not apply:
         print(
             "R07 and its release evidence passed locally. Use cutover mode for the authorized live transition."
@@ -306,6 +316,7 @@ def release(candidate, state, apply):
         front_route(route)
     else:
         public_health(candidate)
+        verify_public(documents)
     decision(packet, candidate, state, datetime.now(UTC))
     stopped()
     record(
@@ -319,6 +330,7 @@ def release(candidate, state, apply):
     if route is not None:
         front_route(route, apply=True)
         public_health(candidate)
+        verify_public(documents)
     decision(packet, candidate, state, datetime.now(UTC))
     stopped()
     subprocess.run(remote, input=b"apply = True\n" + source, check=True, timeout=600)
