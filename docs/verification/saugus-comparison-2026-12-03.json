@@ -298,5 +298,25 @@
       "https://docs.cloud.google.com/run/docs/configuring/vpc-direct-vpc"
     ]
   },
+  "frontend_promotion_fence": {
+    "signed_operator_commit": "9af867800ec9e06ff35f2f20a5e9664a77c32c25",
+    "signed_private_candidate": "00913b093791b2e5ff48c402b4dd923e583681cb",
+    "runner_sha256": "af9bd170c0803c70be26380cb0d0d4bb14ab583705e39e00a2aad789e6e1ee1f",
+    "real_read_only_preflight": "Cloud Run v2 returned the expected service name, an etag, matching generation and observedGeneration, successful reconciliation, load-balancer ingress, and 100 percent on parkingbreaker-frontend-00013-rdw.",
+    "test_environment": "Simulated Cloud Run responses, original operator tests and protected host verification tests.",
+    "tests": "108 passed, plus Ruff, formatting and the signed offline launch check on the private candidate, runner, archived real filing pair and scorer controls.",
+    "verified": [
+      "A traffic-only PATCH uses the same etag as the earlier serving-state read. A simulated 409 or 412 rejection stopped after one request.",
+      "A lost PATCH reply caused readback only. The operator waited for the newer reconciled generation, required the approved revision at 100 percent, and checked that the same tags still point to their original revisions.",
+      "An unreconciled starting generation, missing etag, drifting traffic and unavailable readbacks could not report success. A redirect could not forward the access token."
+    ],
+    "production_writes_or_deployments": 0,
+    "remaining": "Verify server-side concurrency rejection, final traffic and closed admission with the approved staged revision and standing host before live activation.",
+    "carbon": "Unavailable due to Antigravity Code 429 quota.",
+    "sources": [
+      "https://docs.cloud.google.com/run/docs/reference/rest/v2/projects.locations.services/patch",
+      "https://docs.cloud.google.com/run/docs/reference/rpc/google.cloud.run.v2"
+    ]
+  },
   "release": "Public health returned fake mode on 908ac80. Hosted filing, joined checkout, interrupted recovery, standing host, physical fulfillment and owner activation still require their gate evidence."
 }
