@@ -369,20 +369,23 @@ async def test_first_send_stop_copy_is_true_to_whether_lob_was_called(
         assert not any(call[1].endswith("/capture") for call in transport.calls)
         assert any(call[1].endswith("/cancel") for call in transport.calls)
         assert status.stop is not None
+        assert status.stop.no_charge is True
         if gate:
             assert not lob.calls
             assert status.stop.reason_key == "stop.transaction_failure.destination_not_confirmed"
-            assert status.stop.message.startswith(
+            assert status.stop.message == (
                 "We stopped before mailing because the mailing address could not be "
-                "confirmed for this letter. You were not charged."
+                "confirmed for this letter. Nothing was charged. Your work is saved. "
+                "You can review your saved details and try again."
             )
             assert "did not accept" not in status.stop.message
         elif local:
             assert not lob.letters
             assert status.stop.reason_key == "stop.transaction_failure.letter_not_submittable"
-            assert status.stop.message.startswith(
+            assert status.stop.message == (
                 "We stopped before mailing because this letter could not be prepared for "
-                "mailing. You were not charged."
+                "mailing. Nothing was charged. Your work is saved. "
+                "You can review your saved details and try again."
             )
             assert "did not accept" not in status.stop.message
         else:
