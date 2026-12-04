@@ -60,6 +60,16 @@ tools/qualification/saugus-post-login 620c9a57e0603e78c83b4cd2231478e2fbe4f83d o
 
 The browser reload test in signed `d1e9bb3` builds the `00913b0` frontend and simulates the saved-case API replies around slot binding. On loopback, the closed owner case resumed under the same case ID and $24.99 test price on reload. The non-owner still saw the permission-letter stop. Both new cases made zero tier-selection or authorization requests. The exact host restart and sandbox provider operations remain part of the private window. [Browser result](../verification/saugus-comparison-2026-12-03.json) · [Browser test](../../web/tests/beta-phase-gate.spec.ts)
 
+Signed test `474683a` replayed local packet preparation using the staged ticket images and `00913b0` application code. The pinned inspector read all three pages and verified both original ticket sides. The API refused changes to the PDF and envelope hashes individually. After exact approval, a reopen of the database verified the original PDF, envelope and manifest. [Packet and approval receipt](../verification/saugus-comparison-2026-12-03.json)
+
+Replay from the evidence checkout with the signed candidate's backend test environment, Poppler and Tesseract. Export `PB_SAUGUS_PACKET_RUNNER` with the path to the sealed `checkout5-execution/qualified-runner` directory. The test copies the required synthetic fixtures and inspector into its own temporary directory.
+
+```sh
+PB_PROVIDER_MODE=preview PYTHONPATH=backend/src:backend/tests \
+  backend/.venv/bin/python -m pytest -o addopts= -q --basetemp=/tmp/pb-pkt-replay \
+  tools/qualification/test_saugus_packet_handoff.py
+```
+
 ## Deployed two-photo filing rehearsal
 
 **Run the existing Playwright journey with four checks.** Record Amir’s approved target, signed revision, provider scope, time window and spend cap before a billable run. [Browser runner](../../tools/qualification/saugus-browser.cjs)

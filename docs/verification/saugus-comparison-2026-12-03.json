@@ -69,6 +69,20 @@
       "browser_log_sha256": "393c564e0a0e6d2b9380e9c5ed1f854b6190507e2405205dc561cb0849a07e68",
       "carbon": "Unavailable due to Antigravity Code 429 quota."
     },
+    "packet_approval_handoff": {
+      "application_commit": "00913b093791b2e5ff48c402b4dd923e583681cb",
+      "signed_operator_commit": "620c9a57e0603e78c83b4cd2231478e2fbe4f83d",
+      "signed_test_commit": "474683a73cdc0efa0c554dcffd09b0a2cce621d8",
+      "runner_sha256": "af9bd170c0803c70be26380cb0d0d4bb14ab583705e39e00a2aad789e6e1ee1f",
+      "test": "tools/qualification/test_saugus_packet_handoff.py::test_api_packet_has_both_exact_ticket_sides_and_binds_approval",
+      "environment": "Local customer API and SQLite using the staged fictional ticket images, saved Saugus source fixtures, and simulated payment and mailing. The sealed packet inspector, Poppler and Tesseract read the real application-generated PDF.",
+      "result": "1 passed. The inspector read all three US Letter pages, the office and customer statement, and matched both original ticket images pixel for pixel. All three rendered pages were visually checked for readable text and no clipping.",
+      "approval": "The API refused each separately altered hash with 409 packet_preview_mismatch and wrote no approval manifest. Exact approval changed the order to FROZEN. A reopened SQLite authority held the exact PDF and envelope from the preview and matching approval manifest, with one simulated authorization, zero captures and zero mail attempts.",
+      "restricted_artifact_manifest_sha256": "5de61ec7c8d03540c24acfe0751f5f4c29c64e1606236b4b7fa63da65491a12f",
+      "new_cloud_or_provider_operations": 0,
+      "limits": "Fixture replay begins with entered ticket facts. The connected model, real sandbox packet approval, mail and recovery remain hosted checks.",
+      "carbon": "Unavailable due to Antigravity Code 429 quota."
+    },
     "other_checks": ["The real local React ticket form sent the corrected plate state", "Nine offline approval cases passed", "Browser cutoff blocked 12 writes and completed both in-flight writes once"],
     "operator": {
       "signed_commit": "620c9a57e0603e78c83b4cd2231478e2fbe4f83d",
