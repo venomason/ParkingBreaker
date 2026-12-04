@@ -92,7 +92,8 @@
   },
   "next_private_window": {
     "allocation": "saugus-checkout5-00913b0",
-    "operator_commit": "620c9a57e0603e78c83b4cd2231478e2fbe4f83d",
+    "operator_commit": "f79fe617cbd04bea568e2118ddf38013705cdac2",
+    "runner_pinned_by": "620c9a57e0603e78c83b4cd2231478e2fbe4f83d",
     "runner_sha256": "af9bd170c0803c70be26380cb0d0d4bb14ab583705e39e00a2aad789e6e1ee1f",
     "runner_manifest_entries": 71,
     "source_archive_sha256": "f93aee74d9a6d289a5d2cf7b8439192319ea294a663616acab72f5faa5cda807",
@@ -375,6 +376,32 @@
     "ledger": "ticket-scenarios/launch-pair-evidence.json",
     "ledger_verification": "Added only the hold and route pair for the six listed conditions. The old ledger reproduced byte for byte. All historical tables remained identical.",
     "new_provider_requests_or_spend": 0,
+    "carbon": "Unavailable due to Antigravity Code 429 quota."
+  },
+  "cutover_and_cleanup_receipt_followup": {
+    "signed_cutover_fix": "473b2947b3f6dc63b56fd61b75274f2cadf0d96c",
+    "signed_installed_operator": "f79fe617cbd04bea568e2118ddf38013705cdac2",
+    "application_commit": "00913b093791b2e5ff48c402b4dd923e583681cb",
+    "runner_sha256": "af9bd170c0803c70be26380cb0d0d4bb14ab583705e39e00a2aad789e6e1ee1f",
+    "installed_wrapper_sha256": "5d7e582b7365b169ba90dfb30845ce9320169ac5fd67ebab1ef5f46b26152391",
+    "installed_offline_log_sha256": "af5acb00b13920349c1041e88357b51e3b3f0729e1ba56a899fa4f41a7c3a4fd",
+    "prior_window": {
+      "finding": "The scheduled expiry service reran approved teardown at the original deadline. Its successful observation overwrote the mutable cleanup report referenced by the previous signed operator. The original cleanup contents could not be recovered byte for byte. Both versions of the launcher initially rejected the mismatch.",
+      "cleanup_sha256": "ec9c3f9ab61cdeeb8816518d8b09e6f444d1f409f0a5331f261204d1996f1822",
+      "teardown_evidence_sha256": "2a677ecb7a3b028b90a62a781d857c837f0fb7de2167fded77d44c307561f9df",
+      "restricted_journal_sha256": "acee185f6db4d31938ff5e29a8890d16a8515f7c58d5f59c35dea6e3351bcfee",
+      "verified": "The later cleanup matched the expiry service journal, exact consumed window and unchanged original durable record. Candidate tags, source generation and isolated guest were absent. The old case was in test mode with zero paid slots and no unsettled checkout. The operator pins preserved copies of the later cleanup and the underlying teardown, plus the original durable readback."
+    },
+    "tests": "117 local operator and host guard checks passed, with simulated SSH, systemd, public health and actual local SQLite fixtures. Two regression cases failed on the previous operator for the missing close request, and one reproduced the later cleanup hash mismatch. Ruff, formatting and the installed signed offline check passed.",
+    "test_command": "PB_PROVIDER_MODE=preview PYTHONPATH=backend/src:backend/tests:tools/qualification backend/.venv/bin/python -m pytest -o addopts= -q --basetemp=/tmp/pb-cut-final --junitxml=operator-final.xml tools/qualification/test_saugus_post_login.py tools/qualification/test_saugus_cutover_target.py",
+    "junit_sha256": "d5352116c80e1a8ea9eac4a068fe97106096a2911975fb648b17c09a16fd89d1",
+    "effects": [
+      "A failed final public check, lost host apply reply or failed success-receipt write requests the scoped closing service on the original host. A changed host, descriptor or close unit refuses the action. No apply retry is allowed.",
+      "An attempted close with an unavailable response stays unverified. Paid admission must be observed closed on the standing host before claiming closure.",
+      "The verified cleanup snapshot is published once. A later expiry rewrite cannot invalidate the pass. A change to the snapshot still blocks cutover.",
+      "The installed command verified the same candidate, runner and archived replacement filing response offline. Both filing controls passed. No fresh allocation, private pass or R07 activation packet exists."
+    ],
+    "cloud_or_provider_changes_or_new_spend": 0,
     "carbon": "Unavailable due to Antigravity Code 429 quota."
   },
   "release": "Public health returned fake mode on 908ac80. Hosted filing, joined checkout, interrupted recovery, standing host, physical fulfillment and owner activation still require their gate evidence."
