@@ -220,6 +220,74 @@ def test_host_applies_only_the_qualified_offer(tmp_path, monkeypatch, fault):
     assert ["systemctl", "start", "--no-block", closer] not in calls
 
 
+@pytest.mark.parametrize(
+    "fault", ["none", "wrong-host", "wrong-descriptor", "changed-unit"]
+)
+def test_post_cutover_close_authenticates_scope_and_works_after_expiry(
+    monkeypatch, fault
+):
+    candidate = launch.CANDIDATE
+    unit = "parkingbreaker-paid-close.service"
+    definition = b"synthetic qualified close unit"
+    data = json.dumps(
+        {
+            "scheduled_close": {
+                "service": unit,
+                "service_sha256": hashlib.sha256(definition).hexdigest(),
+            },
+        }
+    ).encode()
+    descriptor_digest = hashlib.sha256(data).hexdigest()
+    expired = (datetime.now(UTC) - timedelta(minutes=1)).isoformat()
+    monkeypatch.setattr(host.os, "geteuid", lambda: 0)
+    monkeypatch.setattr(
+        host.socket,
+        "gethostname",
+        lambda: "foreign" if fault == "wrong-host" else "staging",
+    )
+    monkeypatch.setattr(
+        host.sys,
+        "argv",
+        [
+            "script",
+            "staging",
+            candidate,
+            descriptor_digest,
+            "env",
+            "intake",
+            "offer",
+            "2499",
+            expired,
+        ],
+    )
+
+    def load(path, expected):
+        assert path.name == f"launch-{candidate}.json"
+        assert expected == descriptor_digest
+        if fault == "wrong-descriptor":
+            raise SystemExit("Staged production input changed.")
+        return data
+
+    def unit_definition(command, *, timeout):
+        assert command == ["systemctl", "cat", unit]
+        assert timeout == 15
+        return b"different unit" if fault == "changed-unit" else definition
+
+    calls = []
+    monkeypatch.setattr(host, "controlled", load)
+    monkeypatch.setattr(host.subprocess, "check_output", unit_definition)
+    monkeypatch.setattr(
+        host.subprocess, "run", lambda command, **opts: calls.append(command)
+    )
+    if fault == "none":
+        host.main(False, close_release=True)
+        assert calls == [["systemctl", "start", "--no-block", unit]]
+    else:
+        with pytest.raises(SystemExit):
+            host.main(False, close_release=True)
+        assert not calls
+
+
 def test_registry_readback_requires_effective_path_and_verified_bytes(
     tmp_path, monkeypatch
 ):

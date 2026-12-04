@@ -417,6 +417,93 @@ def test_missing_public_callback_stops_before_paid_admission(
     assert not (tmp_path / "cutover-observed.json").exists()
 
 
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "none",
+        "public-health",
+        "apply-response-lost",
+        "close-response-lost",
+        "receipt-write",
+    ],
+)
+def test_unverified_paid_cutover_requests_close_without_reapplying(
+    tmp_path, monkeypatch, capsys, fault
+):
+    import subprocess
+
+    _, packet = packet_fixture(tmp_path)
+    launch.record(tmp_path / "r07.json", packet)
+    monkeypatch.setattr(launch, "authenticate", lambda: None)
+    monkeypatch.setattr(launch, "stopped", lambda: None)
+    original_record = launch.record
+    host_calls = []
+    public_calls = []
+
+    def save(path, value):
+        if fault == "receipt-write" and path.name == "cutover-observed.json":
+            raise OSError("synthetic receipt write failed")
+        return original_record(path, value)
+
+    def run(command, **kwargs):
+        if command[0] == "gpg":
+            return subprocess.CompletedProcess(
+                command, 0, stdout=f"[GNUPG:] VALIDSIG {cutover.SIGNER} fixture\n"
+            )
+        action = kwargs["input"].splitlines()[0]
+        host_calls.append((command, action))
+        if (action, fault) in {
+            (b"apply = True", "apply-response-lost"),
+            (b"close = True", "close-response-lost"),
+        }:
+            raise subprocess.TimeoutExpired(command[0], kwargs["timeout"])
+        return subprocess.CompletedProcess(command, 0)
+
+    def health(candidate, *, live=False):
+        assert candidate == launch.CANDIDATE
+        public_calls.append(live)
+        if live and fault in {"public-health", "close-response-lost"}:
+            raise RuntimeError("public live confirmation failed")
+
+    monkeypatch.setattr(launch, "record", save)
+    monkeypatch.setattr(cutover.subprocess, "run", run)
+    monkeypatch.setattr(cutover, "public_health", health)
+    monkeypatch.setattr(cutover, "verify_public", lambda documents: None)
+    if fault == "none":
+        cutover.release(launch.CANDIDATE, tmp_path, apply=True)
+    elif fault == "apply-response-lost":
+        with pytest.raises(subprocess.TimeoutExpired):
+            cutover.release(launch.CANDIDATE, tmp_path, apply=True)
+    elif fault == "receipt-write":
+        with pytest.raises(OSError, match="receipt write failed"):
+            cutover.release(launch.CANDIDATE, tmp_path, apply=True)
+    else:
+        with pytest.raises(RuntimeError, match="public live confirmation failed"):
+            cutover.release(launch.CANDIDATE, tmp_path, apply=True)
+
+    host, actions = zip(*host_calls)
+    assert all(command == host[0] for command in host)
+    assert actions[:2] == (b"apply = False", b"apply = True")
+    assert actions[2:] == (() if fault == "none" else (b"close = True",))
+    assert public_calls == (
+        [False] if fault == "apply-response-lost" else [False, True]
+    )
+    assert (tmp_path / "cutover-observed.json").exists() is (fault == "none")
+    close_receipt = tmp_path / "cutover-close-request.json"
+    if fault == "none":
+        assert not close_receipt.exists()
+    else:
+        saved = launch.read(close_receipt)
+        assert saved["requested"] is (fault != "close-response-lost")
+        assert saved["closure_verified"] is False
+        assert "Verify the live cap" in capsys.readouterr().err
+    with pytest.raises(
+        RuntimeError, match="Existing cutover attempt requires a readback"
+    ):
+        cutover.release(launch.CANDIDATE, tmp_path, apply=True)
+    assert len(host_calls) == len(actions)
+
+
 def test_private_packet_machine_review_requires_all_optical_pages(
     tmp_path, monkeypatch
 ):

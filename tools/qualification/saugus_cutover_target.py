@@ -79,12 +79,28 @@ def verify_registry(container, path, expected):
     )
 
 
-def main(apply_release):
+def request_close(closing):
+    unit = closing["service"]
+    check(
+        re.fullmatch(r"parkingbreaker-[a-z0-9-]+\.service", unit),
+        "Unrecognized close service.",
+    )
+    definition = subprocess.check_output(["systemctl", "cat", unit], timeout=15)
+    check(
+        hashlib.sha256(definition).hexdigest() == closing["service_sha256"],
+        "The qualified closing service changed.",
+    )
+    subprocess.run(["systemctl", "start", "--no-block", unit], check=True, timeout=15)
+
+
+def main(apply_release, close_release=False):
     host, revision, descriptor, env_digest, intake_hash, offer_hash, price, expiry = (
         sys.argv[1:]
     )
     check(
-        os.geteuid() == 0 and socket.gethostname().split(".")[0] == host,
+        os.geteuid() == 0
+        and socket.gethostname().split(".")[0] == host
+        and re.fullmatch("[0-9a-f]{40}", revision),
         "Wrong target.",
     )
     expires = datetime.fromisoformat(expiry)
@@ -93,6 +109,12 @@ def main(apply_release):
             Path("/etc/parkingbreaker") / ("launch-" + revision + ".json"), descriptor
         )
     )
+    closing = descriptor_data["scheduled_close"]
+    if close_release:
+        # Closure must still work after expiry or failure of the public route.
+        # The qualified unit checks the exact intake, candidate and data authority.
+        request_close(closing)
+        return
     plan = descriptor_data["environment"]
     registry_digest = descriptor_data.get("official_registry_sha256")
     check(
@@ -103,7 +125,6 @@ def main(apply_release):
     verify_standing_timers()
     # Read all facts again on the target immediately before applying the reviewed transition.
     # This existing timer must have been proven to close new intake without dropping active orders.
-    closing = descriptor_data["scheduled_close"]
     timer, unit = closing["timer"], closing["service"]
     check(
         re.fullmatch(r"parkingbreaker-[a-z0-9-]+\.timer", timer)
@@ -377,16 +398,7 @@ def main(apply_release):
             # A candidate may have begun serving. Request the already qualified
             # admission close and preserve the error for checkout reconciliation.
             try:
-                definition = subprocess.check_output(
-                    ["systemctl", "cat", unit], timeout=15
-                )
-                check(
-                    hashlib.sha256(definition).hexdigest() == closing["service_sha256"],
-                    "The qualified closing service changed.",
-                )
-                subprocess.run(
-                    ["systemctl", "start", "--no-block", unit], check=True, timeout=15
-                )
+                request_close(closing)
             except (OSError, subprocess.SubprocessError, SystemExit):
                 print(
                     "Automatic admission close could not be queued. Verify the live cap now.",
@@ -401,4 +413,4 @@ def main(apply_release):
 
 
 if __name__ == "__main__":
-    main(globals().get("apply", False))
+    main(globals().get("apply", False), globals().get("close", False))

@@ -10,6 +10,7 @@ import json
 import re
 import shlex
 import subprocess
+import sys
 import time
 from datetime import UTC, datetime
 from http.client import HTTPException, HTTPSConnection
@@ -519,9 +520,51 @@ def release(candidate, state, apply):
         verify_public(documents)
     decision(packet, candidate, state, datetime.now(UTC))
     stopped()
-    subprocess.run(remote, input=b"apply = True\n" + source, check=True, timeout=600)
-    public_health(candidate, live=True)
-    record(
-        state / "cutover-observed.json",
-        {"candidate": candidate, "mode": "live", "utc": datetime.now(UTC).isoformat()},
-    )
+    try:
+        subprocess.run(
+            remote, input=b"apply = True\n" + source, check=True, timeout=600
+        )
+        public_health(candidate, live=True)
+        record(
+            state / "cutover-observed.json",
+            {
+                "candidate": candidate,
+                "mode": "live",
+                "utc": datetime.now(UTC).isoformat(),
+            },
+        )
+    except (Exception, KeyboardInterrupt):
+        # The host may have applied even when the SSH response or public read failed.
+        # Ask the existing scoped service to close. Its completion needs a readback.
+        requested = False
+        try:
+            subprocess.run(
+                remote, input=b"close = True\n" + source, check=True, timeout=65
+            )
+            requested = True
+        except (OSError, subprocess.SubprocessError):
+            pass
+        notice = (
+            "Requested the qualified admission close."
+            if requested
+            else "The qualified admission close request is unconfirmed."
+        )
+        print(
+            f"{notice} Verify the live cap before taking further action.",
+            file=sys.stderr,
+        )
+        try:
+            record(
+                state / "cutover-close-request.json",
+                {
+                    "candidate": candidate,
+                    "requested": requested,
+                    "closure_verified": False,
+                    "utc": datetime.now(UTC).isoformat(),
+                },
+            )
+        except OSError:
+            print(
+                "Could not save the admission close request receipt.", file=sys.stderr
+            )
+        raise
