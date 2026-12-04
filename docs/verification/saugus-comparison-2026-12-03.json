@@ -318,5 +318,27 @@
       "https://docs.cloud.google.com/run/docs/reference/rpc/google.cloud.run.v2"
     ]
   },
+  "installed_post_login_launcher": {
+    "entry_point": "~/.local/bin/pb-saugus-post-login",
+    "installed_target": "~/Vault/Ops/runs/pb-launch-next-20261203.Rn527Qjt/checkout5-execution/post-login",
+    "installed_sha256": "c429f446e14403db38bfb33028d7059253a49fb480e32a2f94fae347554ebcfb",
+    "signed_operator_commit": "9af867800ec9e06ff35f2f20a5e9664a77c32c25",
+    "application_commit": "00913b093791b2e5ff48c402b4dd923e583681cb",
+    "runner_sha256": "af9bd170c0803c70be26380cb0d0d4bb14ab583705e39e00a2aad789e6e1ee1f",
+    "prior": {
+      "operation": "Preserved the direct historical launcher and its original state. Replaced only the workstation command symlink.",
+      "operator_commit": "1c4cebe66911e6d817d9f2b33d3e1825c050d893",
+      "candidate": "86a0c4c3b5d9778aed2f3903b7e370085988065c",
+      "launcher_sha256": "cedec0c0bf78f81b3d367ca47feb3bed36daecdab290adc4495cea5be38a70df"
+    },
+    "verified": [
+      "Default invocation through the installed command verified the signed source, full runner, saved real filing response and both scorer controls offline.",
+      "An isolated copy refused run, resume-before-upload and cutover without an owner allocation record, and rejected an invalid mode. The signed operator separately checks the exact scope and original window."
+    ],
+    "owner_allocation_present": false,
+    "corrected_window_armed": false,
+    "cloud_changes_or_new_spend": 0,
+    "carbon": "Unavailable due to Antigravity Code 429 quota."
+  },
   "release": "Public health returned fake mode on 908ac80. Hosted filing, joined checkout, interrupted recovery, standing host, physical fulfillment and owner activation still require their gate evidence."
 }
