@@ -46,5 +46,14 @@
     "paymentState": "REFUNDED",
     "hard_stop": null,
     "no_charge": false
+  },
+  "historical_captured_without_refund_record": {
+    "paymentState": "CAPTURED",
+    "no_charge": false,
+    "message": "You chose not to continue this attempt. Your card was charged. We could not confirm a refund. Your work is saved. Contact support@parkingbreaker.com about this charge.",
+    "reason": "stop.transaction_failure.declined",
+    "url": null,
+    "quote": null,
+    "hard_stop": null
   }
 }

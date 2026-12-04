@@ -142,6 +142,7 @@ def stop_message(
     intake_stop: IntakeStop | None = None,
     issuer_name: str | None = None,
     payment_state: PaymentState | None = None,
+    refund_pending: bool = False,
 ) -> StopMessage:
     """Translate a recorded no-charge stop into a stable key and complete message.
 
@@ -213,6 +214,12 @@ def stop_message(
             ),
         }[intake_stop]
     if payment_state is PaymentState.CAPTURED:
+        if not refund_pending:
+            return StopMessage(
+                key,
+                f"{happened} Your card was charged. We could not confirm a refund. "
+                "Your work is saved. Contact support@parkingbreaker.com about this charge.",
+            )
         return StopMessage(
             key,
             f"{happened} Your card was charged. A full refund is pending. "

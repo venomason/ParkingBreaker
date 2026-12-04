@@ -194,7 +194,7 @@ from parkingbreaker.mail_timing import DeadlineRule
 from parkingbreaker.oplog.ai_journal import AiCall, AiCallStatus, AiJournalEntry, AiNote, AiWorker
 from parkingbreaker.outcome_follow_up_store import FollowUpConflict
 from parkingbreaker.payment_records import PaymentClient, mutation_key
-from parkingbreaker.payment_state import EXPIRY_MARGIN, PaymentState
+from parkingbreaker.payment_state import EXPIRY_MARGIN, PaymentEffect, PaymentState
 from parkingbreaker.prehold import (
     PROVIDER_ERRORS,
     PreholdDeps,
@@ -2443,10 +2443,16 @@ class CaseService:
                 if not isinstance(fixed, StopReason):
                     return None
                 reason, hard_stop, detail = fixed, None, ""
+            refund_pending = case.payment_state is PaymentState.CAPTURED and any(
+                self._store._iter_pending_effects(
+                    case.case_token, kinds=(PaymentEffect.REFUND_FULL,), limit=1
+                )
+            )
             message = stop_message(
                 reason,
                 hard_stop,
                 payment_state=case.payment_state,
+                refund_pending=refund_pending,
                 official_quote=detail if reason is StopReason.PROCESS_INCOMPATIBLE else None,
             )
             return s.Stop(
