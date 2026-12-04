@@ -160,6 +160,7 @@ from parkingbreaker.intake_store import (
 from parkingbreaker.llm import LlmBudgetExceeded, LlmProviderError, Usage
 from parkingbreaker.lob_run import production_date
 from parkingbreaker.lob_submission import (
+    LOCAL_REFUSAL_REASON,
     Accepted,
     CancelableLobClient,
     Canceled,
@@ -2132,6 +2133,11 @@ class CaseService:
                     "changed before dispatch.",
                     False,
                 )
+            if outcome.reason == LOCAL_REFUSAL_REASON:
+                return (
+                    "We could not verify the replacement packet for mailing, so it was not sent.",
+                    False,
+                )
             return (
                 "The free re-mail could not be sent because the mail provider "
                 "rejected the request.",
@@ -2347,7 +2353,8 @@ class CaseService:
             message = "Your letter was returned. " + remail_copy + " " + sentence
             reason_code = (
                 "SERVICE_FAILURE"
-                if isinstance(failed, Rejected) and failed.reason == GATE_REFUSED_REASON
+                if isinstance(failed, Rejected)
+                and failed.reason in {GATE_REFUSED_REASON, LOCAL_REFUSAL_REASON}
                 else "REMAIL_NOT_SENT"
             )
         if case.payment_state not in {PaymentState.CAPTURED, PaymentState.REFUNDED}:

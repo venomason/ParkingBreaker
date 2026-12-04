@@ -11,6 +11,7 @@ from httpx2 import ASGITransport, AsyncClient
 from parkingbreaker.address_policy import AddressFaultFinding
 from parkingbreaker.api.app import create_app
 from parkingbreaker.api.service import ServiceConflict
+from parkingbreaker.lob_submission import LetterEvidence, LobResponse
 from parkingbreaker.mail_request import envelope_sha256
 from parkingbreaker.research_records import (
     answers_json,
@@ -155,3 +156,57 @@ async def test_returned_packet_review_across_source_expiry(
         assert mailing.store.get(mailing.token, 1) == first
         assert mailing.store.get_approval_manifest(mailing.token, 1) == original_approval
         assert_one_charge(mailing)
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("when", ["before", "at", "after"])
+@pytest.mark.parametrize("printer", ["accept", "reject"])
+async def test_approved_replacement_explains_a_local_stop_or_printer_refusal(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, when: str, printer: str
+) -> None:
+    async with mailed_case(tmp_path, monkeypatch) as mailing:
+        original = mailing.store.get(mailing.token, 1)
+        mailing.confirm_return()
+        mailing.correct_destination()
+        mailing.clock.now += timedelta(minutes=1)
+        mailing.approve_remail()
+        replacement = mailing.store.get(mailing.token, 2)
+        assert replacement is not None
+        saved = mailing.store.get_research(mailing.case_id)
+        assert saved is not None
+        evidence = decode_research(saved.research_json)
+        first_evidence = min(evidence.started_at, *(s.retrieved_at for s in evidence.sources))
+        mailing.clock.now = first_evidence + timedelta(
+            hours=24, microseconds={"before": -1, "at": 0, "after": 1}[when]
+        )
+        mailing.lob.script = [
+            LobResponse(200, "ltr_Replacement", evidence=LetterEvidence.PRODUCTION)
+            if printer == "accept"
+            else LobResponse(422, error="synthetic provider rejection")
+        ]
+        mailing.restart()
+        mailing.sweep()
+        status = mailing.real.status(mailing.case_id).return_remedy
+        assert status is not None
+        assert mailing.store.get(mailing.token, 1) == original
+        assert mailing.store.get(mailing.token, 2) == replacement
+        assert_one_charge(mailing)
+        reached_printer = when == "before"
+        assert len(mailing.lob.calls) == (2 if reached_printer else 1)
+        if reached_printer:
+            assert mailing.lob.calls[-1] == (replacement.key, replacement.request)
+        if reached_printer and printer == "accept":
+            assert status.remail
+            assert "in transit" in status.message
+            assert mailing.payments.refund_calls == 0
+        else:
+            assert_full_refund(mailing)
+            assert not status.remail
+            assert "full refund is confirmed" in status.message
+            if reached_printer:
+                assert status.reason_code == "REMAIL_NOT_SENT"
+                assert "mail provider rejected" in status.message
+            else:
+                assert status.reason_code == "SERVICE_FAILURE"
+                assert "verify" in status.message
+                assert "provider rejected" not in status.message
