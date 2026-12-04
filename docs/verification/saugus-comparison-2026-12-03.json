@@ -92,7 +92,7 @@
   },
   "next_private_window": {
     "allocation": "saugus-checkout5-00913b0",
-    "operator_commit": "f79fe617cbd04bea568e2118ddf38013705cdac2",
+    "operator_commit": "f9b5af61384726fdfb6ed669f13aa51bb10061d9",
     "runner_pinned_by": "620c9a57e0603e78c83b4cd2231478e2fbe4f83d",
     "runner_sha256": "af9bd170c0803c70be26380cb0d0d4bb14ab583705e39e00a2aad789e6e1ee1f",
     "runner_manifest_entries": 71,
@@ -402,6 +402,27 @@
       "The installed command verified the same candidate, runner and archived replacement filing response offline. Both filing controls passed. No fresh allocation, private pass or R07 activation packet exists."
     ],
     "cloud_or_provider_changes_or_new_spend": 0,
+    "carbon": "Unavailable due to Antigravity Code 429 quota."
+  },
+  "standing_close_scope_verification": {
+    "signed_installed_operator": "f9b5af61384726fdfb6ed669f13aa51bb10061d9",
+    "application_commit": "00913b093791b2e5ff48c402b4dd923e583681cb",
+    "runner_sha256": "af9bd170c0803c70be26380cb0d0d4bb14ab583705e39e00a2aad789e6e1ee1f",
+    "installed_wrapper_sha256": "c5c7e7f836990c85eab07cee82ca009001b5e29920cc86239618ecee0cb836df",
+    "installed_offline_log_sha256": "2552a4b52c6b43974864a043034b323f9a0996b1693a229f60acb44a4b41715a",
+    "test_command": "PB_PROVIDER_MODE=preview PYTHONPATH=backend/src:backend/tests:tools/qualification backend/.venv/bin/python -m pytest -o addopts= -q --basetemp=/tmp/pb-close-scope --junitxml=operator-final.xml tools/qualification/test_saugus_post_login.py tools/qualification/test_saugus_cutover_target.py",
+    "junit_sha256": "7895041704d6c749a700caf7c4342ceb6fff5ca49a39aafd0e4a728ee33f28f3",
+    "prior_failure_junit_sha256": "927c4a575f1d8d7a7ec46037fa50a19001624f3c8cc61211112df541ddb257a2",
+    "environment": "Local application-independent cutover tests, actual local SQLite, mocked SSH and host services. The stdin signature mode independently verified an existing owner-signed Git object using local GPG.",
+    "result": "131 tests passed. The prior operator reproduced four failures across apply and post-expiry close when either the scope selected another intake or the deployed closing program changed. The corrected operator refused every such action. Ruff, formatting and installed offline preflight passed.",
+    "verified": [
+      "The activation digest comes from the same bytes sent to GPG and passed to the host. A changed packet during signature verification stops before a host command.",
+      "The host checks the qualified timer and program, the loaded service command, and the protected scope for the exact candidate, intake, activation and canonical data mount. A mismatch blocks application of the live release. The post-expiry recovery uses the same scope checks.",
+      "A valid post-expiry close can request the bound service. Proof that the service fired and the actual paid gate closed while preserving the original order remains a standing-host check."
+    ],
+    "owner_allocation_present": false,
+    "corrected_window_armed": false,
+    "new_cloud_changes_or_spend": 0,
     "carbon": "Unavailable due to Antigravity Code 429 quota."
   },
   "release": "Public health returned fake mode on 908ac80. Hosted filing, joined checkout, interrupted recovery, standing host, physical fulfillment and owner activation still require their gate evidence."

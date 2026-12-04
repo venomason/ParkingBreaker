@@ -120,15 +120,15 @@ revision first. Run rehearsal commands only against an isolated synthetic databa
 
 The [closing service](../../deploy/systemd/parkingbreaker-paid-close.service) runs the [scoped operator](../../tools/qualification/close_paid_admission.py) on the standing host. The operator talks to the local Docker socket. It verifies the named host, one serving API, the exact candidate and intake, and the writable authority mount. It then uses the existing private phase command to close new paid reservations. The readback verifies a durable `controlled_free_beta` override. A timeout or rejected write is an unverified close until readback confirms the state. The service retries on failure.
 
-For the approved target, stage the reviewed executable at `/usr/local/libexec/parkingbreaker/close_paid_admission.py` and a root-owned regular 0600 JSON file at `/etc/parkingbreaker/paid-close.json`. Bind these exact values to the activation evidence.
+For the approved target, stage the reviewed root-owned executable at `/usr/local/libexec/parkingbreaker/close_paid_admission.py` and a root-owned regular 0600 JSON file at `/etc/parkingbreaker/paid-close.json`. Put the executable's SHA-256 in `scheduled_close.program_sha256` alongside the reviewed timer and service hashes in the standing host descriptor. Stage the final scope after the owner signs R07. The operator compares its fields with the authenticated packet and descriptor and checks that systemd has loaded the reviewed unit definitions.
 
 | Field | Required value |
 | --- | --- |
 | `host` | Approved standing VM hostname |
 | `candidate` | Full signed application revision |
 | `intake_sha256` | SHA-256 of the exact selected intake ID, including during the cap-zero staging check |
-| `activation_sha256` | SHA-256 of the approved activation decision file |
-| `data_path` | Exact standing host bind-mount source for `/data` |
+| `activation_sha256` | SHA-256 of the exact signed bytes of `r07.json` |
+| `data_path` | Canonical standing host bind-mount source for `/data` |
 
 Set `parkingbreaker-paid-close.timer` to trigger the reviewed service using the approved UTC calendar time. The example timestamp below is for syntax verification only. Schedule the trigger with enough time to verify closure before the funded window expires.
 
@@ -146,4 +146,4 @@ Unit=parkingbreaker-paid-close.service
 WantedBy=timers.target
 ```
 
-Record the installed script and scope hashes along with the timer and service hashes required by the standing activation guard. On the approved isolated target, verify a timer firing, the durable phase readback and a rejected new authorization with zero new provider work. Verify that an existing uncertain hold stays attached to its original order through the close and a process restart. Exercise the missed or failed closure alert. A scheduled job gives an operator a close command and status to verify. A host outage or failed write can delay closure and still requires an operator response. [Standing gate](controlled-beta.md#live-activation-through-the-same-command)
+Record the installed script, scope, timer and service in the standing evidence. On the approved isolated target, verify a timer firing, the durable phase readback and a rejected new authorization with zero new provider work. Verify that an existing uncertain hold stays attached to its original order through the close and a process restart. Exercise the missed or failed closure alert. A host outage or failed write can delay closure and still requires an operator response. [Standing gate](controlled-beta.md#live-activation-through-the-same-command)
