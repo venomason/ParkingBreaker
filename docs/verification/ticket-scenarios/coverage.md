@@ -58,6 +58,8 @@ The original-object restore assertions are in [the quarantine and reconciliation
 
 ## Coverage debt and next decisions
 
+The paid late-scan follow-up tested a lost accepted mail response, revoked route, expired retry key and card hold, incomplete mail lookup, and signed callback replay across restarts. Both cases retained one original letter and postal scan. An unavailable payment read left the original payment pending until a confirmed canceled authorization closed collection. The original tracking number remained visible in the rendered customer card. The provider boundaries were simulated. [Scenario matrix](interactions.json) · [Actual observations and report hashes](run-evidence.json)
+
 The map contains 656 declared contracts with 3,468 field or enum entries, including repeated projections and internal bookkeeping. For the **individual stated claim**, 15 are covered, 1,762 partially covered, 1,689 unproven and two retired. The 90 SQLite tables have 601 columns. Eight adapter files expose 71 literal wire-key occurrences across readers. These counts are indexes for inspection. A field name, a schema declaration, a passing sibling test, or a test fixture containing a key cannot prove customer behavior. The original inventory recorded 54 named examples among 210 journey-family pairs. The December 3 table above provides bounded sweeps for 53 of the other 156. Some terminal decisions prevent later stages from existing for that same order. Other combinations remain open. [Field-by-field status](field-status.tsv) · [Hidden-field evidence](hidden-field-status.tsv) · [Family interactions and exclusions](family-interactions.json)
 
 | Priority | Still unproven and possible consequence | Smallest next proof |

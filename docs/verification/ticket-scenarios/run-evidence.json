@@ -6,6 +6,46 @@
   "audited_application": "fc51b7ffa9651121dbc1d2892d804e65d182d67e",
   "final_test_source": "f7ad9d8d39c0aa3968e22f8e57bd75719278bb9e",
   "same_backend_source_as_focused_suite": true,
+  "paid_late_scan_follow_up": {
+    "candidate": "00913b093791b2e5ff48c402b4dd923e583681cb",
+    "signed_test_revision": "a89a170396af7711475af18d553c6d100cecfe6d",
+    "prior_evidence": [
+      "test_accepted_lost_reopened_after_key_expiry reached the same original Lob letter or kept the cursor lookup-only, without the overlapping signed callback and payment expiry.",
+      "test_signed_scan_received_after_expiry_accepts_original_letter_but_never_captures_late used a late signed scan for an observed create response.",
+      "test_potentially_sent_create_at_expiry_keeps_hold_until_lookup reconciled an original from provider metadata after expiration."
+    ],
+    "observations": [
+      {
+        "id": "LOST-MAIL-LATE-SCAN-CANCELED-HOLD",
+        "result": "passed",
+        "mail": "IN_TRANSIT",
+        "payment": "WRITTEN_OFF",
+        "mailing_evidence": "usps_scan",
+        "postal_scan_rows": 1,
+        "mail_creates": 1,
+        "payment_reads": 2,
+        "payment_writes": 0
+      },
+      {
+        "id": "LOST-MAIL-LATE-SCAN-PAYMENT-OUTAGE",
+        "result": "passed",
+        "payment_after_timeout": "CAPTURE_PENDING",
+        "mail": "IN_TRANSIT",
+        "payment": "WRITTEN_OFF",
+        "mailing_evidence": "usps_scan",
+        "postal_scan_rows": 1,
+        "mail_creates": 1,
+        "payment_reads": 3,
+        "payment_writes": 0
+      }
+    ],
+    "related_backend_passed": 82,
+    "render_checks_passed": 1,
+    "backend_junit_sha256": "93195388e7fd063221a83fabccf3a71f3ee4d16b7f812ac64e8121ac176b2a69",
+    "render_report_sha256": "de0cdc12aa5faaf83cbb852efe9bdc10465a675e8bf75fee5f0c77cc7c1fe832",
+    "environment": "Local API services with SQLite, simulated Stripe and Lob, and React server rendering.",
+    "boundary": "The signed application and private runner retain their allocated revisions. The late-scan checks prove a defined interaction. The broader field-pair coverage counts retain their previous scope. This evidence concerns local simulation."
+  },
   "focused": {
     "revision": "bef59263db752d3fb12ef90987765d66a0eed301",
     "clean_code_and_tests": true,
