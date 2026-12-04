@@ -21,7 +21,60 @@ def passed(path):
     ]
 
 
-def collect(receipts, inventory):
+def callback_cutoff_rows(receipt):
+    """Require the complete named sweep and its durable per-case observations."""
+    identities = ("original-letter", "conflicting-letter", "unclaimed-letter")
+    offsets = ("before", "at", "after")
+    rules = ("J31-receipt", "J32-postmark", "J15-cutoff")
+    tests = list(ET.parse(receipt).iter("testcase"))
+    by_name = {node.get("name"): node for node in tests}
+    expected_names = {
+        f"test_signed_lob_callback_identity_across_print_cutoff[{identity}-{offset}-{rule}]"
+        for identity, offset, rule in product(identities, offsets, rules)
+    }
+    if (
+        set(by_name) != expected_names
+        or len(tests) != len(expected_names)
+        or any(
+            node.find(tag) is not None
+            for node in tests
+            for tag in ("failure", "error", "skipped")
+        )
+    ):
+        raise ValueError("Callback cutoff receipt lacks the exact passing test sweep.")
+    rows = []
+    for identity, offset, rule in product(identities, offsets, rules):
+        name = f"test_signed_lob_callback_identity_across_print_cutoff[{identity}-{offset}-{rule}]"
+        prop = by_name[name].find("properties/property[@name='observed']")
+        if prop is None:
+            raise ValueError(f"Missing observed outcome for {name}")
+        observation = json.loads(prop.get("value", ""))
+        expected = {
+            "state": "IN_TRANSIT",
+            "payment": "CAPTURED",
+            "tracking_events": int(identity == "original-letter"),
+            "unclaimed_event_parked": identity == "unclaimed-letter",
+            "conflicting_event_archived": identity == "conflicting-letter",
+            "mail_creates": 1,
+            "payment_operations_after_callback": 0,
+        }
+        if observation != expected:
+            raise ValueError(f"Unexpected observed outcome for {name}")
+        rows.append(
+            {
+                "test": f"backend/tests/test_t21_initial_timing.py::{name}",
+                "levels": {
+                    "letter_identity": identity,
+                    "callback_time": offset,
+                    "deadline_rule": rule,
+                },
+                "observed_outcome": observation,
+            }
+        )
+    return rows
+
+
+def collect(receipts, inventory, callback_cutoff=None):
     original = read(inventory / "family-interactions.json")["pairs"]
     families = read(inventory / "fields.json")["families"]
     debt = {
@@ -118,18 +171,25 @@ def collect(receipts, inventory):
             "release-8aadfc2/copy-dispatch.xml",
             "test_original_mailing_preserves_required_copies",
             "test_launch_copy_dispatch",
-            {"pages": "copies", "printer_reply": "mail", "process": "recovery", "funding": "terms"},
+            {
+                "pages": "copies",
+                "printer_reply": "mail",
+                "process": "recovery",
+                "funding": "terms",
+            },
             [
                 ["one-page", "two-pages"],
                 ["acknowledged", "reply-lost"],
                 ["same-process", "reopened"],
                 ["paid", "no-charge"],
             ],
-            "Locally prepared and approved registration pages. Every previewed pixel and the "
-            "frozen envelope are checked against the original simulated letter. After a lost "
-            "response and expiry of the original printer key, an incomplete lookup leaves the "
-            "order pending. A positive lookup identifies one original letter. An expired hold "
-            "confirmed canceled is written off. Promptly acknowledged paid orders capture once.",
+            (
+                "Locally prepared and approved registration pages. Every previewed pixel and the "
+                "frozen envelope are checked against the original simulated letter. After a lost "
+                "response and expiry of the original printer key, an incomplete lookup leaves the "
+                "order pending. A positive lookup identifies one original letter. An expired hold "
+                "confirmed canceled is written off. Promptly acknowledged paid orders capture once."
+            ),
         ),
         (
             "copy_source_clock",
@@ -138,10 +198,12 @@ def collect(receipts, inventory):
             "test_launch_copy_dispatch",
             {"pages": "copies", "source_age": "clock"},
             [["one-page", "two-pages"], ["before", "at", "after"]],
-            "One microsecond before, at and after 24 hours since retrieval of the enclosure "
-            "instruction. The reopened first submission sends the approved packet only before "
-            "expiry. At and after the limit it releases the hold once, offers review of saved "
-            "details and leaves the original approval without a dispatched letter.",
+            (
+                "One microsecond before, at and after 24 hours since retrieval of the enclosure "
+                "instruction. The reopened first submission sends the approved packet only before "
+                "expiry. At and after the limit it releases the hold once, offers review of saved "
+                "details and leaves the original approval without a dispatched letter."
+            ),
         ),
         (
             "packet_print_cutoff",
@@ -461,6 +523,23 @@ def collect(receipts, inventory):
             "Retried only the saved filing refusals. Foreign valid-consent requests returned 404, owner false-consent 422, owner valid-consent 409. No authorization, payment or mailing rows. The two controls are measured independently; their cross-product was not tested.",
         )
 
+    if callback_cutoff is not None:
+        add(
+            "callback_filing_cutoff",
+            {
+                "letter_identity": "callback",
+                "callback_time": "clock",
+                "deadline_rule": "clock",
+            },
+            callback_cutoff_rows(callback_cutoff),
+            "After an original simulated letter was accepted and captured while feasible, "
+            "receive and replay locally signed tracking callbacks one microsecond before, exactly "
+            "at and one microsecond after the filing print cutoff. Use exact, conflicting and "
+            "unclaimed identities under the three listed rules. Inspect the customer tracking "
+            "record, unresolved and unmatched queues, frozen approval and both provider ledgers "
+            "after SQLite reopen. No delivery proof, new create or new payment operation.",
+        )
+
     def priority(pair):
         financial = {"hold", "mail", "packet", "callback", "recovery", "remedy"}
         eligibility = {
@@ -513,6 +592,17 @@ def collect(receipts, inventory):
                 "verified_release": "8aadfc21e8fce2bd14972336d744ecc3d7522cd2",
                 "evidence": "../saugus-launch-continuation-2026-12-03.json",
             },
+            **(
+                {
+                    "callback_filing_cutoff": {
+                        "test_revision": "0d447568afa023533f45ee459f60291ee4a070a2",
+                        "application_revision": "00913b093791b2e5ff48c402b4dd923e583681cb",
+                        "evidence": "../saugus-comparison-2026-12-03.json",
+                    }
+                }
+                if callback_cutoff is not None
+                else {}
+            ),
         },
         "scope": "Local evidence, independently varied named axes only. The original 54 named interactions retain their scope. This audit enumerates the other 156. No nationwide or hosted inference.",
         "totals": dict(Counter(row["status"] for row in pairs)),
@@ -524,8 +614,13 @@ def collect(receipts, inventory):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("receipts", type=Path)
+    parser.add_argument("--callback-cutoff-receipt", type=Path)
     args = parser.parse_args()
     directory = (
         Path(__file__).resolve().parents[2] / "docs/verification/ticket-scenarios"
     )
-    print(json.dumps(collect(args.receipts, directory), indent=2))
+    print(
+        json.dumps(
+            collect(args.receipts, directory, args.callback_cutoff_receipt), indent=2
+        )
+    )

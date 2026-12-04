@@ -340,5 +340,23 @@
     "cloud_changes_or_new_spend": 0,
     "carbon": "Unavailable due to Antigravity Code 429 quota."
   },
+  "callback_filing_cutoff_matrix": {
+    "signed_test_commit": "0d447568afa023533f45ee459f60291ee4a070a2",
+    "application_commit": "00913b093791b2e5ff48c402b4dd923e583681cb",
+    "test_command": "cd backend && PB_PROVIDER_MODE=preview PYTHONPATH=src:tests .venv/bin/python -m pytest -o addopts= -o junit_family=xunit1 -q --junitxml=callback-cutoff.xml tests/test_t21_initial_timing.py -k signed_lob_callback_identity",
+    "junit_sha256": "a511bc6e267d26c87ba42243c864bb877a072a45bd065e2254fa0bf932bc894c",
+    "environment": "Local customer API, authentic test-key HMAC signature verification and SQLite close/reopen. Synthetic receipt, postmark and time-of-day rules. Simulated payments and mailing.",
+    "result": "27 passed, independently varying letter identity, one microsecond before/at/after the cutoff, and the three filing rules. Strict mypy and Ruff passed.",
+    "outcomes": {
+      "original": "Nine cases. Exactly one customer tracking record after callback and replay. The case remained IN_TRANSIT rather than recording proof of delivery.",
+      "conflicting": "Nine cases. A different letter claiming the original submission token was stored once as CONFLICTING_LETTER for review and never attached to the case.",
+      "unclaimed": "Nine cases. An unclaimed letter without the token was retained once in the backlog and never attached to the case.",
+      "all": "One original approved letter and one prior simulated capture. Zero payment calls after callbacks, no second mailing and no alteration of the frozen approval."
+    },
+    "ledger": "ticket-scenarios/launch-pair-evidence.json",
+    "ledger_verification": "Added the callback × clock bounded sweep only. Historical evidence reproduced without the new receipt. The generator rejected simulated altered outcomes and an omitted case.",
+    "new_provider_requests_or_spend": 0,
+    "carbon": "Unavailable due to Antigravity Code 429 quota."
+  },
   "release": "Public health returned fake mode on 908ac80. Hosted filing, joined checkout, interrupted recovery, standing host, physical fulfillment and owner activation still require their gate evidence."
 }

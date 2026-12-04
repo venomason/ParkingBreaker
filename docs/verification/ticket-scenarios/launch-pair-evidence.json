@@ -11,12 +11,17 @@
       "test_revision": "423231cc70dd63609b374be67530fbc3dd9b4835",
       "verified_release": "8aadfc21e8fce2bd14972336d744ecc3d7522cd2",
       "evidence": "../saugus-launch-continuation-2026-12-03.json"
+    },
+    "callback_filing_cutoff": {
+      "test_revision": "0d447568afa023533f45ee459f60291ee4a070a2",
+      "application_revision": "00913b093791b2e5ff48c402b4dd923e583681cb",
+      "evidence": "../saugus-comparison-2026-12-03.json"
     }
   },
   "scope": "Local evidence, independently varied named axes only. The original 54 named interactions retain their scope. This audit enumerates the other 156. No nationwide or hosted inference.",
   "totals": {
-    "independent sweep open": 103,
-    "verified for listed state axes": 53
+    "verified for listed state axes": 54,
+    "independent sweep open": 102
   },
   "tables": {
     "journeys": {
@@ -6088,6 +6093,475 @@
         }
       ],
       "scope": "Retried only the saved filing refusals. Foreign valid-consent requests returned 404, owner false-consent 422, owner valid-consent 409. No authorization, payment or mailing rows. The two controls are measured independently; their cross-product was not tested."
+    },
+    "callback_filing_cutoff": {
+      "axes": {
+        "letter_identity": "callback",
+        "callback_time": "clock",
+        "deadline_rule": "clock"
+      },
+      "cases": [
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_signed_lob_callback_identity_across_print_cutoff[original-letter-before-J31-receipt]",
+          "levels": {
+            "letter_identity": "original-letter",
+            "callback_time": "before",
+            "deadline_rule": "J31-receipt"
+          },
+          "observed_outcome": {
+            "state": "IN_TRANSIT",
+            "payment": "CAPTURED",
+            "tracking_events": 1,
+            "unclaimed_event_parked": false,
+            "conflicting_event_archived": false,
+            "mail_creates": 1,
+            "payment_operations_after_callback": 0
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_signed_lob_callback_identity_across_print_cutoff[original-letter-before-J32-postmark]",
+          "levels": {
+            "letter_identity": "original-letter",
+            "callback_time": "before",
+            "deadline_rule": "J32-postmark"
+          },
+          "observed_outcome": {
+            "state": "IN_TRANSIT",
+            "payment": "CAPTURED",
+            "tracking_events": 1,
+            "unclaimed_event_parked": false,
+            "conflicting_event_archived": false,
+            "mail_creates": 1,
+            "payment_operations_after_callback": 0
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_signed_lob_callback_identity_across_print_cutoff[original-letter-before-J15-cutoff]",
+          "levels": {
+            "letter_identity": "original-letter",
+            "callback_time": "before",
+            "deadline_rule": "J15-cutoff"
+          },
+          "observed_outcome": {
+            "state": "IN_TRANSIT",
+            "payment": "CAPTURED",
+            "tracking_events": 1,
+            "unclaimed_event_parked": false,
+            "conflicting_event_archived": false,
+            "mail_creates": 1,
+            "payment_operations_after_callback": 0
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_signed_lob_callback_identity_across_print_cutoff[original-letter-at-J31-receipt]",
+          "levels": {
+            "letter_identity": "original-letter",
+            "callback_time": "at",
+            "deadline_rule": "J31-receipt"
+          },
+          "observed_outcome": {
+            "state": "IN_TRANSIT",
+            "payment": "CAPTURED",
+            "tracking_events": 1,
+            "unclaimed_event_parked": false,
+            "conflicting_event_archived": false,
+            "mail_creates": 1,
+            "payment_operations_after_callback": 0
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_signed_lob_callback_identity_across_print_cutoff[original-letter-at-J32-postmark]",
+          "levels": {
+            "letter_identity": "original-letter",
+            "callback_time": "at",
+            "deadline_rule": "J32-postmark"
+          },
+          "observed_outcome": {
+            "state": "IN_TRANSIT",
+            "payment": "CAPTURED",
+            "tracking_events": 1,
+            "unclaimed_event_parked": false,
+            "conflicting_event_archived": false,
+            "mail_creates": 1,
+            "payment_operations_after_callback": 0
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_signed_lob_callback_identity_across_print_cutoff[original-letter-at-J15-cutoff]",
+          "levels": {
+            "letter_identity": "original-letter",
+            "callback_time": "at",
+            "deadline_rule": "J15-cutoff"
+          },
+          "observed_outcome": {
+            "state": "IN_TRANSIT",
+            "payment": "CAPTURED",
+            "tracking_events": 1,
+            "unclaimed_event_parked": false,
+            "conflicting_event_archived": false,
+            "mail_creates": 1,
+            "payment_operations_after_callback": 0
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_signed_lob_callback_identity_across_print_cutoff[original-letter-after-J31-receipt]",
+          "levels": {
+            "letter_identity": "original-letter",
+            "callback_time": "after",
+            "deadline_rule": "J31-receipt"
+          },
+          "observed_outcome": {
+            "state": "IN_TRANSIT",
+            "payment": "CAPTURED",
+            "tracking_events": 1,
+            "unclaimed_event_parked": false,
+            "conflicting_event_archived": false,
+            "mail_creates": 1,
+            "payment_operations_after_callback": 0
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_signed_lob_callback_identity_across_print_cutoff[original-letter-after-J32-postmark]",
+          "levels": {
+            "letter_identity": "original-letter",
+            "callback_time": "after",
+            "deadline_rule": "J32-postmark"
+          },
+          "observed_outcome": {
+            "state": "IN_TRANSIT",
+            "payment": "CAPTURED",
+            "tracking_events": 1,
+            "unclaimed_event_parked": false,
+            "conflicting_event_archived": false,
+            "mail_creates": 1,
+            "payment_operations_after_callback": 0
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_signed_lob_callback_identity_across_print_cutoff[original-letter-after-J15-cutoff]",
+          "levels": {
+            "letter_identity": "original-letter",
+            "callback_time": "after",
+            "deadline_rule": "J15-cutoff"
+          },
+          "observed_outcome": {
+            "state": "IN_TRANSIT",
+            "payment": "CAPTURED",
+            "tracking_events": 1,
+            "unclaimed_event_parked": false,
+            "conflicting_event_archived": false,
+            "mail_creates": 1,
+            "payment_operations_after_callback": 0
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_signed_lob_callback_identity_across_print_cutoff[conflicting-letter-before-J31-receipt]",
+          "levels": {
+            "letter_identity": "conflicting-letter",
+            "callback_time": "before",
+            "deadline_rule": "J31-receipt"
+          },
+          "observed_outcome": {
+            "state": "IN_TRANSIT",
+            "payment": "CAPTURED",
+            "tracking_events": 0,
+            "unclaimed_event_parked": false,
+            "conflicting_event_archived": true,
+            "mail_creates": 1,
+            "payment_operations_after_callback": 0
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_signed_lob_callback_identity_across_print_cutoff[conflicting-letter-before-J32-postmark]",
+          "levels": {
+            "letter_identity": "conflicting-letter",
+            "callback_time": "before",
+            "deadline_rule": "J32-postmark"
+          },
+          "observed_outcome": {
+            "state": "IN_TRANSIT",
+            "payment": "CAPTURED",
+            "tracking_events": 0,
+            "unclaimed_event_parked": false,
+            "conflicting_event_archived": true,
+            "mail_creates": 1,
+            "payment_operations_after_callback": 0
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_signed_lob_callback_identity_across_print_cutoff[conflicting-letter-before-J15-cutoff]",
+          "levels": {
+            "letter_identity": "conflicting-letter",
+            "callback_time": "before",
+            "deadline_rule": "J15-cutoff"
+          },
+          "observed_outcome": {
+            "state": "IN_TRANSIT",
+            "payment": "CAPTURED",
+            "tracking_events": 0,
+            "unclaimed_event_parked": false,
+            "conflicting_event_archived": true,
+            "mail_creates": 1,
+            "payment_operations_after_callback": 0
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_signed_lob_callback_identity_across_print_cutoff[conflicting-letter-at-J31-receipt]",
+          "levels": {
+            "letter_identity": "conflicting-letter",
+            "callback_time": "at",
+            "deadline_rule": "J31-receipt"
+          },
+          "observed_outcome": {
+            "state": "IN_TRANSIT",
+            "payment": "CAPTURED",
+            "tracking_events": 0,
+            "unclaimed_event_parked": false,
+            "conflicting_event_archived": true,
+            "mail_creates": 1,
+            "payment_operations_after_callback": 0
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_signed_lob_callback_identity_across_print_cutoff[conflicting-letter-at-J32-postmark]",
+          "levels": {
+            "letter_identity": "conflicting-letter",
+            "callback_time": "at",
+            "deadline_rule": "J32-postmark"
+          },
+          "observed_outcome": {
+            "state": "IN_TRANSIT",
+            "payment": "CAPTURED",
+            "tracking_events": 0,
+            "unclaimed_event_parked": false,
+            "conflicting_event_archived": true,
+            "mail_creates": 1,
+            "payment_operations_after_callback": 0
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_signed_lob_callback_identity_across_print_cutoff[conflicting-letter-at-J15-cutoff]",
+          "levels": {
+            "letter_identity": "conflicting-letter",
+            "callback_time": "at",
+            "deadline_rule": "J15-cutoff"
+          },
+          "observed_outcome": {
+            "state": "IN_TRANSIT",
+            "payment": "CAPTURED",
+            "tracking_events": 0,
+            "unclaimed_event_parked": false,
+            "conflicting_event_archived": true,
+            "mail_creates": 1,
+            "payment_operations_after_callback": 0
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_signed_lob_callback_identity_across_print_cutoff[conflicting-letter-after-J31-receipt]",
+          "levels": {
+            "letter_identity": "conflicting-letter",
+            "callback_time": "after",
+            "deadline_rule": "J31-receipt"
+          },
+          "observed_outcome": {
+            "state": "IN_TRANSIT",
+            "payment": "CAPTURED",
+            "tracking_events": 0,
+            "unclaimed_event_parked": false,
+            "conflicting_event_archived": true,
+            "mail_creates": 1,
+            "payment_operations_after_callback": 0
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_signed_lob_callback_identity_across_print_cutoff[conflicting-letter-after-J32-postmark]",
+          "levels": {
+            "letter_identity": "conflicting-letter",
+            "callback_time": "after",
+            "deadline_rule": "J32-postmark"
+          },
+          "observed_outcome": {
+            "state": "IN_TRANSIT",
+            "payment": "CAPTURED",
+            "tracking_events": 0,
+            "unclaimed_event_parked": false,
+            "conflicting_event_archived": true,
+            "mail_creates": 1,
+            "payment_operations_after_callback": 0
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_signed_lob_callback_identity_across_print_cutoff[conflicting-letter-after-J15-cutoff]",
+          "levels": {
+            "letter_identity": "conflicting-letter",
+            "callback_time": "after",
+            "deadline_rule": "J15-cutoff"
+          },
+          "observed_outcome": {
+            "state": "IN_TRANSIT",
+            "payment": "CAPTURED",
+            "tracking_events": 0,
+            "unclaimed_event_parked": false,
+            "conflicting_event_archived": true,
+            "mail_creates": 1,
+            "payment_operations_after_callback": 0
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_signed_lob_callback_identity_across_print_cutoff[unclaimed-letter-before-J31-receipt]",
+          "levels": {
+            "letter_identity": "unclaimed-letter",
+            "callback_time": "before",
+            "deadline_rule": "J31-receipt"
+          },
+          "observed_outcome": {
+            "state": "IN_TRANSIT",
+            "payment": "CAPTURED",
+            "tracking_events": 0,
+            "unclaimed_event_parked": true,
+            "conflicting_event_archived": false,
+            "mail_creates": 1,
+            "payment_operations_after_callback": 0
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_signed_lob_callback_identity_across_print_cutoff[unclaimed-letter-before-J32-postmark]",
+          "levels": {
+            "letter_identity": "unclaimed-letter",
+            "callback_time": "before",
+            "deadline_rule": "J32-postmark"
+          },
+          "observed_outcome": {
+            "state": "IN_TRANSIT",
+            "payment": "CAPTURED",
+            "tracking_events": 0,
+            "unclaimed_event_parked": true,
+            "conflicting_event_archived": false,
+            "mail_creates": 1,
+            "payment_operations_after_callback": 0
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_signed_lob_callback_identity_across_print_cutoff[unclaimed-letter-before-J15-cutoff]",
+          "levels": {
+            "letter_identity": "unclaimed-letter",
+            "callback_time": "before",
+            "deadline_rule": "J15-cutoff"
+          },
+          "observed_outcome": {
+            "state": "IN_TRANSIT",
+            "payment": "CAPTURED",
+            "tracking_events": 0,
+            "unclaimed_event_parked": true,
+            "conflicting_event_archived": false,
+            "mail_creates": 1,
+            "payment_operations_after_callback": 0
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_signed_lob_callback_identity_across_print_cutoff[unclaimed-letter-at-J31-receipt]",
+          "levels": {
+            "letter_identity": "unclaimed-letter",
+            "callback_time": "at",
+            "deadline_rule": "J31-receipt"
+          },
+          "observed_outcome": {
+            "state": "IN_TRANSIT",
+            "payment": "CAPTURED",
+            "tracking_events": 0,
+            "unclaimed_event_parked": true,
+            "conflicting_event_archived": false,
+            "mail_creates": 1,
+            "payment_operations_after_callback": 0
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_signed_lob_callback_identity_across_print_cutoff[unclaimed-letter-at-J32-postmark]",
+          "levels": {
+            "letter_identity": "unclaimed-letter",
+            "callback_time": "at",
+            "deadline_rule": "J32-postmark"
+          },
+          "observed_outcome": {
+            "state": "IN_TRANSIT",
+            "payment": "CAPTURED",
+            "tracking_events": 0,
+            "unclaimed_event_parked": true,
+            "conflicting_event_archived": false,
+            "mail_creates": 1,
+            "payment_operations_after_callback": 0
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_signed_lob_callback_identity_across_print_cutoff[unclaimed-letter-at-J15-cutoff]",
+          "levels": {
+            "letter_identity": "unclaimed-letter",
+            "callback_time": "at",
+            "deadline_rule": "J15-cutoff"
+          },
+          "observed_outcome": {
+            "state": "IN_TRANSIT",
+            "payment": "CAPTURED",
+            "tracking_events": 0,
+            "unclaimed_event_parked": true,
+            "conflicting_event_archived": false,
+            "mail_creates": 1,
+            "payment_operations_after_callback": 0
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_signed_lob_callback_identity_across_print_cutoff[unclaimed-letter-after-J31-receipt]",
+          "levels": {
+            "letter_identity": "unclaimed-letter",
+            "callback_time": "after",
+            "deadline_rule": "J31-receipt"
+          },
+          "observed_outcome": {
+            "state": "IN_TRANSIT",
+            "payment": "CAPTURED",
+            "tracking_events": 0,
+            "unclaimed_event_parked": true,
+            "conflicting_event_archived": false,
+            "mail_creates": 1,
+            "payment_operations_after_callback": 0
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_signed_lob_callback_identity_across_print_cutoff[unclaimed-letter-after-J32-postmark]",
+          "levels": {
+            "letter_identity": "unclaimed-letter",
+            "callback_time": "after",
+            "deadline_rule": "J32-postmark"
+          },
+          "observed_outcome": {
+            "state": "IN_TRANSIT",
+            "payment": "CAPTURED",
+            "tracking_events": 0,
+            "unclaimed_event_parked": true,
+            "conflicting_event_archived": false,
+            "mail_creates": 1,
+            "payment_operations_after_callback": 0
+          }
+        },
+        {
+          "test": "backend/tests/test_t21_initial_timing.py::test_signed_lob_callback_identity_across_print_cutoff[unclaimed-letter-after-J15-cutoff]",
+          "levels": {
+            "letter_identity": "unclaimed-letter",
+            "callback_time": "after",
+            "deadline_rule": "J15-cutoff"
+          },
+          "observed_outcome": {
+            "state": "IN_TRANSIT",
+            "payment": "CAPTURED",
+            "tracking_events": 0,
+            "unclaimed_event_parked": true,
+            "conflicting_event_archived": false,
+            "mail_creates": 1,
+            "payment_operations_after_callback": 0
+          }
+        }
+      ],
+      "scope": "After an original simulated letter was accepted and captured while feasible, receive and replay locally signed tracking callbacks one microsecond before, exactly at and one microsecond after the filing print cutoff. Use exact, conflicting and unclaimed identities under the three listed rules. Inspect the customer tracking record, unresolved and unmatched queues, frozen approval and both provider ledgers after SQLite reopen. No delivery proof, new create or new payment operation."
     }
   },
   "pairs": [
@@ -6096,18 +6570,26 @@
         "callback",
         "clock"
       ],
-      "status": "independent sweep open",
+      "status": "verified for listed state axes",
       "risk": "filing eligibility or deadline",
-      "tables": [],
-      "next_local_case": {
-        "first_condition": "Webhook signature, timestamp, provider account, event/object id, type, occurrence vs arrival, duplicates, letter route and original capture basis",
-        "second_condition": "Period unit, issue/notice trigger, receipt vs postmark, local cutoff, mail class, service time, holidays/printer backlog, expiry",
-        "expected_fallbacks": [
-          "Never mark delivered on attempted delivery. Apply only to original case; keep unresolved conflicts queued and prevent duplicate effects.",
-          "Offer while feasible. Refuse or release an unsubmitted order if the date becomes infeasible at a later gate. Do not promise delivery."
-        ],
-        "test_basis": "Select independent valid and adverse states at the first shared decision. Verify the customer result, saved record and permitted operations. If the first decision terminates the journey, prove the downstream operation cannot start."
-      }
+      "tables": [
+        {
+          "table": "callback_filing_cutoff",
+          "axes": [
+            "letter_identity",
+            "callback_time"
+          ],
+          "all_declared_state_pairs": 9
+        },
+        {
+          "table": "callback_filing_cutoff",
+          "axes": [
+            "letter_identity",
+            "deadline_rule"
+          ],
+          "all_declared_state_pairs": 9
+        }
+      ]
     },
     {
       "families": [
