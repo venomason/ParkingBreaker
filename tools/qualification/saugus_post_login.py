@@ -20,12 +20,12 @@ from pathlib import Path
 BASE = Path.home() / "Vault/Ops"
 RUNS = BASE / "runs"
 STATE = RUNS / "pb-launch-next-20261203.Rn527Qjt"
-RUNNER = STATE / "release-8aadfc2/qualified-runner"
+RUNNER = STATE / "release-569c4f0/qualified-runner"
 ARCHIVE = RUNS / "pb-saugus-runner-9e58138-window-f3mnoaee/after-action"
 TRANSPORT = RUNS / "pb-instructions-20261203.HeJ1eMmm/component-via-standing.py"
 SCORER = ARCHIVE / "component-replay.py"
-CANDIDATE = "8aadfc21e8fce2bd14972336d744ecc3d7522cd2"
-MANIFEST = "86d0378d104d416021f5b7a214e2aac7968b48eb720efb2f2a580e8618007df7"
+CANDIDATE = "569c4f01825a66171b9d41cb413b1f85efd4a958"
+MANIFEST = "224980480ceb1ea807d451c01bb62592787a00482a2192d0318ae5f9913a55c2"
 PINNED = {
     RUNNER / "preflight-evidence.sha256": MANIFEST,
     TRANSPORT: "f3968fcad9fcad9d04c3470619afb2ac920f59e62f10d3b53bb04ea3f3e53206",
@@ -35,7 +35,7 @@ PINNED = {
 }
 PROJECT = "neuraldraft-parkingbreaker"
 TARGET = "pb-qual-backend-01"
-APPLICATION = Path.home() / "Workspace/pb-release-8aadfc2"
+APPLICATION = Path.home() / "Workspace/pb-release-569c4f0"
 PYTHON = str(APPLICATION / "backend/.venv/bin/python")
 PRIVATE = ["--project=" + PROJECT, "--region=us-west1", "--quiet"]
 
@@ -670,11 +670,18 @@ def run(mode):
         return
     with (STATE / "post-login.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        selected = STATE / "qualified-runner"
         require(
-            not (STATE / "qualified-runner/window.json").exists()
-            and not (
-                RUNS / "pb-instructions-20261203.HeJ1eMmm/qualified-runner/window.json"
-            ).exists(),
+            selected.is_dir() and selected.samefile(RUNNER),
+            "The installed rehearsal still selects a different release.",
+        )
+        previous_runners = (
+            STATE / "qualified-runner-95eafc5",
+            STATE / "release-8aadfc2/qualified-runner",
+            RUNS / "pb-instructions-20261203.HeJ1eMmm/qualified-runner",
+        )
+        require(
+            all(not (folder / "window.json").exists() for folder in previous_runners),
             "An earlier runner used this rehearsal window. Reconcile its allocation.",
         )
         if not (STATE / "private-pass.json").exists():

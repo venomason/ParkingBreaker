@@ -7,7 +7,7 @@ mode=${2:-cutover}
 [[ $revision =~ ^[a-f0-9]{40}$ && ( $mode == offline || $mode == run || $mode == cutover ) && $# -le 2 ]]
 repo=$(git -C "$(dirname -- "$(realpath -- "$0")")" rev-parse --show-toplevel)
 git -C "$repo" verify-commit "$revision" >/dev/null
-root=${HOME}/Workspace/pb-release-8aadfc2
+root=${HOME}/Workspace/pb-release-569c4f0
 python="$root/backend/.venv/bin/python"
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT

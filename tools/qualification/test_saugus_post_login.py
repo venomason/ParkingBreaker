@@ -17,6 +17,7 @@ def isolated(tmp_path, monkeypatch):
     runner = tmp_path / "runner"
     runner.mkdir()
     (runner / "callbacks").mkdir()
+    (tmp_path / "qualified-runner").symlink_to(runner, target_is_directory=True)
     monkeypatch.setattr(launch, "RUNNER", runner)
     monkeypatch.setattr(launch, "STATE", tmp_path)
     monkeypatch.setattr(launch, "verify_local", lambda: None)
@@ -26,7 +27,12 @@ def isolated(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize(
-    "older", ["qualified-runner", "pb-instructions-20261203.HeJ1eMmm/qualified-runner"]
+    "older",
+    [
+        "qualified-runner-95eafc5",
+        "release-8aadfc2/qualified-runner",
+        "pb-instructions-20261203.HeJ1eMmm/qualified-runner",
+    ],
 )
 def test_spent_window_on_previous_candidate_cannot_start_new_runner(
     isolated, monkeypatch, older
@@ -39,6 +45,23 @@ def test_spent_window_on_previous_candidate_cannot_start_new_runner(
     monkeypatch.setattr(launch, "authenticate", cloud)
     monkeypatch.setattr(launch, "score_component", cloud)
     with pytest.raises(launch.Stop, match="earlier runner"):
+        launch.run("run")
+    cloud.assert_not_called()
+    assert not (isolated / "window.json").exists()
+
+
+@pytest.mark.parametrize("older_selected", [True, False])
+def test_unselected_runner_stops_before_authentication(
+    isolated, monkeypatch, older_selected
+):
+    selected = isolated.parent / "qualified-runner"
+    selected.unlink()
+    if older_selected:
+        selected.mkdir()
+    cloud = Mock(side_effect=AssertionError("No cloud or model call should occur"))
+    monkeypatch.setattr(launch, "authenticate", cloud)
+    monkeypatch.setattr(launch, "score_component", cloud)
+    with pytest.raises(launch.Stop, match="selects a different release"):
         launch.run("run")
     cloud.assert_not_called()
     assert not (isolated / "window.json").exists()
