@@ -3,6 +3,8 @@
 import base64
 import hashlib
 import io
+import json
+from collections.abc import Callable
 from dataclasses import replace
 from datetime import timedelta
 from pathlib import Path
@@ -204,3 +206,79 @@ async def test_required_copy_source_cutoff_before_first_mailing(
             assert manifest.provider_letter_id is None
             assert manifest.dispatched_pdf_sha256 is None
         assert order.store.get(order.token, 2) is None
+
+
+async def test_stopped_packet_reports_captured_and_refunded_original_charge(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, record_property: Callable[[str, str], None]
+) -> None:
+    from httpx2 import ASGITransport, AsyncClient
+
+    from parkingbreaker.api.app import create_app
+    from parkingbreaker.payment_fakes import FakePaymentClient
+    from test_case_service import ALICE
+
+    async with ready_case(
+        tmp_path,
+        monkeypatch,
+        free_beta=False,
+        required_copy_pages=(image(),),
+        copy_source_age=timedelta(days=1),
+    ) as order:
+        change_route(order.store, SCOPE, 0, order.clock(), address=order.recipient)
+        order.approve()
+        # The bank reports a capture on the existing hold during the local non-mailing stop.
+        payments, _ = stripe(payment_fixture(), payment_fixture(), payment_fixture("succeeded"))
+        printer = FakeLobClient()
+        order.service._deps = replace(order.service._deps, lob=printer, payments=payments)
+        for _ in range(3):
+            order.dispatch()
+        assert order.service.status(order.case_id).payment_state is PaymentState.CAPTURED
+        case = order.store.get_case(order.token)
+        assert case is not None
+        settled, _ = stripe(payment_fixture("succeeded"))
+        bank = FakePaymentClient(case.authorization_ref)
+        bank.object = settled.retrieve(case.authorization_ref)
+        order.service._deps = replace(order.service._deps, payments=bank)
+        for expected in [PaymentState.CAPTURED, PaymentState.REFUNDED]:
+            if expected is PaymentState.REFUNDED:
+                for _ in range(4):
+                    cursor = order.store.payment_cursor(order.token)
+                    assert cursor is not None
+                    order.clock.now = max(cursor.next_at, order.clock())
+                    order.dispatch()
+            order.restart()
+            async with AsyncClient(
+                transport=ASGITransport(app=create_app(order.service)),
+                base_url="http://stopped.test",
+            ) as client:
+                response = await client.get(f"/cases/{order.case_id}/status", headers=ALICE)
+            assert response.status_code == 200
+            public = response.json()
+            assert public["payment_state"] == expected.value
+            stop = public["stop"]
+            assert stop["no_charge"] is False
+            text = stop["message"].lower()
+            assert "nothing was charged" not in text
+            assert "not charged" not in text
+            assert (
+                "full refund is pending"
+                if expected is PaymentState.CAPTURED
+                else "full refund was issued"
+            ) in text
+            record_property(
+                expected.value,
+                json.dumps(
+                    {
+                        "message": stop["message"],
+                        "reason": stop["reason_key"],
+                        "url": stop.get("official_url"),
+                        "quote": stop["official_quote"],
+                        "paymentState": expected.value,
+                        "hard_stop": stop["hard_stop"],
+                        "no_charge": stop["no_charge"],
+                    }
+                ),
+            )
+            assert not printer.calls
+        assert bank.refund_calls == 1
+        assert bank.captures == 0

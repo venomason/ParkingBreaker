@@ -1789,9 +1789,8 @@ export interface components {
             /**
              * No Charge
              * @default true
-             * @constant
              */
-            no_charge: true;
+            no_charge: boolean;
             /**
              * Work Preserved
              * @default true

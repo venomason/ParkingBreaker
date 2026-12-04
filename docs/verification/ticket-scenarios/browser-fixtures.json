@@ -28,5 +28,23 @@
     "message": "Check your notice for its issue date and update your details. If the date is missing, contact the issuer for its filing instructions.",
     "url": "https://www.sfmta.com/synthetic-j-contracts/procedure",
     "reason": "filing_evidence_unverified"
+  },
+  "stopped_original_charge_captured": {
+    "message": "We stopped before mailing because this letter could not be prepared for mailing. Your card was charged. A full refund is pending. Your work is saved. Return to this case for refund updates.",
+    "reason": "stop.transaction_failure.letter_not_submittable",
+    "url": null,
+    "quote": null,
+    "paymentState": "CAPTURED",
+    "hard_stop": null,
+    "no_charge": false
+  },
+  "stopped_original_charge_refunded": {
+    "message": "We stopped before mailing because this letter could not be prepared for mailing. Your card was charged and a full refund was issued. Your work is saved. You can review your saved details and try again.",
+    "reason": "stop.transaction_failure.letter_not_submittable",
+    "url": null,
+    "quote": null,
+    "paymentState": "REFUNDED",
+    "hard_stop": null,
+    "no_charge": false
   }
 }

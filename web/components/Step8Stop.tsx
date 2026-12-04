@@ -11,8 +11,8 @@ interface Step8StopProps {
   onEditDetails?: () => void;
   onStartNew?: () => void;
   setActionBar: (sub: React.ReactNode, buttons: React.ReactNode) => void;
-  // Real flow: the API's plain stop (message already says nothing was charged).
-  liveStop?: { message: string; officialQuote: string | null; officialUrl?: string | null; savedWords?: string };
+  // The saved payment outcome controls whether a no-charge statement is accurate.
+  liveStop?: { noCharge: boolean; message: string; officialQuote: string | null; officialUrl?: string | null; savedWords?: string };
 }
 
 export function Step8Stop({
@@ -59,9 +59,9 @@ export function Step8Stop({
         <div className="voice">
           <ConciergeMark size={44} state="calm" />
           <div>
-            <p className="eyebrow">Safe stop · No charge</p>
+            <p className="eyebrow">{liveStop.noCharge ? "Safe stop · No charge" : "Mailing stopped"}</p>
             <h2 id="h-s8" tabIndex={-1}>
-              We need to stop here. Nothing was charged.
+              {liveStop.noCharge ? "We need to stop here. Nothing was charged." : "Your mailing and payment update"}
             </h2>
             <p className="lead" id="liveStopMessage">{liveStop.message}</p>
           </div>

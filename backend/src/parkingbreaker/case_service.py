@@ -2101,7 +2101,7 @@ class CaseService:
             question=self._open_question(case.case_token)
             if case.letter_state is CaseState.NEEDS_CUSTOMER
             else None,
-            stop=self._case_stop(case_id, case.case_token),
+            stop=self._case_stop(case_id, case),
             # Upgrade candidate: memoize decoded/guarded ResearchView by (research_sha256,
             # sources_sha256) so 5-second status polls skip repeated JSON + quote-guard passes.
             research=None if saved is None else research_view(decode_research(saved.research_json)),
@@ -2425,11 +2425,11 @@ class CaseService:
             ],
         )
 
-    def _case_stop(self, case_id: str, case_token: str) -> s.Stop | None:
+    def _case_stop(self, case_id: str, case: CaseRecord) -> s.Stop | None:
         """The recorded stop, in plain words, from the case's own transition history."""
-        if not self._stopped(case_token):
+        if case.letter_state is not CaseState.STOPPED_NO_CHARGE:
             return None
-        for item in self._store._iter_transition_history(case_token, newest_first=True):
+        for item in self._store._iter_transition_history(case.case_token, newest_first=True):
             if item.machine != "letter" or item.target != CaseState.STOPPED_NO_CHARGE.value:
                 continue
             payload = json.loads(item.event_json)
@@ -2446,6 +2446,7 @@ class CaseService:
             message = stop_message(
                 reason,
                 hard_stop,
+                payment_state=case.payment_state,
                 official_quote=detail if reason is StopReason.PROCESS_INCOMPATIBLE else None,
             )
             return s.Stop(
@@ -2453,6 +2454,7 @@ class CaseService:
                 family=stop_family(reason),
                 hard_stop=hard_stop,
                 reason_key=message.key,
+                no_charge=case.payment_state not in {PaymentState.CAPTURED, PaymentState.REFUNDED},
                 message=message.text,
                 official_quote=detail if reason is StopReason.PROCESS_INCOMPATIBLE else None,
             )
