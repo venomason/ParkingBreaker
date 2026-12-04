@@ -1171,7 +1171,96 @@
     "desktop_passed": 20,
     "physical_android_passed": 1,
     "android_check": "Customer sees, reviews and adopts a suggestion against local HTTPS and simulated model/provider responses. No hosted OCR accuracy measurement.",
-    "equivalence": "Final shipping commit changed only backend/tests/fixtures/api-contract-launch1.json."
+    "equivalence": "Final shipping commit changed only backend/tests/fixtures/api-contract-launch1.json.",
+    "android_packet_and_text": {
+      "application_commit": "95eafc51ab9e2045b062156f27360ebecac2d38b",
+      "regression_test_commit": "6868135bf05cae3adc80cefc540194dfad753293",
+      "device": "A56",
+      "android": "13",
+      "chrome": "158.0.8127.92",
+      "environment": "Physical USB-connected phone, Chrome with touch, local HTTPS production web, synthetic San Francisco SFMTA ticket, fake research, payment and mailing. Programmatic photo selection.",
+      "desktop_build_receipt": "/var/tmp/pb-phone-95eafc5-production/rehearsal.json",
+      "desktop_receipt_sha256": "23ef32e6f1f8152817bb8977b805925a28dbad3722436f1b08cfdb134bb2a65b",
+      "desktop_tests_passed": 20,
+      "application_fingerprint": "7ce9dd9e83871aa536424baa256a95a9f1434ed13614698a30f4cce41d476b8b",
+      "web_source_manifest_sha256": "fa9b919c570d4d3fc8c353977596457b241a660529c7e77640f7ca9b6e608524",
+      "tests": {
+        "packet_approval": {
+          "test_commit": "95eafc51ab9e2045b062156f27360ebecac2d38b",
+          "start_utc": "2026-12-04T01:56:23.188Z",
+          "result": "passed",
+          "private_browser_receipt": "/home/ghostmonday/Vault/Ops/runs/pb-launch-next-20261203.Rn527Qjt/android-packet-95eafc5/result.json",
+          "receipt_sha256": "18a4cb67739026e1cdf7d6bda945cd8309c90be227dd892795c6e8efb7e1f94c",
+          "private_synthetic_db": "/var/tmp/pb-a56-bemxk9r9/data/parkingbreaker.sqlite",
+          "rows": {
+            "pb_intake_records": 1,
+            "pb_cases": 1,
+            "pb_intake_authorization_attempts": 1,
+            "pb_approval_manifests": 1,
+            "pb_mail_attempts": 1,
+            "pb_payment_operations": 2
+          },
+          "approved_prepared_and_dispatched_pdf_sha256": "3edad2e35721c78d06e6664ceb3f62c90c415e055b3b83806979e82bf08ddf8d",
+          "approved_and_prepared_envelope_sha256": "5249da521c5d1310445b3db76b29c261c024fd9f97c5cf94341d3dea4c867069",
+          "adopted_and_embedded_letter_sha256": "765518624c03d1a4fdf2a812330b8bb7857c5b1d01e972ab71685c8506ead7de",
+          "simulated_payment_operations": {
+            "capture": 1,
+            "retrieve": 1
+          },
+          "final_state": [
+            "CAPTURED",
+            "IN_TRANSIT"
+          ],
+          "assertions": "Both PDF pages opened on the device. Approval became available after inspection; the request included PDF and envelope digests. The mailing record, prepared bytes and dispatch manifest matched. One simulated capture and one simulated mailing."
+        },
+        "text_fidelity": {
+          "test_commit": "95eafc51ab9e2045b062156f27360ebecac2d38b",
+          "start_utc": "2026-12-04T02:00:57.534Z",
+          "result": "passed",
+          "private_browser_receipt": "/home/ghostmonday/Vault/Ops/runs/pb-launch-next-20261203.Rn527Qjt/android-text-95eafc5/result.json",
+          "receipt_sha256": "60f18b1a5a5ec0920508d1d95280cc505e071ee1e26121fca5b0617b0330a518",
+          "private_synthetic_db": "/var/tmp/pb-a56-fxvo431m/data/parkingbreaker.sqlite",
+          "rows": {
+            "pb_intake_records": 0,
+            "pb_cases": 0,
+            "pb_intake_authorization_attempts": 0,
+            "pb_approval_manifests": 0,
+            "pb_mail_attempts": 0,
+            "pb_payment_operations": 0
+          },
+          "assertions": "Curly apostrophe, emoji and zero-width mark each stayed editable. Supported accented text and a newline survived save and reload. No intake, hold, approval, payment operation or prepared mailing."
+        },
+        "packet_overflow_recovery": {
+          "test_commit": "6868135bf05cae3adc80cefc540194dfad753293",
+          "start_utc": "2026-12-04T02:03:10.382Z",
+          "result": "passed",
+          "private_browser_receipt": "/home/ghostmonday/Vault/Ops/runs/pb-launch-next-20261203.Rn527Qjt/android-fit-95eafc5/result.json",
+          "receipt_sha256": "963cb51b7487b7e55433944b4ea4d2d4aeda137b3f19c4eb32d344e9ccb914ff",
+          "private_synthetic_db": "/var/tmp/pb-a56-eehwdgjd/data/parkingbreaker.sqlite",
+          "rows": {
+            "pb_intake_records": 1,
+            "pb_cases": 1,
+            "pb_intake_authorization_attempts": 1,
+            "pb_approval_manifests": 1,
+            "pb_mail_attempts": 1,
+            "pb_payment_operations": 2
+          },
+          "approved_prepared_and_dispatched_pdf_sha256": "fc802affc55a8ef8dbbbbb9681568eb8d3918493f510397f93d992a1c7863fac",
+          "approved_and_prepared_envelope_sha256": "5249da521c5d1310445b3db76b29c261c024fd9f97c5cf94341d3dea4c867069",
+          "adopted_and_embedded_letter_sha256": "a4c21880fe832147c0a84a8c957d0ba4ed2c796f194b0984137bd627e30d982d",
+          "simulated_payment_operations": {
+            "capture": 1,
+            "retrieve": 1
+          },
+          "final_state": [
+            "CAPTURED",
+            "IN_TRANSIT"
+          ],
+          "assertions": "115 additional lines triggered the mobile warning. The actual packet builder returned letter_does_not_fit (409). The full text remained, the screen explained shortening and re-adoption, approval was absent, and zero mail attempts or dispatch manifest existed at refusal. After correction, the printed PDF retained the accented text and line break. The attached adopted letter matched the saved draft byte for byte."
+        }
+      },
+      "limits": "Local device evidence for SFMTA only. Hosted Saugus filing, provider recovery, physical delivery, iPhone and outstanding device checks retain their separate evidence requirements."
+    }
   },
   "decision_area_audit": {
     "previously_without_sweep": 156,
@@ -1224,7 +1313,8 @@
     "planning_consultation": "carbon-sequence.json",
     "recorded_decision": "Run the target version twice, before shutdown and after fencing the writer, then require an original-order recovery check. Keep archived research separate from measured OCR.",
     "subsequent_review": "Timed out. The bounded follow-up returned an individual quota error. No final Carbon acceptance.",
-    "returned_source_review": "Read-only consultation unavailable after workstation restart. Antigravity rejected the configured account at its eligibility check."
+    "returned_source_review": "Read-only consultation unavailable after workstation restart. Antigravity rejected the configured account at its eligibility check.",
+    "android_packet_review": "Planning and follow-up were unavailable. Antigravity rejected the configured account at eligibility. The signed test, physical handset, SQLite records and PDF contents were independently checked."
   },
   "replay": {
     "post_login": "pb-saugus-post-login",
@@ -1232,7 +1322,12 @@
     "local_pair_audit": "python3 tools/qualification/launch_pair_evidence.py /home/ghostmonday/Vault/Ops/runs/pb-launch-next-20261203.Rn527Qjt",
     "cross_version": "backend/.venv/bin/python tools/qualification/rollback_order_replay.py /home/ghostmonday/Workspace/pb-launch-continuation-20261203 /home/ghostmonday/Workspace/pb-launch-fallback-20261203",
     "local_targeted_tests": "backend/.venv/bin/python -m pytest -q backend/tests/test_launch_{callback_interactions,form_combinations,prior_payment_scope,retry_boundary,return_deadline}.py",
-    "operator_tests": "backend/.venv/bin/python -m pytest -q tools/qualification/test_saugus_{post_login,cutover_target}.py"
+    "operator_tests": "backend/.venv/bin/python -m pytest -q tools/qualification/test_saugus_{post_login,cutover_target}.py",
+    "android_packet_and_text": {
+      "rebuild_on_candidate": "TMPDIR=/var/tmp backend/.venv/bin/python build-kit/scripts/synthetic_rehearsal.py --ticket-reading-preview --service-phase paid --out <fresh-desktop-dir>",
+      "handset": "backend/.venv/bin/python tools/qualification/printed_instructions_android.py --desktop-receipt <fresh-desktop-dir>/rehearsal.json --case <packet-approval|text-fidelity> --out <fresh-handset-dir>",
+      "revisions": "Use the stated test_commit for each case. The packet-approval test at 6868135 additionally checks overlong text, recovery, and exact corrected PDF. Use the same verified desktop build for each serial run."
+    }
   },
   "evidence_sha256": {
     "order-rollback.json": "365e474d0b8598e97c946238da3990f0ab35a9578fb007e0c77ac85caa9c5899",
