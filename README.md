@@ -1,6 +1,30 @@
 # ParkingBreaker
 
-Canonical GitHub-backed codebase: Python 3.12/FastAPI backend and Next.js frontend.
+**ParkingBreaker helps drivers prepare a mailed parking-ticket appeal when the issuing agency’s filing rules can be verified.** The driver confirms the ticket facts, writes their own statement, and reviews the exact packet before it goes to print.
+
+**Status · Public preview.** Paid intake is closed. The next launch gate is one private Saugus rehearsal. [Open the preview](https://parkingbreaker.com) · [See the launch checklist](docs/ROADMAP.md#definition-of-done-for-the-first-paid-order)
+
+## How an appeal moves through the system
+
+```mermaid
+flowchart TD
+    Photos["Driver uploads both sides of the ticket"] --> Review["Driver reviews and confirms ticket facts in Next.js"]
+    Review --> Verify["FastAPI verifies the issuer, stage, deadline, and mail instructions"]
+    Verify --> Eligible{"Verified and feasible for mail?"}
+    Eligible -->|No| Stop["Save the appeal and show the next step before a card hold"]
+    Eligible -->|Yes| Hold["Authorize a card hold with Stripe"]
+    Hold --> Approve["Driver approves the exact PDF and envelope"]
+    Approve --> Mail["Worker submits the approved packet to Lob"]
+    Mail --> Reconcile["Reconcile the original letter and payment using provider evidence"]
+    Reconcile --> Track["Private status, tracking, and payment updates"]
+    Verify -.-> Store[("Durable SQLite authority")]
+    Approve -.-> Store
+    Reconcile -.-> Store
+```
+
+- **Verified filing.** Official sources establish the address, mail eligibility, required enclosures, and safe send date for the exact issuer and stage. Missing permission or unresolved instructions stop checkout before a hold.
+- **Exact approval.** The saved approval identifies the precise PDF and envelope the driver reviewed. A change requires a fresh approval.
+- **Recovery.** The worker keeps durable records of the original authorization and print request. After a timeout or restart it reconciles those operations, using the same case and provider references. [Payment, recovery, and incident procedures](docs/operations/controlled-beta.md)
 
 ## Start here
 
@@ -15,8 +39,6 @@ Canonical GitHub-backed codebase: Python 3.12/FastAPI backend and Next.js fronte
 | [Customer Choice Rules](docs/CUSTOMER-CHOICE-RULES.md) | Guarantee, causation and correction boundaries |
 | [Controlled-beta operations](docs/operations/controlled-beta.md) / [service mode](docs/operations/service-mode.md) | Activation, stop and recovery procedures |
 | [Consolidation record](docs/CONSOLIDATION.md) | Historical provenance and recovery paths; not a current task queue |
-
-**Public preview only. Paid intake is closed.** The next launch step is the bounded private Saugus rehearsal on signed `00913b0`. The [launch gates](docs/ROADMAP.md#definition-of-done-for-the-first-paid-order) govern opening the first paid slot.
 
 ## Development
 
