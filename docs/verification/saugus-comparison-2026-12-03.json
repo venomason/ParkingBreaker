@@ -1014,5 +1014,24 @@
     "new_device_work": "The phone was connected and in use in a different foreground app. Existing physical evidence was verified from its signed revision and unchanged receipt. There was no second device run or device setting change.",
     "remaining": "Physical iPhone Safari, the exact hosted build and connected providers, and physical Certified Mail are separate checks. The Android pass used a fictional SFMTA ticket."
   },
+  "r07_verified_off_host_copy_cutover": {
+    "signed_operator_commit": "ef02d0a7f4bee8b05589e29be2a729a6f2a5893d",
+    "previous_operator_commit": "64b7d7c50b06096a162affcd1ffff84c9c578cce",
+    "application_commit": "00913b093791b2e5ff48c402b4dd923e583681cb",
+    "environment": "Local operator and cutover tests with simulated host commands, real SQLite and synthetic filesystem backup receipts. The probe executed the byte-matched signed candidate backup reader in a local subprocess.",
+    "observations": [
+      "A successful scheduled service alone previously allowed cutover with no verified replica. The new guard reads the standing API authority before lifecycle deployment and the new API authority after deployment.",
+      "Snapshot ages one microsecond before and exactly at one hour passed. One microsecond after, future timestamps, missing receipt, mismatched manifest and incomplete bundle were refused.",
+      "No verified backup before deploy caused zero apply calls. Loss after deploy requested the original scoped closing service and made no second apply call."
+    ],
+    "result": "Nine targeted checks failed against the earlier operator. All 148 operator and cutover tests passed after the change. Ruff and formatting passed.",
+    "replay": "PB_PROVIDER_MODE=preview PYTHONPATH=backend/src:backend/tests:tools/qualification backend/.venv/bin/python -m pytest -o addopts= -q tools/qualification/test_saugus_post_login.py tools/qualification/test_saugus_cutover_target.py",
+    "sha256": {
+      "before.xml": "a2a3c81f15819d664292572e75c85f349c28534f8caaa0182ea33fe141f3b28e",
+      "after.xml": "0132e2bbe6a7e2f8e52ca9bde07d1e1b06dc34ecbe8ca0201e75478141e1b330"
+    },
+    "scope": "Signed separate production follow-up. The installed private operator, candidate and runner remain pinned. Standing off-host delivery, an independent restore and actual closure still need their own gate evidence. No cloud writes or provider operations.",
+    "carbon": "Unavailable due to Antigravity Code 429 quota."
+  },
   "release": "Public health returned fake mode on 908ac80. Hosted filing, joined checkout, interrupted recovery, standing host, physical fulfillment and owner activation still require their gate evidence."
 }
