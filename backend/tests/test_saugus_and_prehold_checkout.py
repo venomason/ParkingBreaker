@@ -16,7 +16,7 @@ from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
-from typing import cast
+from typing import Literal, cast
 
 import pytest
 from httpx2 import ASGITransport, AsyncClient
@@ -1328,6 +1328,35 @@ async def test_saugus_variations_through_dispatch(
     record_property("observed", json.dumps(observation))
 
 
+@pytest.mark.parametrize(
+    ("payment_answer", "options"),
+    [
+        ("paid", frozenset()),
+        ("unknown", frozenset()),
+        ("unpaid", frozenset()),
+        ("unpaid", frozenset({"lost_acceptance"})),
+    ],
+    ids=["paid-bar", "unknown-bar", "unpaid-sends", "unpaid-original-recovers"],
+)
+async def test_saugus_app_prior_payment_answer_controls_first_mailing(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    record_property: Callable[[str, str], None],
+    payment_answer: Literal["paid", "unknown", "unpaid"],
+    options: frozenset[str],
+) -> None:
+    # A paid or unknown answer cannot reach the printer or lose its response.
+    observation = await _assert_saugus_dispatch(
+        tmp_path,
+        False,
+        False,
+        monkeypatch,
+        options,
+        payment_answer=payment_answer,
+    )
+    record_property("observed", json.dumps(observation, sort_keys=True))
+
+
 async def _assert_saugus_dispatch(
     tmp_path: Path,
     directory_only: bool,
@@ -1336,10 +1365,16 @@ async def _assert_saugus_dispatch(
     options: frozenset[str],
     *,
     now: datetime = NOW,
+    payment_answer: Literal["paid", "unknown", "unpaid"] | None = None,
 ) -> dict[str, object]:
     clock = [now]
+    payment_bar = "Paying the fine waives your right to request an initial review."
     svc, payments, lob = _build_saugus_checkout(
-        tmp_path, directory_only=directory_only, issuer_from_form=issuer_from_form, clock_ref=clock
+        tmp_path,
+        directory_only=directory_only,
+        issuer_from_form=issuer_from_form,
+        clock_ref=clock,
+        payment_rule_quote=payment_bar if payment_answer is not None else None,
     )
     live_db = tmp_path / "data/parkingbreaker.sqlite"
     try:
@@ -1410,9 +1445,70 @@ async def _assert_saugus_dispatch(
                 json={"question_id": "VEHICLE_RELATIONSHIP", "answer": "REGISTERED_OWNER"},
             )
             assert answered.status_code == 200, answered.text
-            assert answered.json()["state"] == CaseState.INTAKE.value
-            assert answered.json()["payment_state"] is None
-            assert answered.json().get("authorization_pending") is not True
+            answer_view = answered.json()
+            if payment_answer is not None:
+                assert answer_view["state"] == CaseState.NEEDS_CUSTOMER.value
+                assert answer_view["question"]["question_id"] == "PAID_FINE"
+                answer_value = {"paid": True, "unpaid": False, "unknown": None}[payment_answer]
+                filing_answer = await api.post(
+                    f"/cases/{case_id}/answers",
+                    headers=ALICE,
+                    json={"question_id": "PAID_FINE", "answer": answer_value},
+                )
+                assert filing_answer.status_code == 200, filing_answer.text
+                answer_view = filing_answer.json()
+                if payment_answer != "unpaid":
+                    assert answer_view["state"] == CaseState.STOPPED_NO_CHARGE.value
+                    assert answer_view["payment_state"] is None
+                    assert answer_view["stop"]["no_charge"]
+                    assert answer_view["stop"]["work_preserved"]
+                    quoted = payment_bar if payment_answer == "paid" else None
+                    assert answer_view["stop"]["official_quote"] == quoted
+                    assert answer_view["stop"]["official_url"].startswith(
+                        "https://www.saugus-ma.gov/"
+                    )
+                    svc._store.close()
+                    svc = CustomerCheckout(
+                        replace(svc._deps, store=SqliteTransactionStore(live_db))
+                    )
+                    api = await sessions.enter_async_context(
+                        AsyncClient(
+                            transport=ASGITransport(app=create_app(svc)),
+                            base_url="http://saugus.test",
+                        )
+                    )
+                    stop = await api.get(f"/cases/{case_id}/pre-hold", headers=ALICE)
+                    assert stop.status_code == 200
+                    assert stop.json() == answer_view["stop"]
+                    for _ in range(2):
+                        choose = await api.put(
+                            f"/cases/{case_id}/tier", headers=ALICE, json={"tier": "CERTIFIED"}
+                        )
+                        assert choose.status_code == 409
+                        denied = await api.post(
+                            f"/cases/{case_id}/authorization",
+                            headers=ALICE,
+                            json={"terms_accepted": True, "payment_method_id": "pm_fictional"},
+                        )
+                        assert denied.status_code == 409
+                        assert svc.dispatch(case_id) == 0
+                    blocked = svc._store.get_intake(case_id)
+                    assert blocked is not None
+                    assert blocked.case_token is None
+                    assert not payments.calls
+                    assert not lob.calls
+                    return {
+                        "customer_state": answer_view["state"],
+                        "stop_reason": stop.json()["reason_key"],
+                        "stop_message": stop.json()["message"],
+                        "source_quote_present": quoted is not None,
+                        "authorizations": 0,
+                        "captures": 0,
+                        "letter_creates": 0,
+                    }
+            assert answer_view["state"] == CaseState.INTAKE.value
+            assert answer_view["payment_state"] is None
+            assert answer_view.get("authorization_pending") is not True
 
             offer = (await api.get(f"/cases/{case_id}/pre-hold", headers=ALICE)).json()
             assert offer["kind"] == "offer", offer
@@ -1553,6 +1649,7 @@ async def _assert_saugus_dispatch(
             assert payments.captures == 1
             assert len(lob.calls) == 1
             assert len(lob.letters) == 1
+            assert lob.calls[0][1].pdf == pdf_bytes
             if "lost_acceptance" in options:
                 assert lob.lookups == [lob.calls[0][1].submission_token]
                 assert lob.letters[lob.lookups[0]] == "ltr_saugus_01"
@@ -1581,6 +1678,10 @@ async def _assert_saugus_dispatch(
             assert restored_case is not None
             assert restored_case.letter_state is CaseState.IN_TRANSIT
             assert restored_case.payment_state is PaymentState.CAPTURED
+            approved_manifest = restored.get_approval_manifest(intake_rec.case_token, 1)
+            assert approved_manifest is not None
+            assert approved_manifest.packet_pdf_sha256 == preview["packet_sha256"]
+            assert approved_manifest.envelope_sha256 == preview["envelope_sha256"]
         return {
             "customer_state": final_status["state"],
             "payment_state": final_status["payment_state"],
