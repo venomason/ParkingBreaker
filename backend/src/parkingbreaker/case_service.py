@@ -148,7 +148,12 @@ from parkingbreaker.draft_ownership_store import (
     DraftRunRefused,
 )
 from parkingbreaker.effect_dispatch import dispatch_once
-from parkingbreaker.filing_answers import filing_answers, instruction_check
+from parkingbreaker.filing_answers import (
+    SAUGUS_FILING_NOTICE,
+    filing_answers,
+    instruction_check,
+    saugus_first_appeal,
+)
 from parkingbreaker.intake_store import (
     IntakeConflict,
     IntakeRecord,
@@ -570,6 +575,7 @@ def research_view(result: ResearchResult) -> s.ResearchView:
     }
     rule_urls = {ref.source_url for row in findings for ref in row.passages}
     return s.ResearchView(
+        duplicate_filing_notice=SAUGUS_FILING_NOTICE if saugus_first_appeal(result) else None,
         jurisdiction=result.ticket.jurisdiction or result.ticket.city_id,
         stage=result.ticket.stage,
         sources=[

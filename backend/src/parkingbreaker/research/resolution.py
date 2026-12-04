@@ -472,6 +472,12 @@ def _printed_instructions_verified(
     )
 
 
+class PriorAppeal(StrEnum):
+    FILED = "FILED"
+    NOT_FILED = "NOT_FILED"
+    UNSURE = "UNSURE"
+
+
 @dataclass(frozen=True)
 class ResearchAnswers:
     """Customer-provided answers, with answered questions tracked separately.
@@ -496,6 +502,7 @@ class ResearchAnswers:
     entered_plan: bool | None = field(default=None, metadata={"omit_if_none": True})
 
     printed_instruction_check: str | None = field(default=None, metadata={"omit_if_none": True})
+    prior_appeal: PriorAppeal | None = field(default=None, metadata={"omit_if_none": True})
 
     def __post_init__(self) -> None:
         if (

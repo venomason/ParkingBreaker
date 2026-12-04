@@ -311,6 +311,14 @@ async function run() {
             const saved = await browserRead('/pre-hold');
             observed = await observe(saved.http, Buffer.from(saved.text, 'utf8'));
         }
+        if (!ownershipControl && observed.status.question?.question_id === 'PRIOR_APPEAL_SUBMITTED') {
+            const answer = await checkedResponse(page, '/answers', () =>
+                page.getByRole('button', { name: 'No', exact: true }).click());
+            assert.equal(answer.case_id, intake.case_id);
+            record('fixture-no-prior-filing', { case_id_sha256: caseHash });
+            const saved = await browserRead('/pre-hold');
+            observed = await observe(saved.http, Buffer.from(saved.text, 'utf8'));
+        }
         const outcome = observed.status.state === 'NEEDS_CUSTOMER' ? 'customer-question' : observed.decision.kind;
         if (ownershipControl) {
             const { decision, status } = observed;

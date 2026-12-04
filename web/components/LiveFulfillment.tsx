@@ -176,6 +176,7 @@ export function LiveFulfillment({ status, tracking, busy, error, onRefresh }: Pr
           <p className="eyebrow">Step 6 · Your mailing record</p>
           <h2 id="h-s7" tabIndex={-1}>{copy.title}</h2>
           <p className="lead">{copy.detail}</p>
+          {status.research?.duplicate_filing_notice && <p>{status.research.duplicate_filing_notice}</p>}
         </div>
       </div>
 

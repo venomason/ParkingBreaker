@@ -1237,6 +1237,92 @@ async def test_denied_issuer_emits_only_evidence_fingerprints(
 
 
 @pytest.mark.parametrize(
+    ("answer", "reason"), [(True, "appeal_already_filed"), (None, "prior_filing_uncertain")]
+)
+async def test_prior_saugus_filing_survives_restart_before_any_hold(
+    tmp_path: Path, answer: bool | None, reason: str
+) -> None:
+    svc, payments, lob = _build_saugus_checkout(tmp_path)
+    try:
+        async with AsyncClient(
+            transport=ASGITransport(app=create_app(svc)), base_url="http://test"
+        ) as api:
+            ws = (await api.post("/workspaces", headers=ALICE, json={"notes": ""})).json()[
+                "workspace_id"
+            ]
+            photo = (
+                await api.post(
+                    f"/workspaces/{ws}/photos",
+                    headers=ALICE,
+                    json={"content_type": "image/png", "data_base64": PNG_B64},
+                )
+            ).json()["photo_ref"]
+            case = (
+                await api.post(
+                    f"/workspaces/{ws}/intake", headers=ALICE, json=_saugus_intake(photo)
+                )
+            ).json()["case_id"]
+            path = f"/cases/{case}"
+            prompt = (
+                await api.post(
+                    path + "/answers",
+                    headers=ALICE,
+                    json={"question_id": "VEHICLE_RELATIONSHIP", "answer": "REGISTERED_OWNER"},
+                )
+            ).json()
+            assert prompt["question"]["question_id"] == "PRIOR_APPEAL_SUBMITTED"
+            assert prompt["question"]["choices"] == [True, False, None]
+            assert "first appeal" in prompt["research"]["duplicate_filing_notice"]
+            assert (
+                await api.post(
+                    path + "/authorization",
+                    headers=ALICE,
+                    json={"terms_accepted": True, "payment_method_id": "pm_no_prior_answer"},
+                )
+            ).status_code == 409
+            stopped = (
+                await api.post(
+                    path + "/answers",
+                    headers=ALICE,
+                    json={"question_id": "PRIOR_APPEAL_SUBMITTED", "answer": answer},
+                )
+            ).json()
+            assert stopped["stop"]["reason_key"] == reason
+            assert stopped["stop"]["official_url"] == SAUGUS_URL
+            assert stopped["stop"]["no_charge"]
+            assert not payments.calls
+            assert not lob.calls
+        svc._store.close()
+        svc, payments, lob = _build_saugus_checkout(tmp_path)
+        async with AsyncClient(
+            transport=ASGITransport(app=create_app(svc)), base_url="http://test"
+        ) as api:
+            assert (await api.get(path + "/pre-hold", headers=ALICE)).json() == stopped["stop"]
+            assert (
+                await api.post(
+                    path + "/answers",
+                    headers=ALICE,
+                    json={"question_id": "PRIOR_APPEAL_SUBMITTED", "answer": False},
+                )
+            ).status_code == 409
+            assert (
+                await api.put(path + "/tier", headers=ALICE, json={"tier": "CERTIFIED"})
+            ).status_code == 409
+            assert (
+                await api.post(
+                    path + "/authorization",
+                    headers=ALICE,
+                    json={"terms_accepted": True, "payment_method_id": "pm_after_stop"},
+                )
+            ).status_code == 409
+            assert not svc._store.has_active_authorization_attempt(case)
+            assert not payments.calls
+            assert not lob.calls
+    finally:
+        svc._store.close()
+
+
+@pytest.mark.parametrize(
     ("directory_only", "issuer_from_form"),
     [(False, False), (True, False), (True, True)],
     ids=["supplied-leads", "from-directory", "initial-form-referral"],
@@ -1355,9 +1441,18 @@ async def _assert_saugus_dispatch(
                 json={"question_id": "VEHICLE_RELATIONSHIP", "answer": "REGISTERED_OWNER"},
             )
             assert answered.status_code == 200, answered.text
-            assert answered.json()["state"] == CaseState.INTAKE.value
-            assert answered.json()["payment_state"] is None
-            assert answered.json().get("authorization_pending") is not True
+            answer_view = answered.json()
+            assert answer_view["question"]["question_id"] == "PRIOR_APPEAL_SUBMITTED"
+            answer_view = (
+                await api.post(
+                    f"/cases/{case_id}/answers",
+                    headers=ALICE,
+                    json={"question_id": "PRIOR_APPEAL_SUBMITTED", "answer": False},
+                )
+            ).json()
+            assert answer_view["state"] == CaseState.INTAKE.value
+            assert answer_view["payment_state"] is None
+            assert answer_view.get("authorization_pending") is not True
 
             offer = (await api.get(f"/cases/{case_id}/pre-hold", headers=ALICE)).json()
             assert offer["kind"] == "offer", offer
@@ -1492,6 +1587,7 @@ async def _assert_saugus_dispatch(
                         json={"step_id": "dispatch"},
                     )
                 ).json()
+            assert "first appeal" in final_status["research"]["duplicate_filing_notice"]
             assert final_status["state"] == CaseState.IN_TRANSIT.value
             assert final_status["payment_state"] == PaymentState.CAPTURED.value
             assert len(payments.authorizations) == 1
@@ -1751,6 +1847,15 @@ async def test_saugus_filing_pair_with_closed_sandbox_admission(
                 )
                 assert answered.status_code == 200, answered.text
                 status = answered.json()
+                if answer == "REGISTERED_OWNER":
+                    assert status["question"]["question_id"] == "PRIOR_APPEAL_SUBMITTED"
+                    status = (
+                        await api.post(
+                            f"/cases/{case}/answers",
+                            headers=bearer,
+                            json={"question_id": "PRIOR_APPEAL_SUBMITTED", "answer": False},
+                        )
+                    ).json()
                 assert status["state"] == CaseState.STOPPED_NO_CHARGE.value
                 assert status["payment_state"] is None
                 assert status.get("authorization_pending") is None
@@ -1952,6 +2057,14 @@ async def test_prehold_payment_question_refusal_precedence_restart_and_recovery(
                     f"/cases/{case_live}/answers",
                     headers=ALICE,
                     json={"question_id": "PAID_FINE", "answer": False},
+                )
+            ).json()
+            assert ready["question"]["question_id"] == "PRIOR_APPEAL_SUBMITTED"
+            ready = (
+                await api.post(
+                    f"/cases/{case_live}/answers",
+                    headers=ALICE,
+                    json={"question_id": "PRIOR_APPEAL_SUBMITTED", "answer": False},
                 )
             ).json()
             assert ready["state"] == CaseState.INTAKE.value

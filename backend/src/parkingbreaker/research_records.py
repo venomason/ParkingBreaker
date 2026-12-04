@@ -65,6 +65,7 @@ from parkingbreaker.research.questions import (
 from parkingbreaker.research.resolution import (
     NoticeConflict,
     PendingResearch,
+    PriorAppeal,
     RecoveryProgress,
     ResearchAnswers,
     ResearchResolution,
@@ -527,6 +528,7 @@ _OPTIONAL_ANSWER_FIELDS = (
     "paid_hearing_deposit",
     "entered_plan",
     "printed_instruction_check",
+    "prior_appeal",
 )
 
 
@@ -585,6 +587,9 @@ def _answers(value: object) -> ResearchAnswers:
             data["printed_instruction_check"], "answers.printed_instruction_check"
         )
         if "printed_instruction_check" in data
+        else None,
+        prior_appeal=_enum(PriorAppeal, data["prior_appeal"], "answers.prior_appeal")
+        if "prior_appeal" in data
         else None,
         entered_plan=_bool(data["entered_plan"], "answers.entered_plan")
         if "entered_plan" in data
