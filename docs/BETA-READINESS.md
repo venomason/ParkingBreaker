@@ -12,6 +12,8 @@
 
 **Backup qualification.** Signed `fa3c0f3` restored a synthetic customer record, ticket photo and exact PDF from one encrypted object after a simulated upload response was lost. Signed `96e002f` exercised the optional scheduled transport and proved that failed readback leaves the freshness monitor without new remote evidence. The real receiver, role access, retention, source-off restore and standing timer still need target evidence. [Local replay and production proof](operations/controlled-beta.md#cloud-storage-backup-qualification) · [Verification receipt](verification/saugus-comparison-2026-12-03.json)
 
+**Live callback preflight.** The current public preview advertises POST for both providers. The serving frontend has no private VPC attachment. Current live registrations and signing-secret bindings remain unverified. The signed delivery and replay drill must use the standing release with paid admission closed. [Callback readback](verification/saugus-comparison-2026-12-03.json)
+
 Updated December 3, 2026 (Pacific). **NO-GO for live paid beta.** The November records below describe earlier candidates.
 Paid activation requires the `R07` owner activation packet; [docs/ROADMAP.md](ROADMAP.md) owns remaining tasks and acceptance criteria, this page owns the release decision and source-specific evidence, and [controlled-beta.md](operations/controlled-beta.md) owns the activation, monitoring and recovery runbooks.
 

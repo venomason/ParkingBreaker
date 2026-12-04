@@ -238,5 +238,47 @@
     "remaining": "Approve the receiver and funded target, qualify host credentials and runtime, run the actual timer and an independent source-off restore, and observe the stale-backup alert under a failed publication.",
     "carbon": "Unavailable due to Antigravity Code 429 quota."
   },
+  "live_callback_metadata_preflight": {
+    "observed_utc": "2026-12-04T07:30:00Z",
+    "project": "neuraldraft-parkingbreaker",
+    "public": {
+      "origin": "https://parkingbreaker.com",
+      "health_http": 200,
+      "build_commit": "908ac8007120e12748112fc4752809b51691358a",
+      "mode": "fake",
+      "stripe_get": {"http": 405, "allow": "POST", "redirect": false},
+      "lob_get": {"http": 405, "allow": "POST", "redirect": false}
+    },
+    "hosting": {
+      "frontend_revision": "parkingbreaker-frontend-00013-rdw",
+      "traffic_percent": 100,
+      "direct_vpc": false,
+      "vpc_connector": false,
+      "apex_default_backend": "parkingbreaker-backend",
+      "temporary_exact_webhook_routes_present": false
+    },
+    "secret_manager": {
+      "project_metadata_listed": true,
+      "separately_named_stripe_secrets": 0,
+      "separately_named_signing_secret_candidates": 0,
+      "lob_api_key_enabled_versions": 1,
+      "resend_api_key_enabled_versions": 1,
+      "secret_payload_reads": 0,
+      "limit": "Metadata does not establish endpoint-secret binding or rule out values in a protected deployment environment."
+    },
+    "account_scope": {
+      "stripe_live_endpoint_inventory": "Unverified now. The installed Stripe CLI had no authenticated session. The November 25 readback found zero enabled matching endpoints in its stated window.",
+      "lob_live_endpoint_inventory": "Unverified now. The available browser host could not open the account dashboard.",
+      "provider_events_sent_or_replayed": 0,
+      "configuration_changes": 0
+    },
+    "remaining": "Stage and verify the private network route on the named production release with admission closed. Confirm both live accounts and their endpoint registrations and signing-secret references. Obtain approved original provider deliveries and verify signature acceptance and replay deduplication on that release.",
+    "carbon": "Unavailable due to Antigravity Code 429 quota.",
+    "sources": [
+      "https://docs.stripe.com/api/webhook_endpoints/list",
+      "https://help.lob.com/print-and-mail/getting-data-and-results/using-webhooks",
+      "https://cloud.google.com/secret-manager/pricing"
+    ]
+  },
   "release": "Public health returned fake mode on 908ac80. Hosted filing, joined checkout, interrupted recovery, standing host, physical fulfillment and owner activation still require their gate evidence."
 }

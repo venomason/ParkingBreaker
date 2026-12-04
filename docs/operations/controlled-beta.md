@@ -714,6 +714,8 @@ without recording secret values. Match the signature verification to the exact
 endpoint. Verify a signed delivery and an idempotent replay while paid intake is
 closed. Record test-account and live-account evidence separately.
 
+On December 3 Pacific, both public callback routes returned `405 Allow: POST` to a GET on fake build `908ac80`. The serving Cloud Run revision had no Direct VPC interface or VPC connector. The readback established public method routing. The standing private origin, live account registrations, effective signing-secret versions and real signed deliveries remain open. Stripe CLI had no authenticated session and the Lob dashboard was unavailable. Project secret metadata showed one enabled Lob API key version and one enabled Resend API key version. The credential payloads were not read. [Current readback](../verification/saugus-comparison-2026-12-03.json) · [Stripe endpoint listing](https://docs.stripe.com/api/webhook_endpoints/list) · [Lob webhooks](https://help.lob.com/print-and-mail/getting-data-and-results/using-webhooks)
+
 ### Mail proof and alerts
 
 Local packet tests verify US Letter geometry, page limits, approved PDF byte binding,
