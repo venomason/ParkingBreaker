@@ -1,0 +1,77 @@
+{
+  "candidate": "00913b093791b2e5ff48c402b4dd923e583681cb",
+  "hosted": {
+    "environment": "Private Google Cloud qualification site in sandbox mode",
+    "allocation": "saugus-checkout4-00913b0",
+    "runner_sha256": "68b4e2d0d14d867776af87a548131465b3e944dee8c8cf3638e795bdab2ca2b0",
+    "started_utc": "2026-12-04T06:14:37.025867+00:00",
+    "stopped_utc": "2026-12-04T06:23:28.773553+00:00",
+    "stop": "Owner browser assertion at comparison after successful extraction and review, before customer confirmation",
+    "public_paid_slots": 0,
+    "operations": {
+      "successful_ticket_extractions": 1,
+      "successful_ticket_reviews": 1,
+      "confirmations": 0,
+      "intakes": 0,
+      "authorization_attempts": 0,
+      "payment_operations": 0,
+      "mail_attempts": 0
+    },
+    "cleanup": "Guest directory, candidate containers, build tags and uploaded source generation removed. No unsettled checkout.",
+    "billing": "Actual invoice total unverified. The allocated window was consumed.",
+    "restricted_receipt_sha256": {
+      "extraction": "793ef64f674ae853e5474d3c53ef14ab2e6d0fd2d014b995aa4e595558d6c122",
+      "comparison": "106a6bb1987aba20cbea3f0cdeb44248e3a67f9d55a370901804912efa89a6fe",
+      "durable_final": "1eb019d5244cd0c82af4f10d170af1ead27b09a3a622049f5892fbabc220ded5",
+      "cleanup": "9e964970e224e35e7af88e6f3c33d22854eef4fc2aef646040435dbb7e5d4ab0"
+    }
+  },
+  "finding": {
+    "labeled_visible_lines": ["citation_number", "issue_date", "violation_text", "stage_text"],
+    "issuer": "The extraction omitted the trailing state and the comparison saw the full printed line, which agreed with the separate customer-entered fixture value.",
+    "independently_printed_jurisdiction": "The fixture has no separate issuance city or state. The comparison marked both not_shown.",
+    "fix": "The fictional runner verifies known printed values and uses the browser's explicit choices. It stops before confirmation on an unrecognized mismatch, unreadable field or missing choice. The application keeps its existing review, exact-fact binding and explicit customer acknowledgment."
+  },
+  "archived_filing_preflight": {
+    "source": "Saved approved replacement model reply",
+    "registered_owner_offer": "passed in offline replay",
+    "nonowner_permission_refusal": "passed in offline replay",
+    "external_calls_in_replay": 0
+  },
+  "local_verification": {
+    "browser_choices": {
+      "command": "node --test tools/qualification/test-saugus-form.cjs",
+      "result": "4 passed in headless Chrome using the saved response shape, including altered ticket text, unreadable fields and missing or changed UI choices."
+    },
+    "authoritative_confirmation": {
+      "command": "PB_PROVIDER_MODE=preview backend/.venv/bin/python -m pytest -o addopts= -q backend/tests/test_ticket_vision.py backend/tests/test_ticket_intake_service.py",
+      "result": "120 passed. The saved response shape required every resolution, preserved literal comparison text and replayed the original saved confirmation without a further model call."
+    },
+    "paired_runner": {
+      "commands_from_sealed_runner": ["python test-paired-browser.py", "python test-paired-comparison.py"],
+      "result": "7 loopback Chromium cases passed. The saved response shape submitted and received one customer confirmation. The changed issue date submitted zero confirmations. Both cases ended before filing or provider actions."
+    },
+    "other_checks": ["The real local React ticket form sent the corrected plate state", "Nine offline approval cases passed", "Browser cutoff blocked 12 writes and completed both in-flight writes once"],
+    "operator": {
+      "signed_commit": "620c9a57e0603e78c83b4cd2231478e2fbe4f83d",
+      "result": "91 operator and cutover-target tests passed offline."
+    },
+    "carbon": "Unavailable. The Antigravity CLI rejected the requested Carbon model ID and listed Hydrogen models only."
+  },
+  "next_private_window": {
+    "allocation": "saugus-checkout5-00913b0",
+    "operator_commit": "620c9a57e0603e78c83b4cd2231478e2fbe4f83d",
+    "runner_sha256": "af9bd170c0803c70be26380cb0d0d4bb14ab583705e39e00a2aad789e6e1ee1f",
+    "runner_manifest_entries": 71,
+    "source_archive_sha256": "f93aee74d9a6d289a5d2cf7b8439192319ea294a663616acab72f5faa5cda807",
+    "target": "pb-qual-backend-01",
+    "armed": false,
+    "fresh_owner_allocation_required": true,
+    "maximum_minutes": 90,
+    "maximum_incremental_cents": 182,
+    "maximum_stripe_test_captures": 1,
+    "maximum_lob_test_letters": 1,
+    "public_paid_slots": 0
+  },
+  "release": "Public health returned fake mode on 908ac80. Hosted filing, joined checkout, interrupted recovery, standing host, physical fulfillment and owner activation still require their gate evidence."
+}

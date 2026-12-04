@@ -640,6 +640,75 @@ def test_pretransport_photo_limit_preserves_allowance_and_records_refusal(tmp_pa
 # ---------------------------------------------------------------------------
 
 
+def test_saugus_review_preserves_printed_labels_and_replays_explicit_choices(
+    tmp_path: Path,
+) -> None:
+    literal = {
+        **dict.fromkeys(field.value for field in FIELD_ORDER),
+        "citation_number": "PB-SIM-A0123",
+        "issuer_name": "TOWN OF SAUGUS",
+        "issue_date": "2026-12-03",
+        "violation_text": "Expired meter",
+        "issued_city": "SAUGUS",
+        "issued_state": "MA",
+        "stage_text": "Initial appeal",
+    }
+    adopted_values = adopted() | {
+        "citation_number": "PB-SIM-A0123",
+        "issuer_hint": "TOWN OF SAUGUS, MA",
+        "issue_date": "2026-12-03",
+        "violation_description": "Expired meter",
+        "issued_city": "SAUGUS",
+        "issued_state": "MA",
+        "stage": "Initial appeal",
+    }
+    binding = binding_for(literal, adopted_values)
+    printed = {
+        "citation_number": "TICKET NUMBER: PB-SIM-A0123",
+        "issuer_name": "TOWN OF SAUGUS, MA",
+        "issue_date": "ISSUE DATE: 2026-12-03",
+        "violation_text": "VIOLATION: Expired meter",
+        "stage_text": "STAGE: Initial appeal",
+    }
+    absent = ("issued_city", "issued_state")
+    reading: dict[str, JsonValue] = {
+        field: {"state": "shown" if value is not None else "not_shown", "value": value}
+        for field, value in literal.items()
+    }
+    compared = review_payload(
+        binding.review_fields(),
+        comparisons=dict.fromkeys(printed, "conflict") | dict.fromkeys(absent, "not_shown"),
+        visible=printed,
+    )
+    client = ScriptedVisionClient((reading, Usage(cost_cents=1)), (compared, Usage(cost_cents=1)))
+    harnessed = harness(tmp_path / "pb.sqlite", client)
+    workspace, _, _, _ = ready(harnessed, binding=binding, back=True)
+    harnessed.coordinator.request_reading(workspace, "req-extract", 2)
+    comparison = harnessed.coordinator.request_review(workspace, "req-review", 2)
+    assert comparison.current
+    assert comparison.status == "success"
+    assert {field.field.value: field.visible_text for field in comparison.fields} == (
+        printed | dict.fromkeys(absent)
+    )
+    resolutions = dict.fromkeys(
+        printed, s.TicketDiscrepancyResolution.CONFIRMED_VALUE_STANDS
+    ) | dict.fromkeys(absent, s.TicketDiscrepancyResolution.ABSENCE_ACKNOWLEDGED)
+    command = confirm_command(harnessed, workspace, resolved=resolutions)
+    with pytest.raises(TicketIntakeServiceError, match="discrepancy_resolution_required"):
+        harnessed.coordinator.confirm(
+            workspace,
+            confirm_command(
+                harnessed, workspace, resolved={"issuer_name": resolutions["issuer_name"]}
+            ),
+        )
+    receipt = harnessed.coordinator.confirm(workspace, command)
+    assert receipt.discrepancy_status == "resolved"
+    assert harnessed.coordinator.request_review(workspace, "req-review", 2) == comparison
+    assert harnessed.coordinator.confirm(workspace, command) == receipt
+    assert len(client.calls) == 2
+    assert harnessed.store.intake_for_workspace(workspace) is None
+
+
 def test_confirmation_requires_review_binding_and_explicit_resolutions(tmp_path: Path) -> None:
     binding = binding_for()
     confirmations = binding.review_fields()

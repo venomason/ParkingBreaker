@@ -48,6 +48,14 @@ The command checks the existing public cap, selected stored offer and amount, cu
 
 Read the file mounted at `PB_DOTGOV_SNAPSHOT` inside the running customer backend. Record its source date, record count and SHA-256. Compare its bytes with the full CISA directory at the selected public revision. For each rehearsal ticket, record the issuer candidates before starting billable research. On November 26 a recent, valid one-row fixture prevented both test cities from matching. The full registry corrected candidate selection. Verify the running worker as well as the API. Both standing containers still read a one-row file after the isolated rehearsal was corrected. The private VM Compose file mounts the host data directory at `/data` in both roles. A date-stamped registry stored there must use its container-visible path in `PB_DOTGOV_SNAPSHOT`. Compare each role’s file hash with the pinned source before qualification. [CISA source](https://get.gov/about/data/) · [Deployment receipt](../verification/r01-candidate-2026-11-26.json).
 
+## December 3 Saugus comparison follow-up
+
+The private run on `00913b0` stopped at ticket comparison. The signed follow-up operator `620c9a5` pins the corrected paired runner and the previous run's cleanup evidence. Use the `offline` mode from the landscape operator checkout to verify the exact source, runner and saved filing response before considering a fresh allocation. The existing installed launcher still follows its earlier pins. [Comparison receipt and proposed limits](../verification/saugus-comparison-2026-12-03.json)
+
+```sh
+tools/qualification/saugus-post-login 620c9a57e0603e78c83b4cd2231478e2fbe4f83d offline
+```
+
 ## Deployed two-photo filing rehearsal
 
 **Run the existing Playwright journey with four checks.** Record Amir’s approved target, signed revision, provider scope, time window and spend cap before a billable run. [Browser runner](../../tools/qualification/saugus-browser.cjs)

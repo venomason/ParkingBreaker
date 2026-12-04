@@ -7,7 +7,7 @@ const { createHash, X509Certificate } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('../../web/node_modules/playwright');
-const enterSaugusFacts = require('./saugus-form.cjs');
+const { enterSaugusFacts, resolveSaugusReview } = require('./saugus-form.cjs');
 const hash = value => createHash('sha256').update(value).digest('hex');
 const publicFailureCodes = new Set([
     'workspace_changed_reload_required', 'ticket_photo_required', 'ticket_photo_not_found',
@@ -246,12 +246,7 @@ async function run() {
         record('comparison', { status: review.status, synthetic: review.synthetic, fields_sha256: hash(JSON.stringify(review.fields)) });
         assert(review.status === 'success' && review.synthetic === false);
         await page.locator('#visionReview').waitFor();
-        for (const field of await page.locator('select[id^=resolve-]').all()) {
-            const id = await field.getAttribute('id');
-            const choices = await field.locator('option').evaluateAll(ns => ns.map(n => n.value).filter(Boolean));
-            assert(['resolve-issued_city', 'resolve-issued_state'].includes(id) && choices.length === 1 && choices[0] === 'ABSENCE_ACKNOWLEDGED', 'Unexpected discrepancy requires fixture review.');
-            await field.selectOption(choices[0]);
-        }
+        await resolveSaugusReview(page, review.fields, values);
         await page.locator('#visionAccuracyAcknowledged').check();
         await page.locator('#visionConfirmBtn').click();
         await page.locator('#visionConfirmed').waitFor();
