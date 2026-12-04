@@ -84,5 +84,21 @@
     "provider_requests": 0,
     "cloud_resource_changes": 0
   },
+  "standing_cutover": {
+    "signed_operator_commit": "f84de1202abcabfc252df0e07256a0b874bcca17",
+    "operator_and_target_tests_passed": 99,
+    "lifecycle_backup_and_rollback_tests_passed": 92,
+    "signed_operator_offline": "Passed against the sealed private runner and saved filing response. The application archive and private runner digest still match the proposed allocation.",
+    "test_environment": "Local SQLite and release commands with simulated Docker, cloud and systemd services. A subprocess read actual local registry fixture bytes.",
+    "verified": [
+      "Missing or changed registry, disabled or unfired timer, and incorrect old Compose project prevent deployment.",
+      "Registry drift after the lifecycle and a lifecycle failure request the approved closing service.",
+      "The operator preserves the original failure and requires a live readback to establish that intake is closed."
+    ],
+    "target_inventory": "The configured Google Cloud project listed only pb-qual-backend-01. The signed R07 operator requires a different qualified production host.",
+    "remaining": "Standing production host, qualified registry and backup destination, complete upgraded-data rollback, live provider and physical evidence, and owner-approved activation.",
+    "new_paid_spend_or_deployment": false,
+    "carbon": "Unavailable due to Antigravity Code 429 quota."
+  },
   "release": "Public health returned fake mode on 908ac80. Hosted filing, joined checkout, interrupted recovery, standing host, physical fulfillment and owner activation still require their gate evidence."
 }

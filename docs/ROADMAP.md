@@ -8,6 +8,8 @@
 
 **Hosting and activation.** On December 3, public health returned `908ac80` in fake mode. The private VM passed the new runner's read-only preflight. Its standing API and worker run `a1496b1` with a one-row registry and the backup and route-monitor timers are absent. Verify the full registry inside the isolated rehearsal, both filing outcomes and original checkout through interruption. Production also needs qualified standing infrastructure, physical evidence and funded R07 activation. [Saugus operator preflight](operations/controlled-beta.md#december-3-saugus-comparison-follow-up)
 
+**Production standing target.** The Google Cloud project lists one VM, the private qualification host excluded by R07. Signed operator `f84de12` locally verified the activation guards for the standing registry, timer activity, and existing Compose project. The remaining proof requires a distinct production host with paid intake closed, deployed API and worker, a verified off-host copy, upgraded-data rollback and a successful admission-close rehearsal. [Production activation procedure](operations/controlled-beta.md#live-activation-through-the-same-command)
+
 November 30, 2026 · **Public preview only. Paid intake is closed.** [Release decision](BETA-READINESS.md)
 
 At launch, a driver anywhere in the U.S. should be able to bring a first-stage municipal parking ticket. The driver confirms their facts and wording. ParkingBreaker offers Certified Mail only when official instructions establish where, how and by when that appeal can be filed. If the route cannot be verified, the driver gets an explanation before a card hold.
