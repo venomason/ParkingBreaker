@@ -696,5 +696,51 @@
     "new_provider_requests_or_spend": 0,
     "carbon": "Unavailable due to Antigravity Code 429 quota."
   },
+  "printed_field_label_comparison_followup": {
+    "base_application": "00913b093791b2e5ff48c402b4dd923e583681cb",
+    "signed_local_followup": "b3c60a2e0fb34a3c64ada147454975294661949f",
+    "followup_branch": "codex/ocr-printed-field-labels-20261204",
+    "environment": "Local injected comparison reply based on the saved fictional Saugus response shape. Actual SQLite review persistence and confirmation. Local readers from the two signed prior releases. Zero fresh model requests.",
+    "prior_behavior": "Four recognized printed labels around unchanged values were recorded as conflicts. The original fixture also required the issuer decision and both missing-jurisdiction acknowledgments.",
+    "followup_behavior": "A fresh review treats only a recognized field label and an exact literal value as a match. The full printed line remains in the review evidence. Dates, ticket identifiers, state suffixes, issue/notice labels, violation qualifiers and appeal stages retain the existing conflict behavior when they differ. Previously stored conflicts retain their original choices.",
+    "review_actions": {
+      "old_fixture": 7,
+      "followup_fixture": 3,
+      "final_accuracy_acknowledgment": "required"
+    },
+    "test_command": "PB_PROVIDER_MODE=preview PYTHONPATH=backend/src:backend/tests backend/.venv/bin/python -m pytest -o addopts= -q backend/tests/test_ticket_vision.py backend/tests/test_ticket_intake_service.py backend/tests/test_ticket_recovery.py backend/tests/test_intake_form.py backend/tests/test_ticket_fact_binding.py",
+    "checks": "The four exact-label positive cases failed and all six mismatch controls passed before the fix. All 202 focused cases passed afterward. Ruff, formatting and strict mypy passed for the affected files.",
+    "older_reader_results": [
+      {
+        "reader_revision": "00913b093791b2e5ff48c402b4dd923e583681cb",
+        "writer_revision": "b3c60a2e0fb34a3c64ada147454975294661949f",
+        "printed_captions_retained": 4,
+        "resolutions_required": 3,
+        "older_reader_can_confirm": true,
+        "literal_and_adopted_unchanged": true,
+        "binding_digests_unchanged": true,
+        "logical_database_unchanged": true
+      },
+      {
+        "reader_revision": "735d85c33ec619dccfeb69f6b9f1e35eff9cee7d",
+        "writer_revision": "b3c60a2e0fb34a3c64ada147454975294661949f",
+        "printed_captions_retained": 4,
+        "resolutions_required": 3,
+        "older_reader_can_confirm": true,
+        "literal_and_adopted_unchanged": true,
+        "binding_digests_unchanged": true,
+        "logical_database_unchanged": true
+      }
+    ],
+    "evidence_sha256": {
+      "red.xml": "d2fb04ca96ffeb9bae0e1285af3b3a22912e9324a28e24418c30c7d8363041fd",
+      "green.xml": "7c8a22540a31702146e30e69432b12608935951aafddc9003e7d56df2950ea7e",
+      "reader-00913b0.json": "17ace7c9cb1688e490e293e898775a02d2ef507a4d40d9dc8c3f61eaafa5db2d",
+      "reader-735d85c.json": "51a4ea151af9fefb347c75a4083fa025dd1a0c35d4e1f19b6cf26e5538b1fb37"
+    },
+    "release_selection": "Local follow-up. The unopened rehearsal retains its exact signed 00913b0 application and sealed runner.",
+    "new_provider_requests_or_spend": 0,
+    "carbon": "Unavailable due to Antigravity Code 429 quota."
+  },
   "release": "Public health returned fake mode on 908ac80. Hosted filing, joined checkout, interrupted recovery, standing host, physical fulfillment and owner activation still require their gate evidence."
 }
