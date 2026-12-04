@@ -20,22 +20,23 @@ from pathlib import Path
 BASE = Path.home() / "Vault/Ops"
 RUNS = BASE / "runs"
 STATE = RUNS / "pb-launch-next-20261203.Rn527Qjt"
-RUNNER = STATE / "release-569c4f0/qualified-runner"
+RUNNER = STATE / "release-86a0c4c/qualified-runner"
 ARCHIVE = STATE / "component-replacement-02/after-action"
-TRANSPORT = Path(__file__).with_name("saugus_component_transport.py")
 ALLOCATION = "saugus-extraction-02"
 SCORER = ARCHIVE / "component-replay.py"
-CANDIDATE = "569c4f01825a66171b9d41cb413b1f85efd4a958"
-MANIFEST = "224980480ceb1ea807d451c01bb62592787a00482a2192d0318ae5f9913a55c2"
+CANDIDATE = "86a0c4c3b5d9778aed2f3903b7e370085988065c"
+MANIFEST = "6d0b3eabc927ccee0a8e7ef9c53593018c4ca57121c6ef9858842335e53fcbc0"
 PINNED = {
     RUNNER / "preflight-evidence.sha256": MANIFEST,
+    ARCHIVE
+    / "component-reply.private.json": "8525bb29fe380b4383031fb92a4fa0b0ee814edd6680e4e17d93f31e0f88b985",
     SCORER: "ad070efa0130db109aea8d389b9b049d86afd68ea625bd7f66a58b86af8c1936",
     ARCHIVE
     / "component-request.private.json": "e89389aec78da3402fab5174db1f3d50dda31920e461c159d684aa5cb29fc08d",
 }
 PROJECT = "neuraldraft-parkingbreaker"
 TARGET = "pb-qual-backend-01"
-APPLICATION = Path.home() / "Workspace/pb-release-569c4f0"
+APPLICATION = Path.home() / "Workspace/pb-release-86a0c4c"
 PYTHON = str(APPLICATION / "backend/.venv/bin/python")
 PRIVATE = ["--project=" + PROJECT, "--region=us-west1", "--quiet"]
 
@@ -208,14 +209,9 @@ def score_component():
     reply = ARCHIVE / "component-reply.private.json"
     reservation = ARCHIVE / "component-reservation.json"
     durable = ARCHIVE / "component-durable-call.json"
-    if not reply.exists() or not durable.is_file():
-        stopped()
-        mode = "recover" if reservation.exists() else "run"
-        require(mode != "run" or not reply.exists(), "Unreserved original reply.")
-        execute([PYTHON, str(TRANSPORT), mode], timeout=260)
     require(
-        reply.is_file() and reservation.is_file(),
-        "Extraction outcome unknown. Preserve the original reservation.",
+        reply.is_file() and reservation.is_file() and durable.is_file(),
+        "The saved replacement reply and its original receipts are required for offline scoring.",
     )
     committed = read(durable)
     require(
@@ -225,7 +221,7 @@ def score_component():
         == committed.get("allocation")
         == ALLOCATION
         and committed.get("state") == "reply_saved"
-        and committed.get("reply_sha256") == digest(reply),
+        and committed.get("reply_sha256") == digest(reply) == PINNED[reply],
         "Saved reply does not match the original request and transport receipt.",
     )
     scored = json.loads(execute([PYTHON, str(SCORER), "score"], output=True))
@@ -234,7 +230,7 @@ def score_component():
         and scored["request_sha256"] == read(reservation)["request_sha256"],
         "Expected a real saved response to the sealed request.",
     )
-    receipt = ARCHIVE / "real-component-score.json"
+    receipt = RUNNER / "archived-filing-score.json"
     if receipt.exists():
         require(read(receipt) == scored, "Previous extraction score differs.")
     else:
@@ -666,8 +662,9 @@ def finish_qualification():
 def run(mode):
     verify_local()
     if mode == "offline":
+        score_component()
         print(
-            "Verified signed source, runner, prerequisites, archived request and positive/negative scorer controls offline."
+            "Verified signed source, runner, archived real filing pair and scorer controls offline."
         )
         return
     with (STATE / "post-login.lock").open("a") as lock:
@@ -678,6 +675,7 @@ def run(mode):
             "The installed rehearsal still selects a different release.",
         )
         previous_runners = (
+            STATE / "release-569c4f0/qualified-runner",
             STATE / "qualified-runner-95eafc5",
             STATE / "release-8aadfc2/qualified-runner",
             RUNS / "pb-instructions-20261203.HeJ1eMmm/qualified-runner",

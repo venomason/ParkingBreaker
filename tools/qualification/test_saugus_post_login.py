@@ -29,6 +29,7 @@ def isolated(tmp_path, monkeypatch):
 @pytest.mark.parametrize(
     "older",
     [
+        "release-569c4f0/qualified-runner",
         "qualified-runner-95eafc5",
         "release-8aadfc2/qualified-runner",
         "pb-instructions-20261203.HeJ1eMmm/qualified-runner",
@@ -135,13 +136,11 @@ def test_reserved_component_cannot_send_again(tmp_path, monkeypatch):
     (tmp_path / "component-reservation.json").touch()
     monkeypatch.setattr(launch, "STATE", tmp_path)
     monkeypatch.setattr(launch, "stopped", lambda: None)
-    send = Mock(side_effect=launch.Stop("No saved original"))
+    send = Mock()
     monkeypatch.setattr(launch, "execute", send)
-    with pytest.raises(launch.Stop, match="saved original"):
+    with pytest.raises(launch.Stop, match="saved replacement reply"):
         launch.score_component()
-    send.assert_called_once_with(
-        [launch.PYTHON, str(launch.TRANSPORT), "recover"], timeout=260
-    )
+    send.assert_not_called()
 
 
 def test_real_response_requires_both_scores(tmp_path, monkeypatch):
@@ -150,9 +149,12 @@ def test_real_response_requires_both_scores(tmp_path, monkeypatch):
     monkeypatch.setattr(launch, "ARCHIVE", archive)
     monkeypatch.setattr(launch, "STATE", tmp_path)
     wire = archive / "component-request.private.json"
-    monkeypatch.setattr(launch, "PINNED", {wire: "a" * 64})
+    monkeypatch.setattr(launch, "RUNNER", tmp_path)
     reply = archive / "component-reply.private.json"
     reply.write_bytes(b"synthetic reply for scorer interface test")
+    monkeypatch.setattr(launch, "PINNED", {wire: "a" * 64, reply: launch.digest(reply)})
+    original_score = archive / "real-component-score.json"
+    launch.record(original_score, {"original_build": True})
     launch.record(
         archive / "component-reservation.json",
         {"request_sha256": "a" * 64, "allocation": launch.ALLOCATION},
@@ -178,7 +180,8 @@ def test_real_response_requires_both_scores(tmp_path, monkeypatch):
     )
     with pytest.raises(launch.Stop, match="failed a filing control"):
         launch.score_component()
-    assert launch.read(archive / "real-component-score.json") == score
+    assert launch.read(tmp_path / "archived-filing-score.json") == score
+    assert launch.read(original_score) == {"original_build": True}
 
 
 def test_passing_private_receipts_cannot_open_public_intake(isolated, monkeypatch):
