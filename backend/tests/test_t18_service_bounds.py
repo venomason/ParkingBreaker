@@ -20,6 +20,7 @@ from parkingbreaker.case_state import CaseState, StopReason, stop_family
 from parkingbreaker.intake_store import IntakeRecord
 from parkingbreaker.lob_submission import Accepted
 from parkingbreaker.payment_fakes import FakePaymentClient
+from parkingbreaker.payment_state import PaymentState
 from parkingbreaker.prehold import PreholdDeps
 from parkingbreaker.service_policy import SERVICE_CONTROL, STATE_BASIS
 from parkingbreaker.stop_reasons import stop_message
@@ -237,7 +238,9 @@ def _fixed_status(case_id: str) -> s.CaseStatus:
     )
 
 
-def test_case_stop_reads_only_the_newest_history_window(tmp_path: Path) -> None:
+def test_case_stop_reads_only_the_newest_history_window(
+    tmp_path: Path, record_property: Callable[[str, str], None]
+) -> None:
     path = tmp_path / "cases.sqlite"
     token = _seed(path, HISTORY_SIZE, letter_state="STOPPED_NO_CHARGE")
     with SqliteTransactionStore(path) as store:
@@ -245,16 +248,36 @@ def test_case_stop_reads_only_the_newest_history_window(tmp_path: Path) -> None:
         connection = _ConnectionSpy(store._require_open())
         store._database = connection  # type: ignore[assignment]
 
-        stop = service._case_stop("case-1", token)
+        case = store.get_case(token)
+        assert case is not None
+        stop = service._case_stop("case-1", case)
 
-        message = stop_message(StopReason.DECLINED, None)
+        # This historical captured row has no saved original refund operation.
+        assert case.payment_state is PaymentState.CAPTURED
+        message = stop_message(StopReason.DECLINED, payment_state=PaymentState.CAPTURED)
+        assert "could not confirm a refund" in message.text
         assert stop == s.Stop(
             case_id="case-1",
             family=stop_family(StopReason.DECLINED),
             hard_stop=None,
             reason_key=message.key,
+            no_charge=False,
             message=message.text,
             official_quote=None,
+        )
+        record_property(
+            "original_charge_review",
+            json.dumps(
+                {
+                    "paymentState": case.payment_state.value,
+                    "no_charge": stop.no_charge,
+                    "message": stop.message,
+                    "reason": stop.reason_key,
+                    "url": stop.official_url,
+                    "quote": stop.official_quote,
+                    "hard_stop": stop.hard_stop,
+                }
+            ),
         )
         assert connection.rows_read <= WINDOW
 
@@ -267,7 +290,9 @@ def test_case_stop_without_a_stop_still_reads_only_the_window(tmp_path: Path) ->
         connection = _ConnectionSpy(store._require_open())
         store._database = connection  # type: ignore[assignment]
 
-        assert service._case_stop("case-1", token) is None
+        case = store.get_case(token)
+        assert case is not None
+        assert service._case_stop("case-1", case) is None
         assert connection.rows_read <= WINDOW
 
 

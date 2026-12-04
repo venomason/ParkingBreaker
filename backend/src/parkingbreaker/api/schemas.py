@@ -378,7 +378,7 @@ class Stop(Model):
     hard_stop: HardStop | None = None
     reason_key: str
     message: str
-    no_charge: Literal[True] = True
+    no_charge: bool = True
     work_preserved: Literal[True] = True
     official_quote: str | None = None
     official_url: str | None = Field(default=None, exclude_if=lambda value: value is None)

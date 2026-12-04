@@ -2008,6 +2008,9 @@ function Journey() {
 
   if (LIVE && (!draftReady || resumeUnavailable)) return <main className="access-shell"><section className="access-card">{resumeUnavailable ? <h1>Your appeal service is unavailable</h1> : <AccessLoading title="Opening saved appeal…" message="Loading… Restoring your saved progress." />}{resumeUnavailable && <><p>We couldn’t load the saved state. Keep your appeal URL and try again.</p><button className="btn btn-primary" onClick={() => window.location.reload()}>Try again</button></>}</section></main>;
 
+  const canRestartStop = liveStop?.reason_key !== "paid_cohort_full" &&
+    (liveStop?.no_charge !== false || (liveStatus?.case_id === liveStop.case_id && liveStatus.payment_state === "REFUNDED"));
+
   return (
     <>
       <SvgDefs />
@@ -2038,7 +2041,7 @@ function Journey() {
           {step === 6 && !LIVE && (<Step6LetterStudio traceMode={traceMode} setTraceMode={setTraceMode} citationNumber={fv("cit")} lapsed={lapsed} onOpenNotes={openNotes} onOpenSentenceModal={handleOpenSentenceModal} onOpenExactPdf={handleOpenExactPdf} onRestartWindow={handleRestartWindow} setActionBar={setActionBar} sents={sents} adopted={adopted} setAdopted={setAdopted} senderName={senderName} setSenderName={setSenderName} senderAddress={senderAddress} setSenderAddress={setSenderAddress} />)}
           {step === 7 && LIVE && liveStatus && <LiveFulfillment status={liveStatus} tracking={liveTracking} busy={liveBusy} error={liveError} onRefresh={() => { void refreshMailing(); }} />}
           {step === 7 && !LIVE && (<Step7Mailed tier={tier ?? "certified"} onDownloadEvidence={handleDownloadEvidence} onDownloadReport={handleDownloadReport} setActionBar={setActionBar} />)}
-          {step === 8 && (<Step8Stop liveStop={LIVE && liveStop ? { message: liveStop.message, officialQuote: liveStop.official_quote ?? null, officialUrl: liveStop.official_url ?? null, savedWords: liveDraft?.text ?? story } : undefined} onCopyNotes={copyNotes} onOpenAgencyForm={openAgencyForm} onEditDetails={liveStop?.reason_key === "paid_cohort_full" ? undefined : reopenStopDetails} onStartNew={liveStop?.reason_key === "paid_cohort_full" ? undefined : startNewFromStop} setActionBar={setActionBar} />)}
+          {step === 8 && (<Step8Stop liveStop={LIVE && liveStop ? { noCharge: liveStop.no_charge, message: liveStop.message, officialQuote: liveStop.official_quote ?? null, officialUrl: liveStop.official_url ?? null, savedWords: liveDraft?.text ?? story } : undefined} onCopyNotes={copyNotes} onOpenAgencyForm={openAgencyForm} onEditDetails={canRestartStop ? reopenStopDetails : undefined} onStartNew={canRestartStop ? startNewFromStop : undefined} setActionBar={setActionBar} />)}
           {step === 9 && (<Step9Conflict optedIn={conflictOptedIn} setOptedIn={setConflictOptedIn} onBackToResearch={backToResearch} setActionBar={setActionBar} />)}
           </div></JourneyCard>
           {LIVE && liveCase && liveStatus?.case_id === liveCase.caseId && liveStatus.payment_state === "NO_CHARGE" && (

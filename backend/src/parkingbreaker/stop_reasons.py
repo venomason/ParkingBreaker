@@ -8,6 +8,7 @@ This module presents a stop; it does not decide it or verify its evidence.
 from dataclasses import dataclass
 
 from parkingbreaker.case_state import HardStop, StopFamily, StopReason, stop_family
+from parkingbreaker.payment_state import PaymentState
 from parkingbreaker.research.veto_codes import VetoCode
 from parkingbreaker.service_policy import MAX_TICKET_AGE_DAYS, IntakeStop
 
@@ -102,17 +103,16 @@ _REASON: dict[StopReason, tuple[str, str]] = {
     ),
     StopReason.DECLINED: ("You chose not to continue this attempt.", _RETRY),
     StopReason.AUTHORIZATION_EXPIRED: (
-        "Your payment hold expired before mailing; you were not charged.",
+        "Your payment hold expired before mailing.",
         _RETRY,
     ),
     StopReason.DESTINATION_NOT_CONFIRMED: (
         "We stopped before mailing because the mailing address could not be confirmed "
-        "for this letter. You were not charged.",
+        "for this letter.",
         _RETRY,
     ),
     StopReason.LETTER_NOT_SUBMITTABLE: (
-        "We stopped before mailing because this letter could not be prepared for mailing. "
-        "You were not charged.",
+        "We stopped before mailing because this letter could not be prepared for mailing.",
         _RETRY,
     ),
     StopReason.WINDOW_EXPIRED: ("This session ended before mailing was submitted.", _RETRY),
@@ -141,6 +141,8 @@ def stop_message(
     policy_reason: str | None = None,
     intake_stop: IntakeStop | None = None,
     issuer_name: str | None = None,
+    payment_state: PaymentState | None = None,
+    refund_pending: bool = False,
 ) -> StopMessage:
     """Translate a recorded no-charge stop into a stable key and complete message.
 
@@ -211,4 +213,22 @@ def stop_message(
                 "Contact the rental company to check, then return with its answer.",
             ),
         }[intake_stop]
+    if payment_state is PaymentState.CAPTURED:
+        if not refund_pending:
+            return StopMessage(
+                key,
+                f"{happened} Your card was charged. We could not confirm a refund. "
+                "Your work is saved. Contact support@parkingbreaker.com about this charge.",
+            )
+        return StopMessage(
+            key,
+            f"{happened} Your card was charged. A full refund is pending. "
+            "Your work is saved. Return to this case for refund updates.",
+        )
+    if payment_state is PaymentState.REFUNDED:
+        return StopMessage(
+            key,
+            f"{happened} Your card was charged and a full refund was issued. "
+            f"Your work is saved. {next_step}",
+        )
     return StopMessage(key, f"{happened} {_REASSURANCE} {next_step}")
