@@ -1,0 +1,232 @@
+{
+  "candidate": "00913b093791b2e5ff48c402b4dd923e583681cb",
+  "target": "pb-qual-backend-01",
+  "private_ops_directory": "pb-local-stage-20261204.Z65tqpzR/qualified-runner",
+  "window": {
+    "start_utc": "2026-12-05T04:17:12.146211+00:00",
+    "not_after_utc": "2026-12-05T04:47:12.146211+00:00",
+    "ceiling_cents": 50,
+    "billed_cents": null,
+    "purpose": "Staging health and privacy only",
+    "public_paid_capacity": 0
+  },
+  "target_prerequisites_passed": true,
+  "registry_verified": true,
+  "run_manifest_sha256": "5d06ace638aa2d42e3fc79a77f3bbd87cadee5e34ace7d4f5a0ad562d8ecdc1a",
+  "build": {
+    "status": "SUCCESS",
+    "started_utc": "2026-12-05T04:18:12.615453900Z",
+    "finished_utc": "2026-12-05T04:25:08.612527Z",
+    "steps": [
+      "SUCCESS",
+      "SUCCESS",
+      "SUCCESS",
+      "SUCCESS"
+    ],
+    "images": {
+      "backend": "sha256:b5e5dea0732b012c4941e1720cb98023b76a05b162ec7a1f4e30f4614bf6caaa",
+      "frontend": "sha256:0ebb3fec33c5a679781e52344d78cf0e6de9ea2ca17baec50e9b096ee442eda2"
+    }
+  },
+  "requests": {
+    "observation_count": 10,
+    "first": {
+      "utc": "2026-12-05T04:26:28.580507+00:00",
+      "routes": {
+        "api_health": {
+          "outcome": "transport_error",
+          "http": 0,
+          "curl_exit": 7
+        },
+        "web_health": {
+          "outcome": "transport_error",
+          "http": 0,
+          "curl_exit": 7
+        },
+        "gateway_health": {
+          "outcome": "http_error",
+          "http": 502,
+          "curl_exit": 0
+        },
+        "gateway_privacy": {
+          "outcome": "http_error",
+          "http": 502,
+          "curl_exit": 0
+        }
+      },
+      "matched_privacy_document": false,
+      "document_sha256": null,
+      "passed": false
+    },
+    "last": {
+      "utc": "2026-12-05T04:26:41.082878+00:00",
+      "routes": {
+        "api_health": {
+          "outcome": "ok",
+          "http": 200,
+          "curl_exit": 0
+        },
+        "web_health": {
+          "outcome": "ok",
+          "http": 200,
+          "curl_exit": 0
+        },
+        "gateway_health": {
+          "outcome": "ok",
+          "http": 200,
+          "curl_exit": 0
+        },
+        "gateway_privacy": {
+          "outcome": "page_received",
+          "http": 200,
+          "curl_exit": 0
+        }
+      },
+      "matched_privacy_document": true,
+      "document_sha256": "5ea9da198ed9abdb3e24e5fdc6e21b9c122f10cb0645ac2ced4ec8d9b1de8900",
+      "passed": true
+    }
+  },
+  "runtime": {
+    "PB_BUILD_COMMIT": "00913b093791b2e5ff48c402b4dd923e583681cb",
+    "PB_PROVIDER_MODE": "test",
+    "PB_ALLOW_LIVE": "0",
+    "private_test_slot": 0,
+    "api_outbound_enabled": false,
+    "listen_address": "127.0.0.1"
+  },
+  "teardown": {
+    "database_state": "read_only_quick_check_passed",
+    "row_counts": {
+      "pb_intake_records": 0,
+      "pb_intake_research": 0,
+      "pb_ai_calls": 0,
+      "pb_ai_spend": 0
+    },
+    "authorization_states": {},
+    "paid_orders": 0,
+    "payment_operations": 0,
+    "mail_attempts": 0
+  },
+  "cleanup": {
+    "observed_utc": "2026-12-05T04:29:03.457742+00:00",
+    "vm_containers_absent_and_port_closed": true,
+    "checkout_disposition": "no_unsettled_checkout",
+    "isolated_guest_directory_removed": true,
+    "build_terminal_state": "SUCCESS",
+    "frontend_tag_absent": true,
+    "backend_tag_absent": true,
+    "created_source_generation_absent": true,
+    "record_written_utc": "2026-12-05T04:30:58.916042+00:00"
+  },
+  "raw_evidence_sha256": {
+    "window.json": "a6228f23fb9afc3f548b364ae74e51e8217536f437f0f2cc675009e106be4b43",
+    "preflight-evidence.sha256": "5d06ace638aa2d42e3fc79a77f3bbd87cadee5e34ace7d4f5a0ad562d8ecdc1a",
+    "budget-preflight.json": "182ff5e962ea7c1e4ae76bc38356ebc4f737003f04f32f80be4f2064ba6a20b5",
+    "expiry-arm.json": "cfe9b76e031f8b116dd4d85412a03d4f3b9ca220f2c3f3673312bc00f94cd29d",
+    "target-prerequisites.json": "3213e9aa2f98c325a31865f139e05719684b62a679d778a973940a937c523a0b",
+    "cleanup.json": "5d5211a1a275d30fc21f9cc44f9bc4df0de2f8f4581d29dece02067fe4bf2f09",
+    "build-status.json": "37035c2d094dd4905615461db6e6fab52f79b38a0e541a3b2f8c6562b477c2f5",
+    "digests.json": "0ec256e2736d34d51bf6cee6000fefa67153d67ec6b5a8eafa2a44267942b6e2",
+    "health-observations.json": "9286cd53550982b7f37e738479c99bc6600c3d98410688b49f10fb22564cc9e8",
+    "vm-stage.private.log": "7f1f439ebf2b1a21495b1fc3be126a49e5ee8608904de81aa0b969fc1ae1a8e0",
+    "teardown-evidence.json": "c7f367d77f593b8925223b4e53b8d61a936a4195ff4d48d09658e5fab580321c"
+  },
+  "carbon_review": "Native CLI returned HTTP 429 (individual quota).",
+  "result": "Private HTTPS health and privacy passed. Scoped resources removed. No ticket was submitted.",
+  "measurement_scope": "Isolated Google VM, API access restricted to the private networks, customer checkout and provider calls outside the run.",
+  "readiness_transitions": [
+    {
+      "utc": "2026-12-05T04:26:28.580507+00:00",
+      "http_and_outcome": {
+        "api_health": [
+          0,
+          "transport_error"
+        ],
+        "web_health": [
+          0,
+          "transport_error"
+        ],
+        "gateway_health": [
+          502,
+          "http_error"
+        ],
+        "gateway_privacy": [
+          502,
+          "http_error"
+        ]
+      }
+    },
+    {
+      "utc": "2026-12-05T04:26:30.326515+00:00",
+      "http_and_outcome": {
+        "api_health": [
+          0,
+          "transport_error"
+        ],
+        "web_health": [
+          500,
+          "http_error"
+        ],
+        "gateway_health": [
+          500,
+          "http_error"
+        ],
+        "gateway_privacy": [
+          200,
+          "page_received"
+        ]
+      }
+    },
+    {
+      "utc": "2026-12-05T04:26:41.082878+00:00",
+      "http_and_outcome": {
+        "api_health": [
+          200,
+          "ok"
+        ],
+        "web_health": [
+          200,
+          "ok"
+        ],
+        "gateway_health": [
+          200,
+          "ok"
+        ],
+        "gateway_privacy": [
+          200,
+          "page_received"
+        ]
+      }
+    }
+  ],
+  "past_incident": "The preceding window discarded hop-level results. Its exact failure cause remains unknown.",
+  "sealed_runner_exit": {
+    "exit_code": 1,
+    "after": "completed resource cleanup",
+    "reason": "Compared the four empty SQLite row projections to integer zero. The collector returns lists for these tables.",
+    "offline_verification_revision": "ab44e12af6bca4563c2f7d7529329de33e07d478",
+    "tests_passed": 174,
+    "verified_original_receipts": true,
+    "new_cloud_runs_for_reconciliation": 0
+  },
+  "next_build_inputs": {
+    "writer": {
+      "signed_commit": "7392bcf774ca6aec36013ed3dec43214ade4b395",
+      "archive_sha256": "c5ed7187658ef53e8e6073352fb5fdde8abfd88a24ae8b485f2512e3b4d4ce5c",
+      "files": 469,
+      "candidate_web_source_files_verified": 202,
+      "source_modes_and_blobs_verified": true,
+      "cloud_submission": false
+    },
+    "fallback": {
+      "signed_commit": "5bf26287dcabfbd9b68b17a240fc344de43771c7",
+      "archive_sha256": "33dcf04d39907bb5d10d93142cca003599e0f08f8630553c4d09054bec524feb",
+      "files": 469,
+      "candidate_web_source_files_verified": 202,
+      "source_modes_and_blobs_verified": true,
+      "cloud_submission": false
+    },
+    "private_ops_directory": "pb-shipping-7392bcf-20261204.flHAyyFQ"
+  }
+}
