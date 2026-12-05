@@ -11,6 +11,7 @@ import re
 import runpy
 import shlex
 import signal
+import stat
 import subprocess
 import sys
 import time
@@ -96,6 +97,10 @@ def digest(path):
 
 
 def record(path, value):
+    record_bytes(path, (json.dumps(value, indent=2) + "\n").encode())
+
+
+def record_bytes(path, payload):
     # Never replace a reservation or a qualification result, even after a crash.
     # Link only after fsync so readers cannot observe a half-written decision.
     import tempfile
@@ -103,7 +108,7 @@ def record(path, value):
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as temp:
         draft = Path(temp.name)
         try:
-            temp.write((json.dumps(value, indent=2) + "\n").encode())
+            temp.write(payload)
             temp.flush()
             os.fsync(temp.fileno())
             os.link(draft, path)
@@ -327,6 +332,128 @@ def event(name):
     if not snapshot:
         return None
     return next((e for e in json.loads(snapshot)["events"] if e["event"] == name), None)
+
+
+_REFUSED_RESEARCH_LOOKUP = """
+import hashlib, os, sqlite3, sys
+candidate, case_hash, record_hash = sys.argv[1:]
+if (os.environ['PB_BUILD_COMMIT'], os.environ['PB_PROVIDER_MODE'], os.environ['PB_ALLOW_LIVE']) != (candidate, 'test', '0'):
+    raise SystemExit(2)
+with sqlite3.connect('file:/data/parkingbreaker.sqlite?mode=ro', uri=True) as db:
+    db.create_function('case_hash', 1, lambda value: hashlib.sha256(value.encode()).hexdigest())
+    row = db.execute('SELECT research_json FROM pb_intake_research WHERE case_hash(intake_id)=?', (case_hash,)).fetchone()
+    if row is None or hashlib.sha256(row[0].encode()).hexdigest() != record_hash:
+        raise SystemExit(3)
+    sys.stdout.buffer.write(row[0].encode())
+"""
+
+
+def retain_refused_owner_research(cutoff):
+    """Keep the original single-owner S2 record privately before the guest is removed."""
+    decision = event("filing-decision")
+    if (
+        not decision
+        or decision["decision"].get("reason_key") != "filing_evidence_unverified"
+    ):
+        return
+    window = read(RUNNER / "window.json")
+    browser = read(RUNNER / "browser.json")
+    fixture = read(RUNNER / "owner-fixture/manifest.json")
+    snapshot = read(RUNNER / "durable-final.json")
+    case_hash = decision["case_id_sha256"]
+    require(
+        window["candidate"] == browser["revision"] == snapshot["candidate"] == CANDIDATE
+        and window["target"] == TARGET
+        and window["approval"] == PRIVATE_SCOPE["allocation"]
+        and window["owner_selection_sha256"] == digest(STATE / "owner-selection.json")
+        and window["runner_manifest_sha256"] == MANIFEST
+        and window["public_capacity"] == 0
+        and window["private_origin"] == browser["origin"]
+        and browser["scenario"] == "registered-owner"
+        and fixture["fictional"] is True
+        and browser["photo_sha256"] == fixture["photo_sha256"]
+        and all(
+            digest(RUNNER / "owner-fixture" / f"{side}.png")
+            == fixture["photo_sha256"][side]
+            for side in ("front", "back")
+        )
+        and (snapshot["mode"], snapshot["allow_live"], snapshot["integrity"])
+        == ("test", "0", "ok")
+        and snapshot["admission"] == {"cap": 0, "selected_case_sha256": None}
+        and decision.get("state") == "STOPPED_NO_CHARGE"
+        and decision["decision"].get("kind") == "stop"
+        and decision["decision"].get("no_charge") is True
+        and decision["decision"].get("hard_stop") == "S2"
+        and re.fullmatch(r"[0-9a-f]{64}", case_hash)
+        and [row["case_hash"] for row in snapshot["outcomes"]] == [case_hash]
+        and [row["case_sha256"] for row in snapshot["filing_research"]] == [case_hash],
+        "Refused filing does not match the sole fictional owner in this test window.",
+    )
+    (research,) = snapshot["research"]
+    record_hash = research["sha256"]
+    require(re.fullmatch(r"[0-9a-f]{64}", record_hash), "Invalid research fingerprint.")
+    destination = STATE / f"filing-{case_hash}-{record_hash}.private.json"
+    if destination.exists():
+        mode = destination.lstat().st_mode
+        require(
+            stat.S_ISREG(mode)
+            and stat.S_IMODE(mode) == 0o600
+            and digest(destination) == record_hash,
+            "Previous private filing evidence does not match.",
+        )
+        return
+    prerequisites = read(RUNNER / "target-prerequisites.json")
+    (container,) = [
+        key
+        for key in prerequisites["namespace"]
+        if re.fullmatch(r"pbsg[0-9a-f]+-api", key)
+    ]
+    require(
+        prerequisites["target"] == TARGET
+        and prerequisites["candidate"] == CANDIDATE
+        and prerequisites["prerequisites_passed"] is True,
+        "Unexpected research snapshot target.",
+    )
+    command = shlex.join(
+        [
+            "sudo",
+            "-n",
+            "docker",
+            "exec",
+            "-i",
+            container,
+            "python",
+            "-I",
+            "-",
+            CANDIDATE,
+            case_hash,
+            record_hash,
+        ]
+    )
+    reply = subprocess.run(
+        [
+            "gcloud",
+            "compute",
+            "ssh",
+            TARGET,
+            "--project=" + PROJECT,
+            "--zone=us-west1-a",
+            "--tunnel-through-iap",
+            "--quiet",
+            "--ssh-flag=-oBatchMode=yes",
+            "--command=" + command,
+        ],
+        input=_REFUSED_RESEARCH_LOOKUP.encode(),
+        capture_output=True,
+        check=False,
+        timeout=min(40, remaining(cutoff)),
+    )
+    require(
+        reply.returncode == 0
+        and hashlib.sha256(reply.stdout).hexdigest() == record_hash,
+        "Original refused research evidence was unavailable or changed.",
+    )
+    record_bytes(destination, reply.stdout)
 
 
 def child(stack, filename, *args):
@@ -724,6 +851,20 @@ def run_private(cutoff):
                 RUNNER / "durable-final.json"
             ).exists():
                 script("read-durable.py", "final")
+            if (RUNNER / "durable-final.json").is_file():
+                try:
+                    retain_refused_owner_research(cutoff)
+                except (
+                    RuntimeError,
+                    OSError,
+                    ValueError,
+                    KeyError,
+                    TypeError,
+                    subprocess.SubprocessError,
+                ):
+                    print(
+                        "Private filing snapshot unavailable. Continuing original teardown."
+                    )
     return settled
 
 

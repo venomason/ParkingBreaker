@@ -12,6 +12,8 @@ Checkout7 used its one private allocation on signed application `7392bcf`. It st
 
 Checkout8 ran the corrected operator against the same application. Both owner photos and confirmation succeeded. The verified mailing-address conflict stopped the order before a hold. The original allocation and cleanup are complete. Preserve its private state, teardown snapshot and trace for read-only replay. A new hosted run needs a qualified fix and separate scope. The installed workstation shortcut below selects an older application revision. [Checkout8 receipts](../verification/saugus-hosted-destination-2026-12-05.json)
 
+For the next authorized private rehearsal, seal the updated supervisor with the selected candidate. If the first fictional registered owner stops at `S2 filing_evidence_unverified`, the supervisor uses the final database receipt to identify the original research row before removing the guest. It checks the approved window, test mode, zero public capacity, both photo hashes, case identity and record hash. The exact bytes stay in the private Ops run directory with owner-only permissions. A missing or changed record leaves the refusal and cleanup in effect. Checkout8 retained the conflicting address values and source fingerprints. Its browser trace contains no copy of the full research record. [Supervisor](../../tools/qualification/saugus_post_login.py) · [Regression tests](../../tools/qualification/test_saugus_post_login.py)
+
 ## December 3 post-login command
 
 On the owner workstation, run:

@@ -2,7 +2,11 @@
 
 import hashlib
 import json
+import os
+import shlex
 import shutil
+import sqlite3
+import subprocess
 import sys
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
@@ -55,6 +59,160 @@ def test_malformed_nonempty_browser_receipt_still_fails(tmp_path, monkeypatch):
     (tmp_path / "browser.json").write_bytes(b"{")
     with pytest.raises(json.JSONDecodeError):
         launch.event("approved-packet")
+
+
+@pytest.mark.parametrize(
+    "condition",
+    [
+        "matching",
+        "other-case",
+        "changed-record",
+        "other-photos",
+        "open-admission",
+        "live-guest",
+    ],
+)
+def test_refused_owner_snapshot_uses_original_sqlite_bytes(
+    isolated, tmp_path, monkeypatch, condition
+):
+    case_id = "fixture-owner"
+    case_hash = hashlib.sha256(case_id.encode()).hexdigest()
+    raw = '{"kind":"research", "payload":{"quote":"Hearing Officer"},"version":1}\n'
+    record_hash = hashlib.sha256(raw.encode()).hexdigest()
+    fixture = isolated / "owner-fixture"
+    fixture.mkdir()
+    photos = {}
+    for side in ("front", "back"):
+        file = fixture / f"{side}.png"
+        file.write_bytes(side.encode())
+        photos[side] = launch.digest(file)
+    launch.record(
+        fixture / "manifest.json", {"fictional": True, "photo_sha256": photos}
+    )
+    window = {
+        "candidate": launch.CANDIDATE,
+        "runner_manifest_sha256": launch.MANIFEST,
+        "target": launch.TARGET,
+        "private_origin": "https://private.example",
+        "public_capacity": 0,
+        "approval": launch.PRIVATE_SCOPE["allocation"],
+        "owner_selection_sha256": launch.digest(tmp_path / "owner-selection.json"),
+    }
+    launch.record(isolated / "window.json", window)
+    launch.record(
+        isolated / "browser.json",
+        {
+            "revision": launch.CANDIDATE,
+            "origin": window["private_origin"],
+            "scenario": "registered-owner",
+            "photo_sha256": photos,
+            "events": [
+                {
+                    "event": "filing-decision",
+                    "state": "STOPPED_NO_CHARGE",
+                    "case_id_sha256": case_hash,
+                    "decision": {
+                        "kind": "stop",
+                        "hard_stop": "S2",
+                        "no_charge": True,
+                        "reason_key": "filing_evidence_unverified",
+                    },
+                }
+            ],
+        },
+    )
+    launch.record(
+        isolated / "durable-final.json",
+        {
+            "candidate": launch.CANDIDATE,
+            "mode": "test",
+            "allow_live": "0",
+            "integrity": "ok",
+            "admission": {
+                "cap": int(condition == "open-admission"),
+                "selected_case_sha256": None,
+            },
+            "outcomes": [{"case_hash": case_hash}],
+            "filing_research": [{"case_sha256": case_hash}],
+            "research": [{"sha256": record_hash}],
+        },
+    )
+    launch.record(
+        isolated / "target-prerequisites.json",
+        {
+            "target": launch.TARGET,
+            "candidate": launch.CANDIDATE,
+            "prerequisites_passed": True,
+            "namespace": {"pbsg123-api": "absent"},
+        },
+    )
+    if condition == "other-photos":
+        (fixture / "back.png").write_bytes(b"replacement")
+    database = tmp_path / "test.sqlite"
+    with sqlite3.connect(database) as db:
+        db.execute(
+            "CREATE TABLE pb_intake_research (intake_id TEXT PRIMARY KEY, research_json TEXT)"
+        )
+        db.execute(
+            "INSERT INTO pb_intake_research VALUES (?,?)", ("unrelated-case", raw)
+        )
+        if condition != "other-case":
+            db.execute(
+                "INSERT INTO pb_intake_research VALUES (?,?)",
+                (case_id, raw + " " if condition == "changed-record" else raw),
+            )
+    real_run = subprocess.run
+    calls = []
+
+    def local_guest(args, *, input, capture_output, timeout, check):
+        calls.append(args)
+        command = shlex.split(args[-1].removeprefix("--command="))
+        assert command[:8] == [
+            "sudo",
+            "-n",
+            "docker",
+            "exec",
+            "-i",
+            "pbsg123-api",
+            "python",
+            "-I",
+        ]
+        assert command[8:] == ["-", launch.CANDIDATE, case_hash, record_hash]
+        guest = input.replace(
+            b"file:/data/parkingbreaker.sqlite", database.as_uri().encode()
+        )
+        return real_run(
+            [sys.executable, "-I", *command[8:]],
+            input=guest,
+            capture_output=capture_output,
+            check=check,
+            timeout=timeout,
+            env={
+                **os.environ,
+                "PB_BUILD_COMMIT": launch.CANDIDATE,
+                "PB_PROVIDER_MODE": "live" if condition == "live-guest" else "test",
+                "PB_ALLOW_LIVE": "0",
+            },
+        )
+
+    monkeypatch.setattr(launch.subprocess, "run", local_guest)
+    cutoff = datetime.now(UTC) + timedelta(seconds=30)
+    evidence = tmp_path / f"filing-{case_hash}-{record_hash}.private.json"
+    if condition == "matching":
+        launch.retain_refused_owner_research(cutoff)
+        assert evidence.read_bytes() == raw.encode()
+        assert evidence.stat().st_mode & 0o777 == 0o600
+        launch.retain_refused_owner_research(cutoff)
+        assert len(calls) == 1
+        evidence.chmod(0o644)
+        with pytest.raises(launch.Stop, match="Previous private filing evidence"):
+            launch.retain_refused_owner_research(cutoff)
+        assert len(calls) == 1
+    else:
+        with pytest.raises(launch.Stop):
+            launch.retain_refused_owner_research(cutoff)
+        assert not evidence.exists()
+        assert len(calls) == int(condition not in {"open-admission", "other-photos"})
 
 
 def test_submission_uses_same_host_python_as_its_import_check(monkeypatch):
@@ -658,6 +816,11 @@ def test_qualified_choreography_preserves_original_operation(
 
     def step(name, *args, **kwargs):
         calls.append((name, *args))
+        if breakpoint == "filing":
+            if (name, *args) == ("vm-operation.py", "stage"):
+                (isolated / "vm-starting").touch()
+            if (name, *args) == ("read-durable.py", "final"):
+                launch.record(isolated / "durable-final.json", {})
         if breakpoint == "stage" and (name, *args) == ("vm-operation.py", "stage"):
             (isolated / "vm-starting").touch()
             raise launch.Stop("unverified private HTTPS health")
@@ -690,6 +853,7 @@ def test_qualified_choreography_preserves_original_operation(
 
     def child(stack, name, *args):
         calls.append((name, *args))
+        stack.callback(calls.append, ("closed", name))
         proc = Mock()
         proc.poll.return_value = None
         proc.wait.return_value = 0
@@ -718,6 +882,10 @@ def test_qualified_choreography_preserves_original_operation(
         if breakpoint == "inspection":
             raise launch.Stop("different print")
 
+    def unavailable_snapshot(cutoff):
+        calls.append(("observe refused filing",))
+        raise launch.Stop("private snapshot unavailable")
+
     monkeypatch.setattr(launch, "script", step)
     monkeypatch.setattr(launch, "execute", lambda *_a, **_k: b"SUCCESS")
     monkeypatch.setattr(launch, "child", child)
@@ -727,6 +895,7 @@ def test_qualified_choreography_preserves_original_operation(
         lambda cutoff: calls.append(("stage-diagnostic",)),
     )
     monkeypatch.setattr(launch, "inspect_render", inspect)
+    monkeypatch.setattr(launch, "retain_refused_owner_research", unavailable_snapshot)
     monkeypatch.setattr(launch, "event", observe)
     monkeypatch.setattr(launch, "rendered_letter", lambda _: True)
     monkeypatch.setattr(
@@ -754,8 +923,17 @@ def test_qualified_choreography_preserves_original_operation(
         assert [call for call in calls if call in expected] == expected
         assert ("order-op.py", "release") not in calls
     else:
-        with pytest.raises(launch.Stop):
+        with pytest.raises(
+            launch.Stop, match="filing pair refused" if breakpoint == "filing" else None
+        ):
             launch.run_private(deadline)
+        if breakpoint == "filing":
+            assert calls[-4:] == [
+                ("read-durable.py", "final"),
+                ("observe refused filing",),
+                ("closed", "filing-pair-session.py"),
+                ("closed", "vm-operation.py"),
+            ]
         assert calls.count(("stage-diagnostic",)) == int(breakpoint == "stage")
         if breakpoint == "stage":
             assert ("vm-operation.py", "runtime") not in calls

@@ -228,5 +228,18 @@
       "coverage": "Existing Saugus prior-filing restart, non-owner and placard refusals, and paired checkout with closed admission. These controls do not resolve the hosted address conflict."
     }
   },
-  "carbon_review": "Read-only review of the destination evidence unavailable. Individual account quota returned HTTP 429."
+  "supervisor_offline_verification": {
+    "tests_passed": 183,
+    "suites": [
+      "tools/qualification/test_saugus_post_login.py",
+      "tools/qualification/test_saugus_stage_health.py",
+      "tools/qualification/test_saugus_cutover_target.py",
+      "tools/qualification/test_saugus_disclosures.py"
+    ],
+    "sqlite_fixture": "The local guest reader returned the exact research bytes for the sole refused fictional owner. Other cases, changed records, mismatched photos, open admission and live guest mode failed the check. Re-reading a verified private file issued no second lookup.",
+    "teardown_test": "When the private record read failed after the final database snapshot, the original filing refusal survived and both browser and tunnel cleanup ran.",
+    "historical_inputs": "Offline replay selected the expected case and original record hash from checkout8. Simulated substitute bytes were rejected. The original trace archive contained trace.trace and trace.network only.",
+    "observed_on_host": false
+  },
+  "carbon_review": "Read-only reviews of the destination evidence and the local supervisor change were unavailable. Individual account quota returned HTTP 429."
 }
