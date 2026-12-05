@@ -228,5 +228,41 @@
       "cloud_submission": false
     },
     "private_ops_directory": "pb-shipping-7392bcf-20261204.flHAyyFQ"
+  },
+  "next_sandbox_preflight": {
+    "application": "7392bcf774ca6aec36013ed3dec43214ade4b395",
+    "private_ops_directory": "pb-shipping-7392bcf-20261204.flHAyyFQ/checkout7-execution",
+    "runner_manifest_sha256": "411d8cc2075d75e08339bfbda7df21cbebc9ec28c3d684b8f0917ee5f0b9ec26",
+    "sealed_file_count": 71,
+    "operator_sha256": "016b2880aad90ccbbd2377c0d52ad2569c2638362e522c00ba8eb75f8851a33b",
+    "stage_health_module_sha256": "0eafe995b9646891654e6e9486879048972e9c2b4eba680b152f05c636ed4f54",
+    "operator_upstream_revision": "ab44e12af6bca4563c2f7d7529329de33e07d478",
+    "local_checks": {
+      "signed_source_and_archive_verified": true,
+      "original_saved_filing_reply_owner_and_nonowner_controls": true,
+      "synthetic_fixture_pair_verified": true,
+      "chromium_photo_comparison_cases": 2,
+      "chromium_prior_filing_runner_controls": 4,
+      "private_restart_and_owner_binding_controls": true,
+      "historical_interrupted_order_anchor_replay": true
+    },
+    "private_result_sha256": {
+      "score.private.json": "605763211cc5d3ab58ab9bfea88205f61ef88ca01d6d2482c89de6daef71ce53",
+      "browser-comparison.private.log": "e3fdeb548095884c6747c8458de6f478d356ef8fab153c931105a0cd7a3665da",
+      "prior-question-check.log": "422bb5dd4e96c887272b4b55a8ce0389baa5cdd27a5a96cec68738f0bef1bbc3",
+      "restart-health.private.log": "2989b2c13cfd0bb88153921394930226c048002c2b8ce9c92febdc029d94cfb4",
+      "recovery-binding.private.log": "5799c4bf48c4bc7531be2af8c5efe3d6a70ed97b749bb6efcf634734b9b0fbf6"
+    },
+    "funding_status_at_preparation": "Independent owner allocation pending. No hosted window opened.",
+    "prepared_scope": {
+      "target": "pb-qual-backend-01",
+      "max_minutes": 90,
+      "max_incremental_cents": 182,
+      "fictional_cases": 2,
+      "stripe_test_captures": 1,
+      "lob_test_letters": 1,
+      "public_paid_capacity": 0,
+      "physical_mail": 0
+    }
   }
 }
