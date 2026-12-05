@@ -1,5 +1,6 @@
 """Collect bounded, read-only observations from the isolated Saugus staging network."""
 
+import hashlib
 import ipaddress
 import json
 import re
@@ -47,6 +48,50 @@ def checked_report(data):
         ):
             raise ValueError("Unexpected stage probe result")
     return data
+
+
+def verify_staging_cleanup(candidate, directory):
+    """Verify a completed health-only run from its original teardown and cleanup receipts."""
+    raw = (directory / "teardown-evidence.json").read_bytes()
+    cleanup = json.loads((directory / "cleanup.json").read_bytes())
+    teardown = json.loads(raw)
+    if not (
+        re.fullmatch(r"[a-f0-9]{40}", candidate)
+        and teardown.get("candidate") == candidate
+        and teardown.get("database_state") == "read_only_quick_check_passed"
+        and cleanup.get("teardown_evidence_sha256") == hashlib.sha256(raw).hexdigest()
+        and cleanup.get("checkout_disposition") == "no_unsettled_checkout"
+        and cleanup.get("build_terminal_state") == "SUCCESS"
+        and all(
+            cleanup.get(field) is True
+            for field in (
+                "vm_containers_absent_and_port_closed",
+                "isolated_guest_directory_removed",
+                "frontend_tag_absent",
+                "backend_tag_absent",
+                "created_source_generation_absent",
+            )
+        )
+    ):
+        raise ValueError(
+            "Staging identity, SQLite integrity or resource cleanup is unverified."
+        )
+    # The collector returns projected records for these tables and integer counts for operations.
+    tables = ("pb_intake_records", "pb_intake_research", "pb_ai_calls", "pb_ai_spend")
+    rows = teardown.get("rows")
+    checkout = teardown.get("checkout")
+    if not (
+        rows == {table: [] for table in tables}
+        and isinstance(checkout, dict)
+        and checkout.get("authorization_states") == {}
+        and checkout.get("paid_orders") == []
+        and all(
+            type(checkout.get(field)) is int and checkout[field] == 0
+            for field in ("payment_operations", "mail_attempts")
+        )
+    ):
+        raise ValueError("A zero-transaction staging teardown could not be verified.")
+    return {table: len(rows[table]) for table in tables}
 
 
 def probe(url, sha, *, tls=(), privacy=False):
@@ -165,7 +210,13 @@ def observe(sha, scope, prefix, port):
 
 
 if __name__ == "__main__":
-    candidate, scope_name, container_prefix, private_port = sys.argv[1:]
-    print(
-        json.dumps(observe(candidate, scope_name, container_prefix, int(private_port)))
-    )
+    if sys.argv[1:2] == ["verify-cleanup"]:
+        _, candidate, directory = sys.argv[1:]
+        print(json.dumps(verify_staging_cleanup(candidate, Path(directory))))
+    else:
+        candidate, scope_name, container_prefix, private_port = sys.argv[1:]
+        print(
+            json.dumps(
+                observe(candidate, scope_name, container_prefix, int(private_port))
+            )
+        )

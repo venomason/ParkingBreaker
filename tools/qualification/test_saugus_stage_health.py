@@ -1,5 +1,6 @@
 """Local staging diagnosis with a real TLS endpoint and isolated operator doubles."""
 
+import hashlib
 import json
 import ssl
 import subprocess
@@ -10,6 +11,87 @@ from threading import Thread
 import pytest
 import saugus_post_login as launch
 import saugus_stage_health as health
+
+
+@pytest.mark.parametrize(
+    "defect",
+    (
+        None,
+        "counter_for_list",
+        "missing_table",
+        "intake_row",
+        "authorization",
+        "paid_order",
+        "mail",
+        "boolean_count",
+        "missing_checkout",
+        "wrong_sha",
+        "changed_receipt",
+        "port_open",
+        "unfinished_build",
+    ),
+)
+def test_staging_cleanup_validates_saved_row_lists_and_integer_operations(
+    tmp_path, defect
+):
+    candidate = launch.CANDIDATE
+    tables = ("pb_intake_records", "pb_intake_research", "pb_ai_calls", "pb_ai_spend")
+    rows = {table: [] for table in tables}
+    checkout = {
+        "authorization_states": {},
+        "paid_orders": [],
+        "payment_operations": 0,
+        "mail_attempts": 0,
+    }
+    teardown = {
+        "candidate": candidate,
+        "database_state": "read_only_quick_check_passed",
+        "rows": rows,
+        "checkout": checkout,
+    }
+    if defect == "counter_for_list":
+        rows["pb_ai_calls"] = 0
+    elif defect == "missing_table":
+        del rows["pb_ai_spend"]
+    elif defect == "intake_row":
+        rows["pb_intake_records"].append({})
+    elif defect == "authorization":
+        checkout["authorization_states"] = {"declined": 1}
+    elif defect == "paid_order":
+        checkout["paid_orders"] = [{}]
+    elif defect == "mail":
+        checkout["mail_attempts"] = 1
+    elif defect == "boolean_count":
+        checkout["payment_operations"] = False
+    elif defect == "missing_checkout":
+        del teardown["checkout"]
+    elif defect == "wrong_sha":
+        teardown["candidate"] = "a" * 40
+
+    raw = json.dumps(teardown).encode()
+    cleanup = {
+        "teardown_evidence_sha256": hashlib.sha256(raw).hexdigest(),
+        "checkout_disposition": "no_unsettled_checkout",
+        "build_terminal_state": "FAILURE"
+        if defect == "unfinished_build"
+        else "SUCCESS",
+        "vm_containers_absent_and_port_closed": defect != "port_open",
+        "isolated_guest_directory_removed": True,
+        "frontend_tag_absent": True,
+        "backend_tag_absent": True,
+        "created_source_generation_absent": True,
+    }
+    (tmp_path / "cleanup.json").write_text(json.dumps(cleanup))
+    (tmp_path / "teardown-evidence.json").write_bytes(
+        raw + (b" " if defect == "changed_receipt" else b"")
+    )
+    if defect is None:
+        assert health.verify_staging_cleanup(candidate, tmp_path) == dict.fromkeys(
+            tables, 0
+        )
+    else:
+        with pytest.raises(ValueError):
+            health.verify_staging_cleanup(candidate, tmp_path)
 
 
 def test_probe_over_verified_loopback_tls_keeps_only_closed_fields(tmp_path):
