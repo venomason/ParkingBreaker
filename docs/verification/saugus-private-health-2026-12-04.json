@@ -1,0 +1,94 @@
+{
+  "local_date": "2026-12-04",
+  "timezone": "America/Chicago",
+  "candidate": "00913b093791b2e5ff48c402b4dd923e583681cb",
+  "sealed_operator": "64b7d7c50b06096a162affcd1ffff84c9c578cce",
+  "runner_manifest_sha256": "af9bd170c0803c70be26380cb0d0d4bb14ab583705e39e00a2aad789e6e1ee1f",
+  "target": "pb-qual-backend-01",
+  "public_health": {
+    "utc": "2026-12-05T01:47:54+00:00",
+    "url": "https://parkingbreaker.com/api/health",
+    "http": 200,
+    "fields": {
+      "status": "ok",
+      "mode": "fake",
+      "build_commit": "908ac8007120e12748112fc4752809b51691358a"
+    }
+  },
+  "allocated_cents": 182,
+  "billed_cents": null,
+  "started_utc": "2026-12-05T01:49:49.560178+00:00",
+  "fresh_allocation_required": true,
+  "preflights": {
+    "private_target": true,
+    "existing_sandbox_accounts_and_key_pair_read_only": true
+  },
+  "build": {
+    "status": "SUCCESS",
+    "start": "2026-12-05T01:50:50.831169809Z",
+    "finish": "2026-12-05T01:57:06.535528Z",
+    "steps": [
+      "SUCCESS",
+      "SUCCESS",
+      "SUCCESS",
+      "SUCCESS"
+    ],
+    "image_digests": {
+      "backend": "sha256:213cc1d5f5225a712dcd444661be4b06d5592a1c8bd71b7a92be89e3632fdd53",
+      "frontend": "sha256:6f172b3f5a9b68798015f9e1ae4d1da5bc39f22571ebbc78edcd762bf44d7a3b"
+    }
+  },
+  "failure": {
+    "utc": "2026-12-05T01:59:08.621843+00:00",
+    "step": "vm-operation.py stage",
+    "health_check": "The integrated private HTTPS health file had no usable JSON. The checker raised JSONDecodeError at column 1. Individual curl outcomes were discarded.",
+    "docker_observation": "All three containers started. The first recorded exit on each followed a teardown kill. No OOM event was recorded in the original window.",
+    "cause": "undetermined",
+    "ticket_browser_started": false
+  },
+  "sqlite": {
+    "integrity": "read_only_quick_check_passed",
+    "row_counts": {
+      "pb_intake_records": 0,
+      "pb_intake_research": 0,
+      "pb_ai_calls": 0,
+      "pb_ai_spend": 0
+    },
+    "authorization_states": {},
+    "paid_orders": 0,
+    "payment_operations": 0,
+    "mail_attempts": 0
+  },
+  "cleanup": {
+    "observed_utc": "2026-12-05T01:59:08.650491+00:00",
+    "vm_containers_absent_and_port_closed": true,
+    "teardown_evidence_sha256": "7e245ed0911965494bc46d92f5b0e6c834c9a1f7697f1471a58386d7b22eee25",
+    "checkout_disposition": "no_unsettled_checkout",
+    "isolated_guest_directory_removed": true,
+    "build_terminal_state": "SUCCESS",
+    "backend_tag_absent": true,
+    "frontend_tag_absent": true,
+    "created_source_generation_absent": true
+  },
+  "local_operator_followup": {
+    "revision": "0b2a7716b98eb8a8986376593819ddceae11cfbb",
+    "operator_tests_passed": 161,
+    "signed_offline_replay_passed": true,
+    "carbon_review": "HTTP 429 individual quota reached",
+    "hosted_hop_observations_available_for_this_run": false
+  },
+  "private_evidence_sha256": {
+    "window": "49b04af12dc32ae159713d19978424c855f75a6ef1a5f7db5b25d1715a41674f",
+    "host_preflight": "2625b3799fe3c54f3d41599b330cd4da9dbe0137a810264e6ed2e8063c26c1a3",
+    "test_provider_preflight": "1c9205c066276d9b3a14f65456490caa58334a5dd10a9aa12f44271d3bcca8a5",
+    "build": "5d3b3240ea7584e6fd23dfd61020e48a43e8f0f6e7fe51f4aeb8624001fb6f19",
+    "digests": "af4ce70b816fcc27eb29b2ec96a538fcdebb40725456136a30bad3150c168d50",
+    "operator_steps": "7b7b3cfb7e74219e6796f097ee7e80259f61b57a0afc2e9e83ac3a6346a3e25c",
+    "failure": "c341ff2fae5801bbb4f7ea4a38d2c3f6ab3d4541ed9546b5abd76f87a9d41d36",
+    "stage_log": "a9e5ecb1d7d067a5f23de59eec9702123ca2e9fcff3b8a1cc1ed5aec79867c7d",
+    "teardown": "7e245ed0911965494bc46d92f5b0e6c834c9a1f7697f1471a58386d7b22eee25",
+    "cleanup": "95d67bb8be870a9bd206a31cf82d9c335020cf53f32f71542e1d28917124246f",
+    "docker_events": "b0fb5a185d292f9dac7f5a7b0d0882fb0387284540806a6bc288371d77d51697",
+    "public_health": "de53ed64f8f8885dbebea3db1210534b5f137c4823ff92ffa6896e7ac07a4ac9"
+  }
+}
