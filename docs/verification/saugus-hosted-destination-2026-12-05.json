@@ -1,0 +1,226 @@
+{
+  "application": "7392bcf774ca6aec36013ed3dec43214ade4b395",
+  "operator_revision": "771158d5f26ecfe2521a23b8478a004dda797918",
+  "private_ops_directory": "pb-shipping-7392bcf-20261204.flHAyyFQ/checkout8-execution",
+  "scope": {
+    "target": "pb-qual-backend-01",
+    "mode": "test",
+    "public_paid_capacity": 0,
+    "start_utc": "2026-12-05T17:56:08.461144+00:00",
+    "not_after_utc": "2026-12-05T19:26:08.461144+00:00",
+    "maximum_incremental_cents": 182,
+    "billed_cents": null
+  },
+  "hosted": {
+    "healthy_at_utc": "2026-12-05T18:04:45.717974+00:00",
+    "private_policy_fingerprint_matched": true,
+    "issuer_registry_records": 17151,
+    "owner_events": [
+      {
+        "utc": "2026-12-05T18:05:28.618Z",
+        "event": "observed-health"
+      },
+      {
+        "utc": "2026-12-05T18:05:28.786Z",
+        "event": "verified-test-build"
+      },
+      {
+        "utc": "2026-12-05T18:05:31.743Z",
+        "event": "both-uploads-saved"
+      },
+      {
+        "utc": "2026-12-05T18:05:36.247Z",
+        "event": "extraction",
+        "status": "success"
+      },
+      {
+        "utc": "2026-12-05T18:05:36.856Z",
+        "event": "fixture-facts-checked-before-comparison"
+      },
+      {
+        "utc": "2026-12-05T18:05:39.525Z",
+        "event": "comparison",
+        "status": "success"
+      },
+      {
+        "utc": "2026-12-05T18:05:40.463Z",
+        "event": "customer-confirmed"
+      },
+      {
+        "utc": "2026-12-05T18:07:41.220Z",
+        "event": "filing-decision",
+        "http": 200,
+        "state": "STOPPED_NO_CHARGE",
+        "question": null
+      }
+    ],
+    "customer_stop": {
+      "kind": "stop",
+      "family": "NOT_YET_VERIFIED",
+      "hard_stop": "S2",
+      "reason_key": "filing_evidence_unverified",
+      "no_charge": true
+    },
+    "nonowner_rehearsal_reached": false,
+    "same_order_checkout_reached": false,
+    "sqlite_counts": {
+      "pb_workspaces": 1,
+      "pb_ticket_intake_operations": 2,
+      "pb_ticket_intake_confirmations": 1,
+      "pb_intake_records": 1,
+      "pb_intake_authorization_attempts": 0,
+      "pb_intake_drafts": 0,
+      "pb_payment_operations": 0,
+      "pb_mail_attempts": 0,
+      "pb_case_history": 0,
+      "pb_intake_research": 1
+    }
+  },
+  "research": {
+    "case_bound": true,
+    "required_extraction_failed": false,
+    "release_decision_ok": false,
+    "official_sources": [
+      {
+        "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+        "sha256": "56b4b910fd867ca70dba92f96f00506e9b68668e8e13150046c60203553825c7",
+        "type": "text/html",
+        "retrieved_utc": "2026-12-05T18:06:19.901714+00:00"
+      },
+      {
+        "url": "https://www.saugus-ma.gov/DocumentCenter/View/1497/town_of_saugus_parking_appeal_form_0?bidId=",
+        "sha256": "aa33522df2ed4d5ee26e399f097178d538368c416d6814a5a717f013aa15c70c",
+        "type": "application/pdf",
+        "retrieved_utc": "2026-12-05T18:06:23.235984+00:00"
+      }
+    ],
+    "filing_facts": [
+      {
+        "key": "MAIL_IN_ACCEPTED",
+        "status": "CONFIRMED",
+        "value": true,
+        "sha256s": [
+          "56b4b910fd867ca70dba92f96f00506e9b68668e8e13150046c60203553825c7"
+        ]
+      },
+      {
+        "key": "DEADLINE_DAYS",
+        "status": "CONFIRMED",
+        "value": 21,
+        "sha256s": [
+          "56b4b910fd867ca70dba92f96f00506e9b68668e8e13150046c60203553825c7"
+        ]
+      },
+      {
+        "key": "DEADLINE_CLOCK_START",
+        "status": "CONFIRMED",
+        "value": "ISSUE_DATE",
+        "sha256s": [
+          "56b4b910fd867ca70dba92f96f00506e9b68668e8e13150046c60203553825c7"
+        ]
+      },
+      {
+        "key": "DEADLINE_RULE",
+        "status": "CONFIRMED",
+        "value": "RECEIPT",
+        "sha256s": [
+          "56b4b910fd867ca70dba92f96f00506e9b68668e8e13150046c60203553825c7"
+        ]
+      },
+      {
+        "key": "MAILING_ADDRESS",
+        "status": "CONFLICTED",
+        "value": null,
+        "sha256s": [
+          "56b4b910fd867ca70dba92f96f00506e9b68668e8e13150046c60203553825c7"
+        ]
+      },
+      {
+        "key": "REQUIRED_ITEMS",
+        "status": "CONFIRMED",
+        "value": [
+          "appeal letter",
+          "a copy of your ticket"
+        ],
+        "sha256s": [
+          "56b4b910fd867ca70dba92f96f00506e9b68668e8e13150046c60203553825c7"
+        ]
+      }
+    ],
+    "reported_destination_candidates": [
+      {
+        "attention": null,
+        "city": "Saugus",
+        "line1": "298 Central Street",
+        "line2": "Suite 5",
+        "recipient": "Town of Saugus, Parking Hearings Officer",
+        "state": "MA",
+        "zip_code": "01906"
+      },
+      {
+        "attention": "Parking Hearings Officer",
+        "city": "Saugus",
+        "line1": "298 Central Street",
+        "line2": "Suite 5",
+        "recipient": "Town of Saugus",
+        "state": "MA",
+        "zip_code": "01906"
+      }
+    ],
+    "reasons": [
+      "MAILING_ADDRESS: conflicted (conflicting values: {\"attention\": null, \"city\": \"Saugus\", \"line1\": \"298 Central Street\", \"line2\": \"Suite 5\", \"recipient\": \"Town of Saugus, Parking Hearings Officer\", \"state\": \"MA\", \"zip_code\": \"01906\"} vs {\"attention\": \"Parking Hearings Officer\", \"city\": \"Saugus\", \"line1\": \"298 Central Street\", \"line2\": \"Suite 5\", \"recipient\": \"Town of Saugus\", \"state\": \"MA\", \"zip_code\": \"01906\"})",
+      "REQUIRED_ITEMS: unfulfilled requirements: appeal letter, a copy of your ticket",
+      "CONTEST_ELIGIBILITY: unfulfilled requirements: IF NO, THEN YOU MUST PROVIDE DOCUMENTATION (LETTER) FROM VEHICLE OWNER GIVING YOU PERMISSION TO APPEAL THE PARKING VIOLATION FOR THEM."
+    ],
+    "internal_prehold_kind": "offer",
+    "external_checkout_decision": "stop",
+    "separate_diagnostics": {
+      "model_warning": [
+        "Gemini JSON unavailable: reason=output_limit input_tokens=19848 output_tokens=8188"
+      ],
+      "broadened_search": "Brave search HTTP 422"
+    },
+    "original_database_record_sha256": "35a60a5f6580c49e57822dec65a31e5ba31a1cbfecbe45cfd5df94bede6e51c2",
+    "raw_research_record_recovered_after_teardown": false,
+    "evidence_limit": "The durable projection preserves the conflicting values, source fingerprints, decision reasons and extracted fact statuses. The full original research record was unavailable after guest removal."
+  },
+  "cost": {
+    "model_calls": 7,
+    "application_estimated_model_cents": 12,
+    "provider_billed_cents": null
+  },
+  "teardown": {
+    "observed_utc": "2026-12-05T18:07:51.186574+00:00",
+    "vm_containers_absent_and_port_closed": true,
+    "isolated_guest_directory_removed": true,
+    "backend_tag_absent": true,
+    "frontend_tag_absent": true,
+    "created_source_generation_absent": true,
+    "checkout_disposition": "no_unsettled_checkout"
+  },
+  "private_receipt_sha256": {
+    "owner-selection.json": "1a486ce14db730501d72b26395be82c725696339fd9e0f56a6fe76824198a928",
+    "cleanup-before-expiry.private.json": "9385c2d8e00f61d5d564e3ffe8df85647916f5cb98bf73afd4f394b333339493",
+    "private-first-failure.json": "4f93d2f826a190cac372ea58c329c71257ecab6d040d64d6a1864e46be562325",
+    "qualified-runner/window.json": "091a3f5764811ddfedb3f11123386aeb675f2a70b68ed71aa16abf63570ae58f",
+    "qualified-runner/build-status.json": "09e08c78f360388fd180dfd3d540c418922b56cd33f47a1e50b0e49b1412e540",
+    "qualified-runner/registry/mounted-registry.json": "4cb3cf7884b37ae66cbbf8e6204ccb0fd334fa55e518a18e5b51440f64c2b04a",
+    "qualified-runner/runtime.json": "5cdbdebdea4f60516632bde4430c6c229124aba5ac297f0e5d65fea59a464e20",
+    "qualified-runner/browser.json": "76f0229dd8b51b364f1fb85a0f9f606aef27026ab37b7ef59b1a9fd052880ccb",
+    "qualified-runner/browser.json.evidence/trace.zip": "92f4ad1870ce2f46535f1b4162f39c065fd80e6ea5364469dd8c699b017e6778",
+    "qualified-runner/durable-final.json": "4ff2df15b18c6050958dd331374179f19b2de3d3101e19016be5a87d50ea2caa",
+    "qualified-runner/teardown-evidence.json": "12403db032d961f27fb5eb76fa0ce2bcfa89a2de981482a767460e4a39585753",
+    "qualified-runner/vm-stage.private.log": "91a537ea994dee6b580af3614fb28cf3c1c4aca37062d03cd663b609c07bc96f",
+    "replay-official-address.private.json": "faf59d24a2e5aa96747110ee5608069146f9db979a4c3a40032fbd3b0d8897b9"
+  },
+  "offline_reproduction": {
+    "source_sha256": "c514380fb9ded25e85a2849c6a4b020176be9759dfee887139b1c64f78488279",
+    "individual_address_statuses": [
+      "CONFIRMED",
+      "CONFIRMED"
+    ],
+    "consolidated_status": "CONFLICTED",
+    "original_evidence_count": 2,
+    "replay_basis": "Hosted address values and earlier captured official FAQ; original research payload unavailable."
+  }
+}
