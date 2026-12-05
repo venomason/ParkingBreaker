@@ -1,0 +1,99 @@
+{
+  "candidate": "7392bcf774ca6aec36013ed3dec43214ade4b395",
+  "verified_fallback": "5bf26287dcabfbd9b68b17a240fc344de43771c7",
+  "private_ops_directory": "pb-shipping-7392bcf-20261204.flHAyyFQ/checkout7-execution",
+  "target": "pb-qual-backend-01",
+  "environment": "private Google qualification VM, isolated test services",
+  "window": {
+    "start_utc": "2026-12-05T17:34:49.203818+00:00",
+    "not_after_utc": "2026-12-05T19:04:49.203818+00:00",
+    "max_incremental_cents": 182,
+    "billed_cents": null,
+    "public_paid_capacity": 0,
+    "fictional_cases_authorized": 2,
+    "stripe_test_captures_authorized": 1,
+    "lob_test_letters_authorized": 1
+  },
+  "build": {
+    "status": "SUCCESS",
+    "finish_utc": "2026-12-05T17:42:12.748414Z",
+    "image_digests": {
+      "backend": "sha256:34c3504c3e64a0d7ee4e64a92667a103759ffd60d74fcea48554fb0824111020",
+      "frontend": "sha256:cc23bee54d1e3c40f202e23a565625cf3e1ee4917211c2999c1117f6486d8228"
+    }
+  },
+  "preflight": {
+    "first_healthy_utc": "2026-12-05T17:43:58.906759+00:00",
+    "health_http": {
+      "api_health": 200,
+      "web_health": 200,
+      "gateway_health": 200,
+      "gateway_privacy": 200
+    },
+    "expected_private_privacy_fingerprint_matched": true,
+    "mode": "test",
+    "live_allowed": false,
+    "mounted_registry_records": 17151,
+    "registry_sha256": "a46c68589f391e2217026bc150add0c2f51cd4932ce1f734f0e9c085482c41f7",
+    "fixture_issue_dates": [
+      "2026-12-05",
+      "2026-12-05"
+    ]
+  },
+  "stop": {
+    "utc": "2026-12-05T17:45:03.719831+00:00",
+    "browser_last_step": "startup",
+    "ticket_uploaded": false,
+    "supervisor_error": "JSONDecodeError",
+    "negative_case_started": false,
+    "diagnosis": "The browser exclusively creates a zero-byte progress file at startup. The supervisor accepts its existence as a published event list. The race reproduced locally using the sealed browser publisher and original operator. The hosted failure receipt does not contain a traceback."
+  },
+  "final_database": {
+    "observed_utc": "2026-12-05T17:45:18.616342+00:00",
+    "integrity": "read_only_quick_check_passed",
+    "intakes": 0,
+    "research_records": 0,
+    "ai_calls": 0,
+    "ai_reservations": 0,
+    "authorization_states": {},
+    "paid_orders": 0,
+    "payment_operations": 0,
+    "mail_attempts": 0
+  },
+  "cleanup": {
+    "status": "original operator exited without a final cleanup receipt",
+    "containers_absent_and_port_closed_before_guest_evidence_read": true,
+    "google_sign_in_required_at_1749_utc": true,
+    "complete": false
+  },
+  "offline_followup": {
+    "signed_operator_revision": "771158d5f26ecfe2521a23b8478a004dda797918",
+    "supervisor_and_release_tests_passed": 177,
+    "ocr_failure_cases_passed_on_signed_application": 10,
+    "original_exit_reproduced": true,
+    "same_writer_and_fixed_supervisor_reached_expected_event": true,
+    "second_writer_refused": true,
+    "malformed_nonempty_receipt_refused": true,
+    "terminated_browser_refused": true,
+    "prepared_ops_directory": "pb-shipping-7392bcf-20261204.flHAyyFQ/checkout8-execution",
+    "operator_sha256": "acd29952fa4bf394cc3cb84ed8fcbc8f16cd3471b5c00903be3775fa25ba6a5e",
+    "runner_manifest_sha256": "af122ee5e2616f938e166b7e8bb6f5b8235f349d9d668f42921a1c30afcec378",
+    "node_python_replay_sha256": "249d5ed974c49673e2884d27ee5dcf28f990cdeb6b658da5bd10c2b5f4263e04",
+    "offline_preflight_sha256": "1d2b6334a427ede2233bb80b9377aedbd62fa0a5937ad1fcd4475b253493e146",
+    "new_allocation_required": true
+  },
+  "carbon_review": "Read-only review unavailable, individual account quota (HTTP 429).",
+  "private_receipt_sha256": {
+    "owner-selection.json": "05ca239e88e70effc12656532e3e4d0ef0d55873d52425422db5d0c51006953e",
+    "private-first-failure.json": "2ab29036c084c7e7283bb7952137a65daad51f72d49ff6f08764fcd37507c8e9",
+    "qualified-runner/window.json": "c5aa199b6a9c5bf4533bba77f0b8d7682c19b3f33c9e384d1fcd9852b30c55a7",
+    "qualified-runner/build-status.json": "5051aca33fd0dec876f6309d9dcfde5b874ec34ca6758572843fdf567aa73efb",
+    "qualified-runner/digests.json": "2e78890f658b40869943e7e83d789f8b830720447bc6067aae91e7536b57819d",
+    "qualified-runner/runtime.json": "28a8a9bf596431421330893365d19fd36a34f95cc476ffc440cd9d8f2828279a",
+    "qualified-runner/registry/mounted-registry.json": "580eb52cf471ead7a1d0fc252a078ff342804dcf2da7f3181c995f7dd7bd4fd1",
+    "qualified-runner/browser.json": "4bbd5ecdadca639cf545a13da946940c657267c43f75c40208d2b79710c6ffc4",
+    "qualified-runner/browser.json.evidence/trace.zip": "d6122623b4a89f29470183328204fea7418fc2272754bea559a2e2db3dd4f0fe",
+    "qualified-runner/teardown-evidence.json": "bf8643be9e9f623c3df06b668a3300df7c9f2495724cc2b4680fc521a0f4d757",
+    "qualified-runner/vm-stage.private.log": "668b862468dbe089b7de00437a4180d832f89360ba233e702f0fcf9da792a6f1"
+  }
+}

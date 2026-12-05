@@ -6,6 +6,12 @@ See [current readiness](../BETA-READINESS.md) for source-specific results.
 Status: **NO-GO for live intake**. This is a preparation and acceptance packet,
 not permission to provision, deploy, use paid providers, send notifications or mail.
 
+## December 5 shipping rehearsal
+
+Checkout7 used its one private allocation on signed application `7392bcf`. It stopped before uploading a ticket. To finish its cleanup after interactive Google sign-in, run the original `qualified-runner/cleanup.py` with the shipping application’s Python in the checkout7 private directory. Check the saved final disposition, stopped containers, closed port, removed guest directory, removed image tags and source generation. Preserve the original reservation and failure. The evidence index identifies the private directory and source hashes. [December 5 receipt](../verification/saugus-hosted-startup-2026-12-05.json)
+
+The next operator lives in the sibling `checkout8-execution` directory under the same private Ops run. Run `python3 saugus_post_login.py offline` there for the local checks. Verify the operator and manifest hashes against the December 5 receipt. With a separate owner allocation recorded for that scope, `python3 saugus_post_login.py run` performs the paired rehearsal. Its publisher and supervisor have also been exercised together with an empty reserved file, a second writer, a non-matching event and the expected event. The installed workstation shortcut below selects an older application revision.
+
 ## December 3 post-login command
 
 On the owner workstation, run:
