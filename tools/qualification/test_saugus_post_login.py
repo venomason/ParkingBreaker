@@ -14,6 +14,49 @@ import saugus_disclosures as disclosures
 import saugus_post_login as launch
 
 
+def test_wait_for_browser_receipt_from_reservation_to_approved_event(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setattr(launch, "RUNNER", tmp_path)
+    monkeypatch.setattr(launch, "stopped", lambda: None)
+    path = tmp_path / "browser.json"
+    assert launch.event("approved-packet") is None
+    path.touch(exist_ok=False)
+    event = {"event": "approved-packet", "packet_sha256": "7" * 64}
+    observations = iter([{"events": []}, {"events": [event]}])
+
+    def publish(_seconds):
+        draft = tmp_path / "browser.json.tmp"
+        draft.write_text(json.dumps(next(observations)))
+        draft.replace(path)
+
+    monkeypatch.setattr(launch.time, "sleep", publish)
+    result = launch.wait_for(
+        lambda: launch.event("approved-packet"),
+        datetime.now(UTC) + timedelta(seconds=30),
+    )
+    assert result == event
+
+
+def test_empty_receipt_with_terminated_browser_stops(tmp_path, monkeypatch):
+    monkeypatch.setattr(launch, "RUNNER", tmp_path)
+    monkeypatch.setattr(launch, "stopped", lambda: None)
+    (tmp_path / "browser.json").touch(exist_ok=False)
+    with pytest.raises(launch.Stop, match="monitored rehearsal process ended"):
+        launch.wait_for(
+            lambda: launch.event("approved-packet"),
+            datetime.now(UTC) + timedelta(seconds=30),
+            (SimpleNamespace(poll=lambda: 1),),
+        )
+
+
+def test_malformed_nonempty_browser_receipt_still_fails(tmp_path, monkeypatch):
+    monkeypatch.setattr(launch, "RUNNER", tmp_path)
+    (tmp_path / "browser.json").write_bytes(b"{")
+    with pytest.raises(json.JSONDecodeError):
+        launch.event("approved-packet")
+
+
 def test_submission_uses_same_host_python_as_its_import_check(monkeypatch):
     execute = Mock()
     monkeypatch.setattr(launch, "execute", execute)

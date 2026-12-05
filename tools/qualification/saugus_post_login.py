@@ -319,9 +319,14 @@ def wait_for(check, cutoff, children=()):
 
 def event(name):
     path = RUNNER / "browser.json"
-    if path.exists():
-        return next((e for e in read(path)["events"] if e["event"] == name), None)
-    return None
+    try:
+        snapshot = path.read_bytes()
+    except FileNotFoundError:
+        return None
+    # The browser reserves an empty file, then publishes complete snapshots by rename.
+    if not snapshot:
+        return None
+    return next((e for e in json.loads(snapshot)["events"] if e["event"] == name), None)
 
 
 def child(stack, filename, *args):
