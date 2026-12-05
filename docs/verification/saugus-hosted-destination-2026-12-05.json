@@ -226,6 +226,67 @@
       "passed": 6,
       "suite": "backend/tests/test_saugus_and_prehold_checkout.py",
       "coverage": "Existing Saugus prior-filing restart, non-owner and placard refusals, and paired checkout with closed admission. These controls do not resolve the hosted address conflict."
+    },
+    "checkout_api_layout_controls": {
+      "verified_at_utc": "2026-12-05T18:33:18.587622+00:00",
+      "tested_application": "7392bcf774ca6aec36013ed3dec43214ade4b395",
+      "private_ops_directory": "pb-saugus-layout-api-20261205.JLwd0TQO",
+      "manifest_sha256": "04dccfbe138fec86590becd88f50be776668dd7d83b82b8e8d13f8866ba6c9ed",
+      "capture_source_sha256": "c514380fb9ded25e85a2849c6a4b020176be9759dfee887139b1c64f78488279",
+      "basis": "Matched Saugus checkout API trials using the two observed address values, the earlier captured FAQ and form, the existing fictional model fixture, and simulated providers. The original hosted research payload was unavailable.",
+      "checks_passed": 7,
+      "results": [
+        {
+          "layout": "combined",
+          "address_status": "CONFIRMED",
+          "customer_outcome": "offer",
+          "authorization_http": null
+        },
+        {
+          "layout": "split",
+          "address_status": "CONFIRMED",
+          "customer_outcome": "offer",
+          "authorization_http": null
+        },
+        {
+          "layout": "repeated-split",
+          "address_status": "CONFIRMED",
+          "customer_outcome": "offer",
+          "authorization_http": null
+        },
+        {
+          "layout": "mixed",
+          "address_status": "CONFLICTED",
+          "customer_outcome": "S2",
+          "authorization_http": 409
+        },
+        {
+          "layout": "reversed",
+          "address_status": "CONFLICTED",
+          "customer_outcome": "S2",
+          "authorization_http": 409
+        },
+        {
+          "layout": "wrong-suite-alone",
+          "address_status": "UNKNOWN",
+          "customer_outcome": "S2",
+          "authorization_http": 409
+        },
+        {
+          "layout": "split-non-owner",
+          "address_status": "CONFIRMED",
+          "customer_outcome": "S3",
+          "authorization_http": 409
+        }
+      ],
+      "owner_offer_sequence": [
+        "VEHICLE_RELATIONSHIP",
+        "PRIOR_APPEAL_SUBMITTED",
+        "CERTIFIED offer"
+      ],
+      "non_owner_refusal": "Required owner permission letter",
+      "payment_calls": 0,
+      "mail_calls": 0
     }
   },
   "supervisor_offline_verification": {
@@ -241,5 +302,5 @@
     "historical_inputs": "Offline replay selected the expected case and original record hash from checkout8. Simulated substitute bytes were rejected. The original trace archive contained trace.trace and trace.network only.",
     "observed_on_host": false
   },
-  "carbon_review": "Read-only reviews of the destination evidence and the local supervisor change were unavailable. Individual account quota returned HTTP 429."
+  "carbon_review": "Read-only reviews of the destination evidence, the local supervisor change and the checkout API control design were unavailable. Individual account quota returned HTTP 429."
 }

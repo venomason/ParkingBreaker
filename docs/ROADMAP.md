@@ -50,7 +50,7 @@ On `316bbe8`, the non-owner's navigation and early requests took 20.7–57.2 sec
 
 ### P0 · P01/P04 — Bind filing to the actual ticket
 
-**Owner:** Intake and filing engineering. **Status:** Signed `316bbe8` passed both local filing decisions and reached the owner offer on the hosted site. Hosted private access for the non-owner is the first open step. **Dependency:** Exact signed test images, verified full registry and case-bound official issuer and filing evidence. **Review:** A 04:15–06:55 · B 04:56–15:28, 15:28–22:33.
+**Owner:** Intake and filing engineering. **Status:** The December 5 private run on signed `7392bcf` stopped the owner before the non-owner scenario. Seven offline checkout API controls isolated the recipient/attention conflict. A local exception to the frozen comparison awaits approval. [Filing decision and controls](verification/saugus-hosted-destination-2026-12-05.json) **Dependency:** Exact signed test images, verified full registry and case-bound official issuer and filing evidence. **Review:** A 04:15–06:55 · B 04:56–15:28, 15:28–22:33.
 
 - From the same two photos, bind literal OCR and customer-confirmed facts to the order. Preserve the citation identifier as entered and confirmed. Require customer correction for uncertainty, including O/0. Record source URL, retrieval time, exact quote and document hash.
 - Verify issuer or tribunal, ticket type, stage, deadline trigger and feasibility, prerequisites, channel and destination separately from quote matching. The registered-owner Saugus case must reach a verified offer with the office, enclosures and deadline. The non-owner without permission must stop for that specific reason before hold.
