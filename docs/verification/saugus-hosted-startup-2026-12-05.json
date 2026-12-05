@@ -61,10 +61,20 @@
     "mail_attempts": 0
   },
   "cleanup": {
-    "status": "original operator exited without a final cleanup receipt",
+    "status": "verified original allocation cleanup",
     "containers_absent_and_port_closed_before_guest_evidence_read": true,
     "google_sign_in_required_at_1749_utc": true,
-    "complete": false
+    "complete": true,
+    "observed_utc": "2026-12-05T17:52:45.488475+00:00",
+    "checks": {
+      "vm_containers_absent_and_port_closed": true,
+      "isolated_guest_directory_removed": true,
+      "backend_tag_absent": true,
+      "frontend_tag_absent": true,
+      "created_source_generation_absent": true,
+      "checkout_disposition": "no_unsettled_checkout"
+    },
+    "preserved_receipt": "cleanup-before-expiry.private.json"
   },
   "offline_followup": {
     "signed_operator_revision": "771158d5f26ecfe2521a23b8478a004dda797918",
@@ -94,6 +104,8 @@
     "qualified-runner/browser.json": "4bbd5ecdadca639cf545a13da946940c657267c43f75c40208d2b79710c6ffc4",
     "qualified-runner/browser.json.evidence/trace.zip": "d6122623b4a89f29470183328204fea7418fc2272754bea559a2e2db3dd4f0fe",
     "qualified-runner/teardown-evidence.json": "bf8643be9e9f623c3df06b668a3300df7c9f2495724cc2b4680fc521a0f4d757",
-    "qualified-runner/vm-stage.private.log": "668b862468dbe089b7de00437a4180d832f89360ba233e702f0fcf9da792a6f1"
+    "qualified-runner/vm-stage.private.log": "668b862468dbe089b7de00437a4180d832f89360ba233e702f0fcf9da792a6f1",
+    "qualified-runner/cleanup.json": "3d779a83348b03d835cd52b158d64f75e5316d059d462e1ec1d74aca597bcbbf",
+    "cleanup-before-expiry.private.json": "3d779a83348b03d835cd52b158d64f75e5316d059d462e1ec1d74aca597bcbbf"
   }
 }
