@@ -90,5 +90,62 @@
     "cleanup": "95d67bb8be870a9bd206a31cf82d9c335020cf53f32f71542e1d28917124246f",
     "docker_events": "b0fb5a185d292f9dac7f5a7b0d0882fb0387284540806a6bc288371d77d51697",
     "public_health": "de53ed64f8f8885dbebea3db1210534b5f137c4823ff92ffa6896e7ac07a4ac9"
+  },
+  "local_application_replay": {
+    "utc": "2026-12-05T02:17:40.134922+00:00",
+    "candidate": "00913b093791b2e5ff48c402b4dd923e583681cb",
+    "source": "Signed application source rebuilt on the workstation. Local Node v24.18.0 and local locked frontend dependencies. Container images and private gateway untested.",
+    "route": "http://api:8000/health",
+    "network": "Separate loopback addresses for the API and Next. Only the api hostname was mapped inside the Next process. PB_API_ORIGIN was unset at runtime.",
+    "config": "Test provider adapters, synthetic credentials, pinned full registry, zero slots and outbound backend connections blocked.",
+    "direct_api_http": 200,
+    "next_health_http": 200,
+    "health_reported": {
+      "status": "ok",
+      "mode": "test",
+      "build_commit": "00913b093791b2e5ff48c402b4dd923e583681cb"
+    },
+    "next_privacy_http": 200,
+    "privacy_document_sha256": "5ea9da198ed9abdb3e24e5fdc6e21b9c122f10cb0645ac2ced4ec8d9b1de8900",
+    "backend_stopped": {
+      "next_health_http": 500,
+      "same_privacy_document": true
+    },
+    "sqlite_counts": {
+      "pb_intake_records": 0,
+      "pb_ai_calls": 0,
+      "pb_ai_spend": 0,
+      "pb_intake_authorization_attempts": 0
+    },
+    "hosted_cause": "undetermined",
+    "private_ops_directory": "pb-local-stage-20261204.Z65tqpzR",
+    "private_manifest_sha256": "5b338f167a9f1e0efc1f98d152ba9abc9a1a7a29cc53f352023d091d89dd3417",
+    "private_result_sha256": "0b6be61c7064f0c9adb35b8fca458118cc6611519edb8f08b09478df16ef7224",
+    "carbon_review": "HTTP 429 individual quota reached"
+  },
+  "prepared_staging_only_check": {
+    "private_ops_directory": "pb-local-stage-20261204.Z65tqpzR/qualified-runner",
+    "candidate": "00913b093791b2e5ff48c402b4dd923e583681cb",
+    "target": "pb-qual-backend-01",
+    "manifest_sha256": "5d06ace638aa2d42e3fc79a77f3bbd87cadee5e34ace7d4f5a0ad562d8ecdc1a",
+    "offline_test_sha256": "3186a84bbf283fc9645a8459ffdcf4ad25db29e70b9891270395003710f98ceb",
+    "offline_test_results_sha256": "3c5c77ae771d9e4e2c2a7779f4ad977f04cafb131264ff2e7a91de0e254f44fb",
+    "approved": false,
+    "window_started": false,
+    "max_minutes": 30,
+    "incremental_max_cents": 50,
+    "cloud_build_timeout_seconds": 600,
+    "public_capacity": 0,
+    "ticket_capacity": 0,
+    "test_captures": 0,
+    "test_letters": 0,
+    "permitted_gateway_routes": [
+      "/api/health",
+      "/privacy"
+    ],
+    "backend_networks": "Both guest API networks are internal in this staging-only configuration.",
+    "pass": "Private API, frontend and verified TLS gateway return test mode and the candidate SHA. The gateway privacy document matches the signed application text/link fingerprint. The guest process has zero slots and cleanup independently verifies zero transactions.",
+    "offline_checks": 26,
+    "native_reviewer": "HTTP 429 individual quota reached"
   }
 }
