@@ -221,6 +221,12 @@
     ],
     "consolidated_status": "CONFLICTED",
     "original_evidence_count": 2,
-    "replay_basis": "Hosted address values and earlier captured official FAQ; original research payload unavailable."
-  }
+    "replay_basis": "Hosted address values and earlier captured official FAQ; original research payload unavailable.",
+    "additional_existing_customer_controls": {
+      "passed": 6,
+      "suite": "backend/tests/test_saugus_and_prehold_checkout.py",
+      "coverage": "Existing Saugus prior-filing restart, non-owner and placard refusals, and paired checkout with closed admission. These controls do not resolve the hosted address conflict."
+    }
+  },
+  "carbon_review": "Read-only review of the destination evidence unavailable. Individual account quota returned HTTP 429."
 }
