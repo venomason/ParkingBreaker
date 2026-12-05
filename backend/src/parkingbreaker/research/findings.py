@@ -391,7 +391,52 @@ def apply_quote_guard(
         guarded.append(replace(f, source_sha256s=verified))
     if ticket_context is not None:
         guarded.extend(apply_quote_guard(_route_source_findings(sources, ticket_context), sources))
+    addresses = [f for f in guarded if f.key is FactKey.MAILING_ADDRESS]
+    if len(addresses) > 1 and (destination := _saugus_mailing_destination(addresses, by_sha)):
+        guarded = [f for f in guarded if f.key is not FactKey.MAILING_ADDRESS]
+        guarded.append(destination)
     return tuple(guarded)
+
+
+def _saugus_mailing_destination(
+    addresses: Sequence[Finding], by_sha: dict[str, SourceRecord]
+) -> Finding | None:
+    """Compare the two observed layouts only after each passed the ordinary quote guard."""
+    cited = addresses[0].source_sha256s
+    if len(cited) != 1 or not re.fullmatch(r"[0-9a-f]{64}", cited[0]):
+        return None
+    page = by_sha.get(cited[0])
+    if (
+        page is None
+        or page.http_status != 200
+        or page.authority_class is not AuthorityClass.OFFICIAL_PROCEDURE
+        or page.final_url != "https://www.saugus-ma.gov/m/faq?cat=21"
+        or page.jurisdiction not in (None, "MA:saugus-ma.gov")
+    ):
+        return None
+    split: dict[str, JsonValue] = {
+        "recipient": "Town of Saugus",
+        "attention": "Parking Hearings Officer",
+        "line1": "298 Central Street",
+        "line2": "Suite 5",
+        "city": "Saugus",
+        "state": "MA",
+        "zip_code": "01906",
+    }
+    combined = {**split, "recipient": "Town of Saugus, Parking Hearings Officer", "attention": None}
+    if not all(
+        f.status is FindingStatus.CONFIRMED
+        and f.jurisdiction == "MA:saugus-ma.gov"
+        and f.stage == "first-level review"
+        and f.source_sha256s == cited
+        and f.value in (combined, split)
+        for f in addresses
+    ):
+        return None
+    separate_lines = next((f for f in addresses if f.value == split), None)
+    if separate_lines is None or not any(f.value == combined for f in addresses):
+        return None
+    return replace(separate_lines, evidence=_evidence(addresses), notes=_merge_notes(addresses))
 
 
 def _route_source_findings(sources: Sequence[SourceRecord], ticket: Ticket) -> tuple[Finding, ...]:

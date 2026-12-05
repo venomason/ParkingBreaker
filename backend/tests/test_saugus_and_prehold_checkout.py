@@ -58,6 +58,7 @@ from parkingbreaker.research.findings import (
     finding_in_scope,
     normalize_whitespace,
 )
+from parkingbreaker.research.fulfilment import verified_findings
 from parkingbreaker.research.issuer_assessment import (
     IssuerAssessment,
     IssuerQuote,
@@ -892,6 +893,126 @@ def test_exact_saugus_finding_stage(
             finding_in_scope(replace(finding, stage=source), replace(ticket, stage=printed))
             is accepted
         )
+
+
+def _saugus_address_layouts() -> tuple[Finding, Finding, SourceRecord]:
+    _, text, _ = _saugus_sources()
+    reply, _ = _saugus_model_reply(text)
+    split = next(f for f in parse_findings(reply) if f.key is FactKey.MAILING_ADDRESS)
+    assert isinstance(split.value, dict)
+    combined = replace(
+        split,
+        value={
+            **split.value,
+            "recipient": "Town of Saugus, Parking Hearings Officer",
+            "attention": None,
+        },
+    )
+    page = SourceRecord(
+        SAUGUS_URL,
+        SAUGUS_URL,
+        NOW,
+        200,
+        SAUGUS_FAQ_SHA,
+        "text/html",
+        text,
+        AuthorityClass.OFFICIAL_PROCEDURE,
+    )
+    return combined, split, page
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_saugus_address_layouts_recheck_originals(reverse: bool) -> None:
+    combined, split, page = _saugus_address_layouts()
+    pair = (split, combined) if reverse else (combined, split)
+    ticket = Ticket(
+        "Saugus MA", "METER", "Expired", NOW.date(), "MA:saugus-ma.gov", "Initial appeal"
+    )
+    # The model and historical records may carry a conflict before official source validation.
+    raw = consolidate(pair)
+    assert raw[0].status is FindingStatus.CONFLICTED
+    for inputs in (pair, raw):
+        (address,) = verified_findings(inputs, (page,), ticket)
+        assert address.value == split.value
+        assert address.evidence == pair
+        assert verified_findings((address,), (page,), ticket) == (address,)
+        assert not verified_findings((address,), (), ticket)
+        assert not verified_findings((address,), (replace(page, text="obsolete listing"),), ticket)
+        assert not verified_findings((address,), (page,), replace(ticket, stage="Judicial review"))
+        assert not verified_findings(
+            (address,), (page,), replace(ticket, jurisdiction="MA:boston.gov")
+        )
+
+
+@pytest.mark.parametrize(
+    "difference",
+    [
+        "source",
+        "not_official_faq",
+        "source_owner",
+        "http_error",
+        "later_stage",
+        "issuer",
+        "suite",
+        "office",
+        "payment",
+        "explicit_conflict",
+    ],
+)
+def test_saugus_layout_exception_requires_exact_source_scope_and_destination(
+    difference: str,
+) -> None:
+    combined, split, page = _saugus_address_layouts()
+    pages: tuple[SourceRecord, ...] = (page,)
+    inputs: tuple[Finding, ...] = (combined, split)
+    if difference == "source":
+        raw, _, _ = _saugus_sources()
+        second = replace(page, sha256=hashlib.sha256(raw + b"\n").hexdigest())
+        pages = (page, second)
+        inputs = (combined, replace(split, source_sha256s=(second.sha256,)))
+    elif difference == "not_official_faq":
+        pages = (replace(page, final_url="https://example.org/m/faq?cat=21"),)
+    elif difference == "source_owner":
+        pages = (replace(page, jurisdiction="MA:boston.gov"),)
+    elif difference == "http_error":
+        pages = (replace(page, http_status=404),)
+    elif difference == "later_stage":
+        inputs = tuple(replace(f, stage="judicial review") for f in inputs)
+    elif difference == "issuer":
+        inputs = tuple(replace(f, jurisdiction="MA:boston.gov") for f in inputs)
+    elif difference in {"suite", "office", "payment"}:
+        old, new = {
+            "suite": ("Suite 5", "Suite 50"),
+            "office": ("Parking Hearings Officer", "Treasurer"),
+            "payment": ("mail your appeal letter", "mail your payment"),
+        }[difference]
+        raw, _, _ = _saugus_sources()
+        altered = raw.replace(old.encode(), new.encode())
+        assert altered != raw
+        changed = replace(
+            page, text=html_to_text(altered.decode()), sha256=hashlib.sha256(altered).hexdigest()
+        )
+        pages = (changed,)
+        modified = []
+        for f in inputs:
+            assert isinstance(f.value, dict)
+            assert f.verbatim_quote
+            value = {
+                k: v.replace(old, new) if isinstance(v, str) else v for k, v in f.value.items()
+            }
+            modified.append(
+                replace(
+                    f,
+                    value=value,
+                    verbatim_quote=f.verbatim_quote.replace(old, new),
+                    source_sha256s=(changed.sha256,),
+                )
+            )
+        inputs = (modified[0], modified[1])
+    else:
+        inputs = (combined, split, replace(split, value=None, status=FindingStatus.CONFLICTED))
+    (address,) = consolidate(apply_quote_guard(inputs, pages))
+    assert address.status is not FindingStatus.CONFIRMED
 
 
 def test_saugus_faq_and_form_quote_guard_and_negative_controls() -> None:
@@ -1885,16 +2006,28 @@ async def test_saugus_non_owner_and_hp_violation_stop_without_charge_and_allow_r
         svc._store.close()
 
 
-@pytest.mark.parametrize("provider_faults", [False, True], ids=["baseline", "fault-replay"])
+@pytest.mark.parametrize("scenario", ["baseline", "fault-replay", "hosted-address-layouts"])
 async def test_saugus_filing_pair_with_closed_sandbox_admission(
     tmp_path: Path,
-    provider_faults: bool,
+    scenario: str,
     monkeypatch: pytest.MonkeyPatch,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     svc, payments, lob = _build_saugus_checkout(
         tmp_path, paid_cohort_cap=0, directory_only=True, issuer_from_form=True
     )
+    if scenario == "hosted-address-layouts":
+        combined, _, faq = _saugus_address_layouts()
+        reply, _ = _saugus_model_reply(faq.text)
+        claims = cast(list[dict[str, JsonValue]], reply["findings"])
+        split_claim = next(c for c in claims if c["key"] == "MAILING_ADDRESS")
+        claims.insert(0, {**split_claim, "value": combined.value})
+        research = svc._deps.research
+        assert research is not None
+        svc._deps = replace(
+            svc._deps, research=replace(research, extractor=LlmExtractor(FakeLlmClient(reply)))
+        )
+    provider_faults = scenario == "fault-replay"
     case_ids: dict[str, str] = {}
     calls = []
     if provider_faults:
