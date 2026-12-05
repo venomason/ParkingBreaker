@@ -14,6 +14,10 @@ trap 'rm -rf -- "$tmp"' EXIT
 for module in saugus_post_login saugus_cutover saugus_cutover_target saugus_disclosures; do
     git -C "$repo" show "$revision:tools/qualification/$module.py" >"$tmp/$module.py"
 done
+# Older signed operators predate the private staging diagnostic.
+if git -C "$repo" cat-file -e "$revision:tools/qualification/saugus_stage_health.py" 2>/dev/null; then
+    git -C "$repo" show "$revision:tools/qualification/saugus_stage_health.py" >"$tmp/saugus_stage_health.py"
+fi
 "$python" -IB -c '
 import runpy, sys
 directory, mode = sys.argv[1:]

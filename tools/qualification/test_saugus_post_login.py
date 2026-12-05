@@ -603,7 +603,9 @@ def test_private_packet_machine_review_requires_all_optical_pages(
     assert not (tmp_path / "inspected-packet.json").exists()
 
 
-@pytest.mark.parametrize("breakpoint", ["none", "filing", "inspection", "after-create"])
+@pytest.mark.parametrize(
+    "breakpoint", ["none", "stage", "filing", "inspection", "after-create"]
+)
 def test_qualified_choreography_preserves_original_operation(
     isolated, monkeypatch, breakpoint
 ):
@@ -613,6 +615,9 @@ def test_qualified_choreography_preserves_original_operation(
 
     def step(name, *args, **kwargs):
         calls.append((name, *args))
+        if breakpoint == "stage" and (name, *args) == ("vm-operation.py", "stage"):
+            (isolated / "vm-starting").touch()
+            raise launch.Stop("unverified private HTTPS health")
         if (name, *args) == ("order-op.py", "crash"):
             (isolated / "worker-create-started").touch()
             if breakpoint == "after-create":
@@ -673,6 +678,11 @@ def test_qualified_choreography_preserves_original_operation(
     monkeypatch.setattr(launch, "script", step)
     monkeypatch.setattr(launch, "execute", lambda *_a, **_k: b"SUCCESS")
     monkeypatch.setattr(launch, "child", child)
+    monkeypatch.setattr(
+        launch,
+        "capture_failed_stage",
+        lambda cutoff: calls.append(("stage-diagnostic",)),
+    )
     monkeypatch.setattr(launch, "inspect_render", inspect)
     monkeypatch.setattr(launch, "event", observe)
     monkeypatch.setattr(launch, "rendered_letter", lambda _: True)
@@ -703,6 +713,9 @@ def test_qualified_choreography_preserves_original_operation(
     else:
         with pytest.raises(launch.Stop):
             launch.run_private(deadline)
+        assert calls.count(("stage-diagnostic",)) == int(breakpoint == "stage")
+        if breakpoint == "stage":
+            assert ("vm-operation.py", "runtime") not in calls
         assert ("order-op.py", "fallback") not in calls
         assert calls.count(("order-op.py", "crash")) == int(
             breakpoint == "after-create"

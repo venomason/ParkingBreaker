@@ -9,6 +9,7 @@ import json
 import os
 import re
 import runpy
+import shlex
 import signal
 import subprocess
 import sys
@@ -506,6 +507,86 @@ def checkpoint(name):
         stream.flush()
 
 
+def capture_failed_stage(cutoff):
+    """Keep the original failure and preserve only closed diagnostic fields before teardown."""
+    import saugus_stage_health as health
+
+    receipt = STATE / "private-stage-health.json"
+    try:
+        seconds = min(40, remaining(cutoff))
+        prerequisites = read(RUNNER / "target-prerequisites.json")
+        window = read(RUNNER / "window.json")
+        require(
+            prerequisites["candidate"] == window["candidate"] == CANDIDATE
+            and prerequisites["target"] == window["target"] == TARGET
+            and prerequisites["prerequisites_passed"] is True
+            and window["runner_manifest_sha256"] == MANIFEST
+            and window["approval"] == PRIVATE_SCOPE["allocation"],
+            "Stage diagnostic target mismatch.",
+        )
+        gates = [
+            key[:-5]
+            for key in prerequisites["namespace"]
+            if re.fullmatch(r"pbsg[0-9a-f]+-gate", key)
+        ]
+        require(len(gates) == 1, "Unexpected staging namespace.")
+        port = read(RUNNER / "base-provenance.json")["private_port"]
+        require(type(port) is int and 1024 <= port <= 65535, "Invalid private port.")
+        command = shlex.join(
+            [
+                "sudo",
+                "-n",
+                "python3",
+                "-I",
+                "-",
+                CANDIDATE,
+                window["approval"].removeprefix("saugus-"),
+                gates[0],
+                str(port),
+            ]
+        )
+        reply = subprocess.run(
+            [
+                "gcloud",
+                "compute",
+                "ssh",
+                TARGET,
+                "--project=" + PROJECT,
+                "--zone=us-west1-a",
+                "--tunnel-through-iap",
+                "--quiet",
+                "--ssh-flag=-oBatchMode=yes",
+                "--command=" + command,
+            ],
+            check=False,
+            input=Path(health.__file__).read_bytes(),
+            capture_output=True,
+            timeout=seconds,
+        )
+        require(reply.returncode == 0, "Stage diagnostic unavailable.")
+        routes = health.checked_report(json.loads(reply.stdout))
+        record(
+            receipt,
+            {
+                "utc": datetime.now(UTC).isoformat(),
+                "candidate": CANDIDATE,
+                "window_sha256": digest(RUNNER / "window.json"),
+                "routes": routes,
+            },
+        )
+    except (
+        RuntimeError,
+        OSError,
+        ValueError,
+        KeyError,
+        TypeError,
+        subprocess.SubprocessError,
+    ):
+        print(
+            "Private stage diagnostic unavailable. Continuing the original failure cleanup."
+        )
+
+
 def run_private(cutoff):
     def step(name, *args, timeout=130):
         checkpoint(" ".join((name, *args)))
@@ -540,7 +621,12 @@ def run_private(cutoff):
 
     wait_for(built, cutoff)
     step("build-site.py", "record")
-    step("vm-operation.py", "stage", timeout=250)
+    try:
+        step("vm-operation.py", "stage", timeout=250)
+    except (Stop, subprocess.TimeoutExpired):
+        if (RUNNER / "vm-starting").is_file():
+            capture_failed_stage(cutoff)
+        raise
     for op in ("runtime", "cert"):
         step("vm-operation.py", op)
     runtime = read(RUNNER / "runtime.json")
