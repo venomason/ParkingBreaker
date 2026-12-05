@@ -1,0 +1,233 @@
+{
+  "verified_at_utc": "2026-12-05T22:48:01.248577+00:00",
+  "scope": "Local application correction and offline verification approved by Amir on December 5, 2026. No hosted allocation or paid admission.",
+  "signed_application": "94de89ffa2ecb2d11f58ebf8b8c3d6d926caa3cf",
+  "signed_application_tree": "eafc03c5ecdec6f82c0a9bc6010382480ca73fb3",
+  "last_hosted_application": "7392bcf774ca6aec36013ed3dec43214ade4b395",
+  "last_observed_public": {
+    "revision": "908ac80",
+    "mode": "fake",
+    "rechecked_during_this_work": false
+  },
+  "earlier_hosted_receipt": "saugus-hosted-destination-2026-12-05.json",
+  "offline_source": {
+    "url": "https://www.saugus-ma.gov/m/faq?cat=21",
+    "sha256": "c514380fb9ded25e85a2849c6a4b020176be9759dfee887139b1c64f78488279",
+    "filing_source_matches_original_hosted_bytes": false
+  },
+  "finding_guard_sha256": "98feed0b128b04d1e4d765a577efef9c0eb326423a38e419b845bbedf2049350",
+  "change": "The two exact recipient/attention layouts require independently verified first-level findings from the same official Saugus FAQ revision. The envelope uses the office on its attention line. Both original readings survive SQLite persistence and revalidation.",
+  "checks": {
+    "matched_checkout_api": {
+      "combined": {
+        "journey": [
+          "NEEDS_CUSTOMER",
+          "VEHICLE_RELATIONSHIP",
+          "PRIOR_APPEAL_SUBMITTED",
+          "offer"
+        ],
+        "address_status": "CONFIRMED",
+        "stop_reason": null
+      },
+      "split": {
+        "journey": [
+          "NEEDS_CUSTOMER",
+          "VEHICLE_RELATIONSHIP",
+          "PRIOR_APPEAL_SUBMITTED",
+          "offer"
+        ],
+        "address_status": "CONFIRMED",
+        "stop_reason": null
+      },
+      "repeated-split": {
+        "journey": [
+          "NEEDS_CUSTOMER",
+          "VEHICLE_RELATIONSHIP",
+          "PRIOR_APPEAL_SUBMITTED",
+          "offer"
+        ],
+        "address_status": "CONFIRMED",
+        "stop_reason": null
+      },
+      "mixed": {
+        "journey": [
+          "NEEDS_CUSTOMER",
+          "VEHICLE_RELATIONSHIP",
+          "PRIOR_APPEAL_SUBMITTED",
+          "offer"
+        ],
+        "address_status": "CONFIRMED",
+        "stop_reason": null
+      },
+      "reversed": {
+        "journey": [
+          "NEEDS_CUSTOMER",
+          "VEHICLE_RELATIONSHIP",
+          "PRIOR_APPEAL_SUBMITTED",
+          "offer"
+        ],
+        "address_status": "CONFIRMED",
+        "stop_reason": null
+      },
+      "mixed-non-owner": {
+        "journey": [
+          "NEEDS_CUSTOMER",
+          "VEHICLE_RELATIONSHIP",
+          "S3",
+          "authorization_http_409"
+        ],
+        "address_status": "CONFIRMED",
+        "stop_reason": "stop.process_incompatible.process_incompatible.s3"
+      },
+      "split-non-owner": {
+        "journey": [
+          "NEEDS_CUSTOMER",
+          "VEHICLE_RELATIONSHIP",
+          "S3",
+          "authorization_http_409"
+        ],
+        "address_status": "CONFIRMED",
+        "stop_reason": "stop.process_incompatible.process_incompatible.s3"
+      },
+      "wrong-suite-alone": {
+        "journey": [
+          "STOPPED_NO_CHARGE",
+          "S2",
+          "authorization_http_409"
+        ],
+        "address_status": "UNKNOWN",
+        "stop_reason": "filing_evidence_unverified"
+      }
+    },
+    "external_payment_and_mail_calls_in_matched_controls": 0,
+    "focused_quote_source_and_stage_cases": 25,
+    "focused_existing_and_new_checkout_cases": 7,
+    "make_check": {
+      "tests": 15018,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "make_qualification_check": "research and vision self-tests passed; providers uncalled",
+    "kit_doctor": "workspace ready; guards verified",
+    "synthetic_browser": {
+      "paid": {
+        "tests": 175,
+        "application_fingerprint": "ed84eb8741c1d5c9398e5bc1fc1130f9804c4dcb7d11d06dde02c9004d07fbcd",
+        "rehearsal_sha256": "06a347e0ca58dc1c03b5a81515782cedc6ae4a48a941902331cd964f8f4b4bfe",
+        "check_sha256": "1ca2f0127363b5a83069b37768a6c70db109f4158429cc152d5cd62846d0a555"
+      },
+      "paid-ocr": {
+        "tests": 21,
+        "application_fingerprint": "ed84eb8741c1d5c9398e5bc1fc1130f9804c4dcb7d11d06dde02c9004d07fbcd",
+        "rehearsal_sha256": "919c239f176766a253ee58063b38e6dd23a4950290530476874f0a8dd798a321",
+        "check_sha256": "b3a84eb9f414b4e55ce8053ad9246f9e46ab74dd1501148f5e937e10a6c86116"
+      },
+      "mobile-ocr": {
+        "tests": 68,
+        "application_fingerprint": "ed84eb8741c1d5c9398e5bc1fc1130f9804c4dcb7d11d06dde02c9004d07fbcd",
+        "rehearsal_sha256": "01c28637a7fde087ba56bfbd5b5a86526153397ea6bf604c64cd0ab0a04df3e1",
+        "check_sha256": "224b1c074cdcb8ea8b538898ab22629cb28d3dd6a1264f6252a24ef953125744"
+      }
+    }
+  },
+  "same_order_local": {
+    "provider_mode": "in-memory doubles",
+    "packet": "approved PDF and envelope hashes survived interruption and database backup",
+    "first_trial": {
+      "customer_state": "IN_TRANSIT",
+      "payment_state": "CAPTURED",
+      "restored_letter_state": "IN_TRANSIT",
+      "authorizations": 1,
+      "captures": 1,
+      "letter_creates": 1,
+      "letters": 1,
+      "original_lookups": 1,
+      "office": "Town of Saugus",
+      "attention": "Parking Hearings Officer",
+      "envelope_verified": true,
+      "capture_basis": "unknown",
+      "limit": "Original fixture supplies a production-status flag without a scan or hold-expiry lookup."
+    },
+    "second_trial": {
+      "customer_state": "IN_TRANSIT",
+      "payment_state": "CAPTURED",
+      "restored_letter_state": "IN_TRANSIT",
+      "authorizations": 1,
+      "captures": 1,
+      "letter_creates": 1,
+      "letters": 1,
+      "original_lookups": 1,
+      "office": "Town of Saugus",
+      "attention": "Parking Hearings Officer",
+      "envelope_verified": true,
+      "capture_basis": "usps_scan",
+      "scan_source": "synthetic test event on the recovered original letter"
+    },
+    "hosted_callbacks_proven": false,
+    "physical_mail_proven": false
+  },
+  "local_fallback": {
+    "signed_revision": "5bf26287dcabfbd9b68b17a240fc344de43771c7",
+    "saved_before_authorization": {
+      "owner": {
+        "kind": "stop",
+        "stop": "filing_evidence_unverified",
+        "hard_stop": "S2",
+        "intact_research": true,
+        "original_address_claims": 2,
+        "payment_calls": 0,
+        "mail_calls": 0
+      },
+      "nonowner": {
+        "kind": "stop",
+        "stop": "stop.process_incompatible.process_incompatible.s3",
+        "hard_stop": "S3",
+        "intact_research": true,
+        "original_address_claims": 2,
+        "payment_calls": 0,
+        "mail_calls": 0
+      }
+    },
+    "interrupted_order": {
+      "candidate": "94de89ffa2ecb2d11f58ebf8b8c3d6d926caa3cf",
+      "fallback": "5bf26287dcabfbd9b68b17a240fc344de43771c7",
+      "environment": "two local signed checkouts, simulated providers",
+      "state": "IN_TRANSIT",
+      "payment": "CAPTURED",
+      "original_lookups": 2,
+      "total_creates": 1,
+      "captures": 1,
+      "approved_pdf_and_envelope_preserved": true
+    },
+    "stopped_charge_and_refund_views_preserved": true,
+    "encrypted_restore_quarantined": true
+  },
+  "local_source_archive": {
+    "files": 469,
+    "sha256": "2ffdc3bffe48e10c5e17c67522f51d07bb1b0e93cfab3584db7daa11c16b3333",
+    "submitted_to_cloud": false
+  },
+  "carbon_review": "Native Carbon design and implementation review calls timed out without substantive findings.",
+  "private_ops_directory": "pb-saugus-layout-fix-20261205.IDOQ8Y9X",
+  "private_receipt_sha256": {
+    "api-test.log": "39fba9be58c0a49748778ec2072296623178b3b4e6edd2f97418062203ca9d34",
+    "test_filing_layout.py": "d74315293676bc3eea7ae3d526280677b57f751a71a21a88e0858a71a4fb847e",
+    "checkout-regressions.log": "1d799aef94ec139145bdf2f0002ab8e3804c14c40172dd6471ca1f6358207493",
+    "qualification-check.log": "1f181a990cdbd46d33f1770b36fa4e4636b57514bdd3b70ecec74d53728e701c",
+    "backend-suite.xml": "f08e985e207afa7285677723a0adacf1ee9557964848977d2d2a8af7f3865a9e",
+    "test_mixed_layout_dispatch.py": "9b67136eb37d6fb738afa39e3b86338fde445a10667145e037a4d213f75bc6c7",
+    "same-order-test.log": "a97e7189e63d45824bf9f668e40e51d329c33a1f160a3800fd7215986a061e51",
+    "same-order-simulated.json": "42afaa424990342bfdc64e915df05ab85ce24169d30faeafb5be74769e7df99a",
+    "test_qualified_lookup_dispatch.py": "07e2e8f46fc51fe5fa45aefa2a09e36751372346aed5bcff44575618c8cd22d1",
+    "same-order-scan-test.log": "f13ef91271ef0f492dd9867d8b1694197181e70d65ef3e2c86eec15be34573c2",
+    "same-order-simulated-scan.json": "4585965df881f4b23e534fe7c600c7f95fa8ec6d78b17eca722449d22d9d022f",
+    "saved-layout-writer.json": "f55814728781e0b0754d2e9f19e386f4fac52b3f155eeb717fc317d85e739590",
+    "saved-layout-fallback.json": "3c4bb9eb6101c9379617b799fa38555edd52b9e38064650ba60f2e9c0d20c7e5",
+    "rollback-interrupt.log": "29272a933cd29f3df3fc096ad9afcc5e868979d16e666e322b7de76c78883229",
+    "rollback-stopped-charge.log": "e777374e7a69d3609a81a0ee3cb1f731e1d1c148fc076fd92848a4a7b2fcee00",
+    "rollback-reviewed-backup.log": "951d88c62b3d1f2f2564bef262f09c56ce394d1ce723c41f52da0f44c89c8b31",
+    "source/source-proof.json": "839efcb4e76d9d7b689e8ae7109dc2e2d9e3f5f947c4500334a36bdeaa72248e"
+  },
+  "next_gate": "A separately approved private hosted rehearsal on this signed application, covering both filing outcomes, same-order exact approval and recovery, genuine sandbox callbacks and capture basis. Public capacity zero."
+}
