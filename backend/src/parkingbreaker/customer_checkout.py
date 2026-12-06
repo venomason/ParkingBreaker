@@ -2,7 +2,7 @@
 
 from collections.abc import Sequence
 from dataclasses import replace
-from datetime import date
+from datetime import date, datetime
 
 from parkingbreaker.api import schemas as s
 from parkingbreaker.api.service import ServiceConflict
@@ -80,6 +80,48 @@ def _official_source_url(sources: Sequence[SourceRecord]) -> str | None:
         ):
             return source.final_url
     return None
+
+
+def _unverified_payment_message(
+    research: ResearchResult, answers: ResearchAnswers, now: datetime
+) -> str | None:
+    unknown = answers.answered.intersection(
+        question
+        for question, value in (
+            (CustomerQuestion.PAID_FINE, answers.paid_fine),
+            (CustomerQuestion.PAID_HEARING_DEPOSIT, answers.paid_hearing_deposit),
+            (CustomerQuestion.ENTERED_PLAN, answers.entered_plan),
+        )
+        if value is None
+    )
+    if not unknown:
+        return None
+    # Re-evaluate only to identify the verified question behind the stop.
+    pending = research.resolve(replace(answers, answered=answers.answered - unknown))
+    event = resolution_event(pending)
+    if not (
+        isinstance(event, CustomerNeeded)
+        and event.question in unknown
+        and pending.mailing_address is not None
+        and pending.filing_deadline_verified
+        and pending.deadline_feasible(production_date(now), MailClass.CERTIFIED)
+    ):
+        return None
+    message = {
+        CustomerQuestion.PAID_FINE: (
+            "We could not confirm whether you already paid this ticket. "
+            "Check your payment receipt or ask the issuer before continuing."
+        ),
+        CustomerQuestion.PAID_HEARING_DEPOSIT: (
+            "We could not confirm whether you paid the hearing deposit. "
+            "Check your deposit receipt or ask the issuer before continuing."
+        ),
+        CustomerQuestion.ENTERED_PLAN: (
+            "We could not confirm whether you enrolled in a payment plan for this ticket. "
+            "Check your plan confirmation or ask the issuer before continuing."
+        ),
+    }[CustomerQuestion(event.question)]
+    return message + " Your work is saved. No card hold was placed."
 
 
 class CustomerCheckout(CaseService):
@@ -416,7 +458,8 @@ class CustomerCheckout(CaseService):
                 "We could not verify on-time filing at the correct office. "
                 "Check your ticket for the issuer's filing instructions."
             )
-            if evaluated is not None and evaluated[0].evidence_current_at(self._deps.clock()):
+            now = self._deps.clock()
+            if evaluated is not None and evaluated[0].evidence_current_at(now):
                 research, answers, resolution = evaluated
                 if (
                     resolution.research_complete
@@ -442,6 +485,8 @@ class CustomerCheckout(CaseService):
                             "If the date is missing, contact the issuer for its "
                             "filing instructions."
                         )
+                elif payment_message := _unverified_payment_message(research, answers, now):
+                    message = payment_message
             return s.Stop(
                 case_id=case_id,
                 family=StopFamily.NOT_YET_VERIFIED,

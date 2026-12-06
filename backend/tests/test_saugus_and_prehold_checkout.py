@@ -481,6 +481,7 @@ def _build_saugus_checkout(
     paid_cohort_cap: int | None = None,
     city: str = "Saugus",
     payment_rule_quote: str | None = None,
+    payment_rule_action: PaymentAction = PaymentAction.FINE_PAYMENT,
     directory_only: bool = False,
     issuer_from_form: bool = False,
     issuer_name: str = "Town of Saugus",
@@ -512,6 +513,7 @@ def _build_saugus_checkout(
         extra_urls: tuple[str, ...] = ()
         if payment_rule_quote:
             policy_url = "https://www.saugus-ma.gov/parking/conditions"
+            is_deposit = payment_rule_action is PaymentAction.HEARING_DEPOSIT
             policy_html = (
                 "<h1>Saugus MA Parking Hearings Officer Initial Review.</h1>"
                 f"<p>{payment_rule_quote}</p>"
@@ -521,9 +523,17 @@ def _build_saugus_checkout(
             extra_urls = (policy_url,)
             reply["payment_rules"] = [
                 {
-                    "action": PaymentAction.FINE_PAYMENT.value,
-                    "effect": PaymentEffect.EXPLICIT_REVIEW_BAR.value,
-                    "condition": PaymentCondition.ACTION_OCCURRED.value,
+                    "action": payment_rule_action.value,
+                    "effect": (
+                        PaymentEffect.REQUIRED_DEPOSIT.value
+                        if is_deposit
+                        else PaymentEffect.EXPLICIT_REVIEW_BAR.value
+                    ),
+                    "condition": (
+                        PaymentCondition.ACTION_REQUIRED.value
+                        if is_deposit
+                        else PaymentCondition.ACTION_OCCURRED.value
+                    ),
                     "scope": {
                         "issuer": "MA:saugus-ma.gov",
                         "deciding_body": "Parking Hearings Officer",
@@ -1536,20 +1546,30 @@ async def test_saugus_variations_through_dispatch(
 
 
 @pytest.mark.parametrize(
-    ("payment_answer", "options"),
+    ("payment_answer", "payment_action", "options"),
     [
-        ("paid", frozenset()),
-        ("unknown", frozenset()),
-        ("unpaid", frozenset()),
-        ("unpaid", frozenset({"lost_acceptance"})),
+        ("paid", PaymentAction.FINE_PAYMENT, frozenset()),
+        ("unknown", PaymentAction.FINE_PAYMENT, frozenset()),
+        ("unknown", PaymentAction.HEARING_DEPOSIT, frozenset()),
+        ("unknown", PaymentAction.PLAN_ENROLLMENT, frozenset()),
+        ("unpaid", PaymentAction.FINE_PAYMENT, frozenset()),
+        ("unpaid", PaymentAction.FINE_PAYMENT, frozenset({"lost_acceptance"})),
     ],
-    ids=["paid-bar", "unknown-bar", "unpaid-sends", "unpaid-original-recovers"],
+    ids=[
+        "paid-bar",
+        "unknown-bar",
+        "unknown-deposit",
+        "unknown-plan",
+        "unpaid-sends",
+        "unpaid-original-recovers",
+    ],
 )
 async def test_saugus_app_prior_payment_answer_controls_first_mailing(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     record_property: Callable[[str, str], None],
     payment_answer: Literal["paid", "unknown", "unpaid"],
+    payment_action: PaymentAction,
     options: frozenset[str],
 ) -> None:
     # A paid or unknown answer cannot reach the printer or lose its response.
@@ -1560,6 +1580,7 @@ async def test_saugus_app_prior_payment_answer_controls_first_mailing(
         monkeypatch,
         options,
         payment_answer=payment_answer,
+        payment_action=payment_action,
     )
     record_property("observed", json.dumps(observation, sort_keys=True))
 
@@ -1573,15 +1594,36 @@ async def _assert_saugus_dispatch(
     *,
     now: datetime = NOW,
     payment_answer: Literal["paid", "unknown", "unpaid"] | None = None,
+    payment_action: PaymentAction = PaymentAction.FINE_PAYMENT,
 ) -> dict[str, object]:
     clock = [now]
-    payment_bar = "Paying the fine waives your right to request an initial review."
+    question, payment_bar, next_step = {
+        PaymentAction.FINE_PAYMENT: (
+            "PAID_FINE",
+            "Paying the fine waives your right to request an initial review.",
+            "We could not confirm whether you already paid this ticket. "
+            "Check your payment receipt or ask the issuer before continuing.",
+        ),
+        PaymentAction.HEARING_DEPOSIT: (
+            "PAID_HEARING_DEPOSIT",
+            "A hearing deposit is required to request an initial review.",
+            "We could not confirm whether you paid the hearing deposit. "
+            "Check your deposit receipt or ask the issuer before continuing.",
+        ),
+        PaymentAction.PLAN_ENROLLMENT: (
+            "ENTERED_PLAN",
+            "Entering a payment plan waives your right to request an initial review.",
+            "We could not confirm whether you enrolled in a payment plan for this ticket. "
+            "Check your plan confirmation or ask the issuer before continuing.",
+        ),
+    }[payment_action]
     svc, payments, lob = _build_saugus_checkout(
         tmp_path,
         directory_only=directory_only,
         issuer_from_form=issuer_from_form,
         clock_ref=clock,
         payment_rule_quote=payment_bar if payment_answer is not None else None,
+        payment_rule_action=payment_action,
     )
     live_db = tmp_path / "data/parkingbreaker.sqlite"
     try:
@@ -1655,12 +1697,12 @@ async def _assert_saugus_dispatch(
             answer_view = answered.json()
             if payment_answer is not None:
                 assert answer_view["state"] == CaseState.NEEDS_CUSTOMER.value
-                assert answer_view["question"]["question_id"] == "PAID_FINE"
+                assert answer_view["question"]["question_id"] == question
                 answer_value = {"paid": True, "unpaid": False, "unknown": None}[payment_answer]
                 filing_answer = await api.post(
                     f"/cases/{case_id}/answers",
                     headers=ALICE,
-                    json={"question_id": "PAID_FINE", "answer": answer_value},
+                    json={"question_id": question, "answer": answer_value},
                 )
                 assert filing_answer.status_code == 200, filing_answer.text
                 answer_view = filing_answer.json()
@@ -1669,6 +1711,10 @@ async def _assert_saugus_dispatch(
                     assert answer_view["payment_state"] is None
                     assert answer_view["stop"]["no_charge"]
                     assert answer_view["stop"]["work_preserved"]
+                    if payment_answer == "unknown":
+                        assert answer_view["stop"]["message"] == (
+                            next_step + " Your work is saved. No card hold was placed."
+                        )
                     quoted = payment_bar if payment_answer == "paid" else None
                     assert answer_view["stop"]["official_quote"] == quoted
                     assert answer_view["stop"]["official_url"].startswith(
@@ -1702,6 +1748,13 @@ async def _assert_saugus_dispatch(
                     blocked = svc._store.get_intake(case_id)
                     assert blocked is not None
                     assert blocked.case_token is None
+                    if payment_answer == "unknown" and payment_action == PaymentAction.FINE_PAYMENT:
+                        clock[0] += timedelta(hours=24)
+                        stale = await api.get(f"/cases/{case_id}/pre-hold", headers=ALICE)
+                        assert stale.status_code == 200
+                        assert stale.json()["kind"] == "stop"
+                        assert stale.json()["no_charge"]
+                        assert next_step not in stale.json()["message"]
                     assert not payments.calls
                     assert not lob.calls
                     return {

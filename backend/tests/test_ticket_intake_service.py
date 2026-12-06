@@ -15,7 +15,7 @@ from typing import Any, cast
 import pytest
 from PIL import Image
 
-from parkingbreaker import prehold
+from parkingbreaker import prehold, ticket_vision
 from parkingbreaker.ai_spend_store import WORKER_CAPS_CENTS
 from parkingbreaker.api import schemas as s
 from parkingbreaker.api.service import ServiceConflict
@@ -641,8 +641,9 @@ def test_pretransport_photo_limit_preserves_allowance_and_records_refusal(tmp_pa
 # ---------------------------------------------------------------------------
 
 
-def test_saugus_review_preserves_printed_labels_and_replays_explicit_choices(
-    tmp_path: Path,
+@pytest.mark.parametrize("legacy", [False, True], ids=["fresh-review", "saved-legacy-review"])
+def test_saugus_labeled_review_preserves_evidence_and_original_confirmation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, legacy: bool
 ) -> None:
     literal = {
         **dict.fromkeys(field.value for field in FIELD_ORDER),
@@ -685,16 +686,36 @@ def test_saugus_review_preserves_printed_labels_and_replays_explicit_choices(
     harnessed = harness(tmp_path / "pb.sqlite", client)
     workspace, _, _, _ = ready(harnessed, binding=binding, back=True)
     harnessed.coordinator.request_reading(workspace, "req-extract", 2)
-    comparison = harnessed.coordinator.request_review(workspace, "req-review", 2)
+    with monkeypatch.context() as simulation:
+        if legacy:
+            simulation.setattr(ticket_vision, "_match_printed_label", lambda item, _: item)
+        comparison = harnessed.coordinator.request_review(workspace, "req-review", 2)
     assert comparison.current
     assert comparison.status == "success"
-    assert {field.field.value: field.visible_text for field in comparison.fields} == (
-        printed | dict.fromkeys(absent)
-    )
+
+    captions = {field: text for field, text in printed.items() if field != "issuer_name"}
+    claim = harnessed.intake.operation_claim("req-review")
+    assert claim is not None
+    assert claim.result_json is not None
+    saved = json.loads(claim.result_json)
+    assert saved.get("printed_lines", {}) == ({} if legacy else captions)
+    assert {field.field.value for field in comparison.fields} == printed.keys() | set(absent)
+    for field in comparison.fields:
+        name = field.field.value
+        if name in captions and not legacy:
+            assert field.comparison == "match"
+            assert field.visible_text == printed[name].split(":", 1)[1].strip()
+        elif name in printed:
+            assert field.comparison == "conflict"
+            assert field.visible_text == printed[name]
+        elif name in absent:
+            assert field.comparison == "not_shown"
+            assert field.visible_text is None
+
+    conflict_fields = tuple(printed) if legacy else ("issuer_name",)
     resolutions = dict.fromkeys(
-        printed, s.TicketDiscrepancyResolution.CONFIRMED_VALUE_STANDS
+        conflict_fields, s.TicketDiscrepancyResolution.CONFIRMED_VALUE_STANDS
     ) | dict.fromkeys(absent, s.TicketDiscrepancyResolution.ABSENCE_ACKNOWLEDGED)
-    command = confirm_command(harnessed, workspace, resolved=resolutions)
     with pytest.raises(TicketIntakeServiceError, match="discrepancy_resolution_required"):
         harnessed.coordinator.confirm(
             workspace,
@@ -702,12 +723,21 @@ def test_saugus_review_preserves_printed_labels_and_replays_explicit_choices(
                 harnessed, workspace, resolved={"issuer_name": resolutions["issuer_name"]}
             ),
         )
+    command = confirm_command(harnessed, workspace, resolved=resolutions)
     receipt = harnessed.coordinator.confirm(workspace, command)
     assert receipt.discrepancy_status == "resolved"
-    assert harnessed.coordinator.request_review(workspace, "req-review", 2) == comparison
-    assert harnessed.coordinator.confirm(workspace, command) == receipt
     assert len(client.calls) == 2
     assert harnessed.store.intake_for_workspace(workspace) is None
+    harnessed.store.close()
+
+    silent = ScriptedVisionClient()
+    restored = harness(tmp_path / "pb.sqlite", silent, photos=harnessed.photos)
+    try:
+        assert restored.coordinator.request_review(workspace, "req-review", 2) == comparison
+        assert restored.coordinator.confirm(workspace, command) == receipt
+        assert silent.calls == []
+    finally:
+        restored.store.close()
 
 
 def test_confirmation_requires_review_binding_and_explicit_resolutions(tmp_path: Path) -> None:

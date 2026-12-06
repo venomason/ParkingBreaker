@@ -1,6 +1,6 @@
 # ParkingBreaker launch handoff
 
-**Public preview only. Paid intake is closed.** The December 4 health-only run verified the private API, frontend, gateway and privacy document on `00913b0`. Cleanup and zero transactions were verified from the saved receipts. Next is the two-case Saugus rehearsal on signed shipping candidate `7392bcf`. [Release decision](docs/BETA-READINESS.md#one-order-release-decision) · [Hosted receipt](docs/verification/saugus-hosted-health-2026-12-04.json)
+**Public preview only. Paid intake is closed.** The December 5 hosted run on `7392bcf` stopped the registered owner before checkout because two layouts of the same Saugus mailing address appeared to conflict. Signed `94de89f` passed the local filing checks for those layouts and is the candidate for the next private rehearsal. [Release decision](docs/BETA-READINESS.md#one-order-release-decision) · [Hosted result](docs/verification/saugus-hosted-destination-2026-12-05.json) · [Local qualification](docs/verification/saugus-destination-layout-2026-12-05.json)
 
 | Closed checkout5 rehearsal input | Value |
 | --- | --- |
@@ -9,11 +9,11 @@
 | Installed private operator | `64b7d7c50b06096a162affcd1ffff84c9c578cce` |
 | Target and limits | `pb-qual-backend-01`, $1.82, 90 minutes, one Stripe test capture, one Lob test letter, zero public paid slots |
 
-1. Preserve the closed checkout5 and health-only checkout6 windows. Build the next rehearsal from the verified `7392bcf` source archive and obtain a fresh allocation. Verify its running SHA, privacy document and test mode before either upload. [Hosted evidence and source hashes](docs/verification/saugus-hosted-health-2026-12-04.json)
-2. Verify the approved PDF and envelope, original-order interruption recovery, one test capture, one test letter and teardown. The December 3 hosted run completed OCR and stopped at ticket comparison before authorization. The saved filing reply and exact packet passed local checks. The Android checkout result used a physical phone with local simulated services. [Hosted and local evidence](docs/verification/saugus-comparison-2026-12-03.json)
+1. Obtain a fresh private allocation for signed `94de89f`. Verify the running revision, privacy document and test mode before uploading either synthetic ticket. Confirm the registered owner sees the Certified Mail offer and the non-owner without permission sees the specific refusal before a card hold. [Private rehearsal procedure](docs/operations/controlled-beta.md#december-5-shipping-rehearsal)
+2. On the eligible order, verify the approved PDF and envelope. Interrupt dispatch, recover the original order and verify one test letter, one capture with its recorded basis, both signed callbacks and teardown. [Local recovery evidence and remaining hosted checks](docs/verification/saugus-destination-layout-2026-12-05.json)
 3. For the first live slot, qualify the distinct standing target, off-host restore, actual phone and email access, physical mail, live callbacks and timed human acknowledgment. The project had zero Cloud Monitoring checks, policies or channels on the last readback. Production cutover requires signed `R07`, including the owner’s funding and activation decision. [Standing and activation procedure](docs/operations/controlled-beta.md#live-activation-through-the-same-command)
 
-Shipping follow-up `7392bcf` includes the Saugus prior-filing check introduced in `5bda892` and the corrected test fixtures. Signed fallback `5bf2628` preserves the saved answer. The private rehearsal above uses its own pinned source. The shipping revision still needs verification on its target before it can serve a paid order. [Shipping checks](docs/verification/saugus-prior-filing-2026-12-04.json)
+Signed fallback `5bf2628` preserved the original records in the local recovery check. Keep paid intake closed on rollback. The ticket-reading and prior-payment fixes from `2967712` are on the development line. The next private rehearsal remains pinned to `94de89f`. [Rollback evidence](docs/verification/saugus-destination-layout-2026-12-05.json) · [Ticket-reading and payment checks](docs/verification/saugus-comparison-2026-12-03.json)
 
 GitHub `main` carries the maintained source, operator and handoff. The `qualification/saugus-00913b0` tag identifies the sealed rehearsal application. The December 4 runner and allocation are closed. The roadmap directs follow-up work to the first open gate and sends unrelated findings to the post-launch list. [Repository map](README.md) · [Legacy archive](legacy/README.md)
 

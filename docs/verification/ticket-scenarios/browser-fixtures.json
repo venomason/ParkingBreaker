@@ -29,6 +29,21 @@
     "url": "https://www.sfmta.com/synthetic-j-contracts/procedure",
     "reason": "filing_evidence_unverified"
   },
+  "prior_payment_unconfirmed": {
+    "message": "We could not confirm whether you already paid this ticket. Check your payment receipt or ask the issuer before continuing. Your work is saved. No card hold was placed.",
+    "reason": "filing_evidence_unverified",
+    "url": "https://www.saugus-ma.gov/m/faq?cat=21"
+  },
+  "hearing_deposit_unconfirmed": {
+    "message": "We could not confirm whether you paid the hearing deposit. Check your deposit receipt or ask the issuer before continuing. Your work is saved. No card hold was placed.",
+    "reason": "filing_evidence_unverified",
+    "url": "https://www.saugus-ma.gov/m/faq?cat=21"
+  },
+  "payment_plan_unconfirmed": {
+    "message": "We could not confirm whether you enrolled in a payment plan for this ticket. Check your plan confirmation or ask the issuer before continuing. Your work is saved. No card hold was placed.",
+    "reason": "filing_evidence_unverified",
+    "url": "https://www.saugus-ma.gov/m/faq?cat=21"
+  },
   "stopped_original_charge_captured": {
     "message": "We stopped before mailing because this letter could not be prepared for mailing. Your card was charged. A full refund is pending. Your work is saved. Return to this case for refund updates.",
     "reason": "stop.transaction_failure.letter_not_submittable",

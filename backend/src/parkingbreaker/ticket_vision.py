@@ -169,11 +169,12 @@ class TicketReading:
 
 @dataclass(frozen=True)
 class FieldReview:
-    """One field comparison and the literal visible text, never a customer edit."""
+    """One field comparison with literal value text and its labeled line when supplied."""
 
     field: TicketField
     comparison: ReviewComparison
     visible_text: str | None
+    source_visible_line: str | None = None
 
     def __post_init__(self) -> None:
         if type(self.field) is not TicketField:
@@ -188,6 +189,10 @@ class FieldReview:
             _visible_text(self.visible_text, "visible text")
         elif self.visible_text is not None:
             raise ValueError("a not_shown or unreadable review carries no visible text")
+        if self.source_visible_line is not None:
+            _visible_text(self.source_visible_line, "source visible line")
+            if self.comparison is not ReviewComparison.MATCH:
+                raise ValueError("a source line is retained only for an exact labeled match")
 
 
 @dataclass(frozen=True)
@@ -534,6 +539,35 @@ def _parse_review(data: JsonValue, confirmed: Mapping[str, str]) -> tuple[FieldR
     return tuple(reviews)
 
 
+_PRINTED_FIELD_LABELS: Final[Mapping[TicketField, str]] = {
+    TicketField.CITATION_NUMBER: "ticket number",
+    TicketField.ISSUE_DATE: "issue date",
+    TicketField.VIOLATION_TEXT: "violation",
+    TicketField.STAGE_TEXT: "stage",
+}
+
+
+def _match_printed_label(item: FieldReview, confirmed: str) -> FieldReview:
+    """Recognize only a separate known caption followed by the exact confirmed value."""
+    visible = item.visible_text
+    expected_label = _PRINTED_FIELD_LABELS.get(item.field)
+    if (
+        item.comparison is not ReviewComparison.CONFLICT
+        or visible is None
+        or expected_label is None
+    ):
+        return item
+    label, separator, value = visible.partition(":")
+    if not separator or not label.isascii() or _collapse(label).lower() != expected_label:
+        return item
+    literal_value = value.strip()
+    if _collapse(literal_value) != _collapse(confirmed):
+        return item
+    return FieldReview(
+        item.field, ReviewComparison.MATCH, literal_value, source_visible_line=visible
+    )
+
+
 def _reading_state(value: JsonValue) -> ReadingState:
     if not isinstance(value, str):
         raise _RefusedSchema("state must be text")
@@ -753,4 +787,7 @@ class TicketVisionReader:
         parsed = parse_review(data, values)
         if parsed is None:
             return TicketReview((), usage, binding, refused=True)
-        return TicketReview(parsed, usage, binding)
+        fields_with_labels_checked = tuple(
+            _match_printed_label(item, values[item.field.value]) for item in parsed
+        )
+        return TicketReview(fields_with_labels_checked, usage, binding)

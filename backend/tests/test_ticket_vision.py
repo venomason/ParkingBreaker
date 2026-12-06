@@ -588,6 +588,46 @@ def test_review_matches_after_whitespace_normalisation() -> None:
     assert review.fields[0].visible_text == "SF 998877"
 
 
+@pytest.mark.parametrize(
+    ("field", "confirmed", "printed", "matches"),
+    [
+        ("citation_number", "PB-SIM-A0123", "TICKET NUMBER: PB-SIM-A0123", True),
+        ("issue_date", "2026-12-03", "ISSUE DATE: 2026-12-03", True),
+        ("violation_text", "Expired meter", "VIOLATION: Expired meter", True),
+        ("stage_text", "Initial appeal", "STAGE: Initial appeal", True),
+        ("citation_number", "PB-SIM-A0123", "TICKET NUMBER: PB-SIM-AO123", False),
+        ("issue_date", "2026-12-03", "ISSUE DATE: 2026-12-04", False),
+        ("issue_date", "2026-12-03", "NOTICE DATE: 2026-12-03", False),
+        ("violation_text", "Expired meter", "VIOLATION: Expired meter (paid)", False),
+        ("stage_text", "Initial appeal", "STAGE: Second appeal", False),
+        ("issuer_name", "TOWN OF SAUGUS", "TOWN OF SAUGUS, MA", False),
+    ],
+    ids=[
+        "ticket-number",
+        "issue-date",
+        "violation",
+        "stage",
+        "letter-vs-digit",
+        "changed-date",
+        "wrong-date-label",
+        "extra-value-qualifier",
+        "changed-stage",
+        "issuer-suffix",
+    ],
+)
+def test_fresh_review_ignores_only_a_known_field_label_with_exact_value(
+    field: str, confirmed: str, printed: str, matches: bool
+) -> None:
+    review = review_from(
+        match_payload({field: printed}, ReviewComparison.CONFLICT), {field: confirmed}
+    )
+    (item,) = review.fields
+    assert item.comparison is (ReviewComparison.MATCH if matches else ReviewComparison.CONFLICT)
+    assert item.visible_text == (confirmed if matches else printed)
+    if matches:
+        assert item.source_visible_line == printed
+
+
 def test_false_model_match_becomes_conflict_and_is_not_adopted() -> None:
     payload: JsonValue = {
         "citation_number": {"comparison": "match", "visible_text": "SF-000000"},
@@ -830,6 +870,7 @@ def test_review_does_not_mutate_or_adopt_customer_facts() -> None:
         "field",
         "comparison",
         "visible_text",
+        "source_visible_line",
     ]
     assert [field.name for field in fields(TicketReview)] == [
         "fields",
