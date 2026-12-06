@@ -423,3 +423,107 @@ def test_no_sources_and_exhausted_budget_have_distinct_unknown_reasons() -> None
         result = extractor.extract(QUESTIONS, pages, max_cost_cents=cap)
         assert len(result.findings) == len(QUESTIONS)
         assert all(f.unknown_reason is reason for f in result.findings)
+
+
+def test_build_prompt_marks_stage_indexed_vs_single_stage_pages() -> None:
+    single = source(
+        "City of Boston Parking Tickets\n\n"
+        "You can mail your appeal letter to City of Boston, P.O. Box 55800, Boston, MA 02205."
+    )
+    single_prompt = build_prompt(QUESTIONS, [single])
+    assert "Stage-indexed pages: none" in single_prompt.user
+
+    multi = source(
+        "First-Level Review\n\n"
+        "Mail your appeal letter for a parking ticket to Town of Saugus, 298 Central Street, "
+        "Suite 5, Saugus, MA 01906 within 21 days.\n\n"
+        "Administrative Hearing\n\n"
+        "Request an in-person hearing after first-level review."
+    )
+    multi_prompt = build_prompt(QUESTIONS, [multi])
+    assert 'Stage-indexed pages (use stage="SOURCE_SECTION" ONLY' in multi_prompt.user
+    assert multi.sha256 in multi_prompt.user.split("Stage-indexed pages")[1]
+
+
+def test_parse_findings_recovers_exact_sha_prefixed_full_page_ref_and_rejects_bad_prefix() -> None:
+    faq = source(
+        "First-Level Review\n\n"
+        "Mail your parking ticket appeal letter to Town of Saugus, 298 Central Street, "
+        "Suite 5, Saugus, MA 01906. Your appeal must be received within 21 days of the ticket date."
+    )
+    prompt = build_prompt(QUESTIONS, [faq])
+    ref_line = next(
+        line for line in prompt.user.splitlines() if line.startswith(faq.sha256 + " FULL_PAGE:")
+    )
+    quote = (
+        "Mail your parking ticket appeal letter to Town of Saugus, 298 Central Street, "
+        "Suite 5, Saugus, MA 01906. Your appeal must be received within 21 days of the ticket date."
+    )
+
+    def payload(procedure_text: str) -> JsonValue:
+        return {
+            "findings": [
+                {
+                    "key": "REQUIRED_DECLARATIONS",
+                    "status": "CONFIRMED",
+                    "value": [],
+                    "verbatim_quote": quote,
+                    "scope_quote": quote,
+                    "source_sha256s": [faq.sha256],
+                    "jurisdiction": "MA:saugus-ma.gov",
+                    "stage": "first-level review",
+                    "evidence_basis": "NONE_STATED_IN_OFFICIAL_PROCEDURE",
+                    "procedure_assessment": {
+                        "complete": True,
+                        "jurisdiction": "MA:saugus-ma.gov",
+                        "stage": "first-level review",
+                        "ticket_type": "parking citation",
+                        "source_sha256": faq.sha256,
+                        "procedure_text": procedure_text,
+                        "scope_quote": quote,
+                        "how_quote": quote,
+                        "where_quote": quote,
+                        "when_quote": (
+                            "Your appeal must be received within 21 days of the ticket date."
+                        ),
+                        "judgment": "Complete mailed procedure with no declaration stated.",
+                    },
+                }
+            ]
+        }
+
+    from parkingbreaker.research.findings import UnknownReason, apply_quote_guard
+
+    indexed = {faq.sha256: faq}
+    recovered = parse_findings(payload(ref_line), QUESTIONS, indexed_pages=indexed)
+    ok_finding = next(f for f in recovered if f.key is FactKey.REQUIRED_DECLARATIONS)
+    assert ok_finding.procedure_assessment is not None
+    assert ok_finding.procedure_assessment.procedure_text == faq.text
+
+    wrong_sha = parse_findings(
+        payload("0" * 64 + " " + ref_line.split(" ", 1)[1]), QUESTIONS, indexed_pages=indexed
+    )
+    bad_finding = next(f for f in wrong_sha if f.key is FactKey.REQUIRED_DECLARATIONS)
+    assert (
+        bad_finding.procedure_assessment is None
+        or bad_finding.procedure_assessment.procedure_text != faq.text
+    )
+    guarded_wrong = next(
+        f for f in apply_quote_guard(wrong_sha, [faq]) if f.key is FactKey.REQUIRED_DECLARATIONS
+    )
+    assert guarded_wrong.status is FindingStatus.UNKNOWN
+    assert guarded_wrong.unknown_reason is UnknownReason.QUOTE_FAILURE
+
+    extra_prose = parse_findings(
+        payload(ref_line + " url=https://example.gov"), QUESTIONS, indexed_pages=indexed
+    )
+    prose_finding = next(f for f in extra_prose if f.key is FactKey.REQUIRED_DECLARATIONS)
+    assert (
+        prose_finding.procedure_assessment is None
+        or prose_finding.procedure_assessment.procedure_text != faq.text
+    )
+    guarded_prose = next(
+        f for f in apply_quote_guard(extra_prose, [faq]) if f.key is FactKey.REQUIRED_DECLARATIONS
+    )
+    assert guarded_prose.status is FindingStatus.UNKNOWN
+    assert guarded_prose.unknown_reason is UnknownReason.QUOTE_FAILURE

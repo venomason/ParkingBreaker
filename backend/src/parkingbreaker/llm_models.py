@@ -183,6 +183,8 @@ MINIMAX_PRICING_SOURCE = "https://platform.minimax.io/docs/pricing/overview"
 MINIMAX_PRICING_VERSION = "2026-10-19"
 MINIMAX_MODEL_ID = "MiniMax-M3.1-Flash"
 MINIMAX_BASE_URL = "https://api.minimax.io/anthropic"
+MINIMAX_RESEARCH_MAX_OUTPUT_TOKENS = 32_768
+MINIMAX_RESEARCH_TIMEOUT_S = 120.0
 
 # Xiaomi MiMo ordinary Chat Completions API. Token Plan and custom endpoints are
 # deliberately not representable here.

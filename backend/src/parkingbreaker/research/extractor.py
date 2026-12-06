@@ -103,11 +103,16 @@ supported answers use only the required fields and the evidence fields that appl
 quotes and passages as short as the evidence rules below permit, without paraphrasing.
 - status CONFIRMED only if a page states the answer. Give the value in the requested \
 format, the exact sentence or phrase that states it in "verbatim_quote" (copied character \
-for character from one cited page, at least 12 characters), and that page's sha256 in \
+for character as one contiguous substring from one cited page, at least 12 characters—never \
+splice separate headings or paragraphs with invented blank lines, and preserve exact ASCII \
+punctuation like "-" rather than replacing with an en-dash), and that page's sha256 in \
 "source_sha256s".
   - For MAIL_IN_ACCEPTED and MAILING_ADDRESS, quote the single contest-by-mail sentence \
 that authorizes mailing the appeal/contest itself—never a heading or sentence that also \
-mentions payments, fees, waivers, refunds or correspondence.
+mentions payments, fees, waivers, refunds or correspondence. When a mailing address follows \
+a brief lead-in such as "Mail your request to:", include the immediately adjacent sentence \
+that identifies mailing a parking ticket/citation appeal or contest (still with no payment \
+words).
     Use that same exact sentence as scope_quote for these two findings. Do not reuse \
 the scope_quote of a procedure_assessment or a different FAQ answer. Leave both \
 assessment fields out on these findings.
@@ -172,28 +177,32 @@ eligibility requirement for this issuer and stage, use the positive requirement 
 it appears only in the form. A requirement does not disappear because it applies only \
 to drivers who are not the registered owner.
   Write procedure_assessment once on the first silence finding (value=[], \
-evidence_basis="NONE_STATED_IN_OFFICIAL_PROCEDURE", source_sha256s=[assessed page sha256], \
-verbatim_quote set to scope_quote): complete (boolean), jurisdiction (the exact \
-identifier from the question, e.g. "MA:example.gov", grounded by the locality in \
-scope_quote—never rewrite as "City, ST"), stage ("SOURCE_SECTION" on an indexed page, \
-otherwise "first-level review", "administrative hearing" or "delinquency review"—never \
-copy a raw ticket label like "Initial appeal" from the question), \
-ticket_type="parking citation", source_sha256 (that assessed page's sha256), \
-procedure_text (the FULL_PAGE reference listed for that page after you have assessed the \
-entire page, or the entire visible page), scope_quote, how_quote, where_quote, when_quote, \
-and judgment. Later silence findings using that exact assessment should omit \
-procedure_assessment, set procedure_assessment_from to that first silence finding's key, \
-and STILL set status="CONFIRMED", value=[], \
+evidence_basis="NONE_STATED_IN_OFFICIAL_PROCEDURE", source_sha256s=[assessed page sha256] \
+with exactly one hash, verbatim_quote set to scope_quote starting at the specific mail-in \
+appeal passage—never an outer FAQ heading or PAY/APPEAL banner): complete (boolean), \
+jurisdiction (the exact identifier from the question, e.g. "MA:example.gov", grounded by \
+the locality in scope_quote—never rewrite as "City, ST"), stage ("SOURCE_SECTION" only on \
+a page listed under Stage-indexed pages below, otherwise "first-level review", \
+"administrative hearing" or "delinquency review"—never copy a raw ticket label like \
+"Initial appeal" from the question), ticket_type="parking citation" (exact lowercase \
+literal), source_sha256 (that assessed page's sha256), procedure_text (ONLY the bare \
+"FULL_PAGE:<64-hex-digest>" token listed for that page after you have assessed the entire \
+page—include no SHA-256 prefix, label, URL, or prose—or the entire visible page), \
+scope_quote, how_quote, where_quote, when_quote, and judgment. Later silence findings using \
+that exact assessment must omit procedure_assessment, set procedure_assessment_from to that \
+first silence finding's key, and STILL set status="CONFIRMED", value=[], \
 evidence_basis="NONE_STATED_IN_OFFICIAL_PROCEDURE", verbatim_quote=scope_quote, \
-source_sha256s=[that assessed page's sha256], jurisdiction and stage="SOURCE_SECTION". \
+source_sha256s=[that assessed page's sha256], jurisdiction and matching stage ("SOURCE_SECTION" \
+only on a Stage-indexed page, otherwise "first-level review"). \
 Customer statements never establish silence. Supply exact jurisdiction (from the question \
 when grounded by the source), stage and scope_quote for other findings too when supported \
-by the source section. On a single cited indexed page, use "SOURCE_SECTION" as stage to \
-select the stage of your verbatim_quote (omit stage or set null when quoting an \
-unsectioned fee table). In the assessment it selects the stage of scope_quote. The \
-application must independently identify that stage in the cited page. A FULL_PAGE \
-reference attests to the entire indexed page, including its final line. Read the linked \
-form for explicit standing and enclosure requirements before claiming silence.
+by the source section. On a single cited page listed under Stage-indexed pages, use \
+"SOURCE_SECTION" as stage to select the stage of your verbatim_quote; on other pages, use \
+"first-level review" (or omit stage / set null when quoting an unsectioned fee table). In \
+the assessment it selects the stage of scope_quote. The application must independently \
+identify that stage in the cited page. A FULL_PAGE reference attests to the entire indexed \
+page, including its final line. Read the linked form for explicit standing and enclosure \
+requirements before claiming silence.
 - status CONFLICTED if pages disagree. List the values in "notes".
 - Omit unanswered questions. Never fill in an answer from general knowledge.
 
@@ -600,6 +609,23 @@ def build_prompt(
         user += "\nComplete visible pages (source SHA-256 and full-page reference):\n" + "\n".join(
             references
         )
+        stage_indexed = [
+            artifact
+            for artifact, page in indexed.items()
+            if len(sections := procedure_sections(page.text)) > 1
+            and any(section.stage == "first-level review" for section in sections)
+        ]
+        if stage_indexed:
+            user += (
+                '\nStage-indexed pages (use stage="SOURCE_SECTION" ONLY for these SHA-256s; '
+                'for other pages use an explicit stage such as "first-level review"):\n'
+                + "\n".join(stage_indexed)
+            )
+        else:
+            user += (
+                '\nStage-indexed pages: none (do NOT use stage="SOURCE_SECTION"; '
+                'use an explicit stage such as "first-level review", or null on fee tables).'
+            )
     if item_references := _packet_item_references(indexed):
         user += "\nPacket-item references copied from the pages above:\n" + "\n".join(
             item_references
@@ -685,9 +711,14 @@ def parse_findings(
         original_scope: str | None = None
         if assessment is not None and page is not None:
             full_reference = _full_page_reference(page)
-            # The response may omit the label. Recover it only for the exact
-            # supplied page digest, then apply the same assessment checks.
-            if assessment.procedure_text == full_reference.removeprefix("FULL_PAGE:"):
+            # Recover either an omitted FULL_PAGE: label or an exact copy of the prompt's
+            # "<source_sha256> FULL_PAGE:<digest>" line, then apply the same checks.
+            raw_procedure_text = assessment.procedure_text.strip()
+            if raw_procedure_text in {
+                full_reference,
+                full_reference.removeprefix("FULL_PAGE:"),
+                f"{page.sha256} {full_reference}",
+            }:
                 assessment = replace(assessment, procedure_text=full_reference)
         if assessment is not None and assessment.procedure_text.startswith("FULL_PAGE:"):
             if (

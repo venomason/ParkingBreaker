@@ -15,6 +15,7 @@ from parkingbreaker.json_types import JsonValue
 from parkingbreaker.llm import (
     ImageAttachment,
     LlmProviderError,
+    LlmUnusableResponse,
     Usage,
     conservative_input_tokens,
     parse_json_text,
@@ -162,12 +163,17 @@ class AnthropicLlmClient:
         api_key: str,
         *,
         client: AnthropicSdkClient | None = None,
+        timeout_s: float = 20.0,
+        fail_on_unusable_json: bool = False,
     ) -> None:
         if config.provider != "anthropic":
             raise ValueError("Anthropic client requires an anthropic config")
         if not api_key.strip():
             raise ValueError("api_key must be non-empty")
+        if timeout_s <= 0:
+            raise ValueError("timeout_s must be positive")
         self._config = config
+        self._fail_on_unusable_json = fail_on_unusable_json
         self.last_call = None
         # A single structural cast isolates the SDK overloads from the fake seam.
         self._client = (
@@ -179,7 +185,7 @@ class AnthropicLlmClient:
                     api_key=api_key,
                     base_url=config.base_url,
                     max_retries=0,
-                    timeout=20.0,
+                    timeout=timeout_s,
                 ),
             )
         )
@@ -324,6 +330,9 @@ class AnthropicLlmClient:
                 usage=usage,
                 outcome="incomplete",
             )
+            if self._fail_on_unusable_json:
+                reason = "output_limit" if stop_reason == "max_tokens" else "unfinished"
+                raise LlmUnusableResponse(reason, usage)
             return {}, usage
 
         text_blocks = [
@@ -331,13 +340,13 @@ class AnthropicLlmClient:
             for block in response.content
             if getattr(block, "type", None) == "text"
         ]
+        str_blocks = [value for value in text_blocks if isinstance(value, str)]
         try:
-            text_bytes = sum(
-                len(text.encode("utf-8")) for text in text_blocks if isinstance(text, str)
-            )
+            text_bytes = sum(len(text.encode("utf-8")) for text in str_blocks)
         except UnicodeEncodeError:
             text_bytes = MAX_TEXT_BYTES + 1
-        text = next((value for value in text_blocks if isinstance(value, str)), None)
+        non_empty = [value for value in str_blocks if value.strip()]
+        text = "\n".join(non_empty) if non_empty else (str_blocks[0] if str_blocks else None)
         parsed_json: JsonValue = {}
         if text_bytes > MAX_TEXT_BYTES or text is None:
             outcome = "invalid_response"
@@ -355,6 +364,8 @@ class AnthropicLlmClient:
             usage=usage,
             outcome=outcome,
         )
+        if outcome != "completed" and self._fail_on_unusable_json:
+            raise LlmUnusableResponse("empty_or_invalid_json", usage)
         return parsed_json, usage
 
 
