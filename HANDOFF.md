@@ -1,28 +1,57 @@
 # ParkingBreaker launch handoff
 
-**Public preview only. Paid intake is closed.** The December 5 hosted run on `7392bcf` stopped the registered owner before checkout because two layouts of the same Saugus mailing address appeared to conflict. Signed `94de89f` passed the local filing checks for those layouts and is the candidate for the next private rehearsal. [Release decision](docs/BETA-READINESS.md#one-order-release-decision) · [Hosted result](docs/verification/saugus-hosted-destination-2026-12-05.json) · [Local qualification](docs/verification/saugus-destination-layout-2026-12-05.json)
+**Public preview only. Paid intake is closed. Zero of the seven launch gates are met.**
 
-| Closed checkout5 rehearsal input | Value |
+[Release decision](docs/BETA-READINESS.md#one-order-release-decision) · [Gate definitions](docs/ROADMAP.md#definition-of-done-for-the-first-paid-order) · [Previous handoff](HANDOFFlegacy.md)
+
+This file is the current-state handoff. Gate evidence lives in `docs/BETA-READINESS.md`; remaining work lives in `docs/ROADMAP.md`. Do not restate either here.
+
+## Where the build stands
+
+| | |
 | --- | --- |
-| Signed application | `00913b093791b2e5ff48c402b4dd923e583681cb` |
-| Runner manifest SHA-256 | `af9bd170c0803c70be26380cb0d0d4bb14ab583705e39e00a2aad789e6e1ee1f` |
+| Rehearsal pin | `94de89ffa2ecb2d11f58ebf8b8c3d6d926caa3cf`, tree `eafc03c5ecdec6f82c0a9bc6010382480ca73fb3` |
+| Pinned runner | `pb-saugus-layout-fix-20261205.IDOQ8Y9X/checkout9-execution/qualified-runner` |
+| Sealed candidate and manifest | `00913b093791b2e5ff48c402b4dd923e583681cb`, `af9bd170c0803c70be26380cb0d0d4bb14ab583705e39e00a2aad789e6e1ee1f` |
 | Installed private operator | `64b7d7c50b06096a162affcd1ffff84c9c578cce` |
-| Target and limits | `pb-qual-backend-01`, $1.82, 90 minutes, one Stripe test capture, one Lob test letter, zero public paid slots |
+| Signed fallback | `5bf26287dcabfbd9b68b17a240fc344de43771c7` |
+| Last hosted run | `7392bcf774ca6aec36013ed3dec43214ade4b395` — stopped the registered owner before checkout |
+| Signed development candidate | `3e9995d` — four-profile browser check still open |
+| `main` | `ec91ddf` — ahead of the pin and **not** a signed candidate |
 
-1. Obtain a fresh private allocation for signed `94de89f`. Verify the running revision, privacy document and test mode before uploading either synthetic ticket. Confirm the registered owner sees the Certified Mail offer and the non-owner without permission sees the specific refusal before a card hold. [Private rehearsal procedure](docs/operations/controlled-beta.md#december-5-shipping-rehearsal)
-2. On the eligible order, verify the approved PDF and envelope. Interrupt dispatch, recover the original order and verify one test letter, one capture with its recorded basis, both signed callbacks and teardown. [Local recovery evidence and remaining hosted checks](docs/verification/saugus-destination-layout-2026-12-05.json)
-3. For the first live slot, qualify the distinct standing target, off-host restore, actual phone and email access, physical mail, live callbacks and timed human acknowledgment. The project had zero Cloud Monitoring checks, policies or channels on the last readback. Production cutover requires signed `R07`, including the owner’s funding and activation decision. [Standing and activation procedure](docs/operations/controlled-beta.md#live-activation-through-the-same-command)
+## Open decision — the rehearsal pin
 
-Signed fallback `5bf2628` preserved the original records in the local recovery check. Keep paid intake closed on rollback. The ticket-reading and prior-payment fixes from `2967712` are on the development line. The next private rehearsal remains pinned to `94de89f`. [Rollback evidence](docs/verification/saugus-destination-layout-2026-12-05.json) · [Ticket-reading and payment checks](docs/verification/saugus-comparison-2026-12-03.json)
+`2967712` is not an ancestor of `94de89f`. The pinned build therefore does **not** carry the printed-ticket and prior-payment fixes that `3e9995d` merged into `main`.
 
-GitHub `main` carries the maintained source, operator and handoff. The `qualification/saugus-00913b0` tag identifies the sealed rehearsal application. The December 4 runner and allocation are closed. The roadmap directs follow-up work to the first open gate and sends unrelated findings to the post-launch list. [Repository map](README.md) · [Legacy archive](legacy/README.md)
+- **`94de89f`** is the only candidate with a sealed runner and a local receipt (`make_check` 15,018 tests, 0 failures). It is ready to rehearse now, and it will not exercise those two fixes.
+- **`3e9995d`** carries both `94de89f`'s Saugus layout verification and the `2967712` fixes, but no sealed runner exists for it and its four-profile browser check is open.
 
-**December 6 development verification.** Signed integration `3e9995d` passed 15,031 backend tests, both offline qualification checks, the production web build and both simulated paid checkout campaigns. Chromium passed the controlled-free-beta journey at both viewport sizes. Firefox mobile passed on rerun. The Firefox desktop suite timed out at different steps in the same customer journey. That journey passed three consecutive isolated runs on both `3e9995d` and the preceding GitHub revision `127219a`. The full four-profile browser check remains open. [Release decision](docs/BETA-READINESS.md#one-order-release-decision)
+Results from one revision are not proof for another. The pin has not been changed. **Amir decides which application the next private rehearsal uses.**
 
-The cleanup revision `cab82d4` passed `make check qualification-check` with 15,003 backend tests and both offline self-tests. `make web-check` passed. The main integration retained the tested application and build inputs and passed 167 operator tests. The sealed private launcher passed its offline preflight.
+## Known defect in the pinned runner
 
-**December 6 tooling commit and pin review.** `f50129c` on `main` makes `tools/qualification/saugus-teardown.py` refuse an absent or unreadable database with exit 3 and a message on stderr, instead of raising an unhandled `sqlite3.OperationalError` that the interpreter excepthook turned into an apport crash report on the host. Two regression tests cover the absent and corrupt cases and both fail against the previous implementation; `pytest -k teardown` passes 3. The same commit adds `tools/qualification/runner_syntax_preflight.py`, a syntax-only check over the sealed runner that compiles in memory so the sealed directory is never mutated: 49/49 on `checkout9-execution/qualified-runner`, exit 1 on a deliberately malformed copy, exit 2 on a missing runner. `f50129c` is **not** a signed candidate, and `main` now sits ahead of the `94de89f` rehearsal pin.
+The sealed `94de89f` runner still carries the unguarded `saugus-teardown.py`. `vm-stage.sh` line 60 invokes it **without** `--api-never-created` whenever the API container existed, so an absent database aborts teardown. `set -euo pipefail` keeps this fail-safe — `.teardown-evidence.partial` is not promoted to `teardown-evidence.json`, and the stopped API and its logs are retained — but the rehearsal teardown cannot complete, and an apport crash report is written on the host.
 
-**Pin review — open.** `2967712` is not an ancestor of `94de89f`, so the pinned build does not carry the printed-ticket and prior-payment fixes that `3e9995d` merged into `main`. `94de89f` remains the only candidate with a sealed runner and a local receipt (`make_check` 15,018 tests, 0 failures). No runner exists for `3e9995d`, whose four-profile browser check is still open. The sealed `94de89f` runner still carries the unguarded teardown: `vm-stage.sh` line 60 invokes it without `--api-never-created` whenever the API container existed, so an absent database aborts teardown. `set -euo pipefail` keeps that fail-safe — `.teardown-evidence.partial` is not promoted and the stopped API and its logs are retained — but the rehearsal teardown cannot complete. A runner built for `3e9995d` would carry the committed fix.
+The fix is on `main` as `f50129c`: an absent or unreadable database now exits 3 with a message on stderr and no stdout, instead of raising an unhandled `sqlite3.OperationalError`. A runner built for `3e9995d` would carry it.
 
-**Local gate limit on this workstation.** `make check` could not produce a usable result here: `/tmp` is a 6 GB tmpfs and the suite writes roughly 4.4 GB into it, producing `sqlite3.OperationalError: disk I/O error` on `PRAGMA journal_mode=WAL` across unrelated files. Running with `TMPDIR` on a disk-backed path clears those failures. No gate result from this host should be treated as evidence unless it was run with a disk-backed `TMPDIR`.
+## What is on `main` that is not signed
+
+`f50129c` (teardown refusal plus `tools/qualification/runner_syntax_preflight.py`), `2880168` (preflight hardening) and `ec91ddf` (handoff record). These are tooling and documentation commits. They are **not** signed candidates, and they moved `main` past the `94de89f` rehearsal pin.
+
+## Local environment limit
+
+`make check` cannot produce a usable result on this workstation by default. `/tmp` is a 6 GB tmpfs and the suite writes roughly 4.4 GB into it, producing `sqlite3.OperationalError: disk I/O error` on `PRAGMA journal_mode=WAL` across unrelated files. Running with `TMPDIR` on a disk-backed path clears those failures. **No gate result from this host is evidence unless it was run with a disk-backed `TMPDIR`.**
+
+## Next steps, in order
+
+1. Decide the rehearsal pin above. Nothing below is safe to start first.
+2. If `94de89f` is kept, accept that the rehearsal will not cover the printed-ticket or prior-payment fixes, and decide whether the runner's unguarded teardown is acceptable for a paid rehearsal.
+3. If `3e9995d` is chosen, build and seal a new runner, re-run local qualification, and close the four-profile browser check before requesting a fresh allocation.
+4. Run the local gates with a disk-backed `TMPDIR` before treating any result as evidence.
+5. Keep paid intake closed. Production cutover requires a signed `R07`.
+
+## Reference
+
+- [Repository map](README.md) · [Legacy archive](legacy/README.md)
+- [Saugus local qualification](docs/verification/saugus-destination-layout-2026-12-05.json) · [Last hosted filing decision](docs/verification/saugus-hosted-destination-2026-12-05.json)
+- [Controlled-beta procedure](docs/operations/controlled-beta.md)
