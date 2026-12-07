@@ -38,9 +38,20 @@ The fix is on `main` as `f50129c`: an absent or unreadable database now exits 3 
 
 `f50129c` (teardown refusal plus `tools/qualification/runner_syntax_preflight.py`), `2880168` (preflight hardening) and `ec91ddf` (handoff record). These are tooling and documentation commits. They are **not** signed candidates, and they moved `main` past the `94de89f` rehearsal pin.
 
-## Local environment limit
+## Local gates on `main`
 
-`make check` cannot produce a usable result on this workstation by default. `/tmp` is a 6 GB tmpfs and the suite writes roughly 4.4 GB into it, producing `sqlite3.OperationalError: disk I/O error` on `PRAGMA journal_mode=WAL` across unrelated files. Running with `TMPDIR` on a disk-backed path clears those failures. **No gate result from this host is evidence unless it was run with a disk-backed `TMPDIR`.**
+`/tmp` on this workstation is a 6 GB tmpfs and the suite writes roughly 4.4 GB into it, producing `sqlite3.OperationalError: disk I/O error` on `PRAGMA journal_mode=WAL` across unrelated files. **No gate result from this host is evidence unless it was run with a disk-backed `TMPDIR`.**
+
+With `TMPDIR` on a disk-backed path, all three local gates are green on `main` at `dbb2b88`:
+
+| Gate | Result |
+| --- | --- |
+| `make check` | 15,033 passed, 1 warning, exit 0 — lint, strict mypy and the full suite |
+| `make web-check` | exit 0 — eslint `--max-warnings=0`, TypeScript, production build |
+| `make qualification-check` | exit 0 — routing self-test passed, vision self-test passed, `provider_called: false` |
+| `runner_syntax_preflight.py` | 49/49 on the pinned sealed runner; exit 1 on a deliberately malformed copy |
+
+These cover `main`, which is **not** a signed candidate. They are not evidence for `94de89f` or `3e9995d` and do not satisfy any launch gate.
 
 ## Next steps, in order
 
