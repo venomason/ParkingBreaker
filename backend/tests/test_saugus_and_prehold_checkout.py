@@ -2568,6 +2568,73 @@ def test_saugus_teardown_captures_sanitized_access_logs_and_drops_unsafe_lines(
     assert snapshot["warnings"] == [issuer_failure]
 
 
+def test_saugus_teardown_refuses_absent_database_without_explicit_assertion(
+    tmp_path: Path,
+) -> None:
+    """An absent database is only expected when the caller asserts it.
+
+    Regression: this path used to reach sqlite3 as an unhandled
+    OperationalError, which the interpreter excepthook turned into an apport
+    crash report on every affected qualification run. It must now refuse with
+    a controlled non-zero exit and no stdout, so a harness cannot mistake
+    incomplete evidence for a successful read.
+    """
+    completed = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "tools/qualification/saugus-teardown.py"),
+            "3" * 40,
+            str(tmp_path / "missing.sqlite"),
+        ],
+        input="",
+        capture_output=True,
+        text=True,
+    )
+    assert completed.returncode == 3
+    assert completed.stdout == ""
+    assert "database not found" in completed.stderr
+    assert "Traceback" not in completed.stderr
+    # The assertion flag must still turn the same absent database into a
+    # successful api_never_created snapshot.
+    allowed = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "tools/qualification/saugus-teardown.py"),
+            "3" * 40,
+            str(tmp_path / "missing.sqlite"),
+            "--api-never-created",
+        ],
+        input="",
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert json.loads(allowed.stdout)["database_state"] == "api_never_created"
+
+
+def test_saugus_teardown_refuses_unreadable_database_without_traceback(
+    tmp_path: Path,
+) -> None:
+    """A corrupt database must refuse cleanly rather than raise."""
+    corrupt = tmp_path / "corrupt.sqlite"
+    corrupt.write_bytes(b"not a sqlite database" * 512)
+    completed = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "tools/qualification/saugus-teardown.py"),
+            "3" * 40,
+            str(corrupt),
+        ],
+        input="",
+        capture_output=True,
+        text=True,
+    )
+    assert completed.returncode == 3
+    assert completed.stdout == ""
+    assert "cannot read database" in completed.stderr
+    assert "Traceback" not in completed.stderr
+
+
 def test_saugus_browser_runner_records_auth_failures_and_enforces_mandatory_photo_gate(
     tmp_path: Path,
 ) -> None:

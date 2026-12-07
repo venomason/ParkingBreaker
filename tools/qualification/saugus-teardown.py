@@ -42,6 +42,11 @@ SAFE_METHODS = frozenset(
 )
 MAX_ACCESS_LOGS = 512
 MAX_WARNINGS = 128
+# Distinct exit status for "the evidence is not in the state this run requires".
+# Anything non-zero keeps callers that use check=True honest; a dedicated code
+# lets a harness tell an unexpected-state refusal apart from an argparse usage
+# error (2) or an unhandled interpreter failure (1).
+EXIT_UNEXPECTED_STATE = 3
 ACCESS_LOGGER = "parkingbreaker.api.access:"
 DOCKER_TIMESTAMP = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z ")
 SAFE_LITERAL_ROUTES = frozenset({"/favicon.ico"})
@@ -192,11 +197,35 @@ def main():
         "access_logs": access_logs,
         "dropped_log_counts": dropped,
     }
-    if args.api_never_created and not args.database.exists():
-        result["database_state"] = "api_never_created"
+    if not args.database.exists():
+        if args.api_never_created:
+            result["database_state"] = "api_never_created"
+        else:
+            # An absent database is only an expected outcome when the caller
+            # asserts the API never created one. Without that assertion the
+            # evidence is incomplete, so refuse rather than emit a snapshot
+            # that would read as a successful read of data that is not there.
+            print(
+                f"saugus-teardown: database not found: {args.database}; pass "
+                "--api-never-created only when the API never created one",
+                file=sys.stderr,
+            )
+            sys.exit(EXIT_UNEXPECTED_STATE)
     else:
+        try:
+            rows = snapshot(args.database)
+        except (sqlite3.Error, ValueError, OSError) as exc:
+            # Report unreadable or corrupt evidence as a controlled refusal.
+            # An unhandled exception here used to reach the interpreter's
+            # excepthook, which on Ubuntu writes an apport crash report for
+            # every affected qualification run.
+            print(
+                f"saugus-teardown: cannot read database {args.database}: {exc}",
+                file=sys.stderr,
+            )
+            sys.exit(EXIT_UNEXPECTED_STATE)
         result["database_state"] = "read_only_quick_check_passed"
-        result["rows"] = snapshot(args.database)
+        result["rows"] = rows
     print(json.dumps(result))
 
 
