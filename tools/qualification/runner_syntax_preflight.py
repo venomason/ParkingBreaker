@@ -2,7 +2,7 @@
 """Syntax-only preflight for the sealed hosted runner's Python scripts.
 
 Run this before any cloud provisioning. It compiles every ``*.py`` under the
-sealed runner directory and fails on the first syntax error, so a malformed
+sealed runner directory and reports every syntax error it finds, so a malformed
 script is caught locally instead of after an allocation is requested.
 
 Scope is deliberately narrow: syntax only. It does not import the scripts, does
@@ -32,17 +32,33 @@ SKIP_DIRS = frozenset({"__pycache__", ".git", ".venv", "node_modules"})
 
 
 def iter_scripts(runner: Path):
+    """Yield each distinct script once, skipping caches and build directories.
+
+    The sealed runner contains symlinked fixture directories, so scripts are
+    de-duplicated by resolved path to keep the reported count honest.
+    """
+    seen: set[Path] = set()
     for path in sorted(runner.rglob("*.py")):
         if any(part in SKIP_DIRS for part in path.relative_to(runner).parts[:-1]):
             continue
-        if path.is_file():
-            yield path
+        if not path.is_file():
+            continue
+        try:
+            resolved = path.resolve()
+        except OSError:
+            resolved = path
+        if resolved in seen:
+            continue
+        seen.add(resolved)
+        yield path
 
 
 def check(path: Path) -> str | None:
     """Return an error string, or None when the file compiles."""
     try:
-        source = path.read_text(encoding="utf-8")
+        # utf-8-sig so a byte-order mark is consumed rather than reported as a
+        # syntax error on an otherwise valid script.
+        source = path.read_text(encoding="utf-8-sig")
     except UnicodeDecodeError as exc:
         return f"not valid UTF-8: {exc}"
     except OSError as exc:
@@ -61,7 +77,9 @@ def check(path: Path) -> str | None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--runner", help="sealed runner directory")
-    parser.add_argument("--quiet", action="store_true", help="only report failures")
+    parser.add_argument(
+        "--quiet", action="store_true", help="suppress the per-file OK lines"
+    )
     args = parser.parse_args(argv)
 
     raw = args.runner or os.environ.get("PB_SAUGUS_PACKET_RUNNER", "")
@@ -74,6 +92,9 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     runner = Path(raw).expanduser()
+    if not runner.exists():
+        print(f"runner_syntax_preflight: does not exist: {runner}", file=sys.stderr)
+        return 2
     if not runner.is_dir():
         print(f"runner_syntax_preflight: not a directory: {runner}", file=sys.stderr)
         return 2
