@@ -74,12 +74,15 @@ After **Step 6 PASS**: run Step **13b–13c** (`make check`, `synthetic_browser_
 
 - `ticket_intake_service.py` catch-all now logs `exc_type` and `exc_detail` after the existing fields. `exc_detail` carries the message only for `LlmProviderError` (always built here with fixed text), redacted and bounded to 200 chars; any other exception logs `withheld` so a raw provider body can never reach the log.
 - OCR overlay fixes: `findings.py` comment reflow, `ticket_ocr.py` duplicate annotations removed, `test_ticket_ocr.py` `JsonValue` annotations.
-- `make check` on the pin export: **lint and mypy green (544 files)**; the pytest phase was still running at hand-off.
+- `make check` on the pin export: **lint and mypy green (544 files)**; pytest **FAILED — 1 failed, 15034 passed** in 51m25s.
+  - Failing test: `tests/test_saugus_and_prehold_checkout.py::test_saugus_browser_runner_records_auth_failures_and_enforces_mandatory_photo_gate` (`tests/test_saugus_and_prehold_checkout.py:3013`): `assert ready_line == "OWNER_OPEN_AT_HANDOFF"` got `''`.
+  - Cause: that test `require`s `web/node_modules/playwright` from the pin export, and that directory does not exist there, so the Node helper exits before printing. Chrome and the Playwright browser cache are present on the workstation; only the npm package is missing in the export.
+  - Unrelated to this stop's changes (OCR overlay, reading-failure logging). Remedy: `npm ci` in `/var/tmp/pb-export-f50129c/web`, then re-run that one test.
 - Repo `main` still fails its own `make check` on unrelated bench debt from `ac70c82` (39 ruff errors, `test_bench_score` duplicate-module mypy error).
 
 **Runner manifest moved to `6094d248…`** after `prepare-source.py` (archive `afc7e534…`, 469 files) and a regenerated `preflight-evidence.sha256` (backup `preflight-evidence.sha256.bak-20261208-135351`). The pin export's staged operator was stale at run 11's `4b44d736…` and was updated too; `tools/` is not in the archived source set, so it does not affect the image.
 
-**Still open:** local test-mode ticket-reading reproduction, Step 6 hosted retry, Step 15 test-mode gate receipts.
+**Still open:** Step 13b closure (install `web` deps in the pin export and re-run the one failing test), local test-mode ticket-reading reproduction, Step 6 hosted retry, Step 15 test-mode gate receipts.
 
 ## Workstation
 
