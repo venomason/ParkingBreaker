@@ -31,6 +31,7 @@ case "$action" in
       echo "MINIMAX_FLASH_API_KEY is not stored; run scripts/flash-key.sh set" >&2
       exit 1
     fi
+    export PB_USE_FLASH_KEY=1
     exec "$@"
     ;;
   *)

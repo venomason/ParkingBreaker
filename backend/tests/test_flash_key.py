@@ -31,12 +31,39 @@ def _capture_constructor(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     return keys
 
 
-def test_flash_preset_prefers_flash_key(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_flash_preset_uses_flash_key_only_with_switch_on(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     keys = _capture_constructor(monkeypatch)
     llm_config.build_llm_client(
-        "minimax-m3.1", {"MINIMAX_API_KEY": FAKE_PLAN, "MINIMAX_FLASH_API_KEY": FAKE_FLASH}
+        "minimax-m3.1",
+        {
+            "MINIMAX_API_KEY": FAKE_PLAN,
+            "MINIMAX_FLASH_API_KEY": FAKE_FLASH,
+            "PB_USE_FLASH_KEY": "1",
+        },
     )
     assert keys == [FAKE_FLASH]
+
+
+@pytest.mark.parametrize("switch", [None, "", "0", "true", "yes"])
+def test_flash_preset_keeps_plan_key_unless_switch_is_exactly_1(
+    monkeypatch: pytest.MonkeyPatch, switch: str | None
+) -> None:
+    keys = _capture_constructor(monkeypatch)
+    environ = {"MINIMAX_API_KEY": FAKE_PLAN, "MINIMAX_FLASH_API_KEY": FAKE_FLASH}
+    if switch is not None:
+        environ["PB_USE_FLASH_KEY"] = switch
+    llm_config.build_llm_client("minimax-m3.1", environ)
+    assert keys == [FAKE_PLAN]
+
+
+def test_switch_on_without_flash_key_keeps_plan_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    keys = _capture_constructor(monkeypatch)
+    llm_config.build_llm_client(
+        "minimax-m3.1", {"MINIMAX_API_KEY": FAKE_PLAN, "PB_USE_FLASH_KEY": "1"}
+    )
+    assert keys == [FAKE_PLAN]
 
 
 @pytest.mark.parametrize("flash", [None, "", "  "])
@@ -55,7 +82,11 @@ def test_invalid_flash_key_names_variable_only() -> None:
     with pytest.raises(ValueError, match="Invalid MINIMAX_FLASH_API_KEY") as failure:
         llm_config.build_llm_client(
             "minimax-m3.1",
-            {"MINIMAX_API_KEY": FAKE_PLAN, "MINIMAX_FLASH_API_KEY": "bad flash\nkey"},
+            {
+                "MINIMAX_API_KEY": FAKE_PLAN,
+                "MINIMAX_FLASH_API_KEY": "bad flash\nkey",
+                "PB_USE_FLASH_KEY": "1",
+            },
         )
     assert str(failure.value) == "Invalid MINIMAX_FLASH_API_KEY"
 
@@ -109,7 +140,7 @@ def test_verify_sends_minimal_flash_call_and_hides_key(
     assert url == "https://api.minimax.io/anthropic/v1/messages"
     payload = json.loads(body)
     assert payload["model"] == MINIMAX_MODEL_ID
-    assert payload["max_tokens"] == 1
+    assert payload["max_tokens"] == 16
     assert headers["x-api-key"] == FAKE_FLASH
 
 
@@ -147,4 +178,15 @@ def test_set_stores_prompted_key_without_printing_it(
     out = capsys.readouterr().out
     assert code == 0
     assert FAKE_FLASH not in out
+    assert flash_key.stored_flash_key(tmp_path, use_keychain=False) == FAKE_FLASH
+
+
+def test_set_writes_private_file_even_when_keychain_succeeds(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(flash_key, "_keychain_store", lambda key: True)
+    where = flash_key.store_flash_key(FAKE_FLASH, tmp_path)
+    path = flash_key.flash_key_file(tmp_path)
+    assert where.startswith("OS keychain and ")
+    assert stat.S_IMODE(path.stat().st_mode) == 0o600
     assert flash_key.stored_flash_key(tmp_path, use_keychain=False) == FAKE_FLASH

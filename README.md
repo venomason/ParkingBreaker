@@ -53,6 +53,25 @@ npm run dev               # http://localhost:3001
 
 Use make web-check for frontend lint, types and production build. Configure local environment from .env.example; never commit credentials. PB_PROVIDER_MODE=preview or fake keeps development separate from live providers.
 
+### Separate MiniMax Flash pay-as-you-go key
+
+A separate MiniMax pay-as-you-go key for MiniMax-M3.1-Flash can be stored apart from the
+existing `MINIMAX_API_KEY` (M Plan key). The key is never written to source, commits or logs.
+
+~~~sh
+scripts/flash-key.sh set          # hidden prompt; stores in the OS keychain (if usable)
+                                  # and always in gitignored .env.flash.local (mode 0600)
+scripts/flash-key.sh verify       # one minimal Flash call (max_tokens 16); prints only
+                                  # "Flash key OK" or "Flash key FAILED: <status/reason>"
+scripts/flash-key.sh run <cmd>    # runs <cmd> with the stored Flash key loaded and the
+                                  # opt-in switch PB_USE_FLASH_KEY=1 set
+~~~
+
+The switch is `PB_USE_FLASH_KEY`. Only when it is exactly `1` and a Flash key is available do
+`minimax-m3.1` calls use `MINIMAX_FLASH_API_KEY`. With the switch off, every MiniMax call keeps
+using `MINIMAX_API_KEY` as before, even if a Flash key is stored. The backend reads
+`.env.flash.local` at startup, so `run` is only needed to turn the switch on.
+
 On Ubuntu, make sync selects /usr/bin/python3.12 and checks Linux OFD file-lock support. Override PYTHON only with a compatible Linux interpreter. Some packaged Python builds omit F_OFD_SETLK and cannot safely run the ownership locks.
 
 ## Repository boundaries

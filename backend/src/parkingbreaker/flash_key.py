@@ -24,12 +24,13 @@ from parkingbreaker.llm_models import MINIMAX_BASE_URL, MINIMAX_MODEL_ID
 from parkingbreaker.provider_credentials import valid_header_credential
 
 FLASH_KEY_VARIABLE = "MINIMAX_FLASH_API_KEY"
+FLASH_SWITCH_VARIABLE = "PB_USE_FLASH_KEY"
 FLASH_KEY_FILE_NAME = ".env.flash.local"
 REPO_ROOT = Path(__file__).resolve().parents[3]
 KEYCHAIN_SERVICE = "parkingbreaker"
 KEYCHAIN_ACCOUNT = "minimax-flash-api-key"
 FLASH_MESSAGES_URL = MINIMAX_BASE_URL + "/v1/messages"
-VERIFY_MAX_TOKENS = 1
+VERIFY_MAX_TOKENS = 16
 VERIFY_TIMEOUT_S = 20.0
 
 Transport = Callable[[str, Mapping[str, str], bytes, float], int]
@@ -170,12 +171,12 @@ def store_flash_key(key: str, repo_root: Path = REPO_ROOT, *, use_keychain: bool
     """Store the key (idempotent). Returns a description of where, never the key."""
     if not _valid(key):
         raise ValueError(f"{FLASH_KEY_VARIABLE} must be a nonempty token without spaces")
-    if use_keychain and _keychain_store(key):
-        return "OS keychain"
+    in_keychain = use_keychain and _keychain_store(key)
     path = flash_key_file(repo_root)
     _write_key_file(path, key)
     mode = stat.S_IMODE(path.stat().st_mode)
-    return f"{path} (mode {mode:04o})"
+    file_note = f"{path} (mode {mode:04o})"
+    return f"OS keychain and {file_note}" if in_keychain else file_note
 
 
 def _urllib_transport(url: str, headers: Mapping[str, str], body: bytes, timeout_s: float) -> int:
