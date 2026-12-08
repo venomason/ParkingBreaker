@@ -344,3 +344,35 @@ def test_resolve_role_preset() -> None:
     )
     assert llm_config.resolve_role_preset(AiWorker.RESEARCH, env_override) == "deepseek-flash"
     assert llm_config.resolve_role_preset(AiWorker.DRAFTING, env_override) == "deepseek-flash"
+
+
+def test_minimax_research_worker_gets_32k_output_and_120s_timeout(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from parkingbreaker import llm_anthropic
+    from parkingbreaker.llm_models import (
+        MINIMAX_RESEARCH_MAX_OUTPUT_TOKENS,
+        MINIMAX_RESEARCH_TIMEOUT_S,
+    )
+    from parkingbreaker.oplog.ai_journal import AiWorker
+
+    seen_timeouts: list[object] = []
+
+    def capture_sdk(**kwargs: object) -> object:
+        seen_timeouts.append(kwargs.get("timeout"))
+        return object()
+
+    monkeypatch.setattr(llm_anthropic.anthropic, "Anthropic", capture_sdk)
+    research = llm_config.build_llm_client(
+        "minimax-m3.1", {"MINIMAX_API_KEY": "placeholder"}, worker=AiWorker.RESEARCH
+    )
+    intake = llm_config.build_llm_client(
+        "minimax-m3.1", {"MINIMAX_API_KEY": "placeholder"}, worker=AiWorker.INTAKE_READING
+    )
+    assert isinstance(research, llm_anthropic.AnthropicLlmClient)
+    assert isinstance(intake, llm_anthropic.AnthropicLlmClient)
+    assert research._config.max_output_tokens == MINIMAX_RESEARCH_MAX_OUTPUT_TOKENS
+    assert research._fail_on_unusable_json is True
+    assert intake._config.max_output_tokens == 16_000
+    assert intake._fail_on_unusable_json is False
+    assert seen_timeouts == [MINIMAX_RESEARCH_TIMEOUT_S, 20.0]

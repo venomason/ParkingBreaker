@@ -494,3 +494,63 @@ def test_no_effort_and_config_validation() -> None:
         adapter.AnthropicLlmClient(replace(SONNET_5_5, provider="openai"), "PRIVATE", client=fake)
     with pytest.raises(ValueError, match="api_key"):
         adapter.AnthropicLlmClient(SONNET_5_5, " ", client=fake)
+    with pytest.raises(ValueError, match="timeout_s"):
+        adapter.AnthropicLlmClient(SONNET_5_5, "PRIVATE", client=fake, timeout_s=0)
+
+
+def test_minimax_thinking_multiblock_timeout_and_fail_on_unusable_json(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from parkingbreaker.llm import LlmUnusableResponse
+
+    fake = FakeClient()
+    fake.messages.response = FakeMessage(
+        content=[
+            SimpleNamespace(type="thinking", thinking="Checking source text"),
+            SimpleNamespace(type="text", text="   "),
+            SimpleNamespace(type="text", text='{"ok": true}'),
+        ]
+    )
+    calls: list[dict[str, object]] = []
+
+    def build(**kwargs: object) -> FakeClient:
+        calls.append(kwargs)
+        return fake
+
+    monkeypatch.setattr(adapter.anthropic, "Anthropic", build)
+    client = adapter.AnthropicLlmClient(
+        minimax_config(MINIMAX_PRICING),
+        "PRIVATE",
+        timeout_s=120.0,
+        fail_on_unusable_json=True,
+    )
+    data, usage = client.complete_json("system", "user", SCHEMA)
+    assert data == {"ok": True}
+    assert usage.output_tokens == 2000
+    assert calls[0]["timeout"] == 120.0
+
+    truncated = FakeClient()
+    truncated.messages.response = FakeMessage(stop_reason="max_tokens")
+    strict = adapter.AnthropicLlmClient(
+        minimax_config(MINIMAX_PRICING),
+        "PRIVATE",
+        client=truncated,
+        fail_on_unusable_json=True,
+    )
+    with pytest.raises(LlmUnusableResponse, match="output_limit") as exc_info:
+        strict.complete_json("system", "user", SCHEMA)
+    assert exc_info.value.usage.output_tokens == 2000
+
+    bad_json = FakeClient()
+    bad_json.messages.response = FakeMessage(
+        content=[SimpleNamespace(type="text", text="not valid json")]
+    )
+    strict_bad = adapter.AnthropicLlmClient(
+        minimax_config(MINIMAX_PRICING),
+        "PRIVATE",
+        client=bad_json,
+        fail_on_unusable_json=True,
+    )
+    with pytest.raises(LlmUnusableResponse, match="empty_or_invalid_json") as bad_exc:
+        strict_bad.complete_json("system", "user", SCHEMA)
+    assert bad_exc.value.usage.output_tokens == 2000

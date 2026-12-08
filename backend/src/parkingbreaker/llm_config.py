@@ -11,6 +11,8 @@ from parkingbreaker.llm_mimo import MiMoLlmClient
 from parkingbreaker.llm_models import (
     GEMINI_MAX_OUTPUT_TOKENS,
     GPT_6_LUNA,
+    MINIMAX_RESEARCH_MAX_OUTPUT_TOKENS,
+    MINIMAX_RESEARCH_TIMEOUT_S,
     SONNET_5_5,
     LlmModelConfig,
     ModelPricing,
@@ -109,4 +111,13 @@ def build_llm_client(
         if worker is AiWorker.RESEARCH:
             config = replace(config, max_output_tokens=GEMINI_MAX_OUTPUT_TOKENS)
         return GeminiLlmClient(config, key, fail_on_unusable_json=worker is AiWorker.RESEARCH)
-    return AnthropicLlmClient(minimax_config(minimax_pricing), key)
+    mm_config = minimax_config(minimax_pricing)
+    if worker is AiWorker.RESEARCH:
+        mm_config = replace(mm_config, max_output_tokens=MINIMAX_RESEARCH_MAX_OUTPUT_TOKENS)
+        return AnthropicLlmClient(
+            mm_config,
+            key,
+            timeout_s=MINIMAX_RESEARCH_TIMEOUT_S,
+            fail_on_unusable_json=True,
+        )
+    return AnthropicLlmClient(mm_config, key)
