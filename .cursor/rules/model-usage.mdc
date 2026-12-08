@@ -1,0 +1,10 @@
+---
+description: Log delegated model usage; details in AGENTS.md
+alwaysApply: true
+---
+
+# Model usage
+
+Full rules: [AGENTS.md](../AGENTS.md) § Cursor.
+
+Append one JSON line to `.cursor/model-usage.jsonl` after each delegated Composer 2.5, Composer 2.5 Fast, or `mm` job. Summarize for Amir on request.

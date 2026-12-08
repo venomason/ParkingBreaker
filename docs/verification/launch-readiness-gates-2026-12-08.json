@@ -1,0 +1,44 @@
+{
+  "recorded_at_utc": "2026-12-08T12:30:00+00:00",
+  "release_decision": "NO-GO",
+  "rehearsal_sha": "3e9995d2993f1992fa96cf5363832e7cf846d656",
+  "phases": {
+    "phase_0_owner_pin": {
+      "status": "recorded",
+      "evidence": "docs/verification/owner-pin-packet-2026-12-08.json",
+      "owner_ratification": "Amir should confirm packet rows before Google spend or R07."
+    },
+    "phase_1_local_qualify": {
+      "status": "passed_with_runner_seal_outstanding",
+      "evidence": "docs/verification/launch-local-qualification-3e9995d-2026-12-08.json"
+    },
+    "phase_2_hosted_saugus_pair": {
+      "status": "blocked",
+      "blocker": "Owner-approved private Google allocation; sealed runner and candidate images for chosen SHA (recommend f50129c+ filing line).",
+      "procedure": "docs/operations/controlled-beta.md#december-5-shipping-rehearsal",
+      "proves": [
+        "registered owner Certified Mail offer",
+        "non-owner permission stop",
+        "interrupted sandbox checkout with one hold and one Lob letter"
+      ]
+    },
+    "phase_3_physical_delivery": {
+      "status": "blocked",
+      "blocker": "Requires deployed shipping SHA, real mail, Resend delivery, Android+iPhone on same build, R04 human ack drill.",
+      "baseline": [
+        "docs/verification/android-curbside-2026-11-18.json",
+        "docs/verification/p06-r05-2026-11-22.json"
+      ]
+    },
+    "phase_4_standing_backup_rollback": {
+      "status": "blocked",
+      "blocker": "Standing host with full registry, backup/route monitors, upgraded-data rollback on copy.",
+      "local_preflight": "Signed 735d85c cross-version replay documented in BETA-READINESS."
+    },
+    "phase_5_r07_activation": {
+      "status": "blocked",
+      "blocker": "Phases 2–4 receipts plus signed B01/R07 packet, live callbacks verified with intake closed.",
+      "procedure": "docs/operations/controlled-beta.md#final-release-decision"
+    }
+  }
+}

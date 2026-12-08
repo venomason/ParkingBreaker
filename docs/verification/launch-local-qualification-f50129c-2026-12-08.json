@@ -1,0 +1,22 @@
+{
+  "verified_at_utc": "2026-12-08T14:42:00+00:00",
+  "scope": "Gate 1 Filing pin — local gates only. No hosted spend.",
+  "signed_application": "f50129c7647237180075c07a91af25f6c75a058a",
+  "tmpdir": "/var/tmp/pb-qual-tmp",
+  "local_checks": {
+    "make_check": {
+      "passed": 15033,
+      "warnings": 1,
+      "elapsed_seconds": 3160.27,
+      "exit": 0
+    },
+    "make_web_check": "passed",
+    "make_qualification_check": {
+      "routing_self_test_passed": true,
+      "vision_self_test_passed": true,
+      "provider_called": false
+    },
+    "saugus_checkout_module": "test_saugus_and_prehold_checkout.py passed"
+  },
+  "open": "sealed runner, Cloud Build, hosted filing pair"
+}

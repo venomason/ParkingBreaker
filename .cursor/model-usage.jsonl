@@ -1,0 +1,5 @@
+{"ts":"2026-12-07T22:41:00-08:00","model":"composer-2.5-fast","job":"backend source inventory","ref":"f71f2c27-ee27-42ec-9c54-f3082ec02d06","tokens":null,"approx_cost":null,"note":"tool did not report token usage"}
+{"ts":"2026-12-07T22:41:00-08:00","model":"composer-2.5-fast","job":"backend test inventory","ref":"bd042db2-de43-4ae9-91d0-90e324686080","tokens":null,"approx_cost":null,"note":"tool did not report token usage"}
+{"ts":"2026-12-07T22:41:00-08:00","model":"composer-2.5-fast","job":"web surface inventory","ref":"ec0414e0-357d-42d7-b91d-64830f9e576d","tokens":null,"approx_cost":null,"note":"tool did not report token usage"}
+{"ts":"2026-12-07T22:41:00-08:00","model":"composer-2.5-fast","job":"tools and docs inventory","ref":"9abbfffb-c0af-43c4-bd03-6ebd2d8bdfe1","tokens":null,"approx_cost":null,"note":"tool did not report token usage"}
+{"ts":"2026-12-07T23:45:00-08:00","model":"composer-2.5","job":"merge flash-key-setup into main","ref":"6b562779-541a-451c-94f1-31759bf17315","tokens":null,"approx_cost":null,"note":"tool did not report token usage; pytest 19 passed"}

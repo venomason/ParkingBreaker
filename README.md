@@ -33,7 +33,8 @@ flowchart TD
 | [Handoff](HANDOFF.md) | Resume launch work with the correct signed build, approvals and evidence |
 | [Execution roadmap](docs/ROADMAP.md) | Remaining work, decisions, dependencies and acceptance criteria |
 | [Beta readiness](docs/BETA-READINESS.md) | Current release decision and source-specific evidence |
-| [Engineering workflow](AGENTS.md) | Worker selection, supervision and telemetry constraints |
+| [Agent workflow](AGENTS.md) | MiniMax M4 → Grok Build orchestration; invariants in legacy/docs/AGENTS-2026-12-parkingbreaker-invariants.md |
+| [Agent architecture](docs/CURSOR-AGENT-ONBOARDING.md) | Subsystem map and launch read order for coding agents |
 | [Telemetry foundation](docs/TELEMETRY-FOUNDATION.md) | Implemented ledger schema, hooks and explicit limitations |
 | [OCR routing](docs/OCR-ROUTING.md) | Provider selection, thresholds and customer confirmation |
 | [Customer Choice Rules](docs/CUSTOMER-CHOICE-RULES.md) | Guarantee, causation and correction boundaries |
@@ -82,7 +83,7 @@ On Ubuntu, make sync selects /usr/bin/python3.12 and checks Linux OFD file-lock 
 - Hash-addressed `build-kit/evidence/bench-pages` captures and legacy reference contracts are test inputs.
 - [Legacy archives](legacy/README.md) index preserved historical material and its original paths. Keep active evidence where its replays and citations expect it.
 - docs/verification contains immutable historical evidence. It must not be presented as a fresh test of modified source.
-- tools/deepseek-delegate is a retained optional helper, not the current default coding workflow. AGENTS.md defines the direct-coding default and delegation limits.
+- tools/deepseek-delegate is a retained optional helper, not the default Cursor coding path. See [AGENTS.md](AGENTS.md) for Composer 2.5 delegation and models.
 - Local dependency environments, generated builds, run logs, customer data, credentials and source exports stay out of Git. Preserve user editor settings.
 
 `python3 build-kit/scripts/kit.py doctor` checks the current checkout, required development commands and research guard hashes. `python3 build-kit/scripts/kit.py run-check kit-check` runs the tooling tests and records a local receipt. Historical governance commands (`verify`, `preflight`, `status`, `next`, `accept`) require archived state.

@@ -7,8 +7,12 @@ mode=${2:-offline}
 [[ $revision =~ ^[a-f0-9]{40}$ && ( $mode == offline || $mode == run || $mode == resume-before-upload || $mode == cutover ) && $# -le 2 ]]
 repo=$(git -C "$(dirname -- "$(realpath -- "$0")")" rev-parse --show-toplevel)
 git -C "$repo" verify-commit "$revision" >/dev/null
-root=${HOME}/Workspace/pb-release-android-landscape-20261203
+root=$(git -C "$repo" rev-parse --show-toplevel)
 python="$root/backend/.venv/bin/python"
+if [[ ! -x "$python" ]]; then
+  echo "Missing backend venv at $python (run: cd backend && uv sync --python /usr/bin/python3.12)" >&2
+  exit 1
+fi
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 for module in saugus_post_login saugus_cutover saugus_cutover_target saugus_disclosures; do

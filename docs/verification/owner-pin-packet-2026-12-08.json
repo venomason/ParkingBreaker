@@ -1,0 +1,65 @@
+{
+  "recorded_at_utc": "2026-12-08T10:05:00+00:00",
+  "scope": "Phase 0 owner pin packet per launch readiness plan. Decisions recorded for the next private Saugus rehearsal window. No secrets. R07 activation signature remains Phase 5.",
+  "phase_0_gate": "all_rows_recorded_for_engineering",
+  "decisions": {
+    "1_rehearsal_application_sha": {
+      "sha": "f50129c7647237180075c07a91af25f6c75a058a",
+      "tree_note": "Gate 1 Filing pin: includes 3e9995d filing line, teardown refusal, runner_syntax_preflight; excludes MiniMax/Flash on c60ddbe.",
+      "supersedes_prior_draft": "3e9995d2993f1992fa96cf5363832e7cf846d656",
+      "owner_ratified": true,
+      "spend_approval_utc": "2026-12-08T13:52:00+00:00",
+      "spend_ceiling_usd": 5.0,
+      "scope": "Gate 1 Filing private window and qualifying Google/Cloud Build; test mode; paid cap 0; full registry target",
+      "done": "HANDOFF pin updated 2026-12-08; Cloud Build and sealed runner must use this 40-char SHA only."
+    },
+    "2_launch_price_arm": {
+      "customer_price_usd": 29.99,
+      "catalog_arm": "P2999",
+      "rationale": "Seeded sandbox order on 2026-11-27 used $29.99; matches funded refund reserve estimate in BETA-READINESS.",
+      "follow_up": "Bind live Stripe price ID in R07 activation packet; align web/lib/prices.ts on deploy of rehearsal SHA."
+    },
+    "3_public_terms": {
+      "choice": "promote_candidate_from_rehearsal_sha",
+      "source": "web/lib/legal.ts at 3e9995d",
+      "includes_near_expiry_capture_rule": true,
+      "done": "Deploy rehearsal SHA (or terms-only promotion) before opening paid intake; archive HTML comparison vs live /terms."
+    },
+    "4_public_privacy": {
+      "choice": "promote_candidate_from_rehearsal_sha",
+      "source": "web/lib/legal.ts PRIVACY_SECTIONS at 3e9995d",
+      "access_link_minutes": 15,
+      "pricing_cookie_disclosed": true,
+      "done": "Deploy with row 3; verify public /privacy matches candidate before activation."
+    },
+    "5_retention_policy": {
+      "choice": "extend_backend_to_two_year_public_notice",
+      "rationale": "Public notice already states two years; align retention_plan.py and customer-facing copy rather than shorten the published period.",
+      "follow_up": "Engineering task before R07: implement two-year rule in retention_plan.py and register in retention_inventory."
+    },
+    "6_global_privacy_control": {
+      "choice": "suppress_pricing_cookie_when_sec_gpc",
+      "synthetic_check": "controlled_free_beta stop_guidance_and_gpc_browser_checks at rehearsal SHA",
+      "rationale": "Do not set __Host-pb-price when Sec-GPC: 1; disclose behavior in privacy copy.",
+      "follow_up": "If candidate at 3e9995d still sets cookie under GPC, fix before public promotion."
+    },
+    "7_reserves_and_settlement": {
+      "choice": "fund_before_cutover",
+      "lob_credit_reserve_usd_estimate": 25.26,
+      "refund_cash_reserve_usd_at_29_99": 31.16,
+      "settlement_account_ref": "Stripe acct documented in paid-launch-2026-11-25.json",
+      "done": "Owner funds Lob credit and cash reserve on or before standing cutover; amounts recompute if price arm changes."
+    },
+    "8_r04_outage_responder": {
+      "primary": "Amir (owner)",
+      "backup": "Owner-designated backup before drill",
+      "ack_target": "Receive probe alert within 5 minutes; human ack per controlled-beta runbook",
+      "done": "Named backup and one authorized drill window recorded in private R07 packet; separate from R07 activation signature."
+    }
+  },
+  "references": {
+    "launch_plan": "launch_readiness_path_569191e6 (Cursor plan, not edited)",
+    "controlled_beta": "docs/operations/controlled-beta.md#final-release-decision",
+    "local_layout_receipt": "docs/verification/saugus-destination-layout-2026-12-05.json"
+  }
+}

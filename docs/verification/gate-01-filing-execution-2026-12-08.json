@@ -1,0 +1,41 @@
+{
+  "gate": "ROADMAP Filing",
+  "updated_at_utc": "2026-12-08T13:50:00+00:00",
+  "pinned_application": "f50129c7647237180075c07a91af25f6c75a058a",
+  "plan": "docs/plans/gate-01-filing.md",
+  "steps": {
+    "pin_sha": {
+      "status": "engineering_recorded",
+      "evidence": "docs/verification/owner-pin-packet-2026-12-08.json"
+    },
+    "owner_approve_window": {
+      "status": "approved",
+      "spend_ceiling_usd": 5.0,
+      "approved_at_utc": "2026-12-08T13:52:00+00:00",
+      "constraints": "Test providers only; public paid cap 0; full issuer registry on private host; prefer incremental cap 182 cents per prior window"
+    },
+    "local_qualify_f50129c": {
+      "status": "passed",
+      "evidence": "docs/verification/launch-local-qualification-f50129c-2026-12-08.json",
+      "four_profile_matrix": "not_rerun_on_f50129c; prior 3e9995d matrix not substituted"
+    },
+    "cloud_build_and_seal_runner": {
+      "status": "ready_after_local_gates",
+      "notes": "deploy/check-build-inputs.sh; Ops run layout per controlled-beta December 5 rehearsal"
+    },
+    "runner_syntax_preflight": {
+      "status": "pending_sealed_runner",
+      "script": "tools/qualification/runner_syntax_preflight.py"
+    },
+    "hosted_c1_owner_offer": {
+      "status": "pending"
+    },
+    "hosted_c2_nonowner_stop": {
+      "status": "pending"
+    },
+    "receipt_and_roadmap_checkbox": {
+      "status": "pending",
+      "target": "docs/verification/saugus-hosted-filing-pair-YYYY-MM-DD.json"
+    }
+  }
+}

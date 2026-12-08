@@ -1,9 +1,9 @@
 # Claude project entry point
 
-Read [AGENTS.md](AGENTS.md) before working in this repository. It is the shared engineering workflow; apply any relevant nested instructions and the owner's current task.
+Read [AGENTS.md](AGENTS.md) before working in this repository.
 
-- Implement and verify directly as the active model. Automatic worker orchestration is not the project default.
-- Use targeted source reads and existing test commands. Keep plans proportional to the change and preserve unrelated work.
-- Follow [docs/ROADMAP.md](docs/ROADMAP.md) for task order and [docs/BETA-READINESS.md](docs/BETA-READINESS.md) for release evidence. Historical receipts qualify only their recorded inputs.
+- In **Cursor**, orchestrate per [AGENTS.md](AGENTS.md); implementing agents must still obey product invariants in [legacy/docs/AGENTS-2026-12-parkingbreaker-invariants.md](legacy/docs/AGENTS-2026-12-parkingbreaker-invariants.md).
+- In **Claude Code** (or other hosts), implement and verify in-session per AGENTS.md product invariants and verification rules.
+- Follow [docs/ROADMAP.md](docs/ROADMAP.md) for task order and [docs/BETA-READINESS.md](docs/BETA-READINESS.md) for release evidence.
 
-Keep shared policy in AGENTS.md. Do not duplicate it here or infer another model's identity, capabilities or verification results.
+Do not duplicate policy here. Architecture map: [docs/CURSOR-AGENT-ONBOARDING.md](docs/CURSOR-AGENT-ONBOARDING.md).

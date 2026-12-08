@@ -2,67 +2,43 @@
 
 **Public preview only. Paid intake is closed. Zero of the seven launch gates are met.**
 
-[Release decision](docs/BETA-READINESS.md#one-order-release-decision) · [Gate definitions](docs/ROADMAP.md#definition-of-done-for-the-first-paid-order) · [Previous handoff](HANDOFFlegacy.md)
+[Release decision](docs/BETA-READINESS.md#one-order-release-decision) · [Gate definitions](docs/ROADMAP.md#definition-of-done-for-the-first-paid-order) · [Gate 1 Filing plan](docs/plans/gate-01-filing.md)
 
-This file is the current-state handoff. Gate evidence lives in `docs/BETA-READINESS.md`; remaining work lives in `docs/ROADMAP.md`. Do not restate either here.
-
-## Where the build stands
+## Active work — Gate 1 Filing
 
 | | |
 | --- | --- |
-| Rehearsal pin | `94de89ffa2ecb2d11f58ebf8b8c3d6d926caa3cf`, tree `eafc03c5ecdec6f82c0a9bc6010382480ca73fb3` |
-| Pinned runner | `pb-saugus-layout-fix-20261205.IDOQ8Y9X/checkout9-execution/qualified-runner` |
-| Sealed candidate and manifest | `00913b093791b2e5ff48c402b4dd923e583681cb`, `af9bd170c0803c70be26380cb0d0d4bb14ab583705e39e00a2aad789e6e1ee1f` |
-| Installed private operator | `64b7d7c50b06096a162affcd1ffff84c9c578cce` |
-| Signed fallback | `5bf26287dcabfbd9b68b17a240fc344de43771c7` |
-| Last hosted run | `7392bcf774ca6aec36013ed3dec43214ade4b395` — stopped the registered owner before checkout |
-| Signed development candidate | `3e9995d` — four-profile browser check still open |
-| `main` | `ec91ddf` — ahead of the pin and **not** a signed candidate |
+| **Filing gate pin** | `f50129c7647237180075c07a91af25f6c75a058a` |
+| Plan | [docs/plans/gate-01-filing.md](docs/plans/gate-01-filing.md) |
+| Execution tracker | [gate-01-filing-execution-2026-12-08.json](docs/verification/gate-01-filing-execution-2026-12-08.json) |
+| Owner packet | [owner-pin-packet-2026-12-08.json](docs/verification/owner-pin-packet-2026-12-08.json) — SHA recorded; **spend approved ≤ $5** (2026-12-08) for Gate 1 private window |
+| Prior local qual | `3e9995d` [receipt](docs/verification/launch-local-qualification-3e9995d-2026-12-08.json); **`f50129c` passed** [receipt](docs/verification/launch-local-qualification-f50129c-2026-12-08.json) (disk `TMPDIR`) |
+| Last hosted owner | `7392bcf` — S2 before offer |
 
-## Open decision — the rehearsal pin
+**Hosted proof still open:** one private window — C1 owner to Certified Mail offer, C2 non-owner permission stop, zero money on both. No checkout in this gate.
 
-`2967712` is not an ancestor of `94de89f`. The pinned build therefore does **not** carry the printed-ticket and prior-payment fixes that `3e9995d` merged into `main`.
+## Build references
 
-- **`94de89f`** is the only candidate with a sealed runner and a local receipt (`make_check` 15,018 tests, 0 failures). It is ready to rehearse now, and it will not exercise those two fixes.
-- **`3e9995d`** carries both `94de89f`'s Saugus layout verification and the `2967712` fixes, but no sealed runner exists for it and its four-profile browser check is open.
-
-Results from one revision are not proof for another. The pin has not been changed. **Amir decides which application the next private rehearsal uses.**
-
-## Known defect in the pinned runner
-
-The sealed `94de89f` runner still carries the unguarded `saugus-teardown.py`. `vm-stage.sh` line 60 invokes it **without** `--api-never-created` whenever the API container existed, so an absent database aborts teardown. `set -euo pipefail` keeps this fail-safe — `.teardown-evidence.partial` is not promoted to `teardown-evidence.json`, and the stopped API and its logs are retained — but the rehearsal teardown cannot complete, and an apport crash report is written on the host.
-
-The fix is on `main` as `f50129c`: an absent or unreadable database now exits 3 with a message on stderr and no stdout, instead of raising an unhandled `sqlite3.OperationalError`. A runner built for `3e9995d` would carry it.
-
-## What is on `main` that is not signed
-
-`f50129c` (teardown refusal plus `tools/qualification/runner_syntax_preflight.py`), `2880168` (preflight hardening) and `ec91ddf` (handoff record). These are tooling and documentation commits. They are **not** signed candidates, and they moved `main` past the `94de89f` rehearsal pin.
-
-## Local gates on `main`
-
-`/tmp` on this workstation is a 6 GB tmpfs and the suite writes roughly 4.4 GB into it, producing `sqlite3.OperationalError: disk I/O error` on `PRAGMA journal_mode=WAL` across unrelated files. **No gate result from this host is evidence unless it was run with a disk-backed `TMPDIR`.**
-
-With `TMPDIR` on a disk-backed path, all three local gates are green on `main` at `dbb2b88`:
-
-| Gate | Result |
+| | |
 | --- | --- |
-| `make check` | 15,033 passed, 1 warning, exit 0 — lint, strict mypy and the full suite |
-| `make web-check` | exit 0 — eslint `--max-warnings=0`, TypeScript, production build |
-| `make qualification-check` | exit 0 — routing self-test passed, vision self-test passed, `provider_called: false` |
-| `runner_syntax_preflight.py` | 49/49 on the pinned sealed runner; exit 1 on a deliberately malformed copy |
+| `main` | `c07d9d9` on origin (legacy archive commit); local WIP uncommitted |
+| Prior sealed runner | `94de89f` — `pb-saugus-layout-fix-20261205.IDOQ8Y9X/checkout9-execution/qualified-runner` |
+| Private operator | `64b7d7c50b06096a162affcd1ffff84c9c578cce` |
+| Signed fallback | `5bf26287dcabfbd9b68b17a240fc344de43771c7` |
 
-These cover `main`, which is **not** a signed candidate. They are not evidence for `94de89f` or `3e9995d` and do not satisfy any launch gate.
+## Workstation
 
-## Next steps, in order
+Use disk-backed `TMPDIR` (e.g. `/var/tmp/pb-qual-tmp`), not 6 GB `/tmp` tmpfs.
 
-1. Decide the rehearsal pin above. Nothing below is safe to start first.
-2. If `94de89f` is kept, accept that the rehearsal will not cover the printed-ticket or prior-payment fixes, and decide whether the runner's unguarded teardown is acceptable for a paid rehearsal.
-3. If `3e9995d` is chosen, build and seal a new runner, re-run local qualification, and close the four-profile browser check before requesting a fresh allocation.
-4. Run the local gates with a disk-backed `TMPDIR` before treating any result as evidence.
-5. Keep paid intake closed. Production cutover requires a signed `R07`.
+## Next steps (Filing gate only)
+
+1. **Amir:** ratify pin + approve one private Google allocation (test, cap 0, full registry).
+2. **Engineering:** finish local gates on `f50129c`; Cloud Build + seal runner; `runner_syntax_preflight.py`; `pb-saugus-post-login run`.
+3. **Receipt:** `docs/verification/saugus-hosted-filing-pair-YYYY-MM-DD.json` → then ROADMAP Filing **Yes**.
+
+Do not start Payments until Filing is Yes.
 
 ## Reference
 
-- [Repository map](README.md) · [Legacy archive](legacy/README.md)
-- [Saugus local qualification](docs/verification/saugus-destination-layout-2026-12-05.json) · [Last hosted filing decision](docs/verification/saugus-hosted-destination-2026-12-05.json)
-- [Controlled-beta procedure](docs/operations/controlled-beta.md)
+- [Agent workflow](AGENTS.md) · [Controlled-beta](docs/operations/controlled-beta.md#december-5-shipping-rehearsal)
+- [Saugus layout local](docs/verification/saugus-destination-layout-2026-12-05.json) · [Last hosted filing](docs/verification/saugus-hosted-destination-2026-12-05.json)

@@ -1,11 +1,41 @@
 {
   "files": [
     {
+      "original": "HANDOFFlegacy.md",
+      "archive": "legacy/HANDOFFlegacy.md",
+      "tracked_before": true,
+      "sha256": "fcc70fe96d01a645bafc2923719b6a69954af8142ea5300b52861303ee7ecb21",
+      "bytes": 6134
+    },
+    {
+      "original": "docs/ROADMAPlegacy.md",
+      "archive": "legacy/docs/ROADMAPlegacy.md",
+      "tracked_before": true,
+      "sha256": "bac96407ae3ff95383ff1b15b98f174cfd17ebf750b9f51ca2bdcb5a8fe3606a",
+      "bytes": 79534
+    },
+    {
       "original": "docs/reports/2026-11-21-session-report.md",
       "archive": "legacy/docs/reports/2026-11-21-session-report.md",
       "tracked_before": true,
       "sha256": "9c97c34f4b1c186ed500430ea05622553d84413e5063f57aa21187d8ec7446ee",
       "bytes": 10276
+    },
+    {
+      "original": "AGENTS.md",
+      "archive": "legacy/docs/AGENTS-2026-11-workflow.md",
+      "tracked_before": true,
+      "sha256": "6d7b5c292cb2cad91e2f865907eac7d26fe70d09922dc173b3930fe9cd4bca6c",
+      "bytes": 7129,
+      "note": "November 2026 direct-execution workflow; superseded December 2026"
+    },
+    {
+      "original": "AGENTS.md",
+      "archive": "legacy/docs/AGENTS-2026-12-parkingbreaker-invariants.md",
+      "tracked_before": true,
+      "sha256": "eaea714b8d29aed6db2b2793537c5b16dfca806e428dbb6ca570dca7b89deca5",
+      "bytes": 9478,
+      "note": "December 2026 product invariants; Cursor AGENTS.md is Grok orchestration only"
     }
   ]
 }

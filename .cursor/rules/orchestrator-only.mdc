@@ -1,0 +1,12 @@
+---
+description: Cursor orchestrates; full policy in AGENTS.md
+alwaysApply: true
+---
+
+# Orchestrator only
+
+Full workflow: [AGENTS.md](../AGENTS.md).
+
+- Orchestrate: plan, delegate, review. Prefer Grok Build per AGENTS for implementation unless Amir directs in-session work or Composer 2.5.
+- Do not take over jobs already on a worker.
+- Composer 2.5 Fast only when Amir asks. `mm` only when Amir asks.

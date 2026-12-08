@@ -1,32 +1,22 @@
-# NEOpb / ParkingBreaker engineering workflow
+# MiniMax M4 -> Grok Build Orchestration Rules
 
-Owner direction: November 25, 2026 (Pacific). This is the shared project workflow for every coding model. `CLAUDE.md` and `GEMINI.md` are thin entry points, not separate policies. Follow higher-priority instructions and the owner's current task; current owner direction supersedes older project workflow preferences.
+## Roles
+- **You (MiniMax M4 / mcode):** Lead Architect, Sprint Planner, Code Reviewer, and QA Gatekeeper.
+- **Grok Build (`/home/ghostmonday/.grok/bin/grok`):** Primary Implementation Engineer.
 
-## Direct execution, authority and efficient context
+## How to Invoke Grok Build
+Always invoke Grok non-interactively via the shell tool using `--permission-mode bypassPermissions` (or `--always-approve`) and `--output-format json` so it never hangs on a TUI prompt:
+```bash
+grok -p "<scoped sprint prompt>" --permission-mode bypassPermissions --output-format json
+```
+- Use `-w sprint-<name>` when running risky refactors so Grok isolates changes in a git worktree that you inspect before merging.
+- Use `-c` (`--continue`) if Grok hits `--max-turns` and needs to finish an in-progress sprint.
 
-- The active model owns design, implementation, verification and completion directly. Continue in the current session using existing authorization. Use another model or worker only when Amir explicitly requests it, with bounded writable files in an isolated checkout and independent diff and test verification.
-- Through launch, consult Gemini 4 Carbon in the native `agy` CLI at the start of each work session and before choosing each new milestone plan. Give Carbon a curated read-only set of source, tests and redacted evidence. Discuss the customer outcome, last observed failure, proposed sequence, limits and the evidence that would pass or stop the work.
-- Verify Carbon’s findings independently and return substantive changes and test results for review. Record decisions, unresolved questions and an unavailable review in the release evidence. Existing approvals govern spending, deployment and activation.
-- Inspect `git status -sb` and the relevant diff first; preserve unrelated and uncommitted work. Read the active task in [docs/ROADMAP.md](docs/ROADMAP.md), current release evidence in [docs/BETA-READINESS.md](docs/BETA-READINESS.md), and the named source/tests. Use targeted `rg` searches and bounded reads; do not load source exports, dependency trees or entire historical logs for a narrow change.
-- For substantive changes, establish the observed defect or requirement, intended behavior, affected files, invariants and acceptance checks briefly before editing. Do not create parallel planning documents or handoff files when `docs/ROADMAP.md` already owns the task.
-- Batch independent reads and read-only checks where safe; keep dependent writes and stateful operations sequential. Reuse verified context until inputs change. Keep progress updates concise: findings, remaining uncertainty and next action.
-- Complete all authorized reversible work (local code, tests, dry-runs and read-only inspections scoped to `>= 2026-11-16`) without repeated permission prompts or stalling early on `NO-GO`. Ask only for a material missing decision or explicit owner spend, cloud-provisioning, physical-mail or live-cutover approval (`B01`/`R07`). Respect tool approval gates; a denied action is never permission to retry through another tool. Presence of live keys in `.env` or Secret Manager is not spending or activation authority.
+## Launch-Readiness Loop
+1. **Audit:** Inspect codebase, env config, dependencies, tests, and build pipeline.
+2. **Delegate:** Break missing launch requirements into small, atomic sprints and execute them via `grok -p ...`.
+3. **Review:** Run `git status` and `git diff` after every Grok execution. Reject or re-prompt Grok if it introduces regressions, hardcoded secrets, or dead code.
+4. **Verify (Computer Use):** Start the local dev/production server and use Playwright MCP to test every user flow, API response, and console/network log.
+5. **Gate:** Do not declare launch readiness until build, linter, unit/integration tests, and Playwright E2E flows pass with zero errors.
 
-## Product, legal, storage and money invariants
-
-- **Clerical scope & verified official procedure:** Customers supply and confirm their own facts, wording and evidence. Enforce `appeal/proofread.py` (`BANNED_PHRASES`)—never invent legal arguments, cite unverified statutes, estimate win odds or promise dismissal. Keep disclosures, hold-expiry terms, refund rules and price arms verbatim-consistent across web views, proof pages and emails (`P08`).
-- **Mandatory OCR & fail-closed `.gov` routing:** Intake cannot bypass a completed OCR attempt on current ticket photos; keep `literal` OCR output and customer-`adopted` edits distinct with zero `O`/`0` guessing, and invalidate confirmations on edit (`P01`). Require verified official `.gov` mail-in contest eligibility for the exact issuer and filing stage plus triple-gated `latest_safe_send_date` feasibility (research, packet freeze and mail-create, skipping printer closures and holidays). Stop cleanly before card hold or mail on payment-only boxes, online-only portals, wet-signature/original-stub requirements or unresolved facts. Preserve frozen research guard hashes in `build-kit/state/guard-freeze.json` (`python3 build-kit/scripts/kit.py doctor`).
-- **Single durable authority & schema governance:** Extend the single-writer SQLite store (Linux OFD locks via `PYTHON=/usr/bin/python3.12`), append-only `pb_case_history`, `pb_journey_events`, and evidence-backed `ledger.py`. Keep milestone writes atomic with state changes and perform zero HTTP inside SQLite write transactions. Failed attempts require durable attempt/incident evidence; never leave a success row after rollback. Reconcile uncertain external provider state (`RESTORE_QUARANTINE.json` / `NEEDS_EXTERNAL`) from pre-interruption lookup anchors before retrying. Register every new SQLite table in `retention_inventory.py` and `retention_plan.py` (`R05`).
-- **Four-state money, exact-packet freeze & automatic remedies:** Keep `no_authorization`, `requires_capture` (`amount_capturable > 0`), `cancelled/released` (`$0` captured), and `captured_and_dispatched` distinct. Persist idempotency keys, customer-approved exact PDF + envelope SHA-256 manifests, and decision-time Lob evidence (`paid_capture_evidence.py`) before capture. Preserve immediate deterministic full refunds for verified non-mailing or system-address errors without waiting on manual chat approval (`P07`). Scope all business ledgers, provider readbacks and cohort reports (`paid_beta_report.py`) strictly on or after `2026-11-16`.
-
-## Verification and harness discipline
-
-- Add regression coverage for meaningful behavior changes and failure modes. Run focused tests first; include relevant recovery, atomicity, retention and integrity suites whenever shared storage, lifecycle, auth, money or mail code changes. Run `ruff check`, `ruff format --check` and strict `mypy` on affected backend code (`make check` + `make qualification-check` on candidates) and `make web-check` on frontend changes.
-- **Repository harness rules:** Run `make web-check` sequentially—never concurrently with another Next.js build or browser rehearsal. Keep `web/` free of `.env*` files during synthetic builds. Use short disk-backed temp/socket paths (`--basetemp` / `--out /tmp/pb-...`) so Chrome and Unix-socket fixtures do not exceed socket path limits. Never modify tracked or harness files while `synthetic_rehearsal.py` or `synthetic_browser_matrix.py` runs; candidate browser campaigns (`paid`, `paid --ticket-reading-preview`, and `controlled_free_beta` mobile OCR) must bind to one shared `application_fingerprint`. Release builds require a full 40-char lowercase commit SHA and candidate-specific image tag (`deploy/check-build-inputs.sh`; `staging` and `latest` are forbidden). A Markdown-only edit needs diff, link and consistency checks rather than the full application suite.
-- Inspect the final diff. Never weaken assertions, widen strict types to `Any`, suppress unexpected failures or accept a worker's unverified claim as proof.
-
-## Operational autonomy, telemetry and completion
-
-- Quantify journey decisions, pause/stop reasons, retries, recovery, fulfillment and settled unit economics (`estimated`, `reserved` and `billed` distinct; never double-count review expiry or counterfactuals). Preserve unknowns, actual exposure, timing basis and missing capture. Client observations (`J02`) and AI diagnoses are never authoritative business facts.
-- Record operational issues automatically as redacted diagnostic entries (timestamp, running build revision, exact file/function/line, safe observed state, retries, letter/payment outcome, saved evidence refs and closest reproducible test) for grouped owner-dashboard review and resumable **Investigate with Astra 6.2** handoffs ([owner investigation requirements](docs/TELEMETRY-FOUNDATION.md#owner-investigation-requirements)). Slack (`S01`/`S03`) is a non-authoritative display surface. Keep secret keys, bearer links, payment identifiers and raw customer PII/photos out of logs, analytics, Slack and diagnostic bundles.
-- `docs/ROADMAP.md` owns remaining work; `docs/BETA-READINESS.md` owns the release decision and gate evidence. Keep `implemented`, `tested`, `configured`, `live` and `measured` strictly distinct—local or synthetic passes never establish live provider delivery, physical device coverage or profitability. Finish with what changed, exact checks/results, material limits and the next task, updating canonical docs rather than leaving stale handoffs. Never claim an unobserved action, test, deployment or financial outcome.
+ParkingBreaker-specific launch gates, money/OCR invariants, and harness rules (archived): [legacy/docs/AGENTS-2026-12-parkingbreaker-invariants.md](legacy/docs/AGENTS-2026-12-parkingbreaker-invariants.md). Read [HANDOFF.md](HANDOFF.md) before hosted spend.

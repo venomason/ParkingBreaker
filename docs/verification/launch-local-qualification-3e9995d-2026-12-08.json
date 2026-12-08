@@ -1,0 +1,42 @@
+{
+  "verified_at_utc": "2026-12-08T12:30:00+00:00",
+  "scope": "Phase 1 local qualification on owner-pin rehearsal SHA. Disk-backed TMPDIR. No hosted spend.",
+  "signed_application": "3e9995d2993f1992fa96cf5363832e7cf846d656",
+  "signed_application_tree": "e5da4442849e616fdf4b6e943de7a322c990812e",
+  "application_fingerprint": "90390a3e02f3e4a67476f60b7d450706bd22ac047d666be7f87be56d4ca10538",
+  "owner_pin_packet": "docs/verification/owner-pin-packet-2026-12-08.json",
+  "tmpdir": "/var/tmp/pb-qual-tmp",
+  "workstation_note": "Main checkout used for four-profile matrix (real web/node_modules). Backend gates run from git worktree /var/tmp/pb-launch-qual-3e9995d with symlinked node_modules only for make check.",
+  "local_checks": {
+    "make_check": {
+      "passed": 15031,
+      "failed": 0,
+      "elapsed_seconds": 3303.55,
+      "log_sha256_path": "/var/tmp/pb-qual-tmp/make-check-3e9995d-r2.log"
+    },
+    "make_web_check": "passed",
+    "make_qualification_check": {
+      "routing_self_test_passed": true,
+      "vision_self_test_passed": true,
+      "provider_called": false
+    },
+    "four_profile_controlled_free_beta": {
+      "passed": true,
+      "projects": 4,
+      "tests": 272,
+      "ticket_reading_preview": true,
+      "matrix_evidence": "/var/tmp/pb-qual-tmp/matrix-3e9995d-main/matrix.json",
+      "matrix_passed": true
+    }
+  },
+  "open_before_hosted_window": {
+    "sealed_runner": "Not built for this SHA. Prior sealed runner remains on 94de89f.",
+    "runner_syntax_preflight": "Run tools/qualification/runner_syntax_preflight.py on the new sealed runner after Cloud Build.",
+    "teardown_guard": "f50129c (absent-database teardown refusal) is not an ancestor of 3e9995d; prefer sealing a runner from f50129c or later on the same filing line, or accept unguarded teardown risk on 94de89f-class runners.",
+    "cloud_build_images": "Full 40-char SHA tag per deploy/check-build-inputs.sh; forbid staging/latest."
+  },
+  "related_receipts": {
+    "saugus_layout_local": "docs/verification/saugus-destination-layout-2026-12-05.json",
+    "last_hosted": "docs/verification/saugus-hosted-destination-2026-12-05.json"
+  }
+}
