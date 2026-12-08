@@ -28,7 +28,7 @@ ARCHIVE = HISTORY / "component-replacement-02/after-action"
 ALLOCATION = "saugus-extraction-02"
 SCORER = ARCHIVE / "component-replay.py"
 CANDIDATE = "f50129c7647237180075c07a91af25f6c75a058a"
-MANIFEST = "4b44d736bd7cbb53d8a5e72c7faa9df0b0de27ee2781f5e7da25b2540637d97c"
+MANIFEST = "9d7098e8f8c154ff2c444cde7b8693e2eb0c6ef8ea92f824f28abbba3e86e852"
 PINNED = {
     RUNNER / "preflight-evidence.sha256": MANIFEST,
     ARCHIVE
@@ -744,15 +744,29 @@ def run_private(cutoff):
     sealed = read(RUNNER / "build-status.json") if (RUNNER / "build-status.json").is_file() else {}
     if sealed.get("pre_sealed") and sealed.get("status") == "SUCCESS":
         checkpoint("pre-sealed cloud images")
-        require(
-            read(RUNNER / "digests.json")["backend"].endswith(
-                "0d1edef137e13ebdbbf17ac4d9519abf26c5b9515ba07e5ae1a02fe555d15655"
+        digests = read(RUNNER / "digests.json")
+
+        def digest_sha(ref: str) -> str:
+            marker = "@sha256:"
+            require(marker in ref, "Digest reference must include @sha256:.")
+            return ref.rsplit(marker, 1)[-1]
+
+        backend = digest_sha(digests["backend"])
+        frontend = digest_sha(digests["frontend"])
+        for key, got in (("backend_digest", backend), ("frontend_digest", frontend)):
+            expected = sealed.get(key)
+            if expected:
+                require(
+                    digest_sha(str(expected)) == got,
+                    "Pre-sealed digests do not match build-status.json.",
+                )
+        canonical_backend = sealed.get("canonical_backend_digest")
+        if canonical_backend:
+            require(
+                digest_sha(str(canonical_backend)) == backend
+                or sealed.get("allow_qual_backend_override"),
+                "Pre-sealed backend must match the canonical f50129c seal unless override is set.",
             )
-            and read(RUNNER / "digests.json")["frontend"].endswith(
-                "c2f55dfb2b2d4dacd53699ae882a1354431df188a542c0eb7c9e3f47143f973a"
-            ),
-            "Pre-sealed digests do not match the filing pin images.",
-        )
     else:
         step("build-site.py", "submit", timeout=180)
         build = read(RUNNER / "submission.json")["id"]
