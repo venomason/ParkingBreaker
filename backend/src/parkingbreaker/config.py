@@ -39,6 +39,7 @@ from parkingbreaker.config_fakes import (
 )
 from parkingbreaker.customer_checkout import CustomerCheckout
 from parkingbreaker.dotgov_source import load_dotgov_snapshot
+from parkingbreaker.flash_key import with_flash_key
 from parkingbreaker.http_fetcher import HttpFetcher
 from parkingbreaker.journey_context import JourneyBuildIdentity
 from parkingbreaker.llm import LlmClient, MultimodalLlmClient
@@ -243,6 +244,8 @@ def load_settings(
     except ValueError as exc:
         raise ConfigError(str(exc)) from None
     data_dir = Path(values.get("PB_DATA_DIR", str(REPO_ROOT / ".pb-data")))
+    # Stored Flash key from gitignored .env.flash.local only (no keychain at startup).
+    values = with_flash_key(values, REPO_ROOT, use_keychain=False)
     return Settings(mode, data_dir, secret, values, phase)
 
 
