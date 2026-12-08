@@ -16,6 +16,7 @@ from datetime import datetime
 
 from parkingbreaker.email_client import EmailClient, EmailMessage, EmailOutcome, EmailReason
 from parkingbreaker.lob_run import pacific
+from parkingbreaker.lob_send_confirmation_timeout import LobSendConfirmationTimeoutService
 from parkingbreaker.tracking_email_store import TrackingEmail
 from parkingbreaker.transaction_store import SqliteTransactionStore
 
@@ -65,16 +66,20 @@ class TrackingEmailService:
         client: EmailClient,
         *,
         clock: Callable[[], datetime],
+        lob_timeout: LobSendConfirmationTimeoutService | None = None,
     ) -> None:
         self._store, self._client, self._clock = store, client, clock
+        self._lob_timeout = lob_timeout or LobSendConfirmationTimeoutService(
+            store, client, clock=clock
+        )
 
     def __repr__(self) -> str:
         return "TrackingEmailService(<redacted>)"
 
     def dispatch(self, *, limit: int = 10) -> int:
         """Queue new confirmations and send what is due; the caller holds ownership."""
+        sent = self._lob_timeout.dispatch(limit=limit)
         self._store.queue_tracking_emails(self._clock())
-        sent = 0
         for due in self._store.due_tracking_emails(self._clock(), limit=limit):
             item = self._store.prepare_tracking_email(due, now=self._clock())
             if item is None:

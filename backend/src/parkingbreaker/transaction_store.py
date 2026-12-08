@@ -209,6 +209,10 @@ from parkingbreaker.ticket_observability import (
     TicketObservabilityStoreMixin,
     initialize_ticket_observability,
 )
+from parkingbreaker.lob_send_confirmation_timeout_store import (
+    LobSendConfirmationTimeoutStoreMixin,
+    initialize_lob_send_confirmation_timeout,
+)
 from parkingbreaker.tracking_email_store import (
     TrackingEmailStoreMixin,
     initialize_tracking_email,
@@ -1040,6 +1044,7 @@ class SqliteTransactionStore(
     RouteCheckStoreMixin,
     TrickStoreMixin,
     TrackingEmailStoreMixin,
+    LobSendConfirmationTimeoutStoreMixin,
     SettingsStoreMixin,
     NotificationStoreMixin,
     IdentityStoreMixin,
@@ -1110,6 +1115,7 @@ class SqliteTransactionStore(
             initialize_route_registry(self._require_open())
             initialize_route_checks(self._require_open())
             initialize_tracking_email(self._require_open())
+            initialize_lob_send_confirmation_timeout(self._require_open())
             initialize_settings(self._require_open())
             initialize_runtime_service_phase(self._require_open())
             initialize_runtime_intake_pause(self._require_open())
