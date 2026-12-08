@@ -16,6 +16,7 @@ from PIL import Image, ImageDraw
 from parkingbreaker import llm_config
 from parkingbreaker.api.app import create_app
 from parkingbreaker.brave_search import BraveSearcher
+from parkingbreaker.minimax_search import MiniMaxSearcher
 from parkingbreaker.config import ConfigError, ProviderMode, build_services, load_settings
 from parkingbreaker.llm import LlmClient
 from parkingbreaker.llm_models import ModelPricing
@@ -111,7 +112,7 @@ def _test_mode_values(tmp_path: Path) -> dict[str, str]:
     ("explicit_preset", "expected_preset"),
     [(None, "minimax-m3.1"), ("gpt-6-luna", "gpt-6-luna"), ("sonnet-5.5", "sonnet-5.5")],
 )
-def test_test_mode_uses_minimax_default_and_keeps_brave_search(
+def test_test_mode_uses_minimax_default_and_native_minimax_search(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     explicit_preset: str | None,
@@ -137,20 +138,32 @@ def test_test_mode_uses_minimax_default_and_keeps_brave_search(
     services = build_services(settings)
     assert seen == [expected_preset]
     assert services is not None
-    assert isinstance(services._deps.prehold.searcher, BraveSearcher)  # type: ignore[attr-defined]
+    if expected_preset == "minimax-m3.1":
+        assert isinstance(services._deps.prehold.searcher, MiniMaxSearcher)  # type: ignore[attr-defined]
+    else:
+        assert isinstance(services._deps.prehold.searcher, BraveSearcher)  # type: ignore[attr-defined]
 
 
 @pytest.mark.parametrize(
-    ("missing_key", "expected_error"),
+    ("missing_key", "expected_error", "extra"),
     [
-        ("MINIMAX_API_KEY", "Missing MINIMAX_API_KEY"),
-        ("BRAVE_SEARCH_API_KEY", "Missing BRAVE_SEARCH_API_KEY"),
+        ("MINIMAX_API_KEY", "Missing MINIMAX_API_KEY", {}),
+        (
+            "BRAVE_SEARCH_API_KEY",
+            "Missing BRAVE_SEARCH_API_KEY",
+            {
+                "PB_LLM_ROLE_ROUTING": "1",
+                "PB_LLM_RESEARCH_PRESET": "deepseek-v4-pro",
+                "DEEPSEEK_API_KEY": "test-deepseek-placeholder",
+            },
+        ),
     ],
 )
 def test_provider_absence_fails_closed_without_a_fallback(
-    tmp_path: Path, missing_key: str, expected_error: str
+    tmp_path: Path, missing_key: str, expected_error: str, extra: dict[str, str]
 ) -> None:
     values = _test_mode_values(tmp_path)
+    values.update(extra)
     values.pop(missing_key)
     settings = load_settings(values, tmp_path / "no.env")
     with pytest.raises(ValueError, match=expected_error):

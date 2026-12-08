@@ -31,6 +31,8 @@ from parkingbreaker.service_policy import intake_customer_stop
 
 MAX_BETA_BATCH = 5
 BETA_DISCLOSURE_VERSION = 1
+# pb-margin: Wording below aligns with automatic_remail_allowed: false—no automatic second mailing.
+# Tracking unclear provider answers on the same attempt is reconciliation, not 72h-triggered re-mail.
 BETA_DISCLOSURE_TEXT = (
     "Your selected beta appeal is free. ParkingBreaker is still in development, and errors "
     "may occur. We will ask you to confirm your facts and the exact packet before mailing. "
@@ -42,6 +44,8 @@ BETA_DISCLOSURE_SHA256 = hashlib.sha256(BETA_DISCLOSURE_TEXT.encode()).hexdigest
 FIRST_CLASS_PILOT_DURATION = timedelta(days=14)
 FIRST_CLASS_PILOT_CAPACITY = 5
 FIRST_CLASS_PILOT_DISCLOSURE_VERSION = 2
+# pb-margin: Same policy as beta disclosure—one mailing attempt; no auto second appeal/re-mail.
+# Confirmed USPS return + approval is the separate production path, not Lob silence.
 FIRST_CLASS_PILOT_DISCLOSURE_TEXT = (
     "Your selected pilot appeal is free. It includes one mailing by ordinary USPS "
     "First-Class Mail. Tracking may be limited, and a delivery scan may be unavailable. "

@@ -353,6 +353,7 @@ def build_services(
     else:
         from parkingbreaker.brave_search import BraveSearcher
         from parkingbreaker.llm_config import build_llm_client, resolve_role_preset
+        from parkingbreaker.minimax_search import MiniMaxSearcher
 
         values = settings.values
         role_routing_enabled = (
@@ -379,7 +380,11 @@ def build_services(
 
         llm = intake_llm
         fetcher = HttpFetcher()
-        searcher = BraveSearcher(values)
+        searcher = (
+            MiniMaxSearcher(values)
+            if research_preset == "minimax-m3.1"
+            else BraveSearcher(values)
+        )
         snapshot = load_dotgov_snapshot(Path(values.get("PB_DOTGOV_SNAPSHOT", "")))
         payments = StripePaymentClient(
             secret_key=values["STRIPE_SECRET_KEY"], api_version=STRIPE_API_VERSION

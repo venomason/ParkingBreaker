@@ -8,4 +8,4 @@ Canonical operator plan for the first launch gate. Cursor plan mirror: `serial_g
 
 **Execution status:** [gate-01-filing-execution-2026-12-08.json](../verification/gate-01-filing-execution-2026-12-08.json)
 
-See the full checklist in the Cursor plan file or HANDOFF next steps; hosted pair requires owner allocation before `pb-saugus-post-login run`.
+This is **Step 6** of the [unified launch plan](launch-to-national-readiness.md). Do it after offline jurisdiction classify (Steps 3–4), before live national bench (Steps 7–8). Hosted pair requires the owner-approved allocation before `pb-saugus-post-login run`.

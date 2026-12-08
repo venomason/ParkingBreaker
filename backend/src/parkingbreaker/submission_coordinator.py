@@ -237,6 +237,8 @@ def run_submission_step(
         if kind == "create":
             # The one free re-mail follows a return: it needs a SYSTEM_VERIFIED destination
             # that differs from the address the returned letter went to.
+            # pb-margin: attempt==2 only after confirmed return + verify_remail_approval; never for
+            # 72h missing-send silence. Attempt-1 idempotent create is same letter, not re-mail.
             first_attempt = store.get(case_id, 1) if attempt == 2 else None
             if attempt == 2 and first_attempt is None:
                 raise RuntimeError("re-mail without the returned attempt's frozen request")

@@ -29,6 +29,7 @@ from parkingbreaker.bench.report import render_markdown
 from parkingbreaker.bench.runner import CaseRun, RunDeps, run_case
 from parkingbreaker.bench.score import aggregate, score_run
 from parkingbreaker.brave_search import BraveSearcher
+from parkingbreaker.minimax_search import MiniMaxSearcher
 from parkingbreaker.dotgov_source import load_dotgov_snapshot
 from parkingbreaker.http_fetcher import HttpFetcher
 from parkingbreaker.json_types import JsonValue
@@ -278,7 +279,7 @@ def build_searcher(preset: str, environ: Mapping[str, str], search: str = "brave
     if search == "codex":
         raise ValueError("Codex search requires a codex-* preset")
     if preset == "minimax-m3.1":
-        raise ValueError("MiniMax coding-plan search entitlement is not verified")
+        return MiniMaxSearcher(environ)
     if preset == "gpt-6-luna":
         return OpenAIWebSearcher(GPT_6_LUNA, environ.get("OPENAI_API_KEY", ""))
     if preset == "sonnet-5.5":

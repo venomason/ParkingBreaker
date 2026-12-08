@@ -19,6 +19,8 @@ from parkingbreaker.lob_run import pacific
 from parkingbreaker.tracking_email_store import TrackingEmail
 from parkingbreaker.transaction_store import SqliteTransactionStore
 
+# pb-margin: Fires after Lob SubmitConfirmed (provider accepted the letter). Copy says "accepted for mailing,"
+# pb-margin: not mailed/delivered. There is no 72-hour customer timeout for unconfirmed Lob send in this tree.
 SUBJECT = "Your ParkingBreaker letter was accepted for mailing"
 
 

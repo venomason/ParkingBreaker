@@ -256,6 +256,8 @@ class CustomerCheckout(CaseService):
             return None
         research, answers, resolution = evaluated
         now = self._deps.clock()
+        # pb-margin: Keep authorization closed until mailing_address, verified deadline, and deadline_feasible all pass.
+        # pb-margin: Late or process-incompatible cases stop here without a hold; they are never charged and need no refund path.
         if not (
             research.evidence_current_at(now)
             and resolution.mailing_address is not None
@@ -286,6 +288,7 @@ class CustomerCheckout(CaseService):
             return False
         research, answers, resolution = evaluated
         now = self._deps.clock()
+        # pb-margin: Match _prehold_question: deadline_feasible (latest_safe_send_date) must pass before reservation or authorize.
         return (
             (not saugus_first_appeal(research) or answers.prior_appeal is PriorAppeal.NOT_FILED)
             and research.evidence_current_at(now)
@@ -402,6 +405,7 @@ class CustomerCheckout(CaseService):
             evaluated = self._prehold_resolution(case_id)
             if evaluated is not None and self._prehold_question(case_id) is None:
                 research, _answers, resolution = evaluated
+                # pb-margin: PROCESS_INCOMPATIBLE (e.g. mail-in contests not accepted) returns Stop with official_quote; never an Offer or card hold.
                 if research.evidence_current_at(self._deps.clock()) and (
                     refusal := self._incompatible_filing_stop(case_id, research, resolution)
                 ):

@@ -20,6 +20,9 @@ from urllib.parse import urlsplit
 
 from parkingbreaker.policy_record import US_STATES_AND_DC
 
+# pb-margin: IN_PERSON_ONLY, ONLINE_ONLY, and NO_WRITTEN_APPEAL tag seed URLs only.
+# pb-margin: This list never stops a ticket; live research must still quote-verify mail-in.
+
 
 class UnserviceableReason(StrEnum):
     IN_PERSON_ONLY = "IN_PERSON_ONLY"
@@ -98,6 +101,7 @@ def parse_entries(text: str) -> tuple[UnserviceableEntry, ...]:
 
 def seed_records(entries: tuple[UnserviceableEntry, ...]) -> tuple[dict[str, object], ...]:
     """Research starting pages in the 2.x city-record shape that known_seeds already reads."""
+    # pb-margin: Emit candidate starting pages only; filing refusal still requires live guarded findings.
     return tuple(
         {
             "status": "active",

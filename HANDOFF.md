@@ -1,44 +1,32 @@
 # ParkingBreaker launch handoff
 
-**Public preview only. Paid intake is closed. Zero of the seven launch gates are met.**
+**Public preview only. Paid intake is closed. Zero of the seven first-order gates are met. National paid coverage is 0% of Census cities.**
 
-[Release decision](docs/BETA-READINESS.md#one-order-release-decision) · [Gate definitions](docs/ROADMAP.md#definition-of-done-for-the-first-paid-order) · [Gate 1 Filing plan](docs/plans/gate-01-filing.md)
+**Operator sequence:** [docs/plans/launch-to-national-readiness.md](docs/plans/launch-to-national-readiness.md)
 
-## Active work — Gate 1 Filing
+[Release decision](docs/BETA-READINESS.md#one-order-release-decision) · [Seven gates](docs/ROADMAP.md#definition-of-done-for-the-first-paid-order) · [Filing pin](docs/plans/gate-01-filing.md) · [Jurisdiction harness](docs/plans/jurisdiction-test-harness.md)
 
-| | |
-| --- | --- |
-| **Filing gate pin** | `f50129c7647237180075c07a91af25f6c75a058a` |
-| Plan | [docs/plans/gate-01-filing.md](docs/plans/gate-01-filing.md) |
-| Execution tracker | [gate-01-filing-execution-2026-12-08.json](docs/verification/gate-01-filing-execution-2026-12-08.json) |
-| Owner packet | [owner-pin-packet-2026-12-08.json](docs/verification/owner-pin-packet-2026-12-08.json) — SHA recorded; **spend approved ≤ $5** (2026-12-08) for Gate 1 private window |
-| Prior local qual | `3e9995d` [receipt](docs/verification/launch-local-qualification-3e9995d-2026-12-08.json); **`f50129c` passed** [receipt](docs/verification/launch-local-qualification-f50129c-2026-12-08.json) (disk `TMPDIR`) |
-| Last hosted owner | `7392bcf` — S2 before offer |
+## Meaning of launch ready
 
-**Hosted proof still open:** one private window — C1 owner to Certified Mail offer, C2 non-owner permission stop, zero money on both. No checkout in this gate.
+National **fail-closed** (verified offer **or** a specific official stop). First **paid** slot is still one eligible Saugus order. Pipeline misfires on a known city are defects; official no-mail routes are exclusions.
 
-## Build references
+**72-hour Lob hold-and-escalate.** If Lob has not confirmed the approved letter as **sent** within 72 hours: timeout email and hold. **No automatic re-mail, refund, or cancel** on a missing confirmation. Refunds only for rare lawful/just **anomalies** after a valid capture — never because the ticket was too late or the jurisdiction cannot be served (in-person / online-only); those cases stop **before** a hold so they are never charged. Ideal is **zero refunds**. `automatic_remail_allowed: false` matches this. [Task 12e](docs/plans/launch-to-national-readiness.md#12e--72-hour-hold-and-escalate-lob-send-confirmation).
+
+## Where you are
 
 | | |
 | --- | --- |
-| `main` | `c07d9d9` on origin (legacy archive commit); local WIP uncommitted |
-| Prior sealed runner | `94de89f` — `pb-saugus-layout-fix-20261205.IDOQ8Y9X/checkout9-execution/qualified-runner` |
-| Private operator | `64b7d7c50b06096a162affcd1ffff84c9c578cce` |
-| Signed fallback | `5bf26287dcabfbd9b68b17a240fc344de43771c7` |
+| **Next step** | Unified plan **Step 0–4** (clean tree, pin `f50129c`, doctor, **offline fake bench + harness**) then **Step 6** hosted Filing |
+| **Pin** | `f50129c7647237180075c07a91af25f6c75a058a` |
+| Local qual | **`f50129c` passed** [receipt](docs/verification/launch-local-qualification-f50129c-2026-12-08.json) |
+| Hosted Filing | Open: C1 owner offer, C2 non-owner stop, $0. Spend approved ≤ $5 |
+| Model spend | Cents per case; caps **$1 smoke / $5 live keyed** — not $25 |
+| `main` | `034e447` on origin; coverage-loop files may be uncommitted (Step 0 BLOCKED until clean) |
 
 ## Workstation
 
-Use disk-backed `TMPDIR` (e.g. `/var/tmp/pb-qual-tmp`), not 6 GB `/tmp` tmpfs.
-
-## Next steps (Filing gate only)
-
-1. **Amir:** ratify pin + approve one private Google allocation (test, cap 0, full registry).
-2. **Engineering:** finish local gates on `f50129c`; Cloud Build + seal runner; `runner_syntax_preflight.py`; `pb-saugus-post-login run`.
-3. **Receipt:** `docs/verification/saugus-hosted-filing-pair-YYYY-MM-DD.json` → then ROADMAP Filing **Yes**.
-
-Do not start Payments until Filing is Yes.
+Disk-backed `TMPDIR` (e.g. `/var/tmp/pb-qual-tmp`). After each step: `STEP n PASS|FAIL|BLOCKED | HEAD sha | numbers | paths`.
 
 ## Reference
 
-- [Agent workflow](AGENTS.md) · [Controlled-beta](docs/operations/controlled-beta.md#december-5-shipping-rehearsal)
-- [Saugus layout local](docs/verification/saugus-destination-layout-2026-12-05.json) · [Last hosted filing](docs/verification/saugus-hosted-destination-2026-12-05.json)
+- [Controlled-beta](docs/operations/controlled-beta.md#december-5-shipping-rehearsal) · [Last hosted filing](docs/verification/saugus-hosted-destination-2026-12-05.json)

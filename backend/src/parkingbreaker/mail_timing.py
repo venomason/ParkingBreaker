@@ -173,6 +173,8 @@ def latest_safe_send_date(deadline: date, rule: DeadlineRule, mail_class: MailCl
     The decisive date never decreases as the send date moves later, so walking back from the
     deadline finds the answer. The walk is bounded by production + transit business days.
     """
+    # pb-margin: Research (deadline_feasible), checkout, and dispatch each compare send_date to this ceiling.
+    # pb-margin: Production after the latest safe send date fails closed; do not authorize or mail.
     candidate = deadline
     while _decisive_date(candidate, rule, mail_class) > deadline:
         candidate -= timedelta(days=1)

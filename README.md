@@ -2,7 +2,7 @@
 
 **ParkingBreaker helps drivers prepare a mailed parking-ticket appeal when the issuing agency’s filing rules can be verified.** The driver confirms the ticket facts, writes their own statement, and reviews the exact packet before it goes to print.
 
-**Status · Public preview.** Paid intake is closed. Private HTTPS staging passed. The next gate is a hosted Saugus filing and sandbox checkout on the shipping candidate. [Open the preview](https://parkingbreaker.com) · [See the launch checklist](docs/ROADMAP.md#definition-of-done-for-the-first-paid-order)
+**Status · Public preview.** Paid intake is closed. Next: offline jurisdiction harness, then hosted Saugus Filing. [Open the preview](https://parkingbreaker.com) · [Unified launch plan](docs/plans/launch-to-national-readiness.md) · [Seven gates](docs/ROADMAP.md#definition-of-done-for-the-first-paid-order)
 
 ## How an appeal moves through the system
 

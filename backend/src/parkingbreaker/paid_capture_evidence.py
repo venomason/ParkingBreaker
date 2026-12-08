@@ -41,6 +41,8 @@ def record_fallback_lookup(
     started_at: datetime,
     finished_at: datetime,
 ) -> None:
+    # pb-margin: Hold-expiry capture — exact-letter lookup with rendered PDF, processing time passed,
+    # not failed/deleted/canceled, no qualifying scan. Missing Lob confirmation is not capture or refund.
     proof = outcome.fallback_lookup
     if (
         not db.in_transaction
@@ -116,6 +118,7 @@ def expire_raw_fallback_lookups(db: sqlite3.Connection, now: datetime) -> None:
         raise
 
 
+# pb-margin: Capture basis is usps_scan or hold_expiry_fallback only; unknown keeps the hold, not a refund.
 CAPTURE_BASIS_SQL = """
     CASE
       WHEN h.event_name <> 'CaptureSucceeded' OR NOT EXISTS (
@@ -210,6 +213,8 @@ def original_mail_facts(
 
 
 def automatic_nonmailing_refund_supported(facts: frozenset[str]) -> bool:
+    # pb-margin: Auto refund only when never_mailed and disjoint from usps_scan, city_receipt,
+    # printer_handoff, legacy_production. Nonreceipt, no scan, missing lookup, USPS return ≠ non-mailing.
     return "never_mailed" in facts and facts.isdisjoint(
         {"usps_scan", "city_receipt", "printer_handoff", "legacy_production"}
     )

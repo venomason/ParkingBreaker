@@ -584,12 +584,16 @@ def test_search_cli_defaults_to_brave_and_allows_explicit_native() -> None:
 
 
 def test_bench_default_uses_brave_without_minimax_search_entitlement() -> None:
+    from parkingbreaker.minimax_search import MiniMaxSearcher
+
     searcher = cli.build_searcher("minimax-m3.1", {"BRAVE_SEARCH_API_KEY": "placeholder"})
     assert isinstance(searcher, BraveSearcher)
     assert searcher.requests_made == 0
 
-    with pytest.raises(ValueError, match="coding-plan search entitlement is not verified"):
-        cli.build_searcher("minimax-m3.1", {"MINIMAX_API_KEY": "placeholder"}, search="native")
+    native = cli.build_searcher(
+        "minimax-m3.1", {"MINIMAX_API_KEY": "placeholder"}, search="native"
+    )
+    assert isinstance(native, MiniMaxSearcher)
 
 
 def test_native_search_cost_included_once_in_cap() -> None:
