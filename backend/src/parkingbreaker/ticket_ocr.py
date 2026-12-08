@@ -248,9 +248,9 @@ class RoutedTicketReader(TicketVisionReader):
         }
         second = None
         status = "not_needed"
-        s_start: float | None = None
-        s_end: float | None = None
-        escalation_exc_kind: str | None = None
+        s_start = None
+        s_end = None
+        escalation_exc_kind = None
         remaining = max_cost_cents - max(primary_limit, first.usage.cost_cents)
         if borderline:
             status = "unavailable" if self._secondary is None else "budget_exhausted"

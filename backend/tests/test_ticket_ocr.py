@@ -113,7 +113,7 @@ def test_no_remaining_budget_skips_secondary_and_requests_customer_input() -> No
 def test_schema_wrapper_in_properties_is_coerced_to_reading() -> None:
     inner = payload(0.95)
     assert isinstance(inner, dict)
-    wrapped = {
+    wrapped: JsonValue = {
         "type": "object",
         "required": list(inner.keys()),
         "additionalProperties": False,
@@ -127,7 +127,7 @@ def test_schema_wrapper_in_properties_is_coerced_to_reading() -> None:
 
 
 def test_primary_refused_escalates_to_secondary() -> None:
-    schema_echo = {
+    schema_echo: JsonValue = {
         "type": "object",
         "properties": {
             "citation_number": {

@@ -330,6 +330,8 @@ async def test_two_photo_gemini_failure_diagnostics_preserve_one_attempt(
     (message,) = [line for line in caplog.messages if line.startswith("ticket_reading_failure ")]
     assert f"attempt_ref={event.context.attempt_ref.opaque_id}" in message
     assert f"outcome={outcome.value} failure={kind.value} provider_http={http_status}" in message
+    assert "exc_type=" in message
+    assert "exc_detail=" in message
     assert secret not in caplog.text
     assert original_id not in caplog.text
     restored.store.close()

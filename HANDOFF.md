@@ -17,10 +17,10 @@ National **fail-closed** (verified offer **or** a specific official stop). First
 
 | | |
 | --- | --- |
-| **Repo `main`** | `304f1f5` + pending commit: pre-sealed digest policy, runner manifest pin, this handoff |
+| **Repo `main`** | `f33ab09` + this stop's commit: catch-all reading-failure logging, OCR overlay lint/mypy fixes, runner manifest pin, this handoff |
 | **Filing pin** | `f50129c7647237180075c07a91af25f6c75a058a` |
 | **Ops layout** | `~/Vault/Ops/runs/pb-f50129c.a7410687` · allocation `saugus-launch-f50129c-unattended` |
-| **Runner manifest** | `9d7098e8f8c154ff2c444cde7b8693e2eb0c6ef8ea92f824f28abbba3e86e852` (Vault `qualified-runner/preflight-evidence.sha256`) |
+| **Runner manifest** | `6094d248cc5bd97532f0c5323800adfd7c6dc128c5ffecfc049fd6bacbb8a8a1` (Vault `qualified-runner/preflight-evidence.sha256`) |
 | **Step 6 offline** | PASS (`saugus_post_login.py offline`) |
 | **Step 6 hosted** | **FAIL** on run **11** — owner browser died on **`POST /ticket-reading` HTTP 409** with code **`ticket_reading_provider_unavailable`** (Gemini path `FALLBACK_AFTER_FAILURE`, not revision/`intake_already_submitted`). Evidence: `qualified-runner/browser.json`, `teardown-evidence.json`. |
 | **OCR on `main`** | Schema unwrap + secondary parse (`304f1f5`); qual needs image built from pin source **plus** those fixes (see resume below). |
@@ -56,6 +56,30 @@ backend/.venv/bin/python -IB tools/qualification/saugus_post_login.py run   # ne
 ```
 
 After **Step 6 PASS**: run Step **13b–13c** (`make check`, `synthetic_browser_matrix.py`), update `RUN-SUMMARY.json` roadmap gates from pin packet evidence.
+
+## This stop (2026-12-08, after the Step 13 gates)
+
+**Credentials — no rotation, no live keys.**
+
+- The Gemini key is **unchanged and still valid**. Only its plaintext copy was removed from `pb-qual-backend-01` instance metadata. No key was rotated, deleted or reissued.
+- Stripe and Lob stay **test/sandbox** (`sk_test_`, `test_`, Stripe CLI webhook forwarding, Lob sandbox). No live key was loaded and no production webhook was configured. Live cutover still requires D8 written authorization plus `PB_ALLOW_LIVE=1`.
+
+**Launch VM `pb-qual-backend-01` (us-west1-a).**
+
+- Re-bootstrapped with a **secret-free** startup script at `~/Vault/Ops/runs/pb-f50129c.a7410687/deploy/vm-bootstrap.sh`. It mounts `pb-qual-data-01`, restores Docker and logs env key **names** only.
+- Currently **RUNNING**. Disk mounted, Docker 29.1.3, `/srv/parkingbreaker/env` is `root 0:600` and already holds `STRIPE_SECRET_KEY=sk_test_…`, `LOB_API_KEY=test_…`, `PB_TICKET_OCR_PRESET`, `PB_LLM_RESEARCH_PRESET`, `PB_WORKER_SECRET`, `GEMINI_API_KEY`, `PB_AUTH_LINK_KEY`, `RESEND_API_KEY`, plus the `dotgov-2026-11-26.csv` snapshot.
+- It is **test-mode launch-ready**; no Secret Manager injection and no IAM grant were needed.
+
+**Code.**
+
+- `ticket_intake_service.py` catch-all now logs `exc_type` and `exc_detail` after the existing fields. `exc_detail` carries the message only for `LlmProviderError` (always built here with fixed text), redacted and bounded to 200 chars; any other exception logs `withheld` so a raw provider body can never reach the log.
+- OCR overlay fixes: `findings.py` comment reflow, `ticket_ocr.py` duplicate annotations removed, `test_ticket_ocr.py` `JsonValue` annotations.
+- `make check` on the pin export: **lint and mypy green (544 files)**; the pytest phase was still running at hand-off.
+- Repo `main` still fails its own `make check` on unrelated bench debt from `ac70c82` (39 ruff errors, `test_bench_score` duplicate-module mypy error).
+
+**Runner manifest moved to `6094d248…`** after `prepare-source.py` (archive `afc7e534…`, 469 files) and a regenerated `preflight-evidence.sha256` (backup `preflight-evidence.sha256.bak-20261208-135351`). The pin export's staged operator was stale at run 11's `4b44d736…` and was updated too; `tools/` is not in the archived source set, so it does not affect the image.
+
+**Still open:** local test-mode ticket-reading reproduction, Step 6 hosted retry, Step 15 test-mode gate receipts.
 
 ## Workstation
 

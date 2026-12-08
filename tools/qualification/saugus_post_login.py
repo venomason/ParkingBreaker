@@ -28,7 +28,7 @@ ARCHIVE = HISTORY / "component-replacement-02/after-action"
 ALLOCATION = "saugus-extraction-02"
 SCORER = ARCHIVE / "component-replay.py"
 CANDIDATE = "f50129c7647237180075c07a91af25f6c75a058a"
-MANIFEST = "9d7098e8f8c154ff2c444cde7b8693e2eb0c6ef8ea92f824f28abbba3e86e852"
+MANIFEST = "6094d248cc5bd97532f0c5323800adfd7c6dc128c5ffecfc049fd6bacbb8a8a1"
 PINNED = {
     RUNNER / "preflight-evidence.sha256": MANIFEST,
     ARCHIVE

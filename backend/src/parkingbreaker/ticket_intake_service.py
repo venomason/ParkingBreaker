@@ -28,6 +28,7 @@ import base64
 import io
 import json
 import logging
+import re
 import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
@@ -109,6 +110,32 @@ class TicketIntakeServiceError(ValueError):
 
 def _error(reason: str) -> TicketIntakeServiceError:
     return TicketIntakeServiceError(reason)
+
+
+_EXCEPTION_DETAIL_LIMIT: Final[int] = 200
+_SECRET_SUBSTITUTIONS: Final[tuple[tuple[re.Pattern[str], str], ...]] = (
+    (
+        re.compile(r"(?i)\b(?:api[_-]?key|key|token|secret|password|authorization)\s*[:=]\s*\S+"),
+        "<redacted>",
+    ),
+    (re.compile(r"\bAIza[0-9A-Za-z_-]{8,}"), "<redacted>"),
+    (re.compile(r"(?i)\bbearer\s+\S+"), "<redacted>"),
+)
+
+
+def _exception_detail(exc: BaseException) -> str:
+    """Bounded, secret-stripped provider detail for operator diagnosis.
+
+    Only :class:`LlmProviderError` is described, because this codebase builds those with
+    fixed text. Any other exception may carry a raw provider body, so its message is
+    withheld and only its type is reported.
+    """
+    if not isinstance(exc, LlmProviderError):
+        return "withheld"
+    text = " ".join(str(exc).split())
+    for pattern, replacement in _SECRET_SUBSTITUTIONS:
+        text = pattern.sub(replacement, text)
+    return text[:_EXCEPTION_DETAIL_LIMIT]
 
 
 @dataclass(frozen=True)
@@ -654,6 +681,7 @@ class TicketIntakeCoordinator:
                 ClaimStatus.UNKNOWN,
                 error.kind if error else LlmFailureKind.UNKNOWN,
                 error.http_status if error else None,
+                exc,
             )
             raise _error("ticket_reading_provider_unavailable") from None
         coord_end = self._deps.monotonic()
@@ -701,14 +729,18 @@ class TicketIntakeCoordinator:
         status: ClaimStatus,
         kind: LlmFailureKind,
         http_status: int | None = None,
+        exception: BaseException | None = None,
     ) -> None:
         LOG.warning(
-            "ticket_reading_failure attempt_ref=%s build=%s outcome=%s failure=%s provider_http=%s",
+            "ticket_reading_failure attempt_ref=%s build=%s outcome=%s failure=%s provider_http=%s"
+            " exc_type=%s exc_detail=%s",
             opaque_reference("att", f"ticket_intake:{claim.request_id}").opaque_id,
             self._deps.store.journey_identity.build_sha256,
             status.value,
             kind.value,
             http_status,
+            type(exception).__name__ if exception is not None else None,
+            _exception_detail(exception) if exception is not None else None,
         )
 
     def _validate_replay(
