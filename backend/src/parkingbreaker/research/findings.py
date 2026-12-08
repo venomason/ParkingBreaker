@@ -794,6 +794,8 @@ def validate_tier1(
         elif ticket_context is not None and not finding_in_scope(f, ticket_context):
             reason = "stale jurisdiction or stage"
         elif key is FactKey.MAIL_IN_ACCEPTED and f.value is not True:
+            # pb-margin: Tier 1 fails closed when mail-in is not CONFIRMED True; resolution may surface PROCESS_INCOMPATIBLE with the official quote and block any hold.
+            # pb-margin: Do not treat this as an open policy question or a refund case—we never authorize, so we never charge.
             reason = "mail-in contests not accepted"
         elif (
             key is FactKey.DEADLINE_CLOCK_START

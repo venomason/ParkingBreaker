@@ -386,8 +386,9 @@ class CustomerCheckout(CaseService):
         if isinstance(offer, s.Stop) and offer.reason_key == "paid_cohort_full":
             if self._deps.sandbox_filing_with_closed_cap:
                 filing_view = self._filing_view(case_id, today=today)
+                # Qualification browsers record the cohort refusal; filing research stays in SQLite.
                 if isinstance(filing_view, s.Stop):
-                    return filing_view
+                    return offer
             elif self._deps.paid_intake_id not in (None, case_id):
                 # A different intake owns the slot. Show a verified saved refusal
                 # without running research or making an offer available.

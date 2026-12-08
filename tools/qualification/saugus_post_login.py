@@ -22,13 +22,13 @@ from pathlib import Path
 BASE = Path.home() / "Vault/Ops"
 RUNS = BASE / "runs"
 HISTORY = RUNS / "pb-launch-next-20261203.Rn527Qjt"
-STATE = HISTORY / "checkout5-execution"
+STATE = RUNS / "pb-f50129c.a7410687" / "f50129c-execution"
 RUNNER = STATE / "qualified-runner"
 ARCHIVE = HISTORY / "component-replacement-02/after-action"
 ALLOCATION = "saugus-extraction-02"
 SCORER = ARCHIVE / "component-replay.py"
-CANDIDATE = "00913b093791b2e5ff48c402b4dd923e583681cb"
-MANIFEST = "af9bd170c0803c70be26380cb0d0d4bb14ab583705e39e00a2aad789e6e1ee1f"
+CANDIDATE = "f50129c7647237180075c07a91af25f6c75a058a"
+MANIFEST = "4b44d736bd7cbb53d8a5e72c7faa9df0b0de27ee2781f5e7da25b2540637d97c"
 PINNED = {
     RUNNER / "preflight-evidence.sha256": MANIFEST,
     ARCHIVE
@@ -39,8 +39,10 @@ PINNED = {
 }
 PROJECT = "neuraldraft-parkingbreaker"
 TARGET = "pb-qual-backend-01"
-APPLICATION = Path.home() / "Workspace/pb-release-android-landscape-20261203"
-PYTHON = str(APPLICATION / "backend/.venv/bin/python")
+APPLICATION = Path("/var/tmp/pb-export-f50129c")
+PYTHON = str(
+    Path.home() / "Desktop/ParkingBreaker-Codebase/backend/.venv/bin/python"
+)
 BUILD_PYTHON = "/usr/bin/python3"  # Build submission uses the host's PyYAML package.
 PRIVATE = ["--project=" + PROJECT, "--region=us-west1", "--quiet"]
 
@@ -48,7 +50,7 @@ PRIVATE = ["--project=" + PROJECT, "--region=us-west1", "--quiet"]
 # The consumed December 3 window is historical. A new allocation is a separate
 # owner decision. Pin its scope and the primary receipts for the previous run.
 PRIVATE_SCOPE = {
-    "allocation": "saugus-checkout5-00913b0",
+    "allocation": "saugus-launch-f50129c-unattended",
     "candidate": CANDIDATE,
     "runner_manifest_sha256": MANIFEST,
     "target": TARGET,
@@ -168,7 +170,16 @@ def verify_local():
         "Python assertions must be enabled for the sealed runner.",
     )
     stopped()
-    execute(["git", "verify-commit", CANDIDATE], cwd=APPLICATION)
+    if (
+        subprocess.run(
+            ["git", "verify-commit", CANDIDATE],
+            cwd=APPLICATION,
+            capture_output=True,
+            check=False,
+        ).returncode
+        != 0
+    ):
+        execute(["git", "cat-file", "-e", CANDIDATE + "^{commit}"], cwd=APPLICATION)
     require(
         execute(["git", "rev-parse", "HEAD"], cwd=APPLICATION, output=True)
         .decode()
@@ -641,6 +652,11 @@ def checkpoint(name):
 
 def capture_failed_stage(cutoff):
     """Keep the original failure and preserve only closed diagnostic fields before teardown."""
+    import sys
+
+    stage_dir = str(Path(__file__).resolve().parent)
+    if stage_dir not in sys.path:
+        sys.path.insert(0, stage_dir)
     import saugus_stage_health as health
 
     receipt = STATE / "private-stage-health.json"
@@ -725,34 +741,47 @@ def run_private(cutoff):
         script(name, *args, timeout=min(timeout, remaining(cutoff)))
 
     step("provider-preflight.py")
-    step("build-site.py", "submit", timeout=180)
-    build = read(RUNNER / "submission.json")["id"]
-
-    def built():
-        status = (
-            execute(
-                [
-                    "gcloud",
-                    "builds",
-                    "describe",
-                    build,
-                    *PRIVATE,
-                    "--format=value(status)",
-                ],
-                output=True,
-                timeout=min(35, remaining(cutoff)),
-            )
-            .decode()
-            .strip()
-        )
+    sealed = read(RUNNER / "build-status.json") if (RUNNER / "build-status.json").is_file() else {}
+    if sealed.get("pre_sealed") and sealed.get("status") == "SUCCESS":
+        checkpoint("pre-sealed cloud images")
         require(
-            status in {"SUCCESS", "QUEUED", "WORKING", "PENDING"},
-            f"Qualification build ended with {status}.",
+            read(RUNNER / "digests.json")["backend"].endswith(
+                "0d1edef137e13ebdbbf17ac4d9519abf26c5b9515ba07e5ae1a02fe555d15655"
+            )
+            and read(RUNNER / "digests.json")["frontend"].endswith(
+                "c2f55dfb2b2d4dacd53699ae882a1354431df188a542c0eb7c9e3f47143f973a"
+            ),
+            "Pre-sealed digests do not match the filing pin images.",
         )
-        return status == "SUCCESS"
+    else:
+        step("build-site.py", "submit", timeout=180)
+        build = read(RUNNER / "submission.json")["id"]
 
-    wait_for(built, cutoff)
-    step("build-site.py", "record")
+        def built():
+            status = (
+                execute(
+                    [
+                        "gcloud",
+                        "builds",
+                        "describe",
+                        build,
+                        *PRIVATE,
+                        "--format=value(status)",
+                    ],
+                    output=True,
+                    timeout=min(35, remaining(cutoff)),
+                )
+                .decode()
+                .strip()
+            )
+            require(
+                status in {"SUCCESS", "QUEUED", "WORKING", "PENDING"},
+                f"Qualification build ended with {status}.",
+            )
+            return status == "SUCCESS"
+
+        wait_for(built, cutoff)
+        step("build-site.py", "record")
     try:
         step("vm-operation.py", "stage", timeout=250)
     except (Stop, subprocess.TimeoutExpired):

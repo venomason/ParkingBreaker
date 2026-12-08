@@ -147,7 +147,81 @@ class RoutedTicketReader(TicketVisionReader):
             )
             raise
         p_end = self._monotonic()
+        remaining = max_cost_cents - max(primary_limit, first.usage.cost_cents)
         if first.refused:
+            second: TicketReading | None = None
+            status = "not_applicable"
+            s_start: float | None = None
+            s_end: float | None = None
+            escalation_exc_kind: str | None = None
+            if self._secondary is not None and remaining > 0:
+                status = "unavailable"
+                s_start = self._monotonic()
+                try:
+                    second = self._secondary.extract(images, max_cost_cents=remaining)
+                    status = "refused" if second.refused else "completed"
+                except (
+                    LlmProviderError,
+                    LlmBudgetExceeded,
+                    TicketVisionInputError,
+                    UnboundableRequestError,
+                ) as exc:
+                    status = "failed"
+                    if isinstance(exc, LlmBudgetExceeded):
+                        escalation_exc_kind = "budget_exhausted"
+                    elif isinstance(exc, (TicketVisionInputError, UnboundableRequestError)):
+                        escalation_exc_kind = "input_error"
+                    else:
+                        escalation_exc_kind = "provider_error"
+                except Exception:
+                    s_end = self._monotonic()
+                    self._last_routed_trace = RoutedExtractTrace(
+                        primary_model=self._primary_model,
+                        secondary_model=self._secondary_model,
+                        policy=self._policy,
+                        primary_status="refused",
+                        primary_started_monotonic=p_start,
+                        primary_ended_monotonic=p_end,
+                        escalation_status="failed",
+                        escalation_started_monotonic=s_start,
+                        escalation_ended_monotonic=s_end,
+                        escalation_exception_kind="provider_error",
+                        first_reading=first,
+                        second_reading=None,
+                        final_reading=None,
+                    )
+                    raise
+                finally:
+                    if s_end is None:
+                        s_end = self._monotonic()
+            if second is not None and not second.refused:
+                usage = Usage(
+                    first.usage.input_tokens + second.usage.input_tokens,
+                    first.usage.output_tokens + second.usage.output_tokens,
+                    first.usage.cost_cents + second.usage.cost_cents,
+                )
+                recovered = replace(
+                    second,
+                    usage=usage,
+                    primary_model=self._primary_model,
+                    escalation=status,
+                )
+                self._last_routed_trace = RoutedExtractTrace(
+                    primary_model=self._primary_model,
+                    secondary_model=self._secondary_model,
+                    policy=self._policy,
+                    primary_status="refused",
+                    primary_started_monotonic=p_start,
+                    primary_ended_monotonic=p_end,
+                    escalation_status=status,
+                    escalation_started_monotonic=s_start,
+                    escalation_ended_monotonic=s_end,
+                    escalation_exception_kind=escalation_exc_kind,
+                    first_reading=first,
+                    second_reading=second,
+                    final_reading=recovered,
+                )
+                return recovered
             final_refused = replace(first, primary_model=self._primary_model, escalation="manual")
             self._last_routed_trace = RoutedExtractTrace(
                 primary_model=self._primary_model,
@@ -156,12 +230,12 @@ class RoutedTicketReader(TicketVisionReader):
                 primary_status="refused",
                 primary_started_monotonic=p_start,
                 primary_ended_monotonic=p_end,
-                escalation_status="not_applicable",
-                escalation_started_monotonic=None,
-                escalation_ended_monotonic=None,
-                escalation_exception_kind=None,
+                escalation_status=status,
+                escalation_started_monotonic=s_start,
+                escalation_ended_monotonic=s_end,
+                escalation_exception_kind=escalation_exc_kind,
                 first_reading=first,
-                second_reading=None,
+                second_reading=second,
                 final_reading=final_refused,
             )
             return final_refused

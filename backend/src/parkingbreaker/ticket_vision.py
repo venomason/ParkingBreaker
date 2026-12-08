@@ -440,6 +440,32 @@ def input_binding_hash(
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
+def _looks_like_field_reading(item: JsonValue) -> bool:
+    if not isinstance(item, dict) or "state" not in item or "type" in item:
+        return False
+    return set(item) <= {"state", "value", "confidence"}
+
+
+def _coerce_reading_payload(data: JsonValue) -> JsonValue:
+    """Gemini sometimes returns JSON Schema metadata instead of reading instances."""
+    if not isinstance(data, dict):
+        return data
+    expected = {field.value for field in FIELD_ORDER}
+
+    def readings_present(payload: Mapping[str, JsonValue]) -> bool:
+        return any(_looks_like_field_reading(payload.get(name)) for name in expected)
+
+    if readings_present(data):
+        return data
+    props = data.get("properties")
+    if isinstance(props, dict) and readings_present(props):
+        merged: dict[str, JsonValue] = dict(props)
+        if "printed_directions" in data and "printed_directions" not in merged:
+            merged["printed_directions"] = data["printed_directions"]
+        return merged
+    return data
+
+
 def parse_reading(data: JsonValue) -> tuple[FieldReading, ...] | None:
     """Parse and fully validate one closed reading; None means refuse the output."""
     # TODO: Add a provider example to docs/OCR-ROUTING.md with a qualification fixture.
@@ -740,6 +766,7 @@ class TicketVisionReader:
             )
             raise
         ended = self._monotonic()
+        data = _coerce_reading_payload(data)
         suggestion = None
         if self._directions and isinstance(data, dict):
             fields = dict(data)
