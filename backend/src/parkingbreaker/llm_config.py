@@ -3,6 +3,7 @@
 from collections.abc import Mapping
 from dataclasses import replace
 
+from parkingbreaker.flash_key import FLASH_KEY_VARIABLE
 from parkingbreaker.llm import LlmClient
 from parkingbreaker.llm_anthropic import AnthropicLlmClient
 from parkingbreaker.llm_deepseek import DeepSeekLlmClient
@@ -83,6 +84,10 @@ def build_llm_client(
         raise ValueError("MiMo requires an explicit qualification configuration")
     variable = variables[preset]
     key = environ.get(variable, "")
+    if preset == "minimax-m3.1" and environ.get(FLASH_KEY_VARIABLE, "").strip():
+        # Separate pay-as-you-go key for MiniMax-M3.1-Flash; unset keeps MINIMAX_API_KEY.
+        variable = FLASH_KEY_VARIABLE
+        key = environ[FLASH_KEY_VARIABLE]
     if not key.strip() and preset in {"gemini-3.8-flash", "gemini-3.5-flash-lite"}:
         key = environ.get("GOOGLE_API_KEY", "")
     if not key.strip():
