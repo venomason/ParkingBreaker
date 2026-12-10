@@ -101,7 +101,8 @@ def parse_entries(text: str) -> tuple[UnserviceableEntry, ...]:
 
 def seed_records(entries: tuple[UnserviceableEntry, ...]) -> tuple[dict[str, object], ...]:
     """Research starting pages in the 2.x city-record shape that known_seeds already reads."""
-    # pb-margin: Emit candidate starting pages only; filing refusal still requires live guarded findings.
+    # pb-margin: Emit candidate starting pages only; filing refusal still requires live guarded
+    # findings.
     return tuple(
         {
             "status": "active",

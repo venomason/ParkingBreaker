@@ -29,7 +29,6 @@ from parkingbreaker.bench.report import render_markdown
 from parkingbreaker.bench.runner import CaseRun, RunDeps, run_case
 from parkingbreaker.bench.score import aggregate, score_run
 from parkingbreaker.brave_search import BraveSearcher
-from parkingbreaker.minimax_search import MiniMaxSearcher
 from parkingbreaker.dotgov_source import load_dotgov_snapshot
 from parkingbreaker.http_fetcher import HttpFetcher
 from parkingbreaker.json_types import JsonValue
@@ -38,6 +37,7 @@ from parkingbreaker.llm_anthropic import AnthropicWebSearcher
 from parkingbreaker.llm_config import build_llm_client
 from parkingbreaker.llm_models import GPT_6_LUNA, SONNET_5_5, ModelPricing
 from parkingbreaker.llm_openai import OpenAIWebSearcher
+from parkingbreaker.minimax_search import MiniMaxSearcher
 from parkingbreaker.native_search import SEARCH_MAX_COST_CENTS
 from parkingbreaker.research.search import Searcher, SearchError, SearchHit, SearchRequest
 

@@ -52,7 +52,8 @@ _DDL = (
 MAX_TRIES = 8
 # Resend keeps idempotency keys for 24 hours; stop an hour early.
 SAFE_RETRY_WINDOW = timedelta(hours=23)
-# pb-margin: Queue rows come from SubmitConfirmed history only (Lob accepted)—not from a 72h send-timeout mailer.
+# pb-margin: Queue rows come from SubmitConfirmed history only (Lob accepted)—not from a 72h
+# send-timeout mailer.
 TRACKING_NUMBER_WAIT = timedelta(days=7)
 _SCAN_LIMIT = 200
 LOG = logging.getLogger(__name__)
@@ -351,7 +352,8 @@ class TrackingEmailStoreMixin:
         if not self._submission_locked:
             raise ValueError("tracking email ownership required")
         now = _utc(now)
-        # pb-margin: "uncertain" keeps completed_at NULL—unconfirmed provider send is never reported as sent.
+        # pb-margin: "uncertain" keeps completed_at NULL—unconfirmed provider send is never reported
+        # as sent.
         final = None if outcome.status == "uncertain" else outcome.status
         database = self._require_open()
         database.execute("BEGIN IMMEDIATE")

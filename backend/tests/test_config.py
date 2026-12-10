@@ -16,10 +16,10 @@ from PIL import Image, ImageDraw
 from parkingbreaker import llm_config
 from parkingbreaker.api.app import create_app
 from parkingbreaker.brave_search import BraveSearcher
-from parkingbreaker.minimax_search import MiniMaxSearcher
 from parkingbreaker.config import ConfigError, ProviderMode, build_services, load_settings
 from parkingbreaker.llm import LlmClient
 from parkingbreaker.llm_models import ModelPricing
+from parkingbreaker.minimax_search import MiniMaxSearcher
 from parkingbreaker.oplog.ai_journal import AiWorker
 from parkingbreaker.ticket_ocr import RoutedTicketReader
 

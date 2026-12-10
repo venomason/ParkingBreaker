@@ -381,9 +381,7 @@ def build_services(
         llm = intake_llm
         fetcher = HttpFetcher()
         searcher = (
-            MiniMaxSearcher(values)
-            if research_preset == "minimax-m3.1"
-            else BraveSearcher(values)
+            MiniMaxSearcher(values) if research_preset == "minimax-m3.1" else BraveSearcher(values)
         )
         snapshot = load_dotgov_snapshot(Path(values.get("PB_DOTGOV_SNAPSHOT", "")))
         payments = StripePaymentClient(

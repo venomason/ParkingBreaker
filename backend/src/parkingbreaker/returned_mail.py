@@ -61,7 +61,8 @@ class RemedyKind(StrEnum):
 @dataclass(frozen=True)
 class Remedy:
     # pb-margin: remails/refunds from decide_remedy are for confirmed returns only—not unconfirmed
-    # sends. UNKNOWN/OUR_ERROR free re-mail defends margin; refunds are the fallback, not auto remail.
+    # sends. UNKNOWN/OUR_ERROR free re-mail defends margin; refunds are the fallback, not auto
+    # remail.
     kind: RemedyKind
     refund_cents: int = 0
     remail_to_other_address: bool = False
@@ -86,7 +87,8 @@ def classify_return(
     """Classify a confirmed return. Without a saved official source the cause is UNKNOWN
     unless Lob reports a production fault."""
     # pb-margin: Caller must only invoke this on a confirmed USPS return webhook/event.
-    # Missing send confirmation (72h) is out of scope—never classify silence as OUR_ERROR to re-mail.
+    # Missing send confirmation (72h) is out of scope—never classify silence as OUR_ERROR to
+    # re-mail.
     if lob_production_fault:
         return ReturnCause.OUR_ERROR
     if official_address_at_mailing is None:

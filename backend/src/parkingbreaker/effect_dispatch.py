@@ -359,7 +359,8 @@ def dispatch_once(
                 case = store.get_case(token)
                 assert case is not None
                 if case.payment_state is PaymentState.CAPTURED:
-                    # pb-margin: Bounded exact-letter recheck after capture; silence or failed lookup does not refund.
+                    # pb-margin: Bounded exact-letter recheck after capture; silence or failed
+                    # lookup does not refund.
                     checked_at = clock()
                     recheck = store.claim_original_mail_recheck(token, checked_at)
                     if recheck is not None:
@@ -368,7 +369,8 @@ def dispatch_once(
                         except Exception:
                             found = None
                         if found is not None and found.letter_id == recheck[0] and found.raw_body:
-                            # pb-margin: never_mailed requires affirmative canceled_before_mailing on authenticated lookup.
+                            # pb-margin: never_mailed requires affirmative canceled_before_mailing
+                            # on authenticated lookup.
                             finding = (
                                 "never_mailed"
                                 if found.canceled_before_mailing
@@ -386,7 +388,8 @@ def dispatch_once(
                                     "lob_authenticated_lookup",
                                     now=clock(),
                                 )
-                    # pb-margin: Refunds are rare post-capture anomalies, not fulfillment; no-op unless facts qualify.
+                    # pb-margin: Refunds are rare post-capture anomalies, not fulfillment; no-op
+                    # unless facts qualify.
                     store.queue_nonmailing_refund(token, clock())
                     case = store.get_case(token)
                     assert case is not None

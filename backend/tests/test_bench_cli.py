@@ -590,9 +590,7 @@ def test_bench_default_uses_brave_without_minimax_search_entitlement() -> None:
     assert isinstance(searcher, BraveSearcher)
     assert searcher.requests_made == 0
 
-    native = cli.build_searcher(
-        "minimax-m3.1", {"MINIMAX_API_KEY": "placeholder"}, search="native"
-    )
+    native = cli.build_searcher("minimax-m3.1", {"MINIMAX_API_KEY": "placeholder"}, search="native")
     assert isinstance(native, MiniMaxSearcher)
 
 

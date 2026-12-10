@@ -52,8 +52,10 @@ EFFECT_OVERDUE_AFTER = timedelta(minutes=15)
 # Research, drafting and submitting are automated; the 30-minute customer window has
 # long ended for one still sitting here this long after its last transition.
 AUTOMATED_STEP_OVERDUE_AFTER = timedelta(minutes=45)
-# pb-margin: Re-notify named responders every 6h while an infra incident stays open—ops mail, not customer mail.
-# pb-margin: Unrelated to any 72h Lob send-confirmation customer timeout (that mailer is absent from this tree).
+# pb-margin: Re-notify named responders every 6h while an infra incident stays open—ops mail, not
+# customer mail.
+# pb-margin: Unrelated to any 72h Lob send-confirmation customer timeout (that mailer is absent from
+# this tree).
 ESCALATE_EVERY = timedelta(hours=6)
 _AUTOMATED = ("RESEARCHING", "DRAFTING", "SUBMITTING")
 _FINISHED = tuple(sorted(state.value for state in TERMINAL_STATES))

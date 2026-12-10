@@ -32,7 +32,8 @@ from parkingbreaker.service_policy import intake_customer_stop
 MAX_BETA_BATCH = 5
 BETA_DISCLOSURE_VERSION = 1
 # pb-margin: Wording below aligns with automatic_remail_allowed: false—no automatic second mailing.
-# Tracking unclear provider answers on the same attempt is reconciliation, not 72h-triggered re-mail.
+# Tracking unclear provider answers on the same attempt is reconciliation, not 72h-triggered
+# re-mail.
 BETA_DISCLOSURE_TEXT = (
     "Your selected beta appeal is free. ParkingBreaker is still in development, and errors "
     "may occur. We will ask you to confirm your facts and the exact packet before mailing. "

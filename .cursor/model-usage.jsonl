@@ -12,3 +12,9 @@
 {"ts":"2026-12-08T09:35:00-08:00","model":"composer-2.5-fast","job":"wave0 dirty vs pin","ref":"c42546c7-c87b-4a8d-a404-c245d8155354","tokens":null,"approx_cost":null,"note":"read-only"}
 {"ts":"2026-12-08T09:35:00-08:00","model":"composer-2.5-fast","job":"wave0 existing bench classify","ref":"445267da-f286-4cd7-bda7-2d5944d0344c","tokens":null,"approx_cost":null,"note":"read-only"}
 {"ts":"2026-12-09T16:05:00-08:00","model":"composer-2.5-fast","job":"case trace assembler (case_trace.py + test_case_trace.py), incl. lane_errors follow-up","ref":"6d8ad59a-5eeb-4066-af33-d6d38430d1a1","tokens":null,"approx_cost":null,"note":"tool did not report token usage; 2 new files only; 9 targeted tests pass; ruff+mypy clean; uncommitted"}
+{"ts":"2026-12-09T17:20:00-08:00","model":"composer-2.5","job":"backend structure audit","ref":"1ad823fe-ee3c-4497-99c5-4fa2bf71db41","tokens":null,"approx_cost":null,"note":"read-only; report only"}
+{"ts":"2026-12-09T17:20:00-08:00","model":"composer-2.5","job":"test suite speed audit","ref":"c7133af9-51b3-4612-9f53-4a813ab762de","tokens":null,"approx_cost":null,"note":"read-only; report only"}
+{"ts":"2026-12-09T17:20:00-08:00","model":"composer-2.5","job":"docs drift audit","ref":"e3ff1de2-4137-4056-a13a-169354bb78e3","tokens":null,"approx_cost":null,"note":"read-only; report only"}
+{"ts":"2026-12-09T17:20:00-08:00","model":"composer-2.5","job":"security privacy audit","ref":"fe84dee4-7868-43a3-9fe0-df6e9e0f1243","tokens":null,"approx_cost":null,"note":"read-only; report only"}
+{"ts":"2026-12-09T17:20:00-08:00","model":"composer-2.5","job":"repo hygiene audit","ref":"71b54925-44df-4d84-b9ad-87fd9c3b65e4","tokens":null,"approx_cost":null,"note":"read-only; report only"}
+{"ts":"2026-12-09T17:20:00-08:00","model":"composer-2.5","job":"API frontend UX audit","ref":"e6e6c32e-8e47-48e6-be66-c63110ce9864","tokens":null,"approx_cost":null,"note":"read-only; report only"}

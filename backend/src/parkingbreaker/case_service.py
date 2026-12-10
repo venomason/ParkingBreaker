@@ -298,7 +298,8 @@ from parkingbreaker.workspace import Workspace, restart_prefill
 
 LOG = logging.getLogger(__name__)
 # T74: escalate a held case this long before the card authorization's expiry stop.
-# pb-margin: REVIEW_LEAD is incident escalate before Stripe auth expiry—not a 72h Lob send-confirmation email.
+# pb-margin: REVIEW_LEAD is incident escalate before Stripe auth expiry—not a 72h Lob
+# send-confirmation email.
 REVIEW_LEAD = timedelta(hours=2)
 # Lob's own ids are a prefix and a lowercase token; anything else (capitals, separators,
 # free text) is logged only as a short hash, so names, plates and citation numbers never are.
@@ -313,10 +314,12 @@ def _log_id(value: str) -> str:
 
 
 # Card holds last about 7 days; Stripe's capture_before wins when it is reported.
-# pb-margin: Stripe authorization/capture window—not a customer "still waiting on Lob" or 72h delay email timer.
+# pb-margin: Stripe authorization/capture window—not a customer "still waiting on Lob" or 72h delay
+# email timer.
 AUTHORIZATION_VALIDITY = timedelta(days=6)
 # Stripe may prune at 24h; 1h covers 80s SDK timeout + clock skew so replays reach retained keys.
-# pb-margin: Payment-idempotency replay bound only; does not schedule customer Lob-confirmation timeout mail.
+# pb-margin: Payment-idempotency replay bound only; does not schedule customer Lob-confirmation
+# timeout mail.
 AUTHORIZATION_REPLAY_LIMIT = timedelta(hours=23)
 # One sweep replays at most this many parked Lob events in fair persistent order.
 WEBHOOK_REPLAY_BATCH = 100

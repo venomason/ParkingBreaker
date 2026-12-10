@@ -4603,7 +4603,8 @@ class SqliteTransactionStore(
         return None
 
     def original_mail_facts(self, case_id: str) -> frozenset[str]:
-        # pb-margin: Merges restricted findings, fallback printer_handoff, and webhooks for refund/capture seams.
+        # pb-margin: Merges restricted findings, fallback printer_handoff, and webhooks for
+        # refund/capture seams.
         cursor = self.submission_cursor(case_id, 1)
         if cursor is None or not isinstance(cursor.outcome, Accepted):
             return frozenset()
@@ -4684,7 +4685,8 @@ class SqliteTransactionStore(
                     "INSERT INTO pb_original_mail_findings VALUES (?, ?, ?, ?, ?, ?, ?)",
                     (case_id, letter_id, source, finding, digest, verifier, now.isoformat()),
                 )
-            # pb-margin: Recording a finding may queue refund; downstream gates enforce automatic_nonmailing_refund_supported.
+            # pb-margin: Recording a finding may queue refund; downstream gates enforce
+            # automatic_nonmailing_refund_supported.
             self.queue_nonmailing_refund(case_id, now)
             if own:
                 db.execute("COMMIT")
@@ -4695,7 +4697,8 @@ class SqliteTransactionStore(
             raise
 
     def queue_nonmailing_refund(self, case_id: str, now: datetime) -> bool:
-        # pb-margin: Ideal zero refunds — lawful anomaly after valid capture only; not auto-cancel on silence.
+        # pb-margin: Ideal zero refunds — lawful anomaly after valid capture only; not auto-cancel
+        # on silence.
         case = self.get_case(case_id)
         if (
             case is None
@@ -4720,7 +4723,8 @@ class SqliteTransactionStore(
 
     def claim_original_mail_recheck(self, case_id: str, now: datetime) -> tuple[str, str] | None:
         """Bound exact-letter follow-up for no-scan captures, including missed webhooks."""
-        # pb-margin: Lookup and hold money while unresolved; missing lookup does not establish never_mailed or refund.
+        # pb-margin: Lookup and hold money while unresolved; missing lookup does not establish
+        # never_mailed or refund.
         case = self.get_case(case_id)
         if case is None or case.payment_state is not PaymentState.CAPTURED or case.attempt != 1:
             return None

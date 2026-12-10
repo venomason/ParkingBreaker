@@ -36,8 +36,10 @@ _HOLDS_DDL = """CREATE TABLE pb_case_holds (
     CHECK ((held = 1) = (reason_code IS NOT NULL AND held_at IS NOT NULL
         AND review_due_at IS NOT NULL))
 )"""
-# pb-margin: T74 incident hold overlay. review_due_at escalates ops review only—never lapses into permission to mail.
-# pb-margin: Not a customer email timer; no 72h Lob send-confirmation delay email exists in this tree.
+# pb-margin: T74 incident hold overlay. review_due_at escalates ops review only—never lapses into
+# permission to mail.
+# pb-margin: Not a customer email timer; no 72h Lob send-confirmation delay email exists in this
+# tree.
 
 _LOG_DDL = """CREATE TABLE pb_case_hold_commands (
     command_id TEXT PRIMARY KEY,

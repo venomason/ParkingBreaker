@@ -7,9 +7,9 @@ from parkingbreaker.bench.engineering_disposition import (
     classify_engineering_disposition,
     summarize_buckets,
 )
+from parkingbreaker.bench.score import score_run
 from parkingbreaker.case_state import HardStop, StopFamily
-
-from tests.test_bench_score import key, run, score_run, stopped
+from test_bench_score import key, run, stopped
 
 
 def test_verified_serviceable_when_key_and_run_agree() -> None:

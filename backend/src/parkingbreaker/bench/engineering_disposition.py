@@ -91,7 +91,10 @@ def classify_engineering_disposition(row: KeyRow, score: RunScore) -> Dispositio
             tuple(signals),
         )
 
-    official_exclusion = {StopFamily.PROCESS_INCOMPATIBLE.value, StopFamily.BUSINESS_EXCLUSION.value}
+    official_exclusion = {
+        StopFamily.PROCESS_INCOMPATIBLE.value,
+        StopFamily.BUSINESS_EXCLUSION.value,
+    }
     signals.append(f"expected:{expected}")
     if score.hard_stop:
         signals.append(f"hard_stop:{score.hard_stop}")
