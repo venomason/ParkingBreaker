@@ -11,3 +11,4 @@
 {"ts":"2026-12-08T09:35:00-08:00","model":"composer-2.5-fast","job":"wave0 pb-margin test map","ref":"bd6aded6-7240-421a-ba38-12f2b4a4f4c1","tokens":null,"approx_cost":null,"note":"read-only"}
 {"ts":"2026-12-08T09:35:00-08:00","model":"composer-2.5-fast","job":"wave0 dirty vs pin","ref":"c42546c7-c87b-4a8d-a404-c245d8155354","tokens":null,"approx_cost":null,"note":"read-only"}
 {"ts":"2026-12-08T09:35:00-08:00","model":"composer-2.5-fast","job":"wave0 existing bench classify","ref":"445267da-f286-4cd7-bda7-2d5944d0344c","tokens":null,"approx_cost":null,"note":"read-only"}
+{"ts":"2026-12-09T16:05:00-08:00","model":"composer-2.5-fast","job":"case trace assembler (case_trace.py + test_case_trace.py), incl. lane_errors follow-up","ref":"6d8ad59a-5eeb-4066-af33-d6d38430d1a1","tokens":null,"approx_cost":null,"note":"tool did not report token usage; 2 new files only; 9 targeted tests pass; ruff+mypy clean; uncommitted"}
