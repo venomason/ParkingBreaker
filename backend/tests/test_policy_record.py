@@ -21,9 +21,9 @@ from parkingbreaker.service_policy import IntakeStop, intake_customer_stop
 def test_live_rules_match_the_recorded_owner_policy() -> None:
     policy = current_policy()
     assert policy == PolicyRecord(
-        prices_cents=(1999, 2499, 2999),
-        price_split="equal_thirds_per_customer",
-        certified_only=True,
+        prices_cents=(1500, 2500),
+        price_split="customer_tier_at_authorization",
+        certified_only=False,
         max_ticket_age_days=10,
         held_states=("AZ", "NV"),
         nationwide_intake=True,

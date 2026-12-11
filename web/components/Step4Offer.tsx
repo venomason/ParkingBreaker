@@ -37,8 +37,17 @@ export function Step4Offer({
   const [consentFor, setConsentFor] = useState<string | null>(null);
 
   const certifiedPrice = live ? (liveOffer?.certifiedCents == null ? null : liveOffer.certifiedCents / 100) : CERTIFIED_CENTS / 100;
-  const price = certifiedPrice;
-  const tierName = "Certified Mail";
+  const standardOffered = live ? Boolean(liveOffer?.standardOffered) : true;
+  const standardPrice = !standardOffered
+    ? null
+    : live
+      ? liveOffer?.standardCents == null
+        ? null
+        : liveOffer.standardCents / 100
+      : 15;
+  const price =
+    selectedTier === "standard" && standardPrice != null ? standardPrice : certifiedPrice;
+  const tierName = selectedTier === "standard" ? "First-Class Mail" : "Certified Mail";
 
   const termsAccepted = selectedTier !== null && consentFor === selectedTier;
 
@@ -86,7 +95,7 @@ export function Step4Offer({
         {live ? `Authorize $${price}${liveOffer?.testMode ? " (test card)" : ""} →` : `Authorize $${price} (simulated) →`}
       </button>
     );
-  }, [selectedTier, isAuthorizing, price, onComplete, setActionBar, live, liveOffer?.testMode, certifiedPrice, setSelectedTier, termsAccepted]);
+  }, [selectedTier, isAuthorizing, price, onComplete, setActionBar, live, liveOffer?.testMode, certifiedPrice, standardPrice, setSelectedTier, termsAccepted]);
 
   useEffect(() => {
     if (live || !isAuthorizing || !selectedTier || !termsAccepted) return;
@@ -196,6 +205,42 @@ export function Step4Offer({
               </li>
             </ul>
           </label>
+          {standardOffered && (
+            <label
+              className={`tier ${selectedTier === "standard" ? "sel" : ""}`}
+              data-tier="standard"
+              onClick={() => setSelectedTier("standard")}
+            >
+              <input
+                type="radio"
+                name="tier"
+                value="standard"
+                checked={selectedTier === "standard"}
+                onChange={() => setSelectedTier("standard")}
+              />
+              <span className="tag">No USPS tracking guarantee</span>
+              <span className="top2">
+                <span className="name">Standard First-Class, everything included</span>
+                <span className="rad" aria-hidden="true" />
+              </span>
+              <span className="price">
+                ${standardPrice ?? "unavailable"}{" "}
+                <small style={{ display: "block", marginTop: "4px" }}>
+                  Not recommended: no USPS tracking scans or delivery guarantee.
+                </small>
+              </span>
+              <ul>
+                <li>
+                  <Icon id="check" size={14} style={{ color: "var(--sage)" }} />
+                  Preparation, printing and postage
+                </li>
+                <li>
+                  <Icon id="check" size={14} style={{ color: "var(--sage)" }} />
+                  PDF copy of your exact approved packet
+                </li>
+              </ul>
+            </label>
+          )}
         </div>
       </fieldset>
 

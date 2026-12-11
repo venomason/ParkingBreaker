@@ -194,13 +194,21 @@ SERVICE_CONTROL: tuple[ServiceControlEntry, ...] = ()
 # Retained for compatibility with explicit operator pause/testing injections.
 # Entries match an agency id, one of its official domains, or a delegated scope host.
 # Customer intake defaults to nationwide research; this constant is not a default gate.
-LAUNCH_ALLOWLIST: frozenset[str] = frozenset({"sfmta.com"})
+LAUNCH_ALLOWLIST: frozenset[str] = frozenset(
+    {
+        "boston.gov",
+        "www.boston.gov",
+        "cityofboston.gov",
+        "chicago.gov",
+        "parkingtickets.chicago.gov",
+    }
+)
 # Owner decision 2026-10-27: intake turns away tickets older than this, before any research
 # or card hold.
 MAX_TICKET_AGE_DAYS = 10
 # The current offer is certified only; the standard tier stays hidden.
 # A ticket certified cannot serve is a plain no-charge stop, never a downgrade.
-LAUNCH_STANDARD_OFFERED = False
+LAUNCH_STANDARD_OFFERED = True
 LAUNCH_EXCLUSION_DETAIL = (
     "ParkingBreaker is not yet available for this issuer. We will let you know when it is."
 )

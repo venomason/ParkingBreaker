@@ -46,7 +46,7 @@ class PolicyRecord:
 def current_policy() -> PolicyRecord:
     return PolicyRecord(
         prices_cents=tuple(sorted(PRICE_ARMS.values())),
-        price_split="equal_thirds_per_customer",
+        price_split="customer_tier_at_authorization",
         certified_only=not LAUNCH_STANDARD_OFFERED,
         max_ticket_age_days=MAX_TICKET_AGE_DAYS,
         held_states=tuple(sorted(US_STATES_AND_DC - set(STATE_BASIS))),
@@ -64,4 +64,4 @@ def policy_fingerprint(policy: PolicyRecord) -> str:
 # Owner decisions 2026-10-27/28/30: a $19.99/$24.99/$29.99 certified price test split evenly
 # per customer (2026-10-30, replacing $29 flat), 10-day cutoff, AZ and NV held, nationwide
 # intake, charge on the first USPS scan (T17). Update only with a new decision.
-RECORDED_POLICY_FINGERPRINT = "ea046d0056500572c94d18a143dd7b67d16288bbe9074ebf4da3ed353606afb5"
+RECORDED_POLICY_FINGERPRINT = "02d91b2ac7a4bc1382c686ea5e3152d7469657b5b17ed5416a2ab43c597c38d1"

@@ -207,6 +207,7 @@ from parkingbreaker.prehold import (
     PreholdResult,
     run_prehold,
 )
+from parkingbreaker.launch_cities import chicago_payment_lockbox_address
 from parkingbreaker.prices import CERTIFIED_CENTS, STANDARD_CENTS
 from parkingbreaker.research.extractor import Extractor
 from parkingbreaker.research.findings import FindingStatus, verify_quote
@@ -3057,6 +3058,8 @@ class CaseService:
         Read from the saved text of official sources only (no new retention); an address that
         official text also offers for contests is not a payment address. Fixed code, no echo.
         """
+        if chicago_payment_lockbox_address(address):
+            raise ServiceConflict("destination_address_is_payment_address")
         research = self._store.get_research(record.intake_id)
         if research is None:
             return

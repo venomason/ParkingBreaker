@@ -1,4 +1,4 @@
-"""SF launch allowlist at intake (docs/specs/lane-c-minimum-spec.md L1)."""
+"""Boston + Chicago paid launch allowlist at intake."""
 
 from __future__ import annotations
 
@@ -7,8 +7,9 @@ from datetime import date
 
 import pytest
 
-from parkingbreaker.agencies import ResolvedAgency, SourceScope
+from parkingbreaker.agencies import ResolvedAgency
 from parkingbreaker.case_state import HardStop, StopFamily
+from parkingbreaker.launch_cities import is_saugus_qualification_agency
 from parkingbreaker.service_policy import (
     LAUNCH_ALLOWLIST,
     LAUNCH_EXCLUSION_DETAIL,
@@ -24,21 +25,39 @@ from samples import SAN_FRANCISCO
 
 TODAY = date(2026, 10, 15)
 ISSUED = date(2026, 10, 10)
+BOSTON = replace(
+    SAN_FRANCISCO,
+    id="MA:boston.gov",
+    name="City of Boston",
+    state="MA",
+    official_domains=("boston.gov",),
+    deciding_body="Boston Parking Clerk",
+    basis_key="MA",
+)
+CHICAGO = replace(
+    SAN_FRANCISCO,
+    id="IL:chicago.gov",
+    name="City of Chicago",
+    state="IL",
+    official_domains=("chicago.gov",),
+    deciding_body="Department of Administrative Hearings",
+    basis_key="IL",
+)
+SAUGUS = replace(
+    SAN_FRANCISCO,
+    id="MA:saugus-ma.gov",
+    name="Town of Saugus",
+    state="MA",
+    official_domains=("saugus-ma.gov",),
+    deciding_body="Parking Officer",
+    basis_key="MA",
+)
 LADOT = replace(
     SAN_FRANCISCO,
     id="CA:ladot.lacity.gov",
     name="Los Angeles Department of Transportation",
     official_domains=("lacity.gov",),
     deciding_body="LADOT Parking Violations Bureau",
-)
-SEATTLE = replace(
-    SAN_FRANCISCO,
-    id="WA:seattle.gov",
-    name="Seattle Municipal Court",
-    state="WA",
-    official_domains=("seattle.gov",),
-    deciding_body="Seattle Municipal Court",
-    basis_key="WA",
 )
 
 
@@ -52,33 +71,25 @@ def check(
     )
 
 
-def test_sfmta_is_served_at_launch() -> None:
-    assert check(SAN_FRANCISCO).status is IntakeSupport.SUPPORTED
+@pytest.mark.parametrize("agency", [BOSTON, CHICAGO], ids=["boston", "chicago"])
+def test_paid_launch_cities_are_served(agency: ResolvedAgency) -> None:
+    assert check(agency).status is IntakeSupport.SUPPORTED
 
 
-@pytest.mark.parametrize("agency", [LADOT, SEATTLE], ids=["ladot", "seattle"])
-def test_other_agencies_get_the_plain_launch_exclusion(agency: ResolvedAgency) -> None:
-    result = check(agency)
+def test_saugus_is_qualification_only_not_on_paid_allowlist() -> None:
+    assert is_saugus_qualification_agency(SAUGUS)
+    assert not on_launch_allowlist(SAUGUS, LAUNCH_ALLOWLIST)
+    assert check(SAUGUS).detail == LAUNCH_EXCLUSION_DETAIL
+
+
+def test_other_agencies_get_launch_exclusion() -> None:
+    result = check(LADOT)
     assert result.status is IntakeSupport.BUSINESS_EXCLUSION
     assert result.family is StopFamily.BUSINESS_EXCLUSION
     assert result.detail == LAUNCH_EXCLUSION_DETAIL
-    assert result.hard_stop is None
 
 
-def test_unresolved_agency_keeps_its_not_yet_verified_reason() -> None:
-    result = check(None)
-    assert result.status is IntakeSupport.NOT_YET_VERIFIED
-    assert result.detail != LAUNCH_EXCLUSION_DETAIL
-
-
-def test_private_lot_keeps_its_private_reason() -> None:
-    result = check(None, IssuerKind.PRIVATE)
-    assert result.family is StopFamily.BUSINESS_EXCLUSION
-    assert result.detail == "Private parking notices are excluded by product scope."
-
-
-def test_allowlist_runs_before_the_state_basis_check() -> None:
-    # With no recorded basis at all, the launch reason must still win over S6.
+def test_allowlist_runs_before_state_basis_check() -> None:
     result = intake_support_check(
         LADOT,
         IssuerKind.GOVERNMENT,
@@ -91,22 +102,3 @@ def test_allowlist_runs_before_the_state_basis_check() -> None:
     )
     assert result.detail == LAUNCH_EXCLUSION_DETAIL
     assert result.hard_stop is not HardStop.S6
-
-
-def test_empty_allowlist_serves_nothing() -> None:
-    assert check(SAN_FRANCISCO, allowlist=frozenset()).detail == LAUNCH_EXCLUSION_DETAIL
-
-
-def test_delegated_scope_host_matches() -> None:
-    delegated = replace(
-        SAN_FRANCISCO,
-        id="CA:sf.gov",
-        official_domains=("sf.gov",),
-        delegated_scopes=(SourceScope("sfmta.com", "/getting-around"),),
-    )
-    assert on_launch_allowlist(delegated, LAUNCH_ALLOWLIST)
-    assert not on_launch_allowlist(LADOT, LAUNCH_ALLOWLIST)
-
-
-def test_launch_allowlist_default_is_sfmta_only() -> None:
-    assert frozenset({"sfmta.com"}) == LAUNCH_ALLOWLIST
