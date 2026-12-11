@@ -122,19 +122,167 @@ class RoutedTicketReader(TicketVisionReader):
         )
         try:
             first = self._primary.extract(images, max_cost_cents=primary_limit)
-        except Exception as exc:
+        except LlmBudgetExceeded:
             p_end = self._monotonic()
-            if isinstance(exc, LlmBudgetExceeded):
-                p_status = "budget_refused"
-            elif isinstance(exc, (TicketVisionInputError, UnboundableRequestError)):
-                p_status = "input_error"
-            else:
-                p_status = "provider_error"
             self._last_routed_trace = RoutedExtractTrace(
                 primary_model=self._primary_model,
                 secondary_model=self._secondary_model,
                 policy=self._policy,
-                primary_status=p_status,
+                primary_status="budget_refused",
+                primary_started_monotonic=p_start,
+                primary_ended_monotonic=p_end,
+                escalation_status="not_applicable",
+                escalation_started_monotonic=None,
+                escalation_ended_monotonic=None,
+                escalation_exception_kind=None,
+                first_reading=None,
+                second_reading=None,
+                final_reading=None,
+            )
+            raise
+        except (TicketVisionInputError, UnboundableRequestError):
+            p_end = self._monotonic()
+            self._last_routed_trace = RoutedExtractTrace(
+                primary_model=self._primary_model,
+                secondary_model=self._secondary_model,
+                policy=self._policy,
+                primary_status="input_error",
+                primary_started_monotonic=p_start,
+                primary_ended_monotonic=p_end,
+                escalation_status="not_applicable",
+                escalation_started_monotonic=None,
+                escalation_ended_monotonic=None,
+                escalation_exception_kind=None,
+                first_reading=None,
+                second_reading=None,
+                final_reading=None,
+            )
+            raise
+        except LlmProviderError as exc:
+            p_end = self._monotonic()
+            primary_usage = getattr(exc, "usage", None)
+            primary_cost = primary_usage.cost_cents if primary_usage is not None else 0
+            remaining_after_primary = max_cost_cents - max(primary_limit, primary_cost)
+            if self._secondary is None or remaining_after_primary <= 0:
+                self._last_routed_trace = RoutedExtractTrace(
+                    primary_model=self._primary_model,
+                    secondary_model=self._secondary_model,
+                    policy=self._policy,
+                    primary_status="provider_error",
+                    primary_started_monotonic=p_start,
+                    primary_ended_monotonic=p_end,
+                    escalation_status="not_applicable",
+                    escalation_started_monotonic=None,
+                    escalation_ended_monotonic=None,
+                    escalation_exception_kind=None,
+                    first_reading=None,
+                    second_reading=None,
+                    final_reading=None,
+                )
+                raise
+            s_start = self._monotonic()
+            status = "failed"
+            escalation_exc_kind: str | None = None
+            second: TicketReading | None = None
+            try:
+                second = self._secondary.extract(images, max_cost_cents=remaining_after_primary)
+                status = "refused" if second.refused else "completed"
+            except LlmBudgetExceeded:
+                status = "budget_exhausted"
+                escalation_exc_kind = "budget_exhausted"
+            except (TicketVisionInputError, UnboundableRequestError):
+                status = "failed"
+                escalation_exc_kind = "input_error"
+            except LlmProviderError:
+                status = "failed"
+                escalation_exc_kind = "provider_error"
+            s_end = self._monotonic()
+            if second is not None and not second.refused:
+                fields = [
+                    (
+                        field
+                        if field.state is not ReadingState.SHOWN
+                        or (
+                            field.confidence is not None
+                            and field.confidence >= self._policy.escalate_below
+                        )
+                        else FieldReading(field.field, ReadingState.UNREADABLE, None)
+                    )
+                    for field in second.fields
+                ]
+                usage = Usage(
+                    (primary_usage.input_tokens if primary_usage else 0)
+                    + second.usage.input_tokens,
+                    (primary_usage.output_tokens if primary_usage else 0)
+                    + second.usage.output_tokens,
+                    primary_cost + second.usage.cost_cents,
+                )
+                recovered = replace(
+                    second,
+                    fields=tuple(fields),
+                    usage=usage,
+                    primary_model=self._primary_model,
+                    escalation="primary_failed",
+                )
+                self._last_routed_trace = RoutedExtractTrace(
+                    primary_model=self._primary_model,
+                    secondary_model=self._secondary_model,
+                    policy=self._policy,
+                    primary_status="provider_error",
+                    primary_started_monotonic=p_start,
+                    primary_ended_monotonic=p_end,
+                    escalation_status=status,
+                    escalation_started_monotonic=s_start,
+                    escalation_ended_monotonic=s_end,
+                    escalation_exception_kind=escalation_exc_kind,
+                    first_reading=None,
+                    second_reading=second,
+                    final_reading=recovered,
+                )
+                return recovered
+            if second is not None and second.refused:
+                final_refused = replace(
+                    second, primary_model=self._primary_model, escalation="manual"
+                )
+                self._last_routed_trace = RoutedExtractTrace(
+                    primary_model=self._primary_model,
+                    secondary_model=self._secondary_model,
+                    policy=self._policy,
+                    primary_status="provider_error",
+                    primary_started_monotonic=p_start,
+                    primary_ended_monotonic=p_end,
+                    escalation_status="refused",
+                    escalation_started_monotonic=s_start,
+                    escalation_ended_monotonic=s_end,
+                    escalation_exception_kind=escalation_exc_kind,
+                    first_reading=None,
+                    second_reading=second,
+                    final_reading=final_refused,
+                )
+                return final_refused
+            self._last_routed_trace = RoutedExtractTrace(
+                primary_model=self._primary_model,
+                secondary_model=self._secondary_model,
+                policy=self._policy,
+                primary_status="provider_error",
+                primary_started_monotonic=p_start,
+                primary_ended_monotonic=p_end,
+                escalation_status=status,
+                escalation_started_monotonic=s_start,
+                escalation_ended_monotonic=s_end,
+                escalation_exception_kind=escalation_exc_kind,
+                first_reading=None,
+                second_reading=second,
+                final_reading=None,
+            )
+            raise exc
+        except Exception:
+            p_end = self._monotonic()
+            self._last_routed_trace = RoutedExtractTrace(
+                primary_model=self._primary_model,
+                secondary_model=self._secondary_model,
+                policy=self._policy,
+                primary_status="provider_error",
                 primary_started_monotonic=p_start,
                 primary_ended_monotonic=p_end,
                 escalation_status="not_applicable",

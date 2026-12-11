@@ -2168,7 +2168,7 @@ export interface components {
             /** Primary Model */
             primary_model?: string | null;
             /** Escalation */
-            escalation?: ("not_needed" | "manual" | "unavailable" | "budget_exhausted" | "failed" | "refused" | "completed") | null;
+            escalation?: ("not_needed" | "manual" | "unavailable" | "budget_exhausted" | "failed" | "refused" | "completed" | "primary_failed" | "provider_outage_manual") | null;
             /**
              * Confidence Basis
              * @default uncalibrated model estimate

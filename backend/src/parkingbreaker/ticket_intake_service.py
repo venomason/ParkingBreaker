@@ -272,16 +272,21 @@ def _review_result_json(
     )
 
 
-def _refusal_result_json(kind: str, *, synthetic: bool, input_hash: str) -> str:
+def _refusal_result_json(
+    kind: str, *, synthetic: bool, input_hash: str, escalation: str | None = None
+) -> str:
+    payload: dict[str, object] = {
+        "v": RESULT_VERSION,
+        "kind": kind,
+        "synthetic": synthetic,
+        "refused": True,
+        "input_hash": input_hash,
+        "fields": {},
+    }
+    if escalation is not None:
+        payload["escalation"] = escalation
     return json.dumps(
-        {
-            "v": RESULT_VERSION,
-            "kind": kind,
-            "synthetic": synthetic,
-            "refused": True,
-            "input_hash": input_hash,
-            "fields": {},
-        },
+        payload,
         ensure_ascii=False,
         separators=(",", ":"),
         sort_keys=True,
@@ -665,6 +670,32 @@ class TicketIntakeCoordinator:
                 else "ticket_photo_not_supported"
             )
             raise _error(reason) from None
+        except LlmProviderError as exc:
+            coord_end = self._deps.monotonic()
+            obs = build_ocr_observation_from_reader(
+                reader,
+                coord_start=coord_start,
+                coord_end=coord_end,
+                exception_kind="provider_error",
+                policy=self._deps.ocr_policy,
+            )
+            outage_usage = getattr(exc, "usage", None) or Usage()
+            completed = self._finish(
+                claim,
+                ClaimStatus.REFUSED,
+                _refusal_result_json(
+                    RESULT_KIND_READING,
+                    synthetic=self._deps.synthetic,
+                    input_hash=binding_sha256,
+                    escalation="provider_outage_manual",
+                ),
+                _usage_json(outage_usage),
+                ocr_observation=obs,
+            )
+            self._log_reading_failure(
+                claim, ClaimStatus.REFUSED, exc.kind, exc.http_status, exc
+            )
+            return self._reading_snapshot(completed, current)
         except Exception as exc:
             coord_end = self._deps.monotonic()
             obs = build_ocr_observation_from_reader(
@@ -675,12 +706,11 @@ class TicketIntakeCoordinator:
                 policy=self._deps.ocr_policy,
             )
             self._finish(claim, ClaimStatus.UNKNOWN, None, None, ocr_observation=obs)
-            error = exc if isinstance(exc, LlmProviderError) else None
             self._log_reading_failure(
                 claim,
                 ClaimStatus.UNKNOWN,
-                error.kind if error else LlmFailureKind.UNKNOWN,
-                error.http_status if error else None,
+                LlmFailureKind.UNKNOWN,
+                None,
                 exc,
             )
             raise _error("ticket_reading_provider_unavailable") from None

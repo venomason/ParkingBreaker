@@ -115,7 +115,7 @@ export type TicketReadingSnapshot = {
   fields: TicketReadingField[];
   printed_direction_suggestion?: string | null;
   primary_model?: string | null;
-  escalation?: "not_needed" | "manual" | "unavailable" | "budget_exhausted" | "failed" | "refused" | "completed" | null;
+  escalation?: "not_needed" | "manual" | "unavailable" | "budget_exhausted" | "failed" | "refused" | "completed" | "primary_failed" | "provider_outage_manual" | null;
   confidence_basis?: "uncalibrated model estimate";
 };
 export type TicketReviewField = {

@@ -117,8 +117,18 @@ def _read_usage(raw: object, pricing: ModelPricing) -> Usage:
     prompt = _count(getattr(raw, "prompt_tokens", None))
     completion = _count(getattr(raw, "completion_tokens", None))
     total = getattr(raw, "total_tokens", None)
-    if total is not None and _count(total) != prompt + completion:
-        raise ValueError("inconsistent total token count")
+    if total is not None:
+        total_n = _count(total)
+        if total_n < prompt + completion:
+            raise ValueError("inconsistent total token count")
+        if total_n > prompt + completion:
+            surplus = total_n - prompt - completion
+            reasoning = _optional_count(
+                getattr(raw, "completion_tokens_details", None), "reasoning_tokens"
+            )
+            if reasoning is not None and (reasoning < 0 or reasoning > surplus):
+                raise ValueError("inconsistent reasoning token count")
+            completion = completion + surplus
     cached = _optional_count(getattr(raw, "prompt_tokens_details", None), "cached_tokens")
     if cached is not None and cached > prompt:
         raise ValueError("inconsistent cached token count")

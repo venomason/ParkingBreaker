@@ -978,6 +978,8 @@ class TicketReadingSnapshot(Model):
             "failed",
             "refused",
             "completed",
+            "primary_failed",
+            "provider_outage_manual",
         ]
         | None
     ) = None

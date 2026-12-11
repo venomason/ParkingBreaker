@@ -182,6 +182,14 @@ def api_error(status: int) -> openai.APIStatusError:
     )
 
 
+def test_thought_tokens_in_total_are_billed_as_output() -> None:
+    transport = Transport(response=response(usage=usage_obj(100, 50, total=200)))
+    client = GeminiLlmClient(config(), "offline-key", transport=transport)
+    _, usage = client.complete_json(SYSTEM, USER, SCHEMA)
+    assert usage.output_tokens == 150
+    assert usage == Usage(100, 150, usage_cost_cents(PRICING, 100, 0, 150))
+
+
 def test_payload_text_only() -> None:
     transport = Transport()
     client = GeminiLlmClient(config(), "offline-key", transport=transport)

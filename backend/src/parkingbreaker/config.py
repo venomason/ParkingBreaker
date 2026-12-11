@@ -440,7 +440,7 @@ def build_services(
     if (
         settings.mode is not ProviderMode.FAKE
         and secondary_preset != "none"
-        and not vision_preset.startswith("gemini-")
+        and secondary_preset != vision_preset
         and (settings.values.get("GEMINI_API_KEY") or settings.values.get("GOOGLE_API_KEY"))
     ):
         secondary_llm = build_llm_client(secondary_preset, settings.values)
