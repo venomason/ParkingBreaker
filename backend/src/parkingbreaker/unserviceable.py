@@ -22,6 +22,9 @@ from parkingbreaker.policy_record import US_STATES_AND_DC
 
 # pb-margin: IN_PERSON_ONLY, ONLINE_ONLY, and NO_WRITTEN_APPEAL tag seed URLs only.
 # pb-margin: This list never stops a ticket; live research must still quote-verify mail-in.
+# pb-margin: Tier 1 fails closed when mail-in is not CONFIRMED True; resolution may surface
+# pb-margin: PROCESS_INCOMPATIBLE with the official quote and block any hold. Do not treat
+# that as an open policy question or a refund case—we never authorize, so we never charge.
 
 
 class UnserviceableReason(StrEnum):

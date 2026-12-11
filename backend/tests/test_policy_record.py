@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import ast
+import hashlib
+import json
 from dataclasses import fields, replace
 from datetime import date
 from pathlib import Path
@@ -64,3 +66,14 @@ def test_intake_cutoff_reads_the_recorded_age() -> None:
     age = current_policy().max_ticket_age_days
     assert intake_customer_stop(issued, date(2026, 10, 1 + age), False) is None
     assert intake_customer_stop(issued, date(2026, 10, 2 + age), False) is IntakeStop.TOO_OLD
+
+
+def test_frozen_research_guards_match_guard_freeze_json() -> None:
+    repo = Path(__file__).resolve().parents[2]
+    freeze = json.loads((repo / "build-kit/state/guard-freeze.json").read_text())
+    files = freeze["files"]
+    assert isinstance(files, dict)
+    assert files
+    for rel, expected_sha in files.items():
+        digest = hashlib.sha256((repo / rel).read_bytes()).hexdigest()
+        assert digest == expected_sha, rel
