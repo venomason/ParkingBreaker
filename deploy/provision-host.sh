@@ -62,8 +62,7 @@ prepare_rules
 # Existing firewall rules must be reviewed by the owner; do not auto-enable/erase them.
 printf '%s\n' 'OWNER: verify IAP SSH and existing rules; use --enable-firewall with PB_IAP_VERIFIED=1 PB_EXISTING_RULES_REVIEWED=1. Docker exposes only Caddy.'
 cat > /etc/apt/apt.conf.d/52parkingbreaker-updates <<'APT'
-Unattended-Upgrade::Automatic-Reboot "true";
-Unattended-Upgrade::Automatic-Reboot-Time "03:00";
+Unattended-Upgrade::Automatic-Reboot "false";
 APT
 install -d -m 0700 "$PB_DISK_MOUNT" /etc/parkingbreaker
 uuid=$(blkid -s UUID -o value "$PB_DISK_DEVICE")

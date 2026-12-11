@@ -65,6 +65,7 @@ def test_production_compose_has_only_tls_ingress(tmp_path: Path) -> None:
     }
     assert services["caddy"]["cap_drop"] == ["ALL"]
     assert services["caddy"]["cap_add"] == ["NET_BIND_SERVICE"]
+    assert services["caddy"]["security_opt"] == ["no-new-privileges:true"]
     assert str(services["caddy"]["user"]).split(":")[0] not in {"root", "0"}
     assert services["caddy"]["sysctls"] == {"net.ipv4.ip_unprivileged_port_start": "0"}
     assert not any("docker.sock" in str(v) for v in services["caddy"]["volumes"])
@@ -86,9 +87,27 @@ def test_production_compose_has_only_tls_ingress(tmp_path: Path) -> None:
     caddy = (ROOT / "deploy/Caddyfile").read_text()
     assert "reverse_proxy web:3000" in caddy
     assert 'Strict-Transport-Security "max-age=15552000"' in caddy
+    assert 'X-Content-Type-Options "nosniff"' in caddy
+    assert 'Referrer-Policy "no-referrer"' in caddy
+    private_paths = {
+        "/internal",
+        "/internal/*",
+        "/api/internal",
+        "/api/internal/*",
+        "/dev-worker",
+        "/dev-worker/*",
+        "/api/dev-worker",
+        "/api/dev-worker/*",
+    }
+    private_line = next(line for line in caddy.splitlines() if line.strip().startswith("@private path"))
+    assert private_paths <= set(private_line.split()[2:])
+    assert caddy.index("respond @private 404") < caddy.index("reverse_proxy web:3000")
     assert "tls internal" not in caddy
     assert "http_port" not in caddy
     assert "https_port" not in caddy
+    provision = (ROOT / "deploy/provision-host.sh").read_text()
+    assert 'Unattended-Upgrade::Automatic-Reboot "false"' in provision
+    assert 'Unattended-Upgrade::Automatic-Reboot "true"' not in provision
 
 
 def test_production_refuses_an_env_file_without_an_explicit_provider_mode(tmp_path: Path) -> None:

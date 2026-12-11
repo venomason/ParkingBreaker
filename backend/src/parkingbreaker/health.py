@@ -47,6 +47,7 @@ class AlertKind(StrEnum):
     RESEARCH_STALLED = "research_stalled"
     SUBMISSION_UNANCHORED = "submission_unanchored"
     ISSUER_STOP_STREAK = "issuer_stop_streak"
+    REBOOT_REQUIRED = "reboot_required"
 
 
 class Severity(StrEnum):
@@ -129,6 +130,7 @@ class HealthSnapshot:
     require_off_host_replica: bool = False
     last_off_host_replica_at: datetime | None = None
     operations: OperationalObservation = OperationalObservation()
+    reboot_required: bool | None = None
 
 
 def _unknown(name: str) -> Alert:
@@ -310,4 +312,13 @@ def evaluate(snapshot: HealthSnapshot, now: datetime) -> tuple[Alert, ...]:
                 alerts.append(_unknown(domain))
         elif count:
             alerts.append(Alert(kind, severity, kind.value, detail, count))
+    if snapshot.reboot_required:
+        alerts.append(
+            Alert(
+                AlertKind.REBOOT_REQUIRED,
+                Severity.WARNING,
+                "host",
+                "kernel reboot pending; schedule a lifecycle.sh maintenance window",
+            )
+        )
     return tuple(alerts)

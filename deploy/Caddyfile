@@ -3,7 +3,9 @@
 }
 {$PB_DOMAIN} {
     header Strict-Transport-Security "max-age=15552000"
-    @private path /internal/* /api/internal/* /api/dev-worker/*
+    header X-Content-Type-Options "nosniff"
+    header Referrer-Policy "no-referrer"
+    @private path /internal /internal/* /api/internal /api/internal/* /dev-worker /dev-worker/* /api/dev-worker /api/dev-worker/*
     respond @private 404
     reverse_proxy web:3000
 }

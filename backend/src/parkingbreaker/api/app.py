@@ -780,6 +780,7 @@ def app_from_environment() -> FastAPI:
     from parkingbreaker.case_service import CaseService
     from parkingbreaker.config import (
         build_services,
+        build_support_comms,
         journey_identity_from_settings,
         load_settings,
         require_recovery_gates,
@@ -825,6 +826,10 @@ def app_from_environment() -> FastAPI:
             follow_ups, outcome_links = build_outcome_follow_up(
                 auth_settings, store, clock=lambda: datetime.now(UTC)
             )
+            clock = lambda: datetime.now(UTC)
+            support_comms, support_intake_secret = build_support_comms(
+                settings, store, clock=clock
+            )
             return create_app(
                 services,
                 worker_secret=settings.worker_secret,
@@ -835,24 +840,39 @@ def app_from_environment() -> FastAPI:
                 sweep_runs=store,
                 follow_ups=follow_ups,
                 outcome_links=outcome_links,
+                support_comms=support_comms,
+                support_intake_secret=support_intake_secret,
                 **overseer_options(settings.values, services, settings.worker_secret, role),
             )
         except Exception:
             store.close()
             raise
-    services = build_services(settings)
-    if services is None:
-        # PREVIEW builds no durable service, so keep the phase resolved by the
-        # configuration boundary on the fake instead of falling back to PAID.
-        services = FakeServices(service_phase=resolve_service_phase(settings))
-    return create_app(
-        services,
-        worker_secret=settings.worker_secret,
-        provider_mode=settings.mode.value,
-        role=role,
-        sweep_runs=services.sweep_runs if isinstance(services, CaseService) else None,
-        **overseer_options(settings.values, services, settings.worker_secret, role),
+    settings.data_dir.mkdir(parents=True, exist_ok=True)
+    store = SqliteTransactionStore(
+        settings.data_dir / "parkingbreaker.sqlite",
+        journey_identity=journey_identity_from_settings(settings),
     )
+    try:
+        services = build_services(settings, store=store)
+        if services is None:
+            services = FakeServices(service_phase=resolve_service_phase(settings))
+        clock = lambda: datetime.now(UTC)
+        support_comms, support_intake_secret = build_support_comms(
+            settings, store, clock=clock
+        )
+        return create_app(
+            services,
+            worker_secret=settings.worker_secret,
+            provider_mode=settings.mode.value,
+            role=role,
+            sweep_runs=services.sweep_runs if isinstance(services, CaseService) else None,
+            support_comms=support_comms,
+            support_intake_secret=support_intake_secret,
+            **overseer_options(settings.values, services, settings.worker_secret, role),
+        )
+    except Exception:
+        store.close()
+        raise
 
 
 def _valid_feed_secret(secret: str | None, worker_secret: str) -> bool:

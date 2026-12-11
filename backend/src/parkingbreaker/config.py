@@ -11,11 +11,12 @@ PB_PROVIDER_MODE selects every provider at once:
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 import os
 import re
 import time
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime
 from enum import StrEnum
@@ -60,7 +61,10 @@ from parkingbreaker.research.sources import Fetcher
 from parkingbreaker.service_phase import ServicePhase, parse_service_phase
 from parkingbreaker.service_policy import SERVICE_CONTROL, STATE_BASIS
 from parkingbreaker.smoke import LOB_API_VERSION, load_environment
+from parkingbreaker.customer_access import token_digest
+from parkingbreaker.email_client import FakeEmailClient, ResendEmailClient
 from parkingbreaker.stripe_payment import STRIPE_API_VERSION, StripePaymentClient
+from parkingbreaker.support_comms import SupportCommsService
 from parkingbreaker.ticket_intake_service import TicketIntakeCoordinator, TicketIntakeDeps
 from parkingbreaker.ticket_intake_store import TicketIntakeStore
 from parkingbreaker.ticket_observability import load_review_canary_config
@@ -542,6 +546,8 @@ def build_services(
         del subject
         return CustomerTextDrafter()
 
+    support_codes_enabled = bool(settings.values.get("PB_SUPPORT_INTAKE_SECRET", "").strip())
+
     return CustomerCheckout(
         CaseServiceDeps(
             store,
@@ -569,5 +575,88 @@ def build_services(
                 and settings.mode in {ProviderMode.FAKE, ProviderMode.TEST}
             ),
             ticket_intake=ticket_intake,
+            support_codes_enabled=support_codes_enabled,
         )
+    )
+
+
+def build_support_comms(
+    settings: Settings,
+    store: SqliteTransactionStore,
+    *,
+    clock: Callable[[], datetime] | None = None,
+) -> tuple[SupportCommsService | None, str | None]:
+    """Optional support intake: distinct bearer secret and public case codes when configured."""
+    secret = settings.values.get("PB_SUPPORT_INTAKE_SECRET", "").strip()
+    if not secret:
+        return None, None
+    if len(secret) < 16 or not valid_header_credential(secret):
+        raise ConfigError("PB_SUPPORT_INTAKE_SECRET must be a distinct bearer secret")
+    worker = settings.worker_secret
+    overseer = settings.values.get("PB_OVERSEER_FEED_SECRET", "").strip()
+    if hmac.compare_digest(secret, worker):
+        raise ConfigError("PB_SUPPORT_INTAKE_SECRET must be distinct from PB_WORKER_SECRET")
+    if overseer and hmac.compare_digest(secret, overseer):
+        raise ConfigError(
+            "PB_SUPPORT_INTAKE_SECRET must be distinct from PB_OVERSEER_FEED_SECRET"
+        )
+    link_key = settings.values.get("PB_AUTH_LINK_KEY", "")
+    try:
+        token_digest(link_key)
+    except ValueError:
+        raise ConfigError("PB_AUTH_LINK_KEY must be configured for support intake") from None
+    from urllib.parse import urlsplit
+
+    from parkingbreaker.access_link_material import build_access_url
+
+    try:
+        parsed = urlsplit(build_access_url(settings.values.get("PB_PUBLIC_ORIGIN", ""), link_key))
+        origin = f"{parsed.scheme}://{parsed.netloc}"
+    except (ValueError, TypeError):
+        raise ConfigError("PB_PUBLIC_ORIGIN must be a public HTTPS origin") from None
+    phone = settings.values.get("PB_SUPPORT_PHONE", "").strip()
+    if not phone:
+        raise ConfigError("PB_SUPPORT_PHONE must be configured for support intake")
+    sender = settings.values.get("RESEND_FROM_EMAIL", "").strip()
+    api_key = (
+        None if settings.mode is ProviderMode.FAKE else settings.values.get("RESEND_API_KEY", "")
+    )
+    try:
+        ResendEmailClient("offline-validation", sender)
+    except ValueError:
+        raise ConfigError("RESEND_FROM_EMAIL must be a nonblank email sender") from None
+    if api_key is not None:
+        try:
+            ResendEmailClient(api_key, sender)
+        except ValueError:
+            raise ConfigError("RESEND_API_KEY must be configured for support intake") from None
+    email = (
+        FakeEmailClient()
+        if api_key is None
+        else ResendEmailClient(api_key, sender)
+    )
+    if settings.mode is ProviderMode.FAKE:
+        llm: LlmClient = FixtureLlm(FIXTURE.read_text(encoding="utf-8"))
+        model_label = "offline-fixture"
+    else:
+        from parkingbreaker.llm_config import build_llm_client
+
+        model_label = settings.values.get("PB_LLM_PRESET", "gemini-2.5-flash")
+        llm = build_llm_client(model_label, settings.values)
+    owner = settings.values.get("PB_OWNER_ALERT_EMAIL", "").strip() or None
+    when = clock or (lambda: datetime.now(UTC))
+    return (
+        SupportCommsService(
+            store,
+            email,
+            llm,
+            link_key=link_key,
+            origin=origin,
+            support_email=sender,
+            support_phone=phone,
+            owner_email=owner,
+            clock=when,
+            model_label=model_label,
+        ),
+        secret,
     )

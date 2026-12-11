@@ -103,6 +103,7 @@ def test_healthy_snapshot_is_quiet_and_unknown_observations_are_never_healthy() 
             {"oldest_webhook_backlog_at": NOW - timedelta(minutes=31)},
             AlertKind.WEBHOOK_BACKLOG,
         ),
+        ({"reboot_required": True}, AlertKind.REBOOT_REQUIRED),
     ],
 )
 def test_each_rule_fires_past_its_threshold(

@@ -257,7 +257,7 @@ def test_gateway_is_the_only_published_listener_and_is_private_tls(
     assert ingress["driver_opts"]["com.docker.network.bridge.enable_ip_masquerade"] == "false"
     assert gateway["security_opt"] == ["no-new-privileges:true"]
     assert gateway["cap_drop"] == ["ALL"]
-    assert gateway["cap_add"] == ["NET_BIND_SERVICE"]
+    assert gateway.get("cap_add") in (None, [])
     assert gateway["user"] == "10001:10001"
     (tls,) = gateway["volumes"]
     assert tls["target"] == "/tls"

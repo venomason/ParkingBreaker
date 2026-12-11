@@ -99,6 +99,7 @@ services:
       net.ipv4.ip_unprivileged_port_start: "0"
     cap_drop: [ALL]
     cap_add: [NET_BIND_SERVICE]
+    security_opt: [no-new-privileges:true]
     depends_on: [web]
 volumes:
   pbmonitor: {}

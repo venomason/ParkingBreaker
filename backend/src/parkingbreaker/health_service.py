@@ -412,6 +412,9 @@ def observe(
     if require_off_host:
         with suppress(OSError):
             last_replica = _last_off_host_replica(backups, now)
+    reboot_required = False
+    with suppress(OSError):
+        reboot_required = Path("/var/run/reboot-required").exists()
     return HealthSnapshot(
         sweep,
         stuck,
@@ -425,6 +428,7 @@ def observe(
         require_off_host_replica=require_off_host,
         last_off_host_replica_at=last_replica,
         operations=operations,
+        reboot_required=reboot_required,
     )
 
 

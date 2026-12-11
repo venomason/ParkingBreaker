@@ -16,7 +16,16 @@ from PIL import Image, ImageDraw
 from parkingbreaker import llm_config
 from parkingbreaker.api.app import create_app
 from parkingbreaker.brave_search import BraveSearcher
-from parkingbreaker.config import ConfigError, ProviderMode, build_services, load_settings
+from parkingbreaker.config import (
+    ConfigError,
+    ProviderMode,
+    Settings,
+    build_services,
+    build_support_comms,
+    load_settings,
+)
+from parkingbreaker.support_comms import SupportCommsService
+from parkingbreaker.transaction_store import SqliteTransactionStore
 from parkingbreaker.llm import LlmClient
 from parkingbreaker.llm_models import ModelPricing
 from parkingbreaker.minimax_search import MiniMaxSearcher
@@ -578,3 +587,61 @@ def test_role_routing_composes_dedicated_providers(
 
     assert isinstance(services, CaseService)
     assert isinstance(services._deps.drafter, CustomerTextDrafter)
+
+
+SUPPORT_INTAKE = "support-intake-secret-012345"
+LINK_KEY = base64.urlsafe_b64encode(b"\x01" * 32).decode().rstrip("=")
+
+
+def _support_values(tmp_path: Path, **extra: str) -> dict[str, str]:
+    return {
+        "PB_PROVIDER_MODE": "fake",
+        "PB_WORKER_SECRET": SECRET,
+        "PB_DATA_DIR": str(tmp_path),
+        "PB_SUPPORT_INTAKE_SECRET": SUPPORT_INTAKE,
+        "PB_AUTH_LINK_KEY": LINK_KEY,
+        "PB_PUBLIC_ORIGIN": "https://portal.example.test",
+        "PB_SUPPORT_PHONE": "(800) 555-0100",
+        "RESEND_FROM_EMAIL": "support@example.test",
+        **extra,
+    }
+
+
+def test_support_intake_composes_distinct_service_and_enables_case_codes(tmp_path: Path) -> None:
+    settings = load_settings(_support_values(tmp_path), tmp_path / "no.env")
+    with SqliteTransactionStore(tmp_path / "db.sqlite") as store:
+        service, secret = build_support_comms(settings, store)
+        assert secret == SUPPORT_INTAKE
+        assert isinstance(service, SupportCommsService)
+        built = build_services(settings, store=store)
+        assert built is not None
+        assert built._deps.support_codes_enabled is True
+
+
+@pytest.mark.parametrize(
+    ("values", "match"),
+    [
+        ({"PB_SUPPORT_INTAKE_SECRET": SECRET}, "distinct from PB_WORKER_SECRET"),
+        (
+            {
+                "PB_SUPPORT_INTAKE_SECRET": SUPPORT_INTAKE,
+                "PB_OVERSEER_FEED_SECRET": SUPPORT_INTAKE,
+            },
+            "distinct from PB_OVERSEER_FEED_SECRET",
+        ),
+        ({"PB_SUPPORT_INTAKE_SECRET": SUPPORT_INTAKE, "PB_SUPPORT_PHONE": ""}, "PB_SUPPORT_PHONE"),
+    ],
+)
+def test_support_intake_refuses_unsafe_configuration(
+    tmp_path: Path, values: dict[str, str], match: str
+) -> None:
+    merged = _support_values(tmp_path) | values
+    settings = Settings(
+        ProviderMode.FAKE,
+        tmp_path,
+        merged["PB_WORKER_SECRET"],
+        merged,
+    )
+    with SqliteTransactionStore(tmp_path / "db.sqlite") as store:
+        with pytest.raises(ConfigError, match=match):
+            build_support_comms(settings, store)
