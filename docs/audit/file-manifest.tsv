@@ -1,0 +1,1203 @@
+path	loc	classification	primary_system	runtime_role	exports_or_entrypoints	external_io	test_counterparts
+.cursor/README.md	7	DOC_ACTIVE	UNCLASSIFIED	doc		NONE	
+.cursor/model-usage.jsonl	20	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		DB_READ/WRITE;EMAIL/SUPPORT	
+.cursor/rules/model-usage.mdc	10	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+.cursor/rules/orchestrator-only.mdc	12	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+.dockerignore	39	DOC_ACTIVE	UNCLASSIFIED	doc		DB_READ/WRITE	
+.env.example	90	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		EMAIL/SUPPORT;MAIL_CARRIER;OCR_LLM;STRIPE	
+.gcloudignore	50	DOC_ACTIVE	UNCLASSIFIED	doc		DB_READ/WRITE	
+.gitattributes	3	DOC_ACTIVE	UNCLASSIFIED	doc		NONE	
+.gitignore	51	DOC_ACTIVE	UNCLASSIFIED	doc		DB_READ/WRITE	
+.vscode/settings.json	3	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+AGENTS.md	22	DOC_ACTIVE	UNCLASSIFIED	doc		NONE	
+CLAUDE.md	9	DOC_ACTIVE	UNCLASSIFIED	doc		NONE	
+GEMINI.md	9	DOC_ACTIVE	UNCLASSIFIED	doc		NONE	
+HANDOFF.md	93	DOC_ACTIVE	UNCLASSIFIED	doc		EMAIL/SUPPORT;FILESYSTEM/S3;MAIL_CARRIER;OCR_LLM;STRIPE	
+Makefile	21	CONFIG_INFRA	S7_SHARED_FOUNDATION	config	build_target	NONE	
+ParkingBreaker-PLAN-v2.md	1389	DOC_ACTIVE	UNCLASSIFIED	doc		DB_READ/WRITE;FILESYSTEM/S3;MAIL_CARRIER;OCR_LLM	
+README.md	98	DOC_ACTIVE	UNCLASSIFIED	doc		FILESYSTEM/S3	
+backend/Dockerfile	34	CONFIG_INFRA	S7_SHARED_FOUNDATION	config	build_target	NONE	
+backend/data/book_of_tricks.json	58	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-az-mesa.json	83	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-az-phoenix.json	86	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-az-tucson.json	83	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-ca-bakersfield.json	83	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-ca-fresno.json	83	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-ca-long_beach.json	83	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-ca-los_angeles.json	89	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		FILESYSTEM/S3	
+backend/data/cities_2x/us-ca-oakland.json	75	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-ca-sacramento.json	83	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		EMAIL/SUPPORT	
+backend/data/cities_2x/us-ca-san_diego.json	83	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-ca-san_francisco.json	114	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-ca-san_jose.json	83	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-co-aurora.json	78	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-co-colorado_springs.json	83	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-ga-atlanta.json	83	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-il-chicago.json	74	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-in-indianapolis.json	84	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-ks-wichita.json	83	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-ky-louisville.json	84	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-la-new_orleans.json	83	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-ma-boston.json	93	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-md-baltimore.json	84	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-mi-detroit.json	74	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-mn-minneapolis.json	92	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-mo-kansas_city.json	83	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-mo-st_louis.json	83	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-nc-charlotte.json	84	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-nc-raleigh.json	84	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-ne-omaha.json	84	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-nm-albuquerque.json	83	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-nv-las_vegas.json	83	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-ny-new_york.json	74	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-oh-columbus.json	83	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-ok-oklahoma_city.json	83	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-ok-tulsa.json	83	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-or-portland.json	93	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-pa-philadelphia.json	86	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-tn-memphis.json	83	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-tn-nashville.json	83	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-tx-arlington.json	83	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-tx-austin.json	75	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-tx-san_antonio.json	84	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-va-virginia_beach.json	75	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-wa-seattle.json	89	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/cities_2x/us-wi-milwaukee.json	83	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/data/unserviceable_jurisdictions.json	22	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+backend/pyproject.toml	51	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		OCR_LLM;STRIPE	
+backend/src/parkingbreaker/__init__.py	1	PROD_RUNTIME	UNCLASSIFIED	module		NONE	
+backend/src/parkingbreaker/access_email.py	183	PROD_RUNTIME	UNCLASSIFIED	module		DB_READ/WRITE;EMAIL/SUPPORT	backend/tests/test_access_email.py
+backend/src/parkingbreaker/access_email_store.py	317	PROD_RUNTIME	UNCLASSIFIED	module		DB_READ/WRITE;EMAIL/SUPPORT	
+backend/src/parkingbreaker/access_link_material.py	106	PROD_RUNTIME	UNCLASSIFIED	module		EMAIL/SUPPORT	backend/tests/test_access_link_material.py
+backend/src/parkingbreaker/address_comparison.py	37	PROD_RUNTIME	UNCLASSIFIED	module		NONE	backend/tests/test_address_comparison.py
+backend/src/parkingbreaker/address_disclosure.py	43	PROD_RUNTIME	UNCLASSIFIED	module		NONE	
+backend/src/parkingbreaker/address_policy.py	769	PROD_RUNTIME	UNCLASSIFIED	module		EMAIL/SUPPORT	backend/tests/test_address_policy.py
+backend/src/parkingbreaker/address_store.py	670	PROD_RUNTIME	UNCLASSIFIED	module		DB_READ/WRITE;EMAIL/SUPPORT;MAIL_CARRIER	backend/tests/test_address_store.py
+backend/src/parkingbreaker/agencies.py	152	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		NONE	backend/tests/test_agencies.py
+backend/src/parkingbreaker/ai_journal_store.py	182	PROD_RUNTIME	UNCLASSIFIED	module		DB_READ/WRITE	
+backend/src/parkingbreaker/ai_spend_store.py	157	PROD_RUNTIME	UNCLASSIFIED	module		DB_READ/WRITE	
+backend/src/parkingbreaker/api/__init__.py	1	PROD_RUNTIME	S7_SHARED_FOUNDATION	contract		NONE	
+backend/src/parkingbreaker/api/app.py	902	PROD_RUNTIME	S7_SHARED_FOUNDATION	http_entrypoint	FastAPI_app_factory	DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3;MAIL_CARRIER;OCR_LLM;STRIPE	backend/tests/test_appeal_correction.py
+backend/src/parkingbreaker/api/auth.py	29	PROD_RUNTIME	S7_SHARED_FOUNDATION	contract		NONE	backend/tests/test_audit_deterministic_authorship.py
+backend/src/parkingbreaker/api/customer_auth.py	359	PROD_RUNTIME	S7_SHARED_FOUNDATION	contract		EMAIL/SUPPORT	backend/tests/test_customer_auth.py
+backend/src/parkingbreaker/api/fakes.py	638	PROD_RUNTIME	S7_SHARED_FOUNDATION	contract		FILESYSTEM/S3;MAIL_CARRIER;OCR_LLM	
+backend/src/parkingbreaker/api/schemas.py	1267	PROD_RUNTIME	S7_SHARED_FOUNDATION	contract		EMAIL/SUPPORT;FILESYSTEM/S3;OCR_LLM	
+backend/src/parkingbreaker/api/service.py	177	PROD_RUNTIME	S7_SHARED_FOUNDATION	contract		FILESYSTEM/S3;MAIL_CARRIER;OCR_LLM	backend/tests/test_case_service.py
+backend/src/parkingbreaker/appeal/__init__.py	1	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		NONE	
+backend/src/parkingbreaker/appeal/adoption.py	48	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		NONE	
+backend/src/parkingbreaker/appeal/correction.py	414	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		NONE	backend/tests/test_appeal_correction.py
+backend/src/parkingbreaker/appeal/drafting.py	446	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		NONE	backend/tests/test_appeal_drafting.py
+backend/src/parkingbreaker/appeal/fakes.py	29	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		NONE	
+backend/src/parkingbreaker/appeal/letter.py	273	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		EMAIL/SUPPORT	backend/tests/test_appeal_letter.py
+backend/src/parkingbreaker/appeal/packet.py	900	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		FILESYSTEM/S3	backend/tests/test_appeal_packet.py
+backend/src/parkingbreaker/appeal/proofread.py	438	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		NONE	backend/tests/test_appeal_proofread.py
+backend/src/parkingbreaker/appeal/references.py	53	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		NONE	
+backend/src/parkingbreaker/appeal/required_copies.py	133	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		FILESYSTEM/S3	backend/tests/test_required_copies.py
+backend/src/parkingbreaker/appeal/run.py	174	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		NONE	backend/tests/test_bench_runner.py
+backend/src/parkingbreaker/approval_manifest.py	466	PROD_RUNTIME	UNCLASSIFIED	module		DB_READ/WRITE;EMAIL/SUPPORT;MAIL_CARRIER	backend/tests/test_audit_approval_manifest.py
+backend/src/parkingbreaker/auth_config.py	116	PROD_RUNTIME	S7_SHARED_FOUNDATION	contract		DB_READ/WRITE;EMAIL/SUPPORT	
+backend/src/parkingbreaker/bench/__init__.py	1	PROD_RUNTIME	S6_OPS_OBSERVABILITY	ops		NONE	
+backend/src/parkingbreaker/bench/__main__.py	151	PROD_RUNTIME	S6_OPS_OBSERVABILITY	ops	fn:main	MUNICIPAL_PORTAL	
+backend/src/parkingbreaker/bench/adjudicate.py	146	PROD_RUNTIME	S6_OPS_OBSERVABILITY	ops	fn:main	MUNICIPAL_PORTAL	backend/tests/test_bench_adjudicate.py
+backend/src/parkingbreaker/bench/cases.py	348	PROD_RUNTIME	S6_OPS_OBSERVABILITY	ops		NONE	backend/tests/test_bench_cases.py
+backend/src/parkingbreaker/bench/cli.py	448	PROD_RUNTIME	S6_OPS_OBSERVABILITY	ops		DB_READ/WRITE;MUNICIPAL_PORTAL;OCR_LLM	backend/tests/test_bench_cli.py
+backend/src/parkingbreaker/bench/codex_dev.py	619	PROD_RUNTIME	S6_OPS_OBSERVABILITY	ops		OCR_LLM	backend/tests/test_bench_codex_dev.py
+backend/src/parkingbreaker/bench/engineering_disposition.py	158	PROD_RUNTIME	S6_OPS_OBSERVABILITY	ops		NONE	backend/tests/test_engineering_disposition.py
+backend/src/parkingbreaker/bench/fakes.py	78	PROD_RUNTIME	S6_OPS_OBSERVABILITY	ops		NONE	
+backend/src/parkingbreaker/bench/key_review.py	447	PROD_RUNTIME	S6_OPS_OBSERVABILITY	ops		NONE	backend/tests/test_bench_key_review.py
+backend/src/parkingbreaker/bench/report.py	265	PROD_RUNTIME	S6_OPS_OBSERVABILITY	ops		NONE	backend/tests/test_cohort_report.py
+backend/src/parkingbreaker/bench/runner.py	615	PROD_RUNTIME	S6_OPS_OBSERVABILITY	ops		MAIL_CARRIER;OCR_LLM	backend/tests/test_bench_runner.py
+backend/src/parkingbreaker/bench/sample.py	122	PROD_RUNTIME	S6_OPS_OBSERVABILITY	ops		NONE	backend/tests/test_bench_sample.py
+backend/src/parkingbreaker/bench/score.py	761	PROD_RUNTIME	S6_OPS_OBSERVABILITY	ops		NONE	backend/tests/test_bench_score.py
+backend/src/parkingbreaker/bench/worker.py	26	PROD_RUNTIME	S6_OPS_OBSERVABILITY	worker	fn:main	NONE	
+backend/src/parkingbreaker/beta_campaign_cli.py	165	PROD_RUNTIME	UNCLASSIFIED	module	fn:main	DB_READ/WRITE	
+backend/src/parkingbreaker/beta_contact_store.py	1349	PROD_RUNTIME	UNCLASSIFIED	module		DB_READ/WRITE;EMAIL/SUPPORT	backend/tests/test_beta_contact_store.py
+backend/src/parkingbreaker/beta_feedback_store.py	576	PROD_RUNTIME	UNCLASSIFIED	module		DB_READ/WRITE	backend/tests/test_beta_feedback_store.py
+backend/src/parkingbreaker/beta_notice_triage.py	618	PROD_RUNTIME	UNCLASSIFIED	module		DB_READ/WRITE;EMAIL/SUPPORT	backend/tests/test_beta_notice_triage.py
+backend/src/parkingbreaker/beta_store.py	980	PROD_RUNTIME	S3_WORKSPACE_STATE	persistence		DB_READ/WRITE;EMAIL/SUPPORT	
+backend/src/parkingbreaker/blob_store.py	111	PROD_RUNTIME	S1_INTAKE_OCR	service		NONE	backend/tests/test_blob_store.py
+backend/src/parkingbreaker/brave_search.py	254	PROD_RUNTIME	UNCLASSIFIED	module		NONE	backend/tests/test_brave_search.py
+backend/src/parkingbreaker/case_hold_store.py	350	PROD_RUNTIME	S3_WORKSPACE_STATE	persistence		DB_READ/WRITE;EMAIL/SUPPORT	
+backend/src/parkingbreaker/case_service.py	5418	PROD_RUNTIME	S3_WORKSPACE_STATE	persistence		DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3;MAIL_CARRIER;OCR_LLM;STRIPE	backend/tests/test_case_service.py
+backend/src/parkingbreaker/case_state.py	423	PROD_RUNTIME	S3_WORKSPACE_STATE	state		EMAIL/SUPPORT;MAIL_CARRIER	backend/tests/test_case_state.py
+backend/src/parkingbreaker/case_status.py	68	PROD_RUNTIME	UNCLASSIFIED	module		NONE	backend/tests/test_case_status.py
+backend/src/parkingbreaker/case_trace.py	574	PROD_RUNTIME	S3_WORKSPACE_STATE	state	fn:main	DB_READ/WRITE	backend/tests/test_case_trace.py
+backend/src/parkingbreaker/config.py	573	PROD_RUNTIME	S7_SHARED_FOUNDATION	contract		DB_READ/WRITE;FILESYSTEM/S3;MAIL_CARRIER;MUNICIPAL_PORTAL;OCR_LLM;STRIPE	backend/tests/test_config.py
+backend/src/parkingbreaker/config_fakes.py	383	PROD_RUNTIME	UNCLASSIFIED	module		MAIL_CARRIER	
+backend/src/parkingbreaker/customer_access.py	220	PROD_RUNTIME	UNCLASSIFIED	module		EMAIL/SUPPORT	backend/tests/test_customer_access.py
+backend/src/parkingbreaker/customer_checkout.py	507	PROD_RUNTIME	UNCLASSIFIED	module		DB_READ/WRITE;MAIL_CARRIER	
+backend/src/parkingbreaker/declarations.py	116	PROD_RUNTIME	UNCLASSIFIED	module		NONE	backend/tests/test_audit_declarations.py
+backend/src/parkingbreaker/deployment_policy.py	49	PROD_RUNTIME	UNCLASSIFIED	module		NONE	
+backend/src/parkingbreaker/disputes.py	249	PROD_RUNTIME	UNCLASSIFIED	module		STRIPE	backend/tests/test_disputes_ledger.py
+backend/src/parkingbreaker/dotgov_source.py	26	PROD_RUNTIME	UNCLASSIFIED	module		NONE	backend/tests/test_dotgov_source.py
+backend/src/parkingbreaker/draft_ownership_store.py	373	PROD_RUNTIME	UNCLASSIFIED	module		DB_READ/WRITE	
+backend/src/parkingbreaker/effect_dispatch.py	443	PROD_RUNTIME	S5_FULFILLMENT_DISPATCH	worker		DB_READ/WRITE;EMAIL/SUPPORT;MAIL_CARRIER	backend/tests/test_effect_dispatch.py
+backend/src/parkingbreaker/email_client.py	264	PROD_RUNTIME	UNCLASSIFIED	module		EMAIL/SUPPORT	backend/tests/test_email_client.py
+backend/src/parkingbreaker/filing_answers.py	45	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		DB_READ/WRITE	
+backend/src/parkingbreaker/flash_key.py	273	PROD_RUNTIME	UNCLASSIFIED	module	fn:main	OCR_LLM	backend/tests/test_flash_key.py
+backend/src/parkingbreaker/health.py	313	PROD_RUNTIME	UNCLASSIFIED	module		NONE	backend/tests/test_health_cli.py
+backend/src/parkingbreaker/health_cli.py	95	PROD_RUNTIME	S6_OPS_OBSERVABILITY	ops	fn:main	DB_READ/WRITE;EMAIL/SUPPORT	backend/tests/test_health_cli.py
+backend/src/parkingbreaker/health_service.py	618	PROD_RUNTIME	S6_OPS_OBSERVABILITY	ops		DB_READ/WRITE;EMAIL/SUPPORT;MAIL_CARRIER	
+backend/src/parkingbreaker/holidays.py	119	PROD_RUNTIME	UNCLASSIFIED	module		NONE	backend/tests/test_holidays.py
+backend/src/parkingbreaker/http_fetcher.py	215	PROD_RUNTIME	S7_SHARED_FOUNDATION	contract		MUNICIPAL_PORTAL	backend/tests/test_http_fetcher.py
+backend/src/parkingbreaker/identity_store.py	556	PROD_RUNTIME	UNCLASSIFIED	module		DB_READ/WRITE;EMAIL/SUPPORT	backend/tests/test_identity_store.py
+backend/src/parkingbreaker/intake_pause_store.py	334	PROD_RUNTIME	UNCLASSIFIED	module		DB_READ/WRITE	
+backend/src/parkingbreaker/intake_store.py	1308	PROD_RUNTIME	S3_WORKSPACE_STATE	persistence		DB_READ/WRITE	backend/tests/test_intake_store.py
+backend/src/parkingbreaker/journey_context.py	296	PROD_RUNTIME	UNCLASSIFIED	module		DB_READ/WRITE	backend/tests/test_journey_context.py
+backend/src/parkingbreaker/journey_events.py	1198	PROD_RUNTIME	UNCLASSIFIED	module		DB_READ/WRITE	backend/tests/test_journey_events.py
+backend/src/parkingbreaker/journey_timeline.py	568	PROD_RUNTIME	UNCLASSIFIED	module		DB_READ/WRITE;OCR_LLM	backend/tests/test_journey_timeline.py
+backend/src/parkingbreaker/json_types.py	5	PROD_RUNTIME	UNCLASSIFIED	module		NONE	
+backend/src/parkingbreaker/ledger.py	107	PROD_RUNTIME	UNCLASSIFIED	module		NONE	backend/tests/test_disputes_ledger.py
+backend/src/parkingbreaker/llm.py	169	PROD_RUNTIME	UNCLASSIFIED	module		OCR_LLM	backend/tests/test_llm.py
+backend/src/parkingbreaker/llm_anthropic.py	462	PROD_RUNTIME	S7_SHARED_FOUNDATION	contract		OCR_LLM	backend/tests/test_llm_anthropic.py
+backend/src/parkingbreaker/llm_config.py	132	PROD_RUNTIME	S7_SHARED_FOUNDATION	contract		OCR_LLM	
+backend/src/parkingbreaker/llm_deepseek.py	244	PROD_RUNTIME	S7_SHARED_FOUNDATION	contract		OCR_LLM	backend/tests/test_llm_deepseek.py
+backend/src/parkingbreaker/llm_gateway.py	170	PROD_RUNTIME	S7_SHARED_FOUNDATION	contract		DB_READ/WRITE;OCR_LLM	backend/tests/test_llm_gateway.py
+backend/src/parkingbreaker/llm_gemini.py	276	PROD_RUNTIME	S7_SHARED_FOUNDATION	contract		OCR_LLM	backend/tests/test_llm_gemini.py
+backend/src/parkingbreaker/llm_input_budget.py	226	PROD_RUNTIME	S7_SHARED_FOUNDATION	contract		NONE	backend/tests/test_llm_input_budget.py
+backend/src/parkingbreaker/llm_mimo.py	198	PROD_RUNTIME	S7_SHARED_FOUNDATION	contract		OCR_LLM	backend/tests/test_llm_mimo.py
+backend/src/parkingbreaker/llm_models.py	323	PROD_RUNTIME	S7_SHARED_FOUNDATION	contract		OCR_LLM	backend/tests/test_llm_models.py
+backend/src/parkingbreaker/llm_openai.py	273	PROD_RUNTIME	S7_SHARED_FOUNDATION	contract		OCR_LLM	backend/tests/test_llm_openai.py
+backend/src/parkingbreaker/lob_client.py	619	PROD_RUNTIME	S5_FULFILLMENT_DISPATCH	dispatch		FILESYSTEM/S3;MAIL_CARRIER	backend/tests/test_lob_client.py
+backend/src/parkingbreaker/lob_fakes.py	77	PROD_RUNTIME	S5_FULFILLMENT_DISPATCH	dispatch		MAIL_CARRIER	
+backend/src/parkingbreaker/lob_run.py	76	PROD_RUNTIME	S5_FULFILLMENT_DISPATCH	dispatch		MAIL_CARRIER	backend/tests/test_lob_run.py
+backend/src/parkingbreaker/lob_submission.py	556	PROD_RUNTIME	S5_FULFILLMENT_DISPATCH	dispatch		NONE	backend/tests/test_lob_submission.py
+backend/src/parkingbreaker/lob_webhook.py	183	PROD_RUNTIME	S5_FULFILLMENT_DISPATCH	dispatch		MAIL_CARRIER	backend/tests/test_lob_webhook.py
+backend/src/parkingbreaker/mail_attempt_store.py	526	PROD_RUNTIME	UNCLASSIFIED	module		DB_READ/WRITE;MAIL_CARRIER	backend/tests/test_mail_attempt_store.py
+backend/src/parkingbreaker/mail_config.py	67	PROD_RUNTIME	S7_SHARED_FOUNDATION	contract		MAIL_CARRIER	backend/tests/test_mail_config.py
+backend/src/parkingbreaker/mail_pages.py	37	PROD_RUNTIME	UNCLASSIFIED	module		NONE	
+backend/src/parkingbreaker/mail_request.py	198	PROD_RUNTIME	UNCLASSIFIED	module		MAIL_CARRIER	backend/tests/test_mail_request.py
+backend/src/parkingbreaker/mail_timing.py	201	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		MAIL_CARRIER	backend/tests/test_mail_timing.py
+backend/src/parkingbreaker/minimax_search.py	127	PROD_RUNTIME	UNCLASSIFIED	module		NONE	
+backend/src/parkingbreaker/mode_gate.py	51	PROD_RUNTIME	UNCLASSIFIED	module		NONE	backend/tests/test_mode_gate.py
+backend/src/parkingbreaker/native_search.py	85	PROD_RUNTIME	UNCLASSIFIED	module		OCR_LLM	backend/tests/test_native_search.py
+backend/src/parkingbreaker/notification_store.py	351	PROD_RUNTIME	UNCLASSIFIED	module		DB_READ/WRITE;EMAIL/SUPPORT	backend/tests/test_notification_store.py
+backend/src/parkingbreaker/oplog/__init__.py	1	PROD_RUNTIME	UNCLASSIFIED	module		NONE	
+backend/src/parkingbreaker/oplog/ai_journal.py	156	PROD_RUNTIME	UNCLASSIFIED	module		NONE	backend/tests/test_ai_journal.py
+backend/src/parkingbreaker/oplog/appeal_events.py	162	PROD_RUNTIME	UNCLASSIFIED	module		DB_READ/WRITE	
+backend/src/parkingbreaker/oplog/cohort_report.py	112	PROD_RUNTIME	UNCLASSIFIED	module		NONE	backend/tests/test_cohort_report.py
+backend/src/parkingbreaker/oplog/counters.py	131	PROD_RUNTIME	UNCLASSIFIED	module		NONE	backend/tests/test_oplog_counters.py
+backend/src/parkingbreaker/oplog/digest.py	359	PROD_RUNTIME	UNCLASSIFIED	module		MAIL_CARRIER	backend/tests/test_oplog_digest.py
+backend/src/parkingbreaker/oplog/scrubber.py	238	PROD_RUNTIME	UNCLASSIFIED	module		EMAIL/SUPPORT	backend/tests/test_oplog_scrubber.py
+backend/src/parkingbreaker/outcome_follow_up.py	394	PROD_RUNTIME	UNCLASSIFIED	module		EMAIL/SUPPORT;FILESYSTEM/S3	backend/tests/test_outcome_follow_up.py
+backend/src/parkingbreaker/outcome_follow_up_store.py	862	PROD_RUNTIME	UNCLASSIFIED	module		DB_READ/WRITE;EMAIL/SUPPORT;MAIL_CARRIER	backend/tests/test_outcome_follow_up_store.py
+backend/src/parkingbreaker/overseer_feed.py	517	PROD_RUNTIME	S6_OPS_OBSERVABILITY	ops		DB_READ/WRITE;MAIL_CARRIER	backend/tests/test_t75_overseer_feed.py
+backend/src/parkingbreaker/overseer_telemetry_adapter.py	402	PROD_RUNTIME	S6_OPS_OBSERVABILITY	ops		MUNICIPAL_PORTAL	backend/tests/test_overseer_telemetry_adapter.py
+backend/src/parkingbreaker/paid_beta_report.py	328	PROD_RUNTIME	UNCLASSIFIED	module	fn:main	DB_READ/WRITE	backend/tests/test_paid_beta_report.py
+backend/src/parkingbreaker/paid_capture_evidence.py	224	PROD_RUNTIME	S4_PAYMENTS_LEDGER	payment		DB_READ/WRITE;MAIL_CARRIER	
+backend/src/parkingbreaker/payment_coordinator.py	188	PROD_RUNTIME	S4_PAYMENTS_LEDGER	payment		DB_READ/WRITE	backend/tests/test_payment_coordinator.py
+backend/src/parkingbreaker/payment_fakes.py	220	PROD_RUNTIME	S4_PAYMENTS_LEDGER	payment		NONE	
+backend/src/parkingbreaker/payment_records.py	431	PROD_RUNTIME	S4_PAYMENTS_LEDGER	payment		NONE	backend/tests/test_t21_payment_records.py
+backend/src/parkingbreaker/payment_state.py	280	PROD_RUNTIME	S3_WORKSPACE_STATE	state		NONE	backend/tests/test_payment_state.py
+backend/src/parkingbreaker/pdf_text_reader.py	67	PROD_RUNTIME	UNCLASSIFIED	module		NONE	backend/tests/test_pdf_text_reader.py
+backend/src/parkingbreaker/photo_privacy.py	170	PROD_RUNTIME	UNCLASSIFIED	module		FILESYSTEM/S3	
+backend/src/parkingbreaker/policy_record.py	67	PROD_RUNTIME	UNCLASSIFIED	module		NONE	backend/tests/test_policy_record.py
+backend/src/parkingbreaker/prehold.py	115	PROD_RUNTIME	UNCLASSIFIED	module		OCR_LLM	backend/tests/test_prehold.py
+backend/src/parkingbreaker/price_funnel.py	70	PROD_RUNTIME	UNCLASSIFIED	module		DB_READ/WRITE	
+backend/src/parkingbreaker/price_report.py	129	PROD_RUNTIME	UNCLASSIFIED	module		STRIPE	backend/tests/test_price_report.py
+backend/src/parkingbreaker/prices.py	33	PROD_RUNTIME	UNCLASSIFIED	module		NONE	backend/tests/test_prices.py
+backend/src/parkingbreaker/pricing_store.py	224	PROD_RUNTIME	UNCLASSIFIED	module		DB_READ/WRITE	backend/tests/test_pricing_store.py
+backend/src/parkingbreaker/provider_credentials.py	6	PROD_RUNTIME	UNCLASSIFIED	module		NONE	
+backend/src/parkingbreaker/py.typed	0	PROD_RUNTIME	UNCLASSIFIED	module		NONE	
+backend/src/parkingbreaker/recovery.py	748	PROD_RUNTIME	UNCLASSIFIED	module		DB_READ/WRITE;EMAIL/SUPPORT;MAIL_CARRIER;STRIPE	backend/tests/test_beta_feedback_recovery.py
+backend/src/parkingbreaker/recovery_cli.py	188	PROD_RUNTIME	UNCLASSIFIED	module	fn:main	DB_READ/WRITE;FILESYSTEM/S3;MAIL_CARRIER	
+backend/src/parkingbreaker/recovery_policy.py	38	PROD_RUNTIME	UNCLASSIFIED	module		MAIL_CARRIER	
+backend/src/parkingbreaker/release_readiness.py	181	PROD_RUNTIME	UNCLASSIFIED	module	fn:main	DB_READ/WRITE	backend/tests/test_release_readiness.py
+backend/src/parkingbreaker/required_copy_store.py	204	PROD_RUNTIME	UNCLASSIFIED	module		DB_READ/WRITE	backend/tests/test_required_copy_store.py
+backend/src/parkingbreaker/research/__init__.py	1	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		NONE	
+backend/src/parkingbreaker/research/archive.py	195	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		NONE	backend/tests/test_t21_archive_fallback.py
+backend/src/parkingbreaker/research/delegation.py	507	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		NONE	backend/tests/test_research_delegation.py
+backend/src/parkingbreaker/research/extractor.py	877	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		NONE	backend/tests/test_research_extractor.py
+backend/src/parkingbreaker/research/fakes.py	114	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		MUNICIPAL_PORTAL	
+backend/src/parkingbreaker/research/findings.py	915	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		NONE	backend/tests/test_research_findings.py
+backend/src/parkingbreaker/research/fulfilment.py	1174	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		EMAIL/SUPPORT	backend/tests/test_research_fulfilment.py
+backend/src/parkingbreaker/research/issuer_assessment.py	616	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		NONE	backend/tests/test_research_issuer_assessment.py
+backend/src/parkingbreaker/research/issuer_resolution.py	546	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		OCR_LLM	backend/tests/test_research_issuer_resolution.py
+backend/src/parkingbreaker/research/jurisdiction.py	395	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		EMAIL/SUPPORT	backend/tests/test_research_jurisdiction.py
+backend/src/parkingbreaker/research/known_sources.py	65	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		NONE	backend/tests/test_known_sources.py
+backend/src/parkingbreaker/research/ladder.py	321	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		NONE	backend/tests/test_research_ladder.py
+backend/src/parkingbreaker/research/letter_identifiers.py	481	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		FILESYSTEM/S3	backend/tests/test_letter_identifiers.py
+backend/src/parkingbreaker/research/link_assessment.py	305	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		NONE	backend/tests/test_research_link_assessment.py
+backend/src/parkingbreaker/research/payment_effects.py	339	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		NONE	
+backend/src/parkingbreaker/research/pdf_text.py	31	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		NONE	backend/tests/test_pdf_text_reader.py
+backend/src/parkingbreaker/research/procedure.py	606	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		NONE	backend/tests/test_procedure_silence.py
+backend/src/parkingbreaker/research/questions.py	325	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		NONE	backend/tests/test_research_questions.py
+backend/src/parkingbreaker/research/resolution.py	1141	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		NONE	backend/tests/test_research_issuer_resolution.py
+backend/src/parkingbreaker/research/route_requirements.py	119	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		FILESYSTEM/S3	
+backend/src/parkingbreaker/research/run.py	1005	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		OCR_LLM	backend/tests/test_bench_runner.py
+backend/src/parkingbreaker/research/search.py	105	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		NONE	backend/tests/test_brave_search.py
+backend/src/parkingbreaker/research/sources.py	685	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		NONE	backend/tests/test_customer_runtime_four_sources.py
+backend/src/parkingbreaker/research/support.py	733	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		NONE	backend/tests/test_research_support.py
+backend/src/parkingbreaker/research/trap_catalog.py	458	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		FILESYSTEM/S3	backend/tests/test_t21_trap_catalog.py
+backend/src/parkingbreaker/research/veto_codes.py	45	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		NONE	backend/tests/test_research_veto_codes.py
+backend/src/parkingbreaker/research/workflow.py	71	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		NONE	backend/tests/test_workflow_review_repairs.py
+backend/src/parkingbreaker/research_records.py	1294	PROD_RUNTIME	UNCLASSIFIED	module		NONE	backend/tests/test_research_records.py
+backend/src/parkingbreaker/retention_inventory.py	823	PROD_RUNTIME	UNCLASSIFIED	module		DB_READ/WRITE;EMAIL/SUPPORT;OCR_LLM	backend/tests/test_retention_inventory.py
+backend/src/parkingbreaker/retention_plan.py	1938	PROD_RUNTIME	UNCLASSIFIED	module		DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3;MAIL_CARRIER;OCR_LLM	backend/tests/test_retention_plan.py
+backend/src/parkingbreaker/retention_policy.py	396	PROD_RUNTIME	UNCLASSIFIED	module		NONE	backend/tests/test_retention_policy.py
+backend/src/parkingbreaker/retention_purge.py	1139	PROD_RUNTIME	UNCLASSIFIED	module		DB_READ/WRITE;FILESYSTEM/S3;MAIL_CARRIER	backend/tests/test_retention_purge.py
+backend/src/parkingbreaker/retention_state.py	1953	PROD_RUNTIME	UNCLASSIFIED	module		DB_READ/WRITE	backend/tests/test_retention_state.py
+backend/src/parkingbreaker/returned_mail.py	172	PROD_RUNTIME	S5_FULFILLMENT_DISPATCH	dispatch		EMAIL/SUPPORT;MAIL_CARRIER	backend/tests/test_returned_mail.py
+backend/src/parkingbreaker/review_queue.py	87	PROD_RUNTIME	UNCLASSIFIED	module		NONE	backend/tests/test_review_queue.py
+backend/src/parkingbreaker/review_store.py	203	PROD_RUNTIME	UNCLASSIFIED	module		DB_READ/WRITE;STRIPE	
+backend/src/parkingbreaker/route_checks.py	141	PROD_RUNTIME	UNCLASSIFIED	module		DB_READ/WRITE	
+backend/src/parkingbreaker/route_monitor.py	708	PROD_RUNTIME	UNCLASSIFIED	module	fn:main	DB_READ/WRITE;MUNICIPAL_PORTAL	backend/tests/test_route_monitor.py
+backend/src/parkingbreaker/route_registry.py	559	PROD_RUNTIME	UNCLASSIFIED	module		DB_READ/WRITE	backend/tests/test_route_registry.py
+backend/src/parkingbreaker/service_phase.py	31	PROD_RUNTIME	UNCLASSIFIED	module		NONE	backend/tests/test_service_phase.py
+backend/src/parkingbreaker/service_phase_cli.py	125	PROD_RUNTIME	UNCLASSIFIED	module	fn:main	DB_READ/WRITE	
+backend/src/parkingbreaker/service_phase_store.py	292	PROD_RUNTIME	UNCLASSIFIED	module		DB_READ/WRITE	
+backend/src/parkingbreaker/service_policy.py	385	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		NONE	backend/tests/test_service_policy.py
+backend/src/parkingbreaker/serviceability.py	395	PROD_RUNTIME	UNCLASSIFIED	module		EMAIL/SUPPORT	backend/tests/test_t21_serviceability_blocks.py
+backend/src/parkingbreaker/session_window.py	98	PROD_RUNTIME	UNCLASSIFIED	module		NONE	backend/tests/test_session_window.py
+backend/src/parkingbreaker/settings_registry.py	156	PROD_RUNTIME	UNCLASSIFIED	module		NONE	backend/tests/test_settings_registry.py
+backend/src/parkingbreaker/settings_store.py	325	PROD_RUNTIME	UNCLASSIFIED	module		DB_READ/WRITE	
+backend/src/parkingbreaker/smoke.py	378	PROD_RUNTIME	UNCLASSIFIED	module	fn:main	MAIL_CARRIER;STRIPE	backend/tests/test_smoke.py
+backend/src/parkingbreaker/state_table.py	76	PROD_RUNTIME	UNCLASSIFIED	module		NONE	backend/tests/test_state_table.py
+backend/src/parkingbreaker/stop_reasons.py	234	PROD_RUNTIME	S2_JURISDICTION_LEGAL	service		MAIL_CARRIER	backend/tests/test_stop_reasons.py
+backend/src/parkingbreaker/stripe_payment.py	554	PROD_RUNTIME	S4_PAYMENTS_LEDGER	payment		STRIPE	backend/tests/test_stripe_payment.py
+backend/src/parkingbreaker/submission_coordinator.py	464	PROD_RUNTIME	S5_FULFILLMENT_DISPATCH	dispatch		DB_READ/WRITE;EMAIL/SUPPORT;MAIL_CARRIER	backend/tests/test_submission_coordinator.py
+backend/src/parkingbreaker/submission_records.py	166	PROD_RUNTIME	S5_FULFILLMENT_DISPATCH	dispatch		MAIL_CARRIER	
+backend/src/parkingbreaker/submit_gate.py	260	PROD_RUNTIME	UNCLASSIFIED	module		MAIL_CARRIER	backend/tests/test_submit_gate.py
+backend/src/parkingbreaker/support_comms.py	1093	PROD_RUNTIME	UNCLASSIFIED	module		DB_READ/WRITE;EMAIL/SUPPORT;OCR_LLM;STRIPE	backend/tests/test_support_comms.py
+backend/src/parkingbreaker/support_projection.py	476	PROD_RUNTIME	UNCLASSIFIED	module		DB_READ/WRITE;EMAIL/SUPPORT;MAIL_CARRIER	
+backend/src/parkingbreaker/support_store.py	405	PROD_RUNTIME	UNCLASSIFIED	module		DB_READ/WRITE;EMAIL/SUPPORT	
+backend/src/parkingbreaker/sweep_run_store.py	124	PROD_RUNTIME	UNCLASSIFIED	module		DB_READ/WRITE	
+backend/src/parkingbreaker/synthetic_verifier.py	245	PROD_RUNTIME	UNCLASSIFIED	module		NONE	backend/tests/test_audit_synthetic_verifier.py
+backend/src/parkingbreaker/ticket_fact_binding.py	245	PROD_RUNTIME	S1_INTAKE_OCR	service		OCR_LLM	backend/tests/test_ticket_fact_binding.py
+backend/src/parkingbreaker/ticket_intake_service.py	1446	PROD_RUNTIME	S1_INTAKE_OCR	service		DB_READ/WRITE;FILESYSTEM/S3;MAIL_CARRIER;OCR_LLM	backend/tests/test_ticket_intake_service.py
+backend/src/parkingbreaker/ticket_intake_store.py	1905	PROD_RUNTIME	S1_INTAKE_OCR	service		DB_READ/WRITE	backend/tests/test_ticket_intake_store.py
+backend/src/parkingbreaker/ticket_observability.py	1921	PROD_RUNTIME	UNCLASSIFIED	module		DB_READ/WRITE;EMAIL/SUPPORT;OCR_LLM	backend/tests/test_ticket_observability.py
+backend/src/parkingbreaker/ticket_ocr.py	352	PROD_RUNTIME	S1_INTAKE_OCR	service		OCR_LLM	backend/tests/test_ticket_ocr.py
+backend/src/parkingbreaker/ticket_vision.py	820	PROD_RUNTIME	S1_INTAKE_OCR	service		OCR_LLM	backend/tests/test_ticket_vision.py
+backend/src/parkingbreaker/tracking_email.py	90	PROD_RUNTIME	S5_FULFILLMENT_DISPATCH	dispatch		DB_READ/WRITE;EMAIL/SUPPORT;MAIL_CARRIER	
+backend/src/parkingbreaker/tracking_email_store.py	380	PROD_RUNTIME	S5_FULFILLMENT_DISPATCH	dispatch		DB_READ/WRITE;EMAIL/SUPPORT;MAIL_CARRIER	
+backend/src/parkingbreaker/transaction_records.py	201	PROD_RUNTIME	UNCLASSIFIED	module		NONE	
+backend/src/parkingbreaker/transaction_store.py	5344	PROD_RUNTIME	S3_WORKSPACE_STATE	persistence		DB_READ/WRITE;EMAIL/SUPPORT;MAIL_CARRIER;STRIPE	backend/tests/test_transaction_store.py
+backend/src/parkingbreaker/trick_store.py	112	PROD_RUNTIME	UNCLASSIFIED	module		DB_READ/WRITE	
+backend/src/parkingbreaker/tricks.py	229	PROD_RUNTIME	UNCLASSIFIED	module		NONE	backend/tests/test_audit_tricks_guard.py
+backend/src/parkingbreaker/unserviceable.py	112	PROD_RUNTIME	S2_JURISDICTION_LEGAL	data		NONE	backend/tests/test_unserviceable.py
+backend/src/parkingbreaker/verify_city_mail.py	91	PROD_RUNTIME	S2_JURISDICTION_LEGAL	data	fn:main	DB_READ/WRITE	
+backend/src/parkingbreaker/webhook_backlog_store.py	510	PROD_RUNTIME	UNCLASSIFIED	module		DB_READ/WRITE	
+backend/src/parkingbreaker/workspace.py	28	PROD_RUNTIME	S3_WORKSPACE_STATE	persistence		NONE	backend/tests/test_workspace.py
+backend/tests/fixtures/api-contract-launch1.json	960	TEST_SUITE	S8_VERIFICATION_TESTS	test		EMAIL/SUPPORT;OCR_LLM;STRIPE	
+backend/tests/fixtures/bench_b16.jsonl	1	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/fixtures/bench_b16_run.json	494	TEST_SUITE	S8_VERIFICATION_TESTS	test		MAIL_CARRIER	
+backend/tests/fixtures/bench_b16_tiers_run.json	1	TEST_SUITE	S8_VERIFICATION_TESTS	test		MAIL_CARRIER	
+backend/tests/fixtures/saugus-20261202/non-owner/back.png	0	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/fixtures/saugus-20261202/non-owner/front.png	0	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/fixtures/saugus-20261202/non-owner/manifest.json	9	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/fixtures/saugus-20261202/registered-owner/back.png	0	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/fixtures/saugus-20261202/registered-owner/front.png	0	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/fixtures/saugus-20261202/registered-owner/manifest.json	9	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/fixtures/saugus-owner-20261202.json.gz	0	TEST_SUITE	S8_VERIFICATION_TESTS	test		FILESYSTEM/S3	
+backend/tests/fixtures/sfmta_code.html	18	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/fixtures/sfmta_contest.html	34	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/fixtures/sfmta_injection.html	15	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/fixtures/sfmta_secondary.html	13	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/fixtures/unfamiliar_issuers/cambridge.html	1961	TEST_SUITE	S8_VERIFICATION_TESTS	test		EMAIL/SUPPORT;FILESYSTEM/S3	
+backend/tests/fixtures/unfamiliar_issuers/cambridge.txt	88	TEST_SUITE	S8_VERIFICATION_TESTS	test		EMAIL/SUPPORT;FILESYSTEM/S3	
+backend/tests/fixtures/unfamiliar_issuers/gatech.html	1293	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3	
+backend/tests/fixtures/unfamiliar_issuers/gatech.txt	104	TEST_SUITE	S8_VERIFICATION_TESTS	test		EMAIL/SUPPORT	
+backend/tests/hunt_saved_pages.py	56	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/item2_helpers.py	103	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/loadtest_flows.py	342	TEST_SUITE	S8_VERIFICATION_TESTS	test		EMAIL/SUPPORT;MAIL_CARRIER;MUNICIPAL_PORTAL;STRIPE	
+backend/tests/loadtest_isolation.py	180	TEST_SUITE	S8_VERIFICATION_TESTS	test		MUNICIPAL_PORTAL	
+backend/tests/mail_samples.py	133	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;MAIL_CARRIER	
+backend/tests/paid_draft_support.py	22	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/prepared_packet_support.py	41	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/prompt_capture.py	40	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/samples.py	120	TEST_SUITE	S8_VERIFICATION_TESTS	test		EMAIL/SUPPORT	
+backend/tests/test_access_email.py	406	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;MAIL_CARRIER	
+backend/tests/test_access_link_material.py	112	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_address_comparison.py	80	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_address_policy.py	925	TEST_SUITE	S8_VERIFICATION_TESTS	test		EMAIL/SUPPORT;OCR_LLM	
+backend/tests/test_address_store.py	808	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT	
+backend/tests/test_agencies.py	198	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_ai_call_log.py	106	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE	
+backend/tests/test_ai_journal.py	124	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MAIL_CARRIER;STRIPE	
+backend/tests/test_ai_privacy.py	332	TEST_SUITE	S8_VERIFICATION_TESTS	test		EMAIL/SUPPORT	
+backend/tests/test_ai_spend_cap.py	107	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;OCR_LLM	
+backend/tests/test_api.py	956	TEST_SUITE	S8_VERIFICATION_TESTS	test		EMAIL/SUPPORT;FILESYSTEM/S3;MAIL_CARRIER;MUNICIPAL_PORTAL;STRIPE	
+backend/tests/test_api_roles.py	114	TEST_SUITE	S8_VERIFICATION_TESTS	test		EMAIL/SUPPORT;MUNICIPAL_PORTAL	
+backend/tests/test_appeal_correction.py	258	TEST_SUITE	S8_VERIFICATION_TESTS	test		FILESYSTEM/S3	
+backend/tests/test_appeal_drafting.py	247	TEST_SUITE	S8_VERIFICATION_TESTS	test		OCR_LLM	
+backend/tests/test_appeal_event_log.py	150	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MAIL_CARRIER;STRIPE	
+backend/tests/test_appeal_letter.py	220	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_appeal_packet.py	645	TEST_SUITE	S8_VERIFICATION_TESTS	test		FILESYSTEM/S3	
+backend/tests/test_appeal_proofread.py	301	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_audit_approval_manifest.py	653	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3;MAIL_CARRIER	
+backend/tests/test_audit_declarations.py	124	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_audit_deterministic_authorship.py	187	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_audit_procedural_only.py	240	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_audit_synthetic_verifier.py	227	TEST_SUITE	S8_VERIFICATION_TESTS	test		MUNICIPAL_PORTAL	
+backend/tests/test_audit_tricks_guard.py	107	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_auth_integration.py	548	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;MUNICIPAL_PORTAL	
+backend/tests/test_bench_adjudicate.py	251	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_bench_cases.py	290	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_bench_cli.py	680	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;OCR_LLM	
+backend/tests/test_bench_codex_dev.py	536	TEST_SUITE	S8_VERIFICATION_TESTS	test		OCR_LLM	
+backend/tests/test_bench_key_review.py	321	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_bench_runner.py	742	TEST_SUITE	S8_VERIFICATION_TESTS	test		OCR_LLM	
+backend/tests/test_bench_sample.py	208	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_bench_score.py	546	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_bench_source_gaps.py	149	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_beta_acceptance_api.py	680	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3;MAIL_CARRIER;MUNICIPAL_PORTAL	
+backend/tests/test_beta_admission.py	228	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE	
+backend/tests/test_beta_contact_store.py	819	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT	
+backend/tests/test_beta_dispatch_timing.py	862	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MAIL_CARRIER	
+backend/tests/test_beta_feedback_api.py	853	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3;MAIL_CARRIER;MUNICIPAL_PORTAL	
+backend/tests/test_beta_feedback_recovery.py	319	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;FILESYSTEM/S3;MAIL_CARRIER	
+backend/tests/test_beta_feedback_store.py	710	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE	
+backend/tests/test_beta_funding.py	217	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT	
+backend/tests/test_beta_notice_triage.py	733	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT	
+backend/tests/test_beta_payment_boundary.py	154	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE	
+backend/tests/test_beta_recovery.py	862	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;FILESYSTEM/S3;MAIL_CARRIER;STRIPE	
+backend/tests/test_beta_return_lifecycle.py	542	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;MAIL_CARRIER	
+backend/tests/test_blob_store.py	83	TEST_SUITE	S8_VERIFICATION_TESTS	test		FILESYSTEM/S3;MAIL_CARRIER	
+backend/tests/test_brave_search.py	344	TEST_SUITE	S8_VERIFICATION_TESTS	test		EMAIL/SUPPORT	
+backend/tests/test_callback_private_access.py	246	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;MAIL_CARRIER;MUNICIPAL_PORTAL	
+backend/tests/test_case_amount_money.py	365	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;STRIPE	
+backend/tests/test_case_packet_requirements.py	534	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_case_required_copies.py	446	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3;MAIL_CARRIER;MUNICIPAL_PORTAL	
+backend/tests/test_case_service.py	1097	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3;MAIL_CARRIER;MUNICIPAL_PORTAL;STRIPE	
+backend/tests/test_case_state.py	439	TEST_SUITE	S8_VERIFICATION_TESTS	test		EMAIL/SUPPORT;MAIL_CARRIER	
+backend/tests/test_case_status.py	212	TEST_SUITE	S8_VERIFICATION_TESTS	test		EMAIL/SUPPORT	
+backend/tests/test_case_trace.py	352	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MUNICIPAL_PORTAL;OCR_LLM	
+backend/tests/test_citation_back.py	169	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;FILESYSTEM/S3;MUNICIPAL_PORTAL	
+backend/tests/test_citation_identifier_binding.py	196	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_cohort_report.py	81	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_config.py	580	TEST_SUITE	S8_VERIFICATION_TESTS	test		EMAIL/SUPPORT;MAIL_CARRIER;MUNICIPAL_PORTAL;OCR_LLM;STRIPE	
+backend/tests/test_copy_upl_boundary.py	81	TEST_SUITE	S8_VERIFICATION_TESTS	test		EMAIL/SUPPORT	
+backend/tests/test_customer_access.py	284	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT	
+backend/tests/test_customer_auth.py	302	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;MUNICIPAL_PORTAL	
+backend/tests/test_customer_runtime_four_sources.py	216	TEST_SUITE	S8_VERIFICATION_TESTS	test		MAIL_CARRIER;STRIPE	
+backend/tests/test_dispatch_research_freshness.py	228	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MAIL_CARRIER;STRIPE	
+backend/tests/test_disputes_ledger.py	245	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MAIL_CARRIER;STRIPE	
+backend/tests/test_dotgov_source.py	58	TEST_SUITE	S8_VERIFICATION_TESTS	test		EMAIL/SUPPORT	
+backend/tests/test_draft_ownership.py	346	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MUNICIPAL_PORTAL;OCR_LLM	
+backend/tests/test_draft_provider_refusal.py	198	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MUNICIPAL_PORTAL;OCR_LLM	
+backend/tests/test_drafting_run.py	315	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_effect_dispatch.py	524	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;MAIL_CARRIER;MUNICIPAL_PORTAL;STRIPE	
+backend/tests/test_email_client.py	218	TEST_SUITE	S8_VERIFICATION_TESTS	test		EMAIL/SUPPORT	
+backend/tests/test_engineering_disposition.py	99	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_filing_faq.py	108	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_first_class_pilot.py	413	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE	
+backend/tests/test_first_class_pilot_journey.py	169	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MAIL_CARRIER;MUNICIPAL_PORTAL	
+backend/tests/test_flash_key.py	192	TEST_SUITE	S8_VERIFICATION_TESTS	test		OCR_LLM	
+backend/tests/test_form_completion.py	229	TEST_SUITE	S8_VERIFICATION_TESTS	test		EMAIL/SUPPORT	
+backend/tests/test_forms_runtime.py	388	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MAIL_CARRIER;MUNICIPAL_PORTAL;STRIPE	
+backend/tests/test_health_cli.py	179	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT	
+backend/tests/test_hold_provenance_acceptance.py	127	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MAIL_CARRIER	
+backend/tests/test_hold_provenance_lifecycle.py	128	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MAIL_CARRIER	
+backend/tests/test_holidays.py	126	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_http_fetcher.py	298	TEST_SUITE	S8_VERIFICATION_TESTS	test		MUNICIPAL_PORTAL	
+backend/tests/test_identity_store.py	417	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT	
+backend/tests/test_intake_call_log.py	158	TEST_SUITE	S8_VERIFICATION_TESTS	test		EMAIL/SUPPORT;MUNICIPAL_PORTAL	
+backend/tests/test_intake_form.py	109	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;FILESYSTEM/S3;MAIL_CARRIER;MUNICIPAL_PORTAL	
+backend/tests/test_intake_store.py	78	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE	
+backend/tests/test_journey_capture.py	258	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE	
+backend/tests/test_journey_capture_recovery.py	138	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE	
+backend/tests/test_journey_context.py	289	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE	
+backend/tests/test_journey_events.py	1293	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3;MAIL_CARRIER;OCR_LLM;STRIPE	
+backend/tests/test_journey_timeline.py	480	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE	
+backend/tests/test_known_sources.py	130	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_launch1_intake.py	305	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MUNICIPAL_PORTAL;STRIPE	
+backend/tests/test_launch_allowlist.py	112	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_launch_callback_interactions.py	261	TEST_SUITE	S8_VERIFICATION_TESTS	test		MAIL_CARRIER;STRIPE	
+backend/tests/test_launch_copy_dispatch.py	284	TEST_SUITE	S8_VERIFICATION_TESTS	test		MAIL_CARRIER;MUNICIPAL_PORTAL;STRIPE	
+backend/tests/test_launch_form_combinations.py	70	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_launch_prior_payment_scope.py	85	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_launch_retry_boundary.py	77	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MAIL_CARRIER	
+backend/tests/test_launch_return_deadline.py	233	TEST_SUITE	S8_VERIFICATION_TESTS	test		EMAIL/SUPPORT;MAIL_CARRIER;MUNICIPAL_PORTAL	
+backend/tests/test_letter_edit_fidelity.py	233	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MUNICIPAL_PORTAL	
+backend/tests/test_letter_identifiers.py	219	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_llm.py	57	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_llm_anthropic.py	556	TEST_SUITE	S8_VERIFICATION_TESTS	test		MUNICIPAL_PORTAL;OCR_LLM	
+backend/tests/test_llm_deepseek.py	344	TEST_SUITE	S8_VERIFICATION_TESTS	test		MUNICIPAL_PORTAL;OCR_LLM	
+backend/tests/test_llm_gateway.py	164	TEST_SUITE	S8_VERIFICATION_TESTS	test		OCR_LLM	
+backend/tests/test_llm_gemini.py	429	TEST_SUITE	S8_VERIFICATION_TESTS	test		MUNICIPAL_PORTAL;OCR_LLM	
+backend/tests/test_llm_input_budget.py	234	TEST_SUITE	S8_VERIFICATION_TESTS	test		OCR_LLM	
+backend/tests/test_llm_mimo.py	452	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MUNICIPAL_PORTAL;OCR_LLM	
+backend/tests/test_llm_models.py	378	TEST_SUITE	S8_VERIFICATION_TESTS	test		OCR_LLM	
+backend/tests/test_llm_openai.py	307	TEST_SUITE	S8_VERIFICATION_TESTS	test		MUNICIPAL_PORTAL;OCR_LLM	
+backend/tests/test_load_smoke.py	14	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_lob_client.py	895	TEST_SUITE	S8_VERIFICATION_TESTS	test		EMAIL/SUPPORT;MAIL_CARRIER;MUNICIPAL_PORTAL	
+backend/tests/test_lob_contract_boundaries.py	155	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MAIL_CARRIER	
+backend/tests/test_lob_metadata_contract.py	28	TEST_SUITE	S8_VERIFICATION_TESTS	test		MAIL_CARRIER	
+backend/tests/test_lob_run.py	63	TEST_SUITE	S8_VERIFICATION_TESTS	test		MAIL_CARRIER	
+backend/tests/test_lob_submission.py	321	TEST_SUITE	S8_VERIFICATION_TESTS	test		MAIL_CARRIER	
+backend/tests/test_lob_transport_retries.py	160	TEST_SUITE	S8_VERIFICATION_TESTS	test		MAIL_CARRIER;MUNICIPAL_PORTAL	
+backend/tests/test_lob_webhook.py	29	TEST_SUITE	S8_VERIFICATION_TESTS	test		MAIL_CARRIER	
+backend/tests/test_mail_attempt_store.py	290	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MAIL_CARRIER	
+backend/tests/test_mail_config.py	23	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_mail_request.py	89	TEST_SUITE	S8_VERIFICATION_TESTS	test		MAIL_CARRIER	
+backend/tests/test_mail_timing.py	133	TEST_SUITE	S8_VERIFICATION_TESTS	test		MAIL_CARRIER	
+backend/tests/test_manifest_integrity_acceptance.py	159	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE	
+backend/tests/test_manifest_retention_schema.py	40	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE	
+backend/tests/test_mode_gate.py	97	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_multiple_evidence.py	113	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;FILESYSTEM/S3;MUNICIPAL_PORTAL	
+backend/tests/test_mutkill_payment_state_f7a2.py	82	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_native_search.py	379	TEST_SUITE	S8_VERIFICATION_TESTS	test		OCR_LLM	
+backend/tests/test_notification_outbox_schema.py	397	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE	
+backend/tests/test_notification_store.py	315	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT	
+backend/tests/test_official_form_lines.py	178	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_oplog_counters.py	144	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_oplog_digest.py	402	TEST_SUITE	S8_VERIFICATION_TESTS	test		MAIL_CARRIER	
+backend/tests/test_oplog_scrubber.py	128	TEST_SUITE	S8_VERIFICATION_TESTS	test		EMAIL/SUPPORT	
+backend/tests/test_outcome_follow_up.py	283	TEST_SUITE	S8_VERIFICATION_TESTS	test		EMAIL/SUPPORT;MAIL_CARRIER;MUNICIPAL_PORTAL;STRIPE	
+backend/tests/test_outcome_follow_up_store.py	165	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3	
+backend/tests/test_overseer_telemetry_adapter.py	677	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;MUNICIPAL_PORTAL	
+backend/tests/test_p03_assisted_restart.py	407	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MAIL_CARRIER;MUNICIPAL_PORTAL;STRIPE	
+backend/tests/test_p03_prehold_stop_restart.py	260	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3;MUNICIPAL_PORTAL	
+backend/tests/test_packet_mailable_pages.py	149	TEST_SUITE	S8_VERIFICATION_TESTS	test		MAIL_CARRIER	
+backend/tests/test_paid_beta_report.py	181	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;STRIPE	
+backend/tests/test_paid_capture_decision.py	337	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MAIL_CARRIER;STRIPE	
+backend/tests/test_paid_cohort_cap.py	249	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;FILESYSTEM/S3	
+backend/tests/test_payment_authorization_safety.py	118	TEST_SUITE	S8_VERIFICATION_TESTS	test		STRIPE	
+backend/tests/test_payment_contract_boundaries.py	177	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE	
+backend/tests/test_payment_coordinator.py	1574	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT	
+backend/tests/test_payment_state.py	254	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_payment_stress_failures.py	621	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;MAIL_CARRIER;MUNICIPAL_PORTAL;STRIPE	
+backend/tests/test_pdf_text_reader.py	46	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_photo_upload_boundary.py	114	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;FILESYSTEM/S3;MUNICIPAL_PORTAL	
+backend/tests/test_pilot_feedback.py	455	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3;MAIL_CARRIER;MUNICIPAL_PORTAL	
+backend/tests/test_policy_record.py	66	TEST_SUITE	S8_VERIFICATION_TESTS	test		MAIL_CARRIER	
+backend/tests/test_prehold.py	130	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_price_arms.py	58	TEST_SUITE	S8_VERIFICATION_TESTS	test		MUNICIPAL_PORTAL;STRIPE	
+backend/tests/test_price_report.py	57	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_prices.py	103	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_pricing_http.py	233	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MUNICIPAL_PORTAL	
+backend/tests/test_pricing_store.py	152	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE	
+backend/tests/test_printed_instruction_intake.py	372	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MUNICIPAL_PORTAL	
+backend/tests/test_private_frontend_stage.py	165	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_procedural_deep_reading.py	579	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_procedure_silence.py	452	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_provider_header_credentials.py	57	TEST_SUITE	S8_VERIFICATION_TESTS	test		OCR_LLM	
+backend/tests/test_r04_intake_pause.py	120	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;FILESYSTEM/S3;MAIL_CARRIER;MUNICIPAL_PORTAL;STRIPE	
+backend/tests/test_release_readiness.py	433	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE	
+backend/tests/test_required_copies.py	248	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_required_copy_store.py	267	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE	
+backend/tests/test_research_delegation.py	511	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_research_extractor.py	529	TEST_SUITE	S8_VERIFICATION_TESTS	test		OCR_LLM	
+backend/tests/test_research_findings.py	865	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_research_fulfilment.py	458	TEST_SUITE	S8_VERIFICATION_TESTS	test		FILESYSTEM/S3	
+backend/tests/test_research_issuer_assessment.py	673	TEST_SUITE	S8_VERIFICATION_TESTS	test		OCR_LLM	
+backend/tests/test_research_issuer_resolution.py	776	TEST_SUITE	S8_VERIFICATION_TESTS	test		OCR_LLM	
+backend/tests/test_research_jurisdiction.py	770	TEST_SUITE	S8_VERIFICATION_TESTS	test		EMAIL/SUPPORT	
+backend/tests/test_research_ladder.py	414	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_research_link_assessment.py	436	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_research_questions.py	76	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_research_records.py	569	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_research_recovery.py	971	TEST_SUITE	S8_VERIFICATION_TESTS	test		OCR_LLM	
+backend/tests/test_research_resolution.py	752	TEST_SUITE	S8_VERIFICATION_TESTS	test		FILESYSTEM/S3	
+backend/tests/test_research_run.py	695	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_research_search.py	131	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_research_sources.py	445	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_research_support.py	548	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_research_veto_codes.py	434	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_retention_inventory.py	662	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE	
+backend/tests/test_retention_plan.py	996	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3;MAIL_CARRIER	
+backend/tests/test_retention_policy.py	726	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE	
+backend/tests/test_retention_purge.py	894	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;FILESYSTEM/S3;MAIL_CARRIER	
+backend/tests/test_retention_state.py	1290	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE	
+backend/tests/test_returned_mail.py	153	TEST_SUITE	S8_VERIFICATION_TESTS	test		EMAIL/SUPPORT	
+backend/tests/test_review_queue.py	117	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MAIL_CARRIER;STRIPE	
+backend/tests/test_route_check_freshness.py	102	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MUNICIPAL_PORTAL	
+backend/tests/test_route_monitor.py	837	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MUNICIPAL_PORTAL	
+backend/tests/test_route_registry.py	277	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE	
+backend/tests/test_route_revocation_dispatch.py	561	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;MAIL_CARRIER;MUNICIPAL_PORTAL;STRIPE	
+backend/tests/test_runtime_call_log.py	219	TEST_SUITE	S8_VERIFICATION_TESTS	test		MUNICIPAL_PORTAL;OCR_LLM	
+backend/tests/test_runtime_service_phase.py	564	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;FILESYSTEM/S3;MUNICIPAL_PORTAL	
+backend/tests/test_saugus_and_prehold_checkout.py	3199	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3;MAIL_CARRIER;MUNICIPAL_PORTAL;OCR_LLM	
+backend/tests/test_search_transport_bounds.py	75	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_service_phase.py	402	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;FILESYSTEM/S3;MAIL_CARRIER;MUNICIPAL_PORTAL;STRIPE	
+backend/tests/test_service_policy.py	530	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_session_window.py	148	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_settings_registry.py	307	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE	
+backend/tests/test_smoke.py	970	TEST_SUITE	S8_VERIFICATION_TESTS	test		MAIL_CARRIER;STRIPE	
+backend/tests/test_state_table.py	59	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_stop_reasons.py	190	TEST_SUITE	S8_VERIFICATION_TESTS	test		MAIL_CARRIER	
+backend/tests/test_stripe_payment.py	885	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;STRIPE	
+backend/tests/test_submission_coordinator.py	832	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;MAIL_CARRIER	
+backend/tests/test_submission_provenance_migration.py	327	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MAIL_CARRIER	
+backend/tests/test_submission_wal_visibility.py	76	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE	
+backend/tests/test_submit_gate.py	309	TEST_SUITE	S8_VERIFICATION_TESTS	test		FILESYSTEM/S3;MAIL_CARRIER	
+backend/tests/test_support_comms.py	1077	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;MAIL_CARRIER;MUNICIPAL_PORTAL;STRIPE	
+backend/tests/test_synthetic_fidelity_acceptance.py	87	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_t14_authorization_atomicity.py	622	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;FILESYSTEM/S3	
+backend/tests/test_t14_authorization_recovery.py	689	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;FILESYSTEM/S3;MUNICIPAL_PORTAL	
+backend/tests/test_t14_intake_atomicity.py	724	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE	
+backend/tests/test_t14_review_regressions.py	850	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;FILESYSTEM/S3;STRIPE	
+backend/tests/test_t15_recovery.py	515	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;FILESYSTEM/S3;MAIL_CARRIER;MUNICIPAL_PORTAL	
+backend/tests/test_t15_review_regressions.py	150	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MAIL_CARRIER	
+backend/tests/test_t16_review_regressions.py	291	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MAIL_CARRIER;STRIPE	
+backend/tests/test_t16_settlement.py	548	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MAIL_CARRIER;STRIPE	
+backend/tests/test_t17_absence_semantics.py	278	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;MAIL_CARRIER	
+backend/tests/test_t17_capture_policy.py	685	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MAIL_CARRIER	
+backend/tests/test_t17_first_mail_hold.py	228	TEST_SUITE	S8_VERIFICATION_TESTS	test		MAIL_CARRIER;STRIPE	
+backend/tests/test_t17_late_scan.py	103	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MAIL_CARRIER	
+backend/tests/test_t17_lookup_return.py	118	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MAIL_CARRIER	
+backend/tests/test_t17_low_fixes.py	223	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;MAIL_CARRIER	
+backend/tests/test_t17_mail_evidence.py	668	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;MAIL_CARRIER;MUNICIPAL_PORTAL;STRIPE	
+backend/tests/test_t17_pieceB_review.py	837	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;MAIL_CARRIER	
+backend/tests/test_t17_ps07_scenarios.py	533	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;MAIL_CARRIER	
+backend/tests/test_t18_acceptance_bounds.py	346	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MAIL_CARRIER	
+backend/tests/test_t18_history_streaming.py	132	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE	
+backend/tests/test_t18_partial_recovery.py	119	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MAIL_CARRIER	
+backend/tests/test_t18_rollback_coverage.py	128	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT	
+backend/tests/test_t18_service_bounds.py	344	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;FILESYSTEM/S3;MAIL_CARRIER	
+backend/tests/test_t18_storage.py	424	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MAIL_CARRIER	
+backend/tests/test_t18_storage_gaps.py	179	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE	
+backend/tests/test_t18_store_bounds.py	284	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE	
+backend/tests/test_t20_acceptance_edges.py	310	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MAIL_CARRIER;MUNICIPAL_PORTAL;STRIPE	
+backend/tests/test_t20_backlog_bounds.py	929	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MAIL_CARRIER;STRIPE	
+backend/tests/test_t20_canonical_case.py	160	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MAIL_CARRIER;MUNICIPAL_PORTAL	
+backend/tests/test_t20_v2_migration.py	80	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE	
+backend/tests/test_t20_webhook_recovery.py	726	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MAIL_CARRIER;MUNICIPAL_PORTAL	
+backend/tests/test_t21_archive_fallback.py	191	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_t21_business_days.py	349	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_t21_deadline_format.py	44	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_t21_deadline_scenarios.py	190	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_t21_initial_timing.py	670	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MAIL_CARRIER;MUNICIPAL_PORTAL;STRIPE	
+backend/tests/test_t21_issuer_retrieval.py	198	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_t21_issuer_scenarios.py	479	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MUNICIPAL_PORTAL;STRIPE	
+backend/tests/test_t21_payment_answers.py	71	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_t21_payment_extraction.py	106	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_t21_payment_policy.py	307	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_t21_payment_questions_api.py	224	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE	
+backend/tests/test_t21_payment_records.py	217	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_t21_payment_scenarios.py	376	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MUNICIPAL_PORTAL;STRIPE	
+backend/tests/test_t21_research_reuse.py	484	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3;MUNICIPAL_PORTAL;OCR_LLM;STRIPE	
+backend/tests/test_t21_reuse_safety.py	321	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_t21_reuse_seams.py	228	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MUNICIPAL_PORTAL;STRIPE	
+backend/tests/test_t21_review_regressions.py	236	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_t21_route_guards.py	143	TEST_SUITE	S8_VERIFICATION_TESTS	test		FILESYSTEM/S3	
+backend/tests/test_t21_route_scenarios.py	174	TEST_SUITE	S8_VERIFICATION_TESTS	test		FILESYSTEM/S3	
+backend/tests/test_t21_serviceability_blocks.py	226	TEST_SUITE	S8_VERIFICATION_TESTS	test		EMAIL/SUPPORT	
+backend/tests/test_t21_source_scope_regressions.py	214	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_t21_stage_sections.py	325	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MUNICIPAL_PORTAL;STRIPE	
+backend/tests/test_t21_trap_catalog.py	114	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_t21_trigger_scenarios.py	386	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MAIL_CARRIER;MUNICIPAL_PORTAL;STRIPE	
+backend/tests/test_t22_cloudrun_overlay.py	403	TEST_SUITE	S8_VERIFICATION_TESTS	test		STRIPE	
+backend/tests/test_t22_disk_policy.py	105	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_t22_lifecycle.py	729	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE	
+backend/tests/test_t22_parallel_backup.py	59	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_t22_replication.py	251	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_t22_topology.py	169	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE	
+backend/tests/test_t23_cli.py	55	TEST_SUITE	S8_VERIFICATION_TESTS	test		STRIPE	
+backend/tests/test_t23_reconciliation.py	196	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MAIL_CARRIER	
+backend/tests/test_t23_recovery.py	315	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;FILESYSTEM/S3;MAIL_CARRIER	
+backend/tests/test_t24_health.py	576	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;MUNICIPAL_PORTAL	
+backend/tests/test_t30_customer_directed.py	281	TEST_SUITE	S8_VERIFICATION_TESTS	test		FILESYSTEM/S3;MAIL_CARRIER;MUNICIPAL_PORTAL;STRIPE	
+backend/tests/test_t30_frozen_record_gate.py	81	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MAIL_CARRIER	
+backend/tests/test_t30_mail_gate.py	816	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;MAIL_CARRIER;STRIPE	
+backend/tests/test_t30_payment_address.py	196	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_t30_refund_path.py	424	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;MAIL_CARRIER;STRIPE	
+backend/tests/test_t30_remail_hardening.py	351	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;MAIL_CARRIER	
+backend/tests/test_t30_remedy.py	864	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;MAIL_CARRIER;MUNICIPAL_PORTAL;STRIPE	
+backend/tests/test_t30_remedy_followups.py	775	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;MAIL_CARRIER;STRIPE	
+backend/tests/test_t30_remedy_review.py	874	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;MAIL_CARRIER	
+backend/tests/test_t30_review_regressions.py	195	TEST_SUITE	S8_VERIFICATION_TESTS	test		MAIL_CARRIER;STRIPE	
+backend/tests/test_t39_dispute_reconciliation.py	132	TEST_SUITE	S8_VERIFICATION_TESTS	test		MAIL_CARRIER;STRIPE	
+backend/tests/test_t39_review_expiry.py	227	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;STRIPE	
+backend/tests/test_t39_timing.py	27	TEST_SUITE	S8_VERIFICATION_TESTS	test		MAIL_CARRIER	
+backend/tests/test_t40_draft_result_replay.py	267	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE	
+backend/tests/test_t40_replay_with_required_copies.py	61	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_t46_safety_gaps.py	260	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3;MAIL_CARRIER;STRIPE	
+backend/tests/test_t59_outages.py	127	TEST_SUITE	S8_VERIFICATION_TESTS	test		EMAIL/SUPPORT;MAIL_CARRIER;MUNICIPAL_PORTAL;STRIPE	
+backend/tests/test_t74_case_hold.py	452	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MAIL_CARRIER;MUNICIPAL_PORTAL	
+backend/tests/test_t74_hold_keeps_safety_work.py	154	TEST_SUITE	S8_VERIFICATION_TESTS	test		MAIL_CARRIER;STRIPE	
+backend/tests/test_t74_mail_hold_boundary.py	740	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;MAIL_CARRIER;STRIPE	
+backend/tests/test_t75_overseer_feed.py	582	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MAIL_CARRIER;MUNICIPAL_PORTAL	
+backend/tests/test_terms_consent_evidence.py	126	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MUNICIPAL_PORTAL;STRIPE	
+backend/tests/test_ticket_fact_binding.py	499	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_ticket_field_matrix.py	220	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MUNICIPAL_PORTAL	
+backend/tests/test_ticket_intake_api.py	438	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;FILESYSTEM/S3;MUNICIPAL_PORTAL;OCR_LLM	
+backend/tests/test_ticket_intake_service.py	1071	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3;MAIL_CARRIER;OCR_LLM	
+backend/tests/test_ticket_intake_store.py	947	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE	
+backend/tests/test_ticket_observability.py	424	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;MUNICIPAL_PORTAL;OCR_LLM	
+backend/tests/test_ticket_ocr.py	219	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;OCR_LLM	
+backend/tests/test_ticket_packet_retry.py	77	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE	
+backend/tests/test_ticket_recovery.py	445	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;FILESYSTEM/S3;MUNICIPAL_PORTAL;OCR_LLM	
+backend/tests/test_ticket_replay_boundaries.py	304	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;MAIL_CARRIER;MUNICIPAL_PORTAL;STRIPE	
+backend/tests/test_ticket_rule_priority.py	105	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_ticket_unfamiliar_requirements.py	51	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_ticket_vision.py	979	TEST_SUITE	S8_VERIFICATION_TESTS	test		OCR_LLM	
+backend/tests/test_ticket_vision_composition.py	256	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3;MAIL_CARRIER;MUNICIPAL_PORTAL;OCR_LLM;STRIPE	
+backend/tests/test_tier_acceptance.py	599	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;FILESYSTEM/S3	
+backend/tests/test_timed_first_class_rehearsal.py	277	TEST_SUITE	S8_VERIFICATION_TESTS	test		FILESYSTEM/S3;MAIL_CARRIER;MUNICIPAL_PORTAL	
+backend/tests/test_transaction_lifecycle.py	473	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT	
+backend/tests/test_transaction_store.py	664	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;MAIL_CARRIER	
+backend/tests/test_tricks_hunter.py	107	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_tricks_wiring.py	79	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_unfamiliar_issuers_api.py	1187	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3;MAIL_CARRIER;MUNICIPAL_PORTAL	
+backend/tests/test_unserviceable.py	76	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_webhook_signatures.py	109	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MAIL_CARRIER;MUNICIPAL_PORTAL;STRIPE	
+backend/tests/test_workflow_review_repairs.py	129	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/tests/test_workspace.py	52	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+backend/uv.lock	789	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		FILESYSTEM/S3;MAIL_CARRIER;MUNICIPAL_PORTAL;OCR_LLM;STRIPE	
+build-kit/evidence/bench-pages/039e2beee3b091419b5ab6faf9177e0c0ac1acaf204e68c0a8c2e7d4fc4ac4a3	206	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT;FILESYSTEM/S3	
+build-kit/evidence/bench-pages/039e2beee3b091419b5ab6faf9177e0c0ac1acaf204e68c0a8c2e7d4fc4ac4a3.txt	75	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT;FILESYSTEM/S3	
+build-kit/evidence/bench-pages/03ab77eb44297d655245a498fac701b322626c5ce21cf06e38f0b9d3213d834b.txt	331	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/05aa59a1454b1bd6fd03e0be095e8f8270d25ba407751cb810d3da3d0ba36e24.txt	119	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/067df271cc0fe9a45ae24fbed708d1bc792a37677b071530c0f726a441ddb452	631	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		FILESYSTEM/S3	
+build-kit/evidence/bench-pages/067df271cc0fe9a45ae24fbed708d1bc792a37677b071530c0f726a441ddb452.txt	1	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/08fbc461e49a55375e6d6304c168e3bfbacec91f04045b611cd0ebd89f50a258	0	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		FILESYSTEM/S3	
+build-kit/evidence/bench-pages/08fbc461e49a55375e6d6304c168e3bfbacec91f04045b611cd0ebd89f50a258.txt	25	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/0a751aef1477fd47e5c89bb81724c5423b80784de28a4f87443796e84ce110ac	0	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		FILESYSTEM/S3	
+build-kit/evidence/bench-pages/0a751aef1477fd47e5c89bb81724c5423b80784de28a4f87443796e84ce110ac.txt	1	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/0c8b9ba03c900c1b4dd2f81f0e6ee84c9cfe980447de353bc801d437b1427b38.txt	83	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/0f1eb2ade71e0a812764b3b68c908b31eff8f40e15289e70e53738139001584a	0	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		FILESYSTEM/S3	
+build-kit/evidence/bench-pages/0f1eb2ade71e0a812764b3b68c908b31eff8f40e15289e70e53738139001584a.txt	3	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/111f9396ac129d8745ba67504b91340026fc840990ef5f673df2acfb34c2e5a7	909	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/111f9396ac129d8745ba67504b91340026fc840990ef5f673df2acfb34c2e5a7.txt	185	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/1323bb361e97f1fca6e951507589d1df0037127e99393921231542cee22b257d.txt	497	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/189a7e6380efb84cc1852556e91197d65c808441df83a91048e239a63ffbb25b.txt	341	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/1c3d79b7b278c174ade1062f69f2e9ed1e8b0363e599d3eca4e9b3d1c460f703.txt	91	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/1e4e2f0373771da64c008a0193e973a9e71894cdf8f9afd806ec7bf6f9967310.txt	157	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/20d1054eba1807fcf990056cbd09b1e757c3916d9ef29bd5e6cb33ef9390fe20	1125	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		FILESYSTEM/S3	
+build-kit/evidence/bench-pages/20d1054eba1807fcf990056cbd09b1e757c3916d9ef29bd5e6cb33ef9390fe20.txt	1	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/21d6ab88c4ed6c548ebe967c52ce63fed265d055671ab5cef006cec81677994e	1003	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/21d6ab88c4ed6c548ebe967c52ce63fed265d055671ab5cef006cec81677994e.txt	1	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/21d6b3877568eb6b7a3511538f9923b0a6da58ca69a4589f94e296dc96cfda83.txt	161	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/22a86a83e7f475b73c1bf26be8b9f1da2e26342ff342abb6e4627c165db17308.txt	179	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/233001b831df5ce374d4434fc30fe82c1fb96421a8b78dd4845c0c7dac93a4f4.txt	157	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/25ac69ba8fffade75fc6c0e46cba06ea27287ef61fdc151efd12eed7b2ab6980	1331	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT;FILESYSTEM/S3	
+build-kit/evidence/bench-pages/2dae6e6af10ff1d57f0eeaad97f4f89ca73566042f50db24b21521f71dcb6100	853	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/2dae6e6af10ff1d57f0eeaad97f4f89ca73566042f50db24b21521f71dcb6100.txt	159	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/2e34bbfe1d295e082da0aaf4e7ec818bef172b1109bd049b4cf0778ee6da674b.txt	83	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/2f253f6ebf2f34f01af93102dd0f1063fab9abc80b80afcbd438c4424905de2a.txt	125	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT;FILESYSTEM/S3	
+build-kit/evidence/bench-pages/3319edf0355db5afa115b2c0bfb892a3270538d628357f488cf406156fff5dc3	0	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		FILESYSTEM/S3	
+build-kit/evidence/bench-pages/3319edf0355db5afa115b2c0bfb892a3270538d628357f488cf406156fff5dc3.txt	19	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/38f9aa1a402dd821d959f4156161fbaefd8a2bcd1b733799d5fbe11ed52c9eac.txt	333	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/3f40db9c5eff2a526cfbb119a37dda281ad31647aa5d0e92ff2cad24fa3f44b7.txt	157	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/3fd91b016c0af32c41077edbe1f80ef5197c9a67f00c45d646f50049cc485cae	0	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		FILESYSTEM/S3	
+build-kit/evidence/bench-pages/3fd91b016c0af32c41077edbe1f80ef5197c9a67f00c45d646f50049cc485cae.txt	779	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/41f1836542c827bb0c5f6a3584e291c0bdb9c10168d135865ddf94578d729da8	0	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		FILESYSTEM/S3	
+build-kit/evidence/bench-pages/41f1836542c827bb0c5f6a3584e291c0bdb9c10168d135865ddf94578d729da8.txt	1	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/47651915aa7f368ee22d6ef9de2a1330766b25796c85a33d241764d16b773d1a.txt	153	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/48e564e73d20ad1882688c3c365e14341e9b30374a2ce590d87c1586baf2f023.txt	83	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/4bcedff226bf23b2398035d1a572bc6af7448d529d57683d79eb844d4a8fb371.txt	109	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/4d2286ae818afaa7e0e7b750a2e5297e8bbe648e72ad7f8502fffd5fbed2c712.txt	135	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/4ed8fdadd2f54ad12cb6602bae405ff7e16ac4656a40ffe14064c67654f9f06e	3242	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/51255504fb7c459e5746a1e496c6773f57f7b160ff46b41365cb81806ba50a3a.txt	127	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/5230c2239d3b3aa4b3d0b735a91454bee6440175e5d44701a7b96e2c7a07d136.txt	137	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/52eb33c25c4f7367a6c09598281cff5752f4859a6467d5668a369c129ddfe2a8.txt	331	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/55c82bfed88e1b1b3c8c11e1d173471a1367f58a2fb15ec36fbc97767e725ce9.txt	131	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/55ca4c91993c7af4c8dbe7bea0603ff1c092c59733aac53a429c76c00e09f8ed.txt	281	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/56011ebf4684836f2989c563fac9efe668ea928845b902e8ee32af3b58b05792.txt	341	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/576562d201949cc0a41a1ad9cf547af2c057ee079271ebf80e3aec9957f8ca8c.txt	175	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/585a09bf6f29ef5a363a53e89c86348c024cc7fe21f726294b2aa2315e53624c.txt	157	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/59e688821f0cd002a28f0134436e5f8ff006be0bda8a7c69dfa8141b0e358fa4.txt	157	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/5bd2195c01993fc23e34e85efe22cd85a9d6580ea64518b7400aeb20fce23f82.txt	169	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/5df673242c401695f0f33f9fc1f9542a200fda84eadc6ebf6cb5dae0d873b185.txt	83	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/5e4d566af2d5387675ddd2ce43968e5b9a81e27010023cc9e438a250b0bffc4a.txt	83	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/5f49a354b8c1b68df9dd23d53bc20e33501f9d4d67528a76f3e389b1b7544987	1197	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT;FILESYSTEM/S3	
+build-kit/evidence/bench-pages/65676fba04972a9b30f24e94904041b932629db94b6a10c7386a26335c74e1a7	1322	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		DB_READ/WRITE;FILESYSTEM/S3	
+build-kit/evidence/bench-pages/65676fba04972a9b30f24e94904041b932629db94b6a10c7386a26335c74e1a7.txt	1	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/65806bb0c68ed49aeb26405e4b9250583fae61f8200ce9859f8f59d366086ba9.txt	345	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/66df3ca267adb4bad0990af30779e819b882486cbca7018e5f361ca32beea499	1154	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/66ec909d4cb8dd6eac2b6e8755372e73a314893290a3d0f315dbe7b59e6a34bf	1280	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/69c270772a08a449370c0291217c3de4c268a251138608193a7e46c252ab202d.txt	213	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/6bf2c5038228d6df602d26925a6da24ddf6ae2f4ab96f641967f29abab5e7557	0	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		FILESYSTEM/S3	
+build-kit/evidence/bench-pages/6bf2c5038228d6df602d26925a6da24ddf6ae2f4ab96f641967f29abab5e7557.txt	123	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/6cffa8fa1c71b4e475042dd66ec3c3613c1e0c73ba791ffb0f21019b2bad7692.txt	83	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/6faa0ec8872dd3f6e9857ab498abdd5e5f061f072042d5addb0aadd07da21bf5	1593	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/70bbbd77371bde3c635c4ac1c7b3c83cc1bde46b1a1e32aecb4519d0058f75ff.txt	345	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/75cd79ab79dfbf0eb5ac18ba91b5e941be90e6d11ea3b4d8b4802d41e3b12046.txt	88	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT;FILESYSTEM/S3	
+build-kit/evidence/bench-pages/7de946c1865128e7a7aea4598dadc463b1aa136a7e12ad721c72688feb8fec30	1488	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/7e168fcb43e1f6cc27440e59a3903beb4a4f962ef92518f39ba9aa123b57da0c.txt	83	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/7e22d7d0a3e5d53d1805631554bf6d39954e59ab86c5c4ae6c8d98889a5853f1.txt	83	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/7f9586e099f6d5d03f464103f2e928fea8b4c58fc7693ffa047b51a7dd6614c5.txt	157	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/821f3a5a3682ce65cd5b280336120f58f548c4c00c1458bec38038e615a17249.txt	341	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/87288001fabf3f21a75aa6eca36b0a6760a186944b37039e0e5b0184d8d23aad	1459	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT;FILESYSTEM/S3	
+build-kit/evidence/bench-pages/8a1e29fec9c38e4f688f41d4f1fe77e14f258b520307fd60dd5dce49c80bfb3b.txt	83	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/8a87fa7af86e37f92994d38b28048126da76b982f0c624fc29e66de62798f609.txt	135	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/97580e5452483762db4e4fd43ede25b5582872c6e9b17b695e529df92c492d35.txt	5	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/98cbba1a4bd7ed42067088111bd281f06f6433db816df3e1022cc2f37a73126c	211	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/98cbba1a4bd7ed42067088111bd281f06f6433db816df3e1022cc2f37a73126c.txt	107	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/9aa5f4c14161b26b8570624ad58bafd9b88ea5789865a441dd2cbeaa362ca418.txt	331	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/9bbab9a2347b8710528397e1f62394824cf2476f76928b25e00d73f1b4b790ef	986	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/9e723687e119c245a871ce2ee4954d5d05b82fc8cbcb05ae03e6c222d41c37e3.txt	341	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/9f631feca40837d1f53eb545df3730f999a0584c29946a5682a0423dabd6c194.txt	83	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/a400fde13425a42164898d2b80e490f7339394b8b4322642e4bdf96054c1a518.txt	97	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/a6e1a1c4c97b64f08ccc20ff8cbffa862cc5aa64b73dd8b2a4e7598413f7e0ae	0	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		FILESYSTEM/S3	
+build-kit/evidence/bench-pages/a6e1a1c4c97b64f08ccc20ff8cbffa862cc5aa64b73dd8b2a4e7598413f7e0ae.txt	1	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/aa33522df2ed4d5ee26e399f097178d538368c416d6814a5a717f013aa15c70c	0	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		FILESYSTEM/S3	
+build-kit/evidence/bench-pages/aa489df87bca39696c146e17d1ed9b88d14329caf09b6449b05fa543d13d12f4.txt	341	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/abb0bf1ab07ff17fecde7b4f10d278f107bbb0e2c4b272ca5308453997f6de6f	755	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/ae69a6e11ceb28a19da793a688d4bf7b7527fc8c4ada133b3a0869519a25e445	0	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		FILESYSTEM/S3	
+build-kit/evidence/bench-pages/ae69a6e11ceb28a19da793a688d4bf7b7527fc8c4ada133b3a0869519a25e445.txt	1	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/bc664b0c02010672ba2607b59be5eca83cc888823c6d667d87d58c4e6ae7507e.txt	137	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/bc7538f3f946730d298b35134e1b00817580d9c677b34a8bac2c56ae85e3dbd8.txt	83	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/c07a7eaaa2d05382d9f83585ca6e9b752594740b176e48e497c5d3b186d5cb1b	986	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/c07a7eaaa2d05382d9f83585ca6e9b752594740b176e48e497c5d3b186d5cb1b.txt	1	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/c11e1c13acee8299689c5e0b4bfc425c4840182b2b5cf98d49f2519bfe7c478d.txt	273	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/c399dd432dfa7e2e08d648e20a39b8876d82595cc51f4d92b3ddfa2935a9559b.txt	345	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/c514380fb9ded25e85a2849c6a4b020176be9759dfee887139b1c64f78488279	3034	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT;FILESYSTEM/S3	
+build-kit/evidence/bench-pages/c8a96d8b603bb0de1a8e5dbd652b7571570a3057011696b2599901a868b121ef.txt	183	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/ca3007029394e5f6fa52320a2a3116a2bdd0fbb5322b3680e74934794ae771c0.txt	157	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/cc6f2e4d686759dbb42ecb0a0d5a8f3d4070ee33a20c3436b4246581b51a4792.txt	497	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/ce4dea07d5733642df868e7ce9006a449bbcd1691af533e9e8243d9fbbd141da	2165	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT;FILESYSTEM/S3	
+build-kit/evidence/bench-pages/cea60d7c51fb41e7e2a22b55f10ce266adca92616a1b1891c5dc72c14caa76be	1322	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		DB_READ/WRITE;FILESYSTEM/S3	
+build-kit/evidence/bench-pages/d0613fb92b271aa8fa72355878efa198c4bbcb92ee45eb7499e392f712986621.txt	157	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/d64341d1ea5ab605ecca0f4853a6215c2bc0db7becf299cc0a004519eef2e389	1045	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/d6c88c1ed5cbe5fcf13da401321749070edf1cd374bbbe140889cace4afb4c3f.txt	91	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/d746acec1c1682d8d9d85250227cf76b82c575fad551796c2e80d7e113724375.txt	157	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/d7588b026e6a1f15fe002d46e0965887163e15531ff3f14fdfe4616edee4e3dc.txt	83	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/d7ddb3f8342d4b6b84f1de680a540bbb8162ba18bc3da9fa1e2b4be4e564c36b	773	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT;FILESYSTEM/S3	
+build-kit/evidence/bench-pages/d903065db41ae6f9495bd6465e47854dd844c1fc8cd73c9c7448efefdb9d0bb0.txt	2877	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/da89008dde0a6d634a3b0acb8793475c3804f899f23a51b5a1dfff4653fe523b.txt	17	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/dbb95c972afae723efdd873664e0f883e08834c954d204670fc2382cab821c59.txt	341	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/dc9e3b4ee9c61a07871c1018fd5d89ec988cc9ca7f89a230d9c309a54e2f7274	282	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/dd7ecfe45816549ab453a0e71ccbc6a8dc96ba65ab4f018c2b44209b26512478.txt	179	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/e16ecc2afdcc80c0140cbc1f83661af16ae9755070a7d382a21915f1c7f38ef2.txt	83	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/e2bd6ddc7ecce6dfd3f5062c0da3541f8f325fac46ff48f8ae8b5957c3a78dda	2601	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT;FILESYSTEM/S3	
+build-kit/evidence/bench-pages/e88f9cbbf35156747d09415fbd5e738653b581fd21a808e93ffda626e23c6ede	616	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/ea6971fc40fe6a17220ed96139ceadf4fac12417660910a1fa500c37b87e058b.txt	83	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/ecb24ca9e23fc88a9c87f301568cb82eefa6f2d759e4e69df157741eae744568	0	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		FILESYSTEM/S3	
+build-kit/evidence/bench-pages/ecb24ca9e23fc88a9c87f301568cb82eefa6f2d759e4e69df157741eae744568.txt	28	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/ef468f6b25c87d0425d695ffb8a3ee0cdd7ae4d32e6593d4bb14f086e2a2a3c3.txt	157	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/f059004811a7b0f980c8e676d93a38c949d89a43023cb197c17421f0c84fee84.txt	119	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/f13bafdc359d792cacfc47bba3a7d32c162b05cf706d9ea7b5ef3260139440cb.txt	77	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/f97cbe0f8bcc3f0ad9e513aa31a553815316182153353dce2ef7a0c862d072a8.txt	171	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/f9b7fbfaa4fc3aa0f1eeec883ee18ade84866deb8bf267e4f42185c507105d8e.txt	157	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/bench-pages/fb15fca2f5152ea97ed9c14dec1d564ffa3a1b29e579ef0a43460e59a25f1be0.txt	345	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/bench-pages/ff2cd52cbb5806e0b6991629946696744d6150acf23cec01e74bbf819a109cb6	3383	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3	
+build-kit/evidence/benchmark-source-gaps-2026-11-14/austin-civil.html	259	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT;FILESYSTEM/S3	
+build-kit/evidence/benchmark-source-gaps-2026-11-14/austin-civil.txt	137	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/benchmark-source-gaps-2026-11-14/austin-faq.html	271	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT;FILESYSTEM/S3	
+build-kit/evidence/benchmark-source-gaps-2026-11-14/austin-faq.txt	119	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/benchmark-source-gaps-2026-11-14/captures.json	122	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		FILESYSTEM/S3	
+build-kit/evidence/benchmark-source-gaps-2026-11-14/omaha-citations.pdf	0	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		FILESYSTEM/S3	
+build-kit/evidence/benchmark-source-gaps-2026-11-14/omaha-citations.txt	779	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/benchmark-source-gaps-2026-11-14/seattle-hearings.html	986	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/benchmark-source-gaps-2026-11-14/seattle-hearings.txt	91	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/evidence/benchmark-source-gaps-2026-11-14/wa-response-rule.pdf	0	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		FILESYSTEM/S3	
+build-kit/evidence/benchmark-source-gaps-2026-11-14/wa-response-rule.txt	19	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/task-T37-2026-10-22/fixtures/one.png	0	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/task-T37-2026-10-22/fixtures/signature.png	0	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/task-T37-2026-10-22/fixtures/three.png	0	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		FILESYSTEM/S3	
+build-kit/evidence/task-T37-2026-10-22/fixtures/ticket.png	0	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/evidence/task-T37-2026-10-22/fixtures/two.png	0	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		FILESYSTEM/S3	
+build-kit/fixtures/jurisdiction-cases.json	594	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT;FILESYSTEM/S3	
+build-kit/scripts/checkpoint.py	246	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+build-kit/scripts/kit.py	736	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		MAIL_CARRIER;OCR_LLM	
+build-kit/scripts/synthetic_api.py	314	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		DB_READ/WRITE;EMAIL/SUPPORT;MAIL_CARRIER	
+build-kit/scripts/synthetic_browser_matrix.py	491	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		OCR_LLM	
+build-kit/scripts/synthetic_rehearsal.py	886	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		MAIL_CARRIER;OCR_LLM;STRIPE	
+build-kit/state/free-beta-policy.json	66	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+build-kit/state/guard-freeze.json	63	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+cloudbuild-backend.yaml	22	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+cloudbuild.yaml	36	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		STRIPE	
+compose.yaml	35	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		STRIPE	
+deploy/Caddyfile	9	DOC_ACTIVE	UNCLASSIFIED	doc		NONE	
+deploy/Caddyfile.private	21	DOC_ACTIVE	UNCLASSIFIED	doc		NONE	
+deploy/backup.sh	92	DOC_ACTIVE	UNCLASSIFIED	doc		NONE	
+deploy/check-build-inputs.sh	17	DOC_ACTIVE	UNCLASSIFIED	doc		NONE	
+deploy/check-frontend-start.mjs	35	DOC_ACTIVE	UNCLASSIFIED	doc		NONE	
+deploy/cloudrun-frontend.service.yaml	125	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		FILESYSTEM/S3	
+deploy/compose.private-vm.yaml	116	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+deploy/compose.production.yaml	104	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		EMAIL/SUPPORT	
+deploy/compose.replication.yaml	19	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+deploy/lifecycle.sh	222	DOC_ACTIVE	UNCLASSIFIED	doc		DB_READ/WRITE	
+deploy/litestream.yml	11	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		DB_READ/WRITE	
+deploy/private-images.py	54	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+deploy/provision-host.sh	82	DOC_ACTIVE	UNCLASSIFIED	doc		NONE	
+deploy/render-private-frontend.py	192	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+deploy/scheduler-loop.sh	38	DOC_ACTIVE	UNCLASSIFIED	doc		NONE	
+deploy/systemd/parkingbreaker-backup-private.timer	8	DOC_ACTIVE	UNCLASSIFIED	doc		NONE	
+deploy/systemd/parkingbreaker-backup.service	13	DOC_ACTIVE	UNCLASSIFIED	doc		NONE	
+deploy/systemd/parkingbreaker-backup.timer	8	DOC_ACTIVE	UNCLASSIFIED	doc		NONE	
+deploy/systemd/parkingbreaker-paid-close.service	15	DOC_ACTIVE	UNCLASSIFIED	doc		NONE	
+deploy/systemd/parkingbreaker-route-monitor.service	11	DOC_ACTIVE	UNCLASSIFIED	doc		DB_READ/WRITE	
+deploy/systemd/parkingbreaker-route-monitor.timer	10	DOC_ACTIVE	UNCLASSIFIED	doc		NONE	
+deploy/validate.sh	38	DOC_ACTIVE	UNCLASSIFIED	doc		NONE	
+docs/BETA-READINESS.md	212	DOC_ACTIVE	UNCLASSIFIED	doc		DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3;MUNICIPAL_PORTAL;OCR_LLM;STRIPE	
+docs/CONSOLIDATION.md	123	DOC_ACTIVE	UNCLASSIFIED	doc		FILESYSTEM/S3	
+docs/CURSOR-AGENT-ONBOARDING.md	53	DOC_ACTIVE	UNCLASSIFIED	doc		DB_READ/WRITE;MAIL_CARRIER	
+docs/CUSTOMER-CHOICE-RULES.md	90	DOC_ACTIVE	UNCLASSIFIED	doc		EMAIL/SUPPORT	
+docs/OCR-ROUTING.md	92	DOC_ACTIVE	UNCLASSIFIED	doc		OCR_LLM	
+docs/PARKINGBREAKER-ENGINEERING-STORY.md	129	DOC_ACTIVE	UNCLASSIFIED	doc		DB_READ/WRITE;EMAIL/SUPPORT	
+docs/ROADMAP.md	128	DOC_ACTIVE	UNCLASSIFIED	doc		DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3	
+docs/TELEMETRY-FOUNDATION.md	178	DOC_ACTIVE	UNCLASSIFIED	doc		DB_READ/WRITE;OCR_LLM	
+docs/bench/answer-key.jsonl	17	DOC_ACTIVE	UNCLASSIFIED	doc		EMAIL/SUPPORT;FILESYSTEM/S3	
+docs/bench/deep-city-dossiers-2026-10-27.md	1138	DOC_ACTIVE	UNCLASSIFIED	doc		EMAIL/SUPPORT;FILESYSTEM/S3	
+docs/bench/sf-answer-key.jsonl	6	DOC_ACTIVE	UNCLASSIFIED	doc		EMAIL/SUPPORT	
+docs/operations/controlled-beta.md	852	DOC_ACTIVE	UNCLASSIFIED	doc		DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3;MUNICIPAL_PORTAL;OCR_LLM;STRIPE	
+docs/operations/service-mode.md	149	DOC_ACTIVE	UNCLASSIFIED	doc		DB_READ/WRITE	
+docs/plans/gate-01-filing.md	11	DOC_ACTIVE	UNCLASSIFIED	doc		NONE	
+docs/plans/jurisdiction-test-harness.md	71	DOC_ACTIVE	UNCLASSIFIED	doc		NONE	
+docs/plans/launch-to-national-readiness.md	403	DOC_ACTIVE	UNCLASSIFIED	doc		EMAIL/SUPPORT;MAIL_CARRIER;OCR_LLM	
+docs/verification/android-curbside-2026-11-18.json	144	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+docs/verification/android-smoke-2026-11-15.json	53	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		FILESYSTEM/S3	
+docs/verification/browser-rehearsals-2026-11-16.json	230	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		OCR_LLM	
+docs/verification/checkout-sequential-2026-11-27.json	237	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		OCR_LLM	
+docs/verification/code-review-2026-11-22.json	202	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT;FILESYSTEM/S3;MAIL_CARRIER	
+docs/verification/consolidation-2026-11-15.json	159	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		FILESYSTEM/S3	
+docs/verification/controlled-beta-2026-11-15.json	121	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		OCR_LLM	
+docs/verification/controlled-beta-independent-review-2026-11-15.json	97	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+docs/verification/deepseek-corrected-live-2026-11-16.json	100	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		MUNICIPAL_PORTAL	
+docs/verification/deepseek-first-live-2026-11-15.json	107	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		FILESYSTEM/S3	
+docs/verification/deepseek-vision-2026-11-15.json	235	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		FILESYSTEM/S3;OCR_LLM	
+docs/verification/deployment-preview-2026-11-17.json	135	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT;FILESYSTEM/S3;OCR_LLM	
+docs/verification/expanded-launch-checks-2026-11-18.json	674	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3;MAIL_CARRIER;STRIPE	
+docs/verification/family-preview-2026-11-18.json	115	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+docs/verification/filing-checkout-2026-11-27.json	769	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3;OCR_LLM;STRIPE	
+docs/verification/filing-rules-2026-11-18.json	43	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+docs/verification/first-review-la-ny-2026-11-26.json	153	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		FILESYSTEM/S3	
+docs/verification/gate-01-filing-execution-2026-12-08.json	41	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+docs/verification/hurtle-journey-2026-11-18.json	194	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		OCR_LLM	
+docs/verification/imports-2026-11-15.json	751	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		FILESYSTEM/S3	
+docs/verification/increment-2026-11-21a.json	265	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3;MAIL_CARRIER;STRIPE	
+docs/verification/journey-capture-start-2026-11-17.json	204	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		DB_READ/WRITE	
+docs/verification/journey-reconstruction-2026-11-17.json	104	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		DB_READ/WRITE	
+docs/verification/launch-increments-2026-11-17.json	66	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+docs/verification/launch-local-qualification-3e9995d-2026-12-08.json	42	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		OCR_LLM	
+docs/verification/launch-local-qualification-f50129c-2026-12-08.json	22	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+docs/verification/launch-qualification-2026-11-27.json	1286	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3;MAIL_CARRIER;OCR_LLM;STRIPE	
+docs/verification/launch-readiness-gates-2026-12-08.json	44	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+docs/verification/launch-safeguards-2026-11-20.json	73	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+docs/verification/nationwide-service-readiness-2026-11-26.json	71	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+docs/verification/ocr-manual-review-2026-11-17.json	191	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		DB_READ/WRITE;OCR_LLM	
+docs/verification/owner-pin-packet-2026-12-08.json	65	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		MAIL_CARRIER	
+docs/verification/p04-deepseek-single-2026-11-18.json	81	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		FILESYSTEM/S3	
+docs/verification/p06-r05-2026-11-22.json	190	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		DB_READ/WRITE;OCR_LLM;STRIPE	
+docs/verification/paid-cohort-2026-11-18.json	186	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+docs/verification/paid-launch-2026-11-25.json	164	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT;MAIL_CARRIER;STRIPE	
+docs/verification/paid-qualification-2026-11-26.json	90	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		DB_READ/WRITE;FILESYSTEM/S3;MAIL_CARRIER;STRIPE	
+docs/verification/paid-recovery-2026-11-26.json	362	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		DB_READ/WRITE;EMAIL/SUPPORT;MAIL_CARRIER;STRIPE	
+docs/verification/polish-2026-11-16.json	56	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		OCR_LLM	
+docs/verification/publication-2026-11-16.json	136	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+docs/verification/publication-2026-11-17.json	3048	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3;MAIL_CARRIER;MUNICIPAL_PORTAL;OCR_LLM;STRIPE	
+docs/verification/r01-candidate-2026-11-20.json	104	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		DB_READ/WRITE;EMAIL/SUPPORT	
+docs/verification/r01-candidate-2026-11-21.json	187	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		DB_READ/WRITE;EMAIL/SUPPORT;OCR_LLM	
+docs/verification/r01-candidate-2026-11-26.json	633	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3;MAIL_CARRIER;OCR_LLM;STRIPE	
+docs/verification/r02-cutover-2026-11-18.json	139	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT;OCR_LLM	
+docs/verification/r02-target-preflight-2026-11-17.json	716	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT;MAIL_CARRIER	
+docs/verification/r02-target-preflight-2026-11-18.json	810	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		FILESYSTEM/S3	
+docs/verification/r02-target-preflight-2026-11-21.json	97	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		DB_READ/WRITE;STRIPE	
+docs/verification/r06-reconciliation-2026-11-21.json	628	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3;MAIL_CARRIER;OCR_LLM;STRIPE	
+docs/verification/rehearsal-2026-11-23.json	182	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		DB_READ/WRITE;FILESYSTEM/S3;MAIL_CARRIER;OCR_LLM;STRIPE	
+docs/verification/repo-cleanup-2026-11-16.json	249	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		DB_READ/WRITE	
+docs/verification/sandbox-callbacks-and-research-2026-11-26.json	332	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		DB_READ/WRITE;EMAIL/SUPPORT;MAIL_CARRIER;MUNICIPAL_PORTAL;OCR_LLM;STRIPE	
+docs/verification/saugus-comparison-2026-12-03.json	1037	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT;FILESYSTEM/S3;MAIL_CARRIER;MUNICIPAL_PORTAL;OCR_LLM;STRIPE	
+docs/verification/saugus-destination-layout-2026-12-05.json	233	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		FILESYSTEM/S3	
+docs/verification/saugus-directory-discovery-2026-11-27.json	550	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		DB_READ/WRITE;OCR_LLM;STRIPE	
+docs/verification/saugus-filing-output-2026-11-28.json	2254	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3;MAIL_CARRIER;OCR_LLM;STRIPE	
+docs/verification/saugus-google-rehearsal-2026-11-27.json	301	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		DB_READ/WRITE;OCR_LLM	
+docs/verification/saugus-hosted-destination-2026-12-05.json	306	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		DB_READ/WRITE;FILESYSTEM/S3	
+docs/verification/saugus-hosted-health-2026-12-04.json	268	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		DB_READ/WRITE;MAIL_CARRIER;STRIPE	
+docs/verification/saugus-hosted-stage-2026-11-28.json	287	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		DB_READ/WRITE;FILESYSTEM/S3;MAIL_CARRIER;OCR_LLM;STRIPE	
+docs/verification/saugus-hosted-startup-2026-12-05.json	111	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		FILESYSTEM/S3;MAIL_CARRIER;STRIPE	
+docs/verification/saugus-launch-continuation-2026-12-03.json	1777	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		DB_READ/WRITE;FILESYSTEM/S3;MAIL_CARRIER;OCR_LLM;STRIPE	
+docs/verification/saugus-printed-instructions-2026-12-03.json	1197	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3;MAIL_CARRIER;OCR_LLM;STRIPE	
+docs/verification/saugus-prior-filing-2026-12-04.json	151	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		MAIL_CARRIER;OCR_LLM;STRIPE	
+docs/verification/saugus-private-health-2026-12-04.json	151	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		DB_READ/WRITE	
+docs/verification/ticket-scenarios/README.md	104	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+docs/verification/ticket-scenarios/additional-contracts.json	8790	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		DB_READ/WRITE;EMAIL/SUPPORT;MAIL_CARRIER;MUNICIPAL_PORTAL;OCR_LLM;STRIPE	
+docs/verification/ticket-scenarios/audit.md	16	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		FILESYSTEM/S3	
+docs/verification/ticket-scenarios/browser-fixtures.json	74	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		DB_READ/WRITE;FILESYSTEM/S3	
+docs/verification/ticket-scenarios/coverage.md	79	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		FILESYSTEM/S3	
+docs/verification/ticket-scenarios/durable-and-provider-fields.json	1358	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		DB_READ/WRITE;EMAIL/SUPPORT;MAIL_CARRIER;OCR_LLM;STRIPE	
+docs/verification/ticket-scenarios/existing-tables.json	1179	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT;FILESYSTEM/S3;MAIL_CARRIER;OCR_LLM	
+docs/verification/ticket-scenarios/family-interactions.json	1739	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT;MAIL_CARRIER	
+docs/verification/ticket-scenarios/field-assertions.json	37485	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3;MAIL_CARRIER;MUNICIPAL_PORTAL;OCR_LLM;STRIPE	
+docs/verification/ticket-scenarios/field-decisions.tsv	30	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT;FILESYSTEM/S3	
+docs/verification/ticket-scenarios/field-status.tsv	3480	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3;MAIL_CARRIER;MUNICIPAL_PORTAL;OCR_LLM;STRIPE	
+docs/verification/ticket-scenarios/fields.json	14943	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3;MAIL_CARRIER;OCR_LLM;STRIPE	
+docs/verification/ticket-scenarios/hidden-field-status.tsv	673	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		DB_READ/WRITE;EMAIL/SUPPORT;MAIL_CARRIER;OCR_LLM;STRIPE	
+docs/verification/ticket-scenarios/inherited-evidence.json	2710	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3;MAIL_CARRIER;OCR_LLM;STRIPE	
+docs/verification/ticket-scenarios/interactions.json	672	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+docs/verification/ticket-scenarios/journeys.json	263	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+docs/verification/ticket-scenarios/launch-pair-evidence.json	10271	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT;FILESYSTEM/S3;MAIL_CARRIER	
+docs/verification/ticket-scenarios/matrix.json	707	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+docs/verification/ticket-scenarios/observations.json	1473	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3	
+docs/verification/ticket-scenarios/run-evidence.json	165	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+docs/verification/ticket-scenarios/saugus-origin.json	252	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT;OCR_LLM	
+docs/verification/ticket-scenarios/ui-observations.json	774	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		FILESYSTEM/S3;OCR_LLM	
+docs/verification/unfamiliar-issuer-fixtures/cambridge.png	0	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+docs/verification/unfamiliar-issuer-fixtures/gatech.png	0	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		NONE	
+docs/verification/unfamiliar-issuer-rehearsal-2026-11-18.json	31	VERIFICATION_ARTIFACT	S8_VERIFICATION_TESTS	receipt		EMAIL/SUPPORT	
+legacy/HANDOFFlegacy.md	28	LEGACY_DEAD_CANDIDATE	UNCLASSIFIED	asset		DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3	
+legacy/README.md	7	LEGACY_DEAD_CANDIDATE	UNCLASSIFIED	asset		NONE	
+legacy/backend/docs/api-contract.md	1252	LEGACY_DEAD_CANDIDATE	UNCLASSIFIED	asset		DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3;MUNICIPAL_PORTAL;STRIPE	
+legacy/docs/AGENTS-2026-11-workflow.md	57	LEGACY_DEAD_CANDIDATE	UNCLASSIFIED	asset		DB_READ/WRITE;EMAIL/SUPPORT;OCR_LLM	
+legacy/docs/AGENTS-2026-12-cursor-orchestration.md	19	LEGACY_DEAD_CANDIDATE	UNCLASSIFIED	asset		OCR_LLM	
+legacy/docs/AGENTS-2026-12-parkingbreaker-invariants.md	103	LEGACY_DEAD_CANDIDATE	UNCLASSIFIED	asset		DB_READ/WRITE;EMAIL/SUPPORT;OCR_LLM	
+legacy/docs/ROADMAPlegacy.md	392	LEGACY_DEAD_CANDIDATE	UNCLASSIFIED	asset		DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3;MAIL_CARRIER;STRIPE	
+legacy/docs/architecture-v8.md	1678	LEGACY_DEAD_CANDIDATE	UNCLASSIFIED	asset		DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3;MAIL_CARRIER;OCR_LLM;STRIPE	
+legacy/docs/reports/2026-11-21-session-report.md	140	LEGACY_DEAD_CANDIDATE	UNCLASSIFIED	asset		DB_READ/WRITE;EMAIL/SUPPORT;STRIPE	
+legacy/manifest.json	41	LEGACY_DEAD_CANDIDATE	UNCLASSIFIED	asset		NONE	
+scripts/flash-key.sh	41	DOC_ACTIVE	UNCLASSIFIED	doc		NONE	
+support-system/README.md	69	DOC_ACTIVE	UNCLASSIFIED	doc		DB_READ/WRITE;EMAIL/SUPPORT	
+support-system/apps-script/Config.gs	49	DOC_ACTIVE	UNCLASSIFIED	doc		EMAIL/SUPPORT	
+support-system/apps-script/Intake.gs	121	DOC_ACTIVE	UNCLASSIFIED	doc		EMAIL/SUPPORT	
+support-system/apps-script/Main.gs	158	DOC_ACTIVE	UNCLASSIFIED	doc		EMAIL/SUPPORT	
+support-system/apps-script/Safeguards.gs	95	DOC_ACTIVE	UNCLASSIFIED	doc		NONE	
+support-system/apps-script/appsscript.json	11	CONFIG_INFRA	S7_SHARED_FOUNDATION	config		NONE	
+support-system/tests/thin_intake.test.js	287	PROD_RUNTIME	UNCLASSIFIED	asset		EMAIL/SUPPORT	
+tools/consolidate-codebase.py	441	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		NONE	
+tools/control-dashboard/README.md	25	DOC_ACTIVE	UNCLASSIFIED	doc		NONE	
+tools/control-dashboard/index.html	462	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		DB_READ/WRITE;MAIL_CARRIER;STRIPE	
+tools/control-dashboard/server.py	266	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		NONE	
+tools/deepseek-delegate/README.md	190	DOC_ACTIVE	UNCLASSIFIED	doc		NONE	
+tools/deepseek-delegate/delegate.py	346	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		NONE	
+tools/deepseek-delegate/test_delegate.py	108	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		NONE	
+tools/qualification/close_paid_admission.py	194	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		DB_READ/WRITE	
+tools/qualification/encrypted_backup_object.py	460	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		FILESYSTEM/S3	
+tools/qualification/jurisdiction_harness.py	139	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		NONE	
+tools/qualification/launch_pair_evidence.py	1006	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		EMAIL/SUPPORT;MAIL_CARRIER	
+tools/qualification/mcode_research_sweep.py	402	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		MUNICIPAL_PORTAL	
+tools/qualification/parkingbreaker_uptime.py	161	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		EMAIL/SUPPORT	
+tools/qualification/printed_instructions_android.py	279	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		MAIL_CARRIER;OCR_LLM;STRIPE	
+tools/qualification/research_campaign.py	107	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		MUNICIPAL_PORTAL;OCR_LLM	
+tools/qualification/returned-mail-screen.cjs	61	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		NONE	
+tools/qualification/rollback_order_replay.py	639	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		DB_READ/WRITE;FILESYSTEM/S3;MAIL_CARRIER;MUNICIPAL_PORTAL;STRIPE	
+tools/qualification/rollback_record_readback.py	173	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		DB_READ/WRITE	
+tools/qualification/runner_syntax_preflight.py	133	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		NONE	
+tools/qualification/saugus-browser.cjs	361	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		FILESYSTEM/S3;OCR_LLM	
+tools/qualification/saugus-form.cjs	69	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		NONE	
+tools/qualification/saugus-post-login	31	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		FILESYSTEM/S3	
+tools/qualification/saugus-teardown.py	233	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		DB_READ/WRITE	
+tools/qualification/saugus_component_transport.py	337	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		OCR_LLM	
+tools/qualification/saugus_cutover.py	583	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		EMAIL/SUPPORT;STRIPE	
+tools/qualification/saugus_cutover_target.py	577	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		DB_READ/WRITE	
+tools/qualification/saugus_disclosures.py	133	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		NONE	
+tools/qualification/saugus_post_login.py	1251	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		DB_READ/WRITE;FILESYSTEM/S3;MAIL_CARRIER;STRIPE	
+tools/qualification/saugus_stage_health.py	222	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		DB_READ/WRITE	
+tools/qualification/saugus_ticket.py	58	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		NONE	
+tools/qualification/test-saugus-form.cjs	102	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		NONE	
+tools/qualification/test_close_paid_admission.py	193	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+tools/qualification/test_encrypted_backup_object.py	287	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;FILESYSTEM/S3;MAIL_CARRIER	
+tools/qualification/test_parkingbreaker_uptime.py	174	TEST_SUITE	S8_VERIFICATION_TESTS	test		EMAIL/SUPPORT	
+tools/qualification/test_saugus_component_transport.py	172	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+tools/qualification/test_saugus_cutover_target.py	525	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE	
+tools/qualification/test_saugus_disclosures.py	38	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+tools/qualification/test_saugus_packet_handoff.py	258	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;FILESYSTEM/S3;MUNICIPAL_PORTAL	
+tools/qualification/test_saugus_post_login.py	1451	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT;FILESYSTEM/S3;MAIL_CARRIER;STRIPE	
+tools/qualification/test_saugus_stage_health.py	270	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE	
+tools/qualification/ticket_assertion_inventory.py	214	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		NONE	
+tools/qualification/ticket_contract_inventory.py	143	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		DB_READ/WRITE;EMAIL/SUPPORT;MUNICIPAL_PORTAL;OCR_LLM	
+tools/qualification/ticket_existing_tables.py	132	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		NONE	
+tools/qualification/ticket_field_inventory.py	120	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		DB_READ/WRITE;EMAIL/SUPPORT;MAIL_CARRIER;OCR_LLM;STRIPE	
+tools/qualification/ticket_field_status.py	116	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		NONE	
+tools/qualification/ticket_hidden_fields.py	145	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		DB_READ/WRITE	
+tools/qualification/ticket_scenarios.py	160	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		NONE	
+tools/qualification/vision-data/back.png	0	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		NONE	
+tools/qualification/vision-data/clear_jpeg.jpg	0	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		NONE	
+tools/qualification/vision-data/clear_png.png	0	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		NONE	
+tools/qualification/vision-data/front_back.png	0	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		NONE	
+tools/qualification/vision-data/manifest.json	305	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		NONE	
+tools/qualification/vision-data/missing_deadline.png	0	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		FILESYSTEM/S3	
+tools/qualification/vision-data/missing_notice_date.png	0	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		FILESYSTEM/S3	
+tools/qualification/vision-data/rotated.png	0	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		FILESYSTEM/S3	
+tools/qualification/vision-data/untrusted_annotation.png	0	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		NONE	
+tools/qualification/vision-data/wrong_confirmation.png	0	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		NONE	
+tools/qualification/vision_campaign.py	115	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		OCR_LLM	
+tools/source-review/README.md	23	DOC_ACTIVE	UNCLASSIFIED	doc		NONE	
+tools/source-review/test_update_source_review.py	86	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		NONE	
+tools/source-review/update_source_review.py	1070	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		DB_READ/WRITE;EMAIL/SUPPORT	
+tools/tests/test_check_cli.py	85	OPS_TOOLING	S6_OPS_OBSERVABILITY	cli		NONE	
+web/.gitignore	12	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+web/Dockerfile	23	CONFIG_INFRA	S7_SHARED_FOUNDATION	config	build_target	FILESYSTEM/S3;STRIPE	
+web/app/access/layout.tsx	7	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/app/access/page.tsx	5	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/app/brand-logo.css	58	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui		NONE	
+web/app/design-preview/README.md	25	DOC_ACTIVE	UNCLASSIFIED	doc		FILESYSTEM/S3	
+web/app/design-preview/intake/page.tsx	3	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/app/design-preview/layout.tsx	13	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/app/design-preview/logo-lab/page.tsx	3	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/app/design-preview/page.tsx	3	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/app/design-preview/rules/page.tsx	22	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/app/dev-worker/[caseId]/[step]/route.ts	24	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	POST	NONE	
+web/app/favicon.ico	0	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui		NONE	
+web/app/fonts.css	74	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui		NONE	
+web/app/globals.css	4977	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui		FILESYSTEM/S3;STRIPE	
+web/app/journey.css	1503	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui		FILESYSTEM/S3	
+web/app/layout.tsx	48	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/app/motion-preview/README.md	33	DOC_ACTIVE	UNCLASSIFIED	doc		FILESYSTEM/S3	
+web/app/motion-preview/layout.tsx	15	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/app/motion-preview/page.tsx	5	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/app/motion-preview/rules/page.tsx	22	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/app/outcomes/opt-out/page.tsx	5	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/app/outcomes/pilot/page.tsx	8	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/app/page.tsx	2280	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	EMAIL/SUPPORT;FILESYSTEM/S3;OCR_LLM;STRIPE	
+web/app/privacy/page.tsx	35	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/app/refund-policy/page.tsx	34	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/app/robots.ts	10	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui		NONE	
+web/app/sitemap.ts	12	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui		NONE	
+web/app/street-guide.css	204	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui		NONE	
+web/app/terms/page.tsx	39	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/app/try-hurtle/page.tsx	15	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/components/AccessLoading.tsx	15	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/components/ActionBar.tsx	44	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/components/BetaNotices.tsx	753	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	FILESYSTEM/S3	
+web/components/BottomSheet.tsx	124	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/components/BrandLogo.tsx	12	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/components/CardField.tsx	56	PROD_RUNTIME	S4_PAYMENTS_LEDGER	ui	react_component	STRIPE	
+web/components/CaseVisuals.tsx	178	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/components/ConciergeMark.tsx	22	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/components/CurbsidePhotos.tsx	120	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/components/CustomerAccess.tsx	427	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	EMAIL/SUPPORT	
+web/components/CustomerChoiceRules.tsx	42	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/components/DesktopAside.tsx	136	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/components/DestinationChoice.tsx	63	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/components/ExactPacketPages.tsx	105	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/components/FactRow.tsx	56	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/components/Header.tsx	126	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/components/HurtleGuide.tsx	25	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/components/HurtleMascot.tsx	52	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/components/Icons.tsx	92	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/components/IntakeIntroduction.tsx	99	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/components/IntakeTrust.tsx	44	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/components/InteractivePulse.tsx	119	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/components/JourneyCard.tsx	31	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/components/LegalDisclosure.tsx	20	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/components/LiveDetails.tsx	373	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	EMAIL/SUPPORT;FILESYSTEM/S3	
+web/components/LiveFulfillment.tsx	274	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	EMAIL/SUPPORT	
+web/components/LiveLetter.tsx	635	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	FILESYSTEM/S3	
+web/components/LiveResearch.tsx	236	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	FILESYSTEM/S3	
+web/components/LocalJourneyPreview.tsx	9	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/components/OutcomeLink.tsx	123	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	EMAIL/SUPPORT	
+web/components/PilotFeedback.tsx	172	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/components/PilotFeedbackLink.tsx	51	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/components/Receipts.tsx	64	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/components/RequiredCopies.tsx	116	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	FILESYSTEM/S3	
+web/components/Step1Ticket.tsx	726	PROD_RUNTIME	S1_INTAKE_OCR	ui	react_component	FILESYSTEM/S3	
+web/components/Step2YourSide.tsx	361	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	FILESYSTEM/S3	
+web/components/Step3Research.tsx	168	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	FILESYSTEM/S3	
+web/components/Step4BetaOffer.tsx	148	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/components/Step4Offer.tsx	262	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	STRIPE	
+web/components/Step5Window.tsx	139	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/components/Step6LetterStudio.tsx	368	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/components/Step7Mailed.tsx	183	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/components/Step8Stop.tsx	195	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/components/Step9Conflict.tsx	94	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/components/StepJumper.tsx	57	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/components/StreetGuide.tsx	82	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/components/SupportCaseIdCard.tsx	62	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	EMAIL/SUPPORT	
+web/components/TicketFactCards.tsx	81	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/components/TicketFactReview.tsx	473	PROD_RUNTIME	S1_INTAKE_OCR	ui	react_component	FILESYSTEM/S3	
+web/components/Timeline.tsx	21	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/components/brand/BrandFrame.tsx	33	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/components/brand/BrandLanding.tsx	20	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/components/brand/CityLightLab.tsx	74	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	FILESYSTEM/S3	
+web/components/brand/CityLightShell.tsx	48	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/components/brand/HurtleExpression.tsx	12	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/components/brand/HurtleShell.tsx	85	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/components/brand/IntakeMotionPreview.tsx	81	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	FILESYSTEM/S3	
+web/components/brand/MotionJourney.tsx	205	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	react_component	NONE	
+web/components/brand/brand.module.css	157	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui		NONE	
+web/components/brand/city-light-lab.module.css	67	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui		NONE	
+web/components/brand/cityLightNetwork.ts	67	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui	completedNodeIds	NONE	
+web/components/brand/motion-journey.module.css	192	PROD_RUNTIME	S7_SHARED_FOUNDATION	ui		NONE	
+web/eslint.config.mjs	10	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+web/lib/api-types.ts	5316	PROD_RUNTIME	S7_SHARED_FOUNDATION	contract		EMAIL/SUPPORT;MAIL_CARRIER;OCR_LLM;STRIPE	
+web/lib/api.ts	726	PROD_RUNTIME	S7_SHARED_FOUNDATION	contract	api_client	EMAIL/SUPPORT;FILESYSTEM/S3	
+web/lib/fulfillment.ts	137	PROD_RUNTIME	S5_FULFILLMENT_DISPATCH	dispatch	mailClassName,dispatchSettled,matchingTracking,mailingConfirmed,offlinePaymentAllowed,customerStage,paymentCopy,fulfillmentCopy	NONE	web/tests/fulfillment.spec.ts
+web/lib/intake.ts	394	PROD_RUNTIME	UNCLASSIFIED	asset	contactErrors,emptyFactDraft,isIsoCalendarDate,validateFactDraft,literalFromReading,literalFromSnapshot,draftAfterTicketPhotoChange,factDraftFromReading	EMAIL/SUPPORT;OCR_LLM	web/tests/durable-intake.spec.ts
+web/lib/legal.ts	129	PROD_RUNTIME	UNCLASSIFIED	asset		EMAIL/SUPPORT;FILESYSTEM/S3;MUNICIPAL_PORTAL	
+web/lib/openapi.json	1	PROD_RUNTIME	S7_SHARED_FOUNDATION	contract		EMAIL/SUPPORT;MAIL_CARRIER;OCR_LLM;STRIPE	
+web/lib/prices.ts	2	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+web/lib/support-case-id.ts	11	PROD_RUNTIME	UNCLASSIFIED	asset	formatSupportCaseId	NONE	web/tests/support-case-id.spec.ts
+web/lib/ticket-observability.ts	169	PROD_RUNTIME	UNCLASSIFIED	asset	useTicketReviewObservation	NONE	web/tests/ticket-observability.spec.ts
+web/lib/useWorkspaceAutosave.ts	109	PROD_RUNTIME	UNCLASSIFIED	asset	useWorkspaceAutosave	NONE	
+web/next.config.ts	82	PROD_RUNTIME	UNCLASSIFIED	asset		STRIPE	
+web/package-lock.json	6549	PROD_RUNTIME	UNCLASSIFIED	asset		FILESYSTEM/S3;STRIPE	
+web/package.json	31	PROD_RUNTIME	UNCLASSIFIED	asset		STRIPE	
+web/playwright.beta.config.ts	133	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+web/playwright.config.ts	18	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+web/public/fonts/027647acf05c7ff8-s.woff2	0	PROD_RUNTIME	UNCLASSIFIED	asset		FILESYSTEM/S3	
+web/public/fonts/11c4c3cba9a7e226-s.woff2	0	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+web/public/fonts/19cfc7226ec3afaa-s.woff2	0	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+web/public/fonts/1f3fe8c6df3d47c1-s.p.woff2	0	PROD_RUNTIME	UNCLASSIFIED	asset		FILESYSTEM/S3	
+web/public/fonts/21350d82a1f187e9-s.woff2	0	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+web/public/fonts/279bb7a1be217873-s.woff2	0	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+web/public/fonts/3e8ab5100a4aa694-s.woff2	0	PROD_RUNTIME	UNCLASSIFIED	asset		FILESYSTEM/S3	
+web/public/fonts/549c72aca63c3e8a-s.woff2	0	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+web/public/fonts/58f386aa6b1a2a92-s.woff2	0	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+web/public/fonts/636a5ac981f94f8b-s.p.woff2	0	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+web/public/fonts/6fe53d21e6e7ebd8-s.woff2	0	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+web/public/fonts/73cb51aac9c97f90-s.woff2	0	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+web/public/fonts/82179190dde1591d-s.woff2	0	PROD_RUNTIME	UNCLASSIFIED	asset		FILESYSTEM/S3	
+web/public/fonts/8e9860b6e62d6359-s.woff2	0	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+web/public/fonts/8ebc6e9dde468c4a-s.woff2	0	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+web/public/fonts/9754fd1e347c437b-s.woff2	0	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+web/public/fonts/9e7b0a821b9dfcb4-s.woff2	0	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+web/public/fonts/b78b37b810acce9f-s.woff2	0	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+web/public/fonts/ba9851c3c22cd980-s.woff2	0	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+web/public/fonts/c5fe6dc8356a8c31-s.woff2	0	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+web/public/fonts/c67326d545bf0a00-s.woff2	0	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+web/public/fonts/cdec7fa3927eb560-s.p.woff2	0	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+web/public/fonts/d51fd126416ee4c8-s.woff2	0	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+web/public/fonts/d9a2293b6b8212a5-s.p.woff2	0	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+web/public/fonts/dc4d8d7cae82600c-s.woff2	0	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+web/public/fonts/df0a9ae256c0569c-s.woff2	0	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+web/public/fonts/e4af272ccee01ff0-s.p.woff2	0	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+web/public/fonts/fe4c52824bfaed3e-s.woff2	0	PROD_RUNTIME	UNCLASSIFIED	asset		FILESYSTEM/S3	
+web/public/fonts/ibmplexmono-OFL.txt	93	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+web/public/fonts/inter-OFL.txt	93	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+web/public/fonts/manifest.json	506	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+web/public/fonts/merriweather-OFL.txt	93	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+web/public/fonts/plusjakartasans-OFL.txt	93	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+web/public/images/brand/hurtle-city-light-v2-static.svg	25	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+web/public/images/brand/hurtle-city-light-v2.svg	25	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+web/public/images/brand/hurtle-natural-shell-concept.png	0	PROD_RUNTIME	UNCLASSIFIED	asset		FILESYSTEM/S3	
+web/public/images/brand/ink-edge.png	0	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+web/public/images/brand/paper-grain.png	0	PROD_RUNTIME	UNCLASSIFIED	asset		FILESYSTEM/S3	
+web/public/images/brand/parking-breaker-city-light-v2-lockup.svg	25	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+web/public/images/brand/parkingbreaker-pb-shell.webp	0	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+web/public/images/curbside/ahead.webp	0	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+web/public/images/curbside/behind-left.webp	0	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+web/public/images/curbside/behind-right.webp	0	PROD_RUNTIME	UNCLASSIFIED	asset		FILESYSTEM/S3	
+web/public/images/curbside/front.webp	0	PROD_RUNTIME	UNCLASSIFIED	asset		FILESYSTEM/S3	
+web/public/images/curbside/rear-right.webp	0	PROD_RUNTIME	UNCLASSIFIED	asset		FILESYSTEM/S3	
+web/public/images/curbside/wide-street.webp	0	PROD_RUNTIME	UNCLASSIFIED	asset		FILESYSTEM/S3	
+web/public/images/hurtle/14-standalone-spokesperson.png	0	PROD_RUNTIME	UNCLASSIFIED	asset		FILESYSTEM/S3	
+web/public/images/hurtle/15-welcoming-pose.png	0	PROD_RUNTIME	UNCLASSIFIED	asset		FILESYSTEM/S3	
+web/public/images/hurtle/16-thumbs-up-pose.png	0	PROD_RUNTIME	UNCLASSIFIED	asset		FILESYSTEM/S3	
+web/public/images/hurtle/17-support-avatar.png	0	PROD_RUNTIME	UNCLASSIFIED	asset		FILESYSTEM/S3	
+web/public/images/hurtle/listening.png	0	PROD_RUNTIME	UNCLASSIFIED	asset		FILESYSTEM/S3	
+web/public/images/hurtle/offering-a-letter.png	0	PROD_RUNTIME	UNCLASSIFIED	asset		FILESYSTEM/S3	
+web/public/images/hurtle/photographing-a-ticket.png	0	PROD_RUNTIME	UNCLASSIFIED	asset		FILESYSTEM/S3	
+web/public/images/hurtle/welcome-transparent.png	0	PROD_RUNTIME	UNCLASSIFIED	asset		FILESYSTEM/S3	
+web/public/images/street/hurtles-block.webp	0	PROD_RUNTIME	UNCLASSIFIED	asset		FILESYSTEM/S3	
+web/scripts/export-prices.py	6	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	
+web/tests/beta-acceptance-fixtures.py	160	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE	
+web/tests/beta-acceptance.spec.ts	531	TEST_SUITE	S8_VERIFICATION_TESTS	test		EMAIL/SUPPORT;FILESYSTEM/S3;OCR_LLM;STRIPE	
+web/tests/beta-full-journey-fixtures.py	62	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE	
+web/tests/beta-full-journey.spec.ts	639	TEST_SUITE	S8_VERIFICATION_TESTS	test		FILESYSTEM/S3;OCR_LLM;STRIPE	
+web/tests/beta-notices.spec.ts	792	TEST_SUITE	S8_VERIFICATION_TESTS	test		EMAIL/SUPPORT;FILESYSTEM/S3;OCR_LLM;STRIPE	
+web/tests/beta-phase-gate.spec.ts	736	TEST_SUITE	S8_VERIFICATION_TESTS	test		FILESYSTEM/S3;STRIPE	
+web/tests/beta-ticket-vision.spec.ts	1098	TEST_SUITE	S8_VERIFICATION_TESTS	test		EMAIL/SUPPORT;FILESYSTEM/S3;OCR_LLM	
+web/tests/configuration.spec.ts	62	TEST_SUITE	S8_VERIFICATION_TESTS	test		STRIPE	
+web/tests/cro-landing.spec.ts	128	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+web/tests/customer-access-recovery.spec.ts	111	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+web/tests/destination-choice.spec.ts	93	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+web/tests/durable-destination.spec.ts	132	TEST_SUITE	S8_VERIFICATION_TESTS	test		EMAIL/SUPPORT	
+web/tests/durable-intake.spec.ts	374	TEST_SUITE	S8_VERIFICATION_TESTS	test		FILESYSTEM/S3	
+web/tests/durable-letter.spec.ts	292	TEST_SUITE	S8_VERIFICATION_TESTS	test		EMAIL/SUPPORT;FILESYSTEM/S3;MUNICIPAL_PORTAL	
+web/tests/first-class-pilot.spec.ts	258	TEST_SUITE	S8_VERIFICATION_TESTS	test		EMAIL/SUPPORT;FILESYSTEM/S3;STRIPE	
+web/tests/flow.spec.ts	163	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+web/tests/fulfillment.spec.ts	55	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+web/tests/ingress.spec.ts	45	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+web/tests/launch1.spec.ts	103	TEST_SUITE	S8_VERIFICATION_TESTS	test		FILESYSTEM/S3	
+web/tests/live-presentation.spec.ts	57	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+web/tests/live.spec.ts	141	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+web/tests/pricing-assignment.spec.ts	161	TEST_SUITE	S8_VERIFICATION_TESTS	test		MUNICIPAL_PORTAL	
+web/tests/redesign.spec.ts	117	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+web/tests/required-copies.spec.ts	248	TEST_SUITE	S8_VERIFICATION_TESTS	test		EMAIL/SUPPORT;FILESYSTEM/S3	
+web/tests/runtime-phase.spec.ts	149	TEST_SUITE	S8_VERIFICATION_TESTS	test		OCR_LLM	
+web/tests/service-quality-browser.spec.ts	133	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+web/tests/service-quality-states-browser.spec.ts	319	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;MAIL_CARRIER	
+web/tests/service-quality.spec.ts	298	TEST_SUITE	S8_VERIFICATION_TESTS	test		DB_READ/WRITE;EMAIL/SUPPORT	
+web/tests/support-case-id.spec.ts	64	TEST_SUITE	S8_VERIFICATION_TESTS	test		EMAIL/SUPPORT	
+web/tests/support/filingPage.ts	19	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+web/tests/support/printedHandset.ts	66	TEST_SUITE	S8_VERIFICATION_TESTS	test	observeHandsetRotation	NONE	
+web/tests/synthetic-fixtures.ts	113	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+web/tests/t37-support.ts	147	TEST_SUITE	S8_VERIFICATION_TESTS	test	call,appeal,shot,accessible,layout,openDetails,completeDetails,seedDraft	EMAIL/SUPPORT	
+web/tests/ticket-field-stops.spec.ts	104	TEST_SUITE	S8_VERIFICATION_TESTS	test		OCR_LLM	
+web/tests/ticket-observability.spec.ts	50	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+web/tests/ticket-paper-dates.spec.ts	60	TEST_SUITE	S8_VERIFICATION_TESTS	test		NONE	
+web/tsconfig.json	27	PROD_RUNTIME	UNCLASSIFIED	asset		NONE	

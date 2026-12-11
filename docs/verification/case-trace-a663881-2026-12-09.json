@@ -1,0 +1,68 @@
+{
+  "recorded_at_utc": "2026-12-10T00:32:00+00:00",
+  "feature": "read-only workspace case trace collator",
+  "commit": "a663881d40c84b57af41f88967f1a1bb5f8da20f",
+  "commit_message": "Add a read-only workspace trace collator for failed smoke runs.",
+  "land_policy": {
+    "main_push_for_trace": "none_required",
+    "already_on_origin_main": true,
+    "fixes_if_needed": "branch plus PR only; no direct main pushes"
+  },
+  "worktree": {
+    "tracked_clean_at_commit": true,
+    "excluded_local_churn": "19-file pb-margin lint drive-by reverted via git restore",
+    "untracked_notes": [
+      "CLEANUP-AUDIT-2026-12-09.md",
+      "WORKTREE-BRANCH-REVIEW-2026-12-09.md"
+    ],
+    "stash": "stash@{0}: wip-untracked-bench (mm_check_fake_seams / test_bench_fakes — not on main)"
+  },
+  "gates": {
+    "make_check": {
+      "status": "failed",
+      "failed_phase": "lint",
+      "ruff_errors": 37,
+      "log_path": "/var/tmp/pb-verify-a663881-make-check.log",
+      "attribution": "pre-existing on main (E501 pb-margin comments, I001 imports, W292 newlines, test_engineering_disposition bad tests import); not introduced by a663881",
+      "remediation": "fix/make-check-green branch and PR; do not bundle with trace"
+    },
+    "trace_module_ruff": {
+      "status": "passed",
+      "paths": [
+        "backend/src/parkingbreaker/case_trace.py",
+        "backend/tests/test_case_trace.py"
+      ]
+    },
+    "focused_and_integrity_pytest": {
+      "status": "passed",
+      "tests_collected": 99,
+      "env": {
+        "PB_PROVIDER_MODE": "fake",
+        "PB_WORKER_SECRET": "worker-secret-0123456789"
+      },
+      "suites": [
+        "tests/test_case_trace.py",
+        "tests/test_saugus_and_prehold_checkout.py::test_prehold_provider_failure_saves_evidence_and_replays_without_io",
+        "tests/test_journey_timeline.py",
+        "tests/test_journey_events.py",
+        "tests/test_ai_call_log.py",
+        "tests/test_t23_recovery.py",
+        "tests/test_transaction_store.py"
+      ],
+      "logs": {
+        "focused_slice": "/var/tmp/pb-verify-a663881-focused.log",
+        "integrity_slice": "/var/tmp/pb-verify-a663881-integrity.log",
+        "combined_rerun_exit_code": 0
+      }
+    },
+    "qualification_check": {
+      "status": "not_run",
+      "note": "optional per verify plan; out of scope for trace-only receipt"
+    }
+  },
+  "trace_verdict": {
+    "release_blocker_for_trace": false,
+    "full_make_check_blocker_for_repo": true,
+    "narrative": "Trace collator is proven by focused and integrity pytest on clean a663881. Repo-wide make check remains red on unrelated lint debt; repair on separate PR."
+  }
+}
