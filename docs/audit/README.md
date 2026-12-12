@@ -14,7 +14,9 @@ This folder exists so expensive reviewers (Launch Lead, Grok, humans) do **not**
 | **Live git repo** | What you develop in: `~/Desktop/ParkingBreaker-Codebase` | **1,202** tracked files (`git ls-files`) | Continuous | Building, testing, HANDOFF, Launch Lead brief pack |
 | **Consolidated dump** | A frozen review bundle split into 20 huge JSON/Markdown parts | **997** files | 2026-12-09 (~`e430ccf`) | Pasting chunks into other AIs that cannot see disk |
 
-They are **related but not identical**. The live repo has moved on (e.g. HEAD around `8a467a4`). The 20 parts are a **snapshot**. Prefer the **live repo** for truth; use the 20 parts only when someone needs file contents without opening the tree.
+They are **related but not identical**. The live repo has moved on (post–Sprint 5 consolidation on `main`). The 20 parts are a **snapshot**. Prefer the **live repo** for truth; use the 20 parts only when someone needs file contents without opening the tree.
+
+**Workstation audits (not launch authority):** [filesystem-audit-2026-12-09.md](filesystem-audit-2026-12-09.md) · [worktree-branch-review-2026-12-09.md](worktree-branch-review-2026-12-09.md)
 
 ---
 

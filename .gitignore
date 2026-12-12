@@ -1,3 +1,11 @@
+# Local agent telemetry (not a publication input)
+.cursor/model-usage.jsonl
+
+# Repo-root runtime data (nested paths use globs below)
+/parkingbreaker.sqlite
+/.pb-data/
+/.pb-demo/
+
 # Dependencies and generated output
 **/node_modules/
 **/.next/

@@ -1,5 +1,13 @@
 # ParkingBreaker launch handoff
 
+## Engineering stack (2026-12-11)
+
+Grade-S sprints **S1–S5** are consolidated on `main`. Local engineering gates: **`make check` 15,080 passed**; **VF-doctor, VF-qual, VF-web, VF-pw, VF-offline** green. Launch pricing **$25 Certified / $15 Standard** (`P2500` / `P1500`); production must set **Boston + Chicago** allowlist per [deploy/LAUNCH-ALLOWLIST.md](deploy/LAUNCH-ALLOWLIST.md). **Hosted Gate-1** remains **[EXTERNAL: Amir]** until `saugus_post_login.py run` receipts are archived.
+
+**Closure evidence:** [docs/verification/sprint-5-handoff.md](docs/verification/sprint-5-handoff.md) · [docs/plans/post-sprint-5-plan.md](docs/plans/post-sprint-5-plan.md)
+
+---
+
 **Public preview only. Paid intake is closed. Seven first-order gates remain open except partial dispatch evidence (12e). National paid coverage is 0% of Census cities.**
 
 **Operator sequence:** [docs/plans/launch-to-national-readiness.md](docs/plans/launch-to-national-readiness.md)  
