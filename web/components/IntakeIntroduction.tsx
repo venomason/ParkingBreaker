@@ -6,11 +6,11 @@ import { StreetGuide } from "./StreetGuide";
 
 // The last three frames reuse one background so the viewer's position stays fixed.
 const photos: { scene: string; pose?: string; label: string; alt: string }[] = [
-  { scene: "front", label: "Front & meter", alt: "Hurtle holding a phone near the front of a parked car." },
-  { scene: "rear-right", label: "Rear & curb", alt: "Hurtle photographing the car from the rear passenger side." },
-  { scene: "wide-street", pose: "ahead", label: "Signs ahead", alt: "In front of the car, Hurtle points his phone out toward the street." },
-  { scene: "wide-street", pose: "behind-right", label: "Right curb", alt: "Behind the right rear corner, Hurtle faces outward with his phone." },
-  { scene: "wide-street", pose: "behind-left", label: "Left approach", alt: "Behind the left rear corner, Hurtle turns toward the surroundings with his phone." },
+  { scene: "front", label: "Front & meter", alt: "Person photographing the front of a parked car and the meter." },
+  { scene: "rear-right", label: "Rear & curb", alt: "Person photographing the car from the rear passenger side and the curb." },
+  { scene: "wide-street", pose: "ahead", label: "Signs ahead", alt: "In front of the car, the person points a phone toward the street signs." },
+  { scene: "wide-street", pose: "behind-right", label: "Right curb", alt: "Behind the right rear corner, the person faces outward with a phone." },
+  { scene: "wide-street", pose: "behind-left", label: "Left approach", alt: "Behind the left rear corner, the person turns toward the surroundings with a phone." },
 ];
 
 export function IntakeIntroduction() {
@@ -26,9 +26,9 @@ export function IntakeIntroduction() {
     <section className="intake-introduction guide-cover" aria-labelledby="intake-title">
       <div className="curbside-copy">
         <span className="curbside-kicker">Curbside photo guide</span>
-        <h2 id="intake-title">As soon as you spot a ticket, start taking photos.</h2>
+        <h2 id="intake-title">Photograph the ticket and the area right away.</h2>
         <p className="curbside-intro">
-          Get both sides of the ticket and photos of the area around your car. You can review them later and choose which ones accurately support what you’re saying.
+          Get both sides of the ticket and clear photos of the area around your car. You can review them later and keep only the ones that accurately support your statement.
         </p>
       </div>
       <div className="curbside-gallery">
@@ -37,7 +37,7 @@ export function IntakeIntroduction() {
           id="curbside-illustrations"
           ref={strip}
           role="group"
-          aria-label="Hurtle’s photo illustrations"
+          aria-label="Photo guide illustrations"
           tabIndex={0}
           onScroll={event => {
             const { scrollLeft, clientWidth } = event.currentTarget;
