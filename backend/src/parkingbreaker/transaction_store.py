@@ -4800,6 +4800,66 @@ class SqliteTransactionStore(
             )
         )
 
+    def park_webhook_immediate(
+        self,
+        provider: str,
+        event_id: str,
+        payload: str,
+        received_at: datetime,
+    ) -> bool:
+        """Persist a verified reduced envelope when binding contends on submission ownership (H9)."""
+        received_at = _aware(received_at, "received_at")
+        database = self._require_open()
+        database.execute("BEGIN IMMEDIATE")
+        try:
+            if settled_webhook(database, provider, event_id):
+                database.execute("COMMIT")
+                return False
+            inserted = park_webhook(database, provider, event_id, payload, received_at)
+            database.execute("COMMIT")
+            return inserted
+        except BaseException:
+            rollback_preserving_error(database)
+            raise
+
+    def earliest_worker_wakeup_at(self, now: datetime) -> datetime | None:
+        """Earliest non-terminal cursor schedule even when letter/payment outbox rows are empty (H12)."""
+        from parkingbreaker.case_state import TERMINAL_STATES
+        from parkingbreaker.payment_records import decode_cursor as decode_payment_cursor
+
+        now = _aware(now, "now")
+        database = self._require_open()
+        terminal = tuple(state.value for state in TERMINAL_STATES)
+        placeholders = ",".join("?" * len(terminal))
+        wakeups: list[datetime] = []
+        for (next_at,) in database.execute(
+            "SELECT s.next_at FROM pb_submission_cursors s "
+            "JOIN pb_cases c ON c.case_token = s.case_token AND c.attempt = s.attempt "
+            f"WHERE c.letter_state NOT IN ({placeholders})",
+            terminal,
+        ):
+            wakeups.append(_record_datetime(next_at, "submission next_at"))
+        for (payload,) in database.execute(
+            "SELECT p.payload FROM pb_payment_cursor p "
+            "JOIN pb_cases c ON c.case_token = p.case_token "
+            f"WHERE c.letter_state NOT IN ({placeholders})",
+            terminal,
+        ):
+            cursor = decode_payment_cursor(payload)
+            if not cursor.done:
+                wakeups.append(_aware(cursor.next_at, "payment next_at"))
+        if not wakeups:
+            return None
+        earliest = min(wakeups)
+        return earliest if earliest > now else now
+
+    def worker_sleep_seconds(self, now: datetime, *, cap: float = 60.0) -> float:
+        """Sleep until the next cursor wake, capped for scheduler-style polling."""
+        wake = self.earliest_worker_wakeup_at(now)
+        if wake is None:
+            return cap
+        return max(0.0, min(cap, (wake - now).total_seconds()))
+
     def record_webhook(
         self,
         provider: str,
