@@ -1,4 +1,4 @@
-# Sprint 5 Handoff — 2026-12-11 — branch `sprint-05-launch-readiness` tip
+# Sprint 5 Handoff — 2026-12-11 — commit `bce33d4`
 
 ## Status
 
