@@ -35,7 +35,7 @@ test("assigned price is displayed and gates the live journey before it renders",
   await expect(page.locator("#actSnap")).toBeVisible();
 });
 
-test("another visitor assignment arm is displayed without a hardcoded fallback", async ({ page }) => {
+test("launch standard tier ($15) displays when server assigns P1500", async ({ page }) => {
   await mockBase(page);
   await page.route("**/api/auth/pricing", (route) => route.fulfill({ json: assignment(1500, "P1500", "paid") }));
   await page.goto("/");

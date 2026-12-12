@@ -561,7 +561,7 @@ async function authorizeAndResearch(page: Page, caseId: string) {
   await expect(page.locator("#issuerCard")).toContainText("SFMTA", { timeout: 20000 });
   await expect(page.locator("#actChooseCertified")).toBeEnabled();
   await page.locator("#actChooseCertified").click();
-  await expect(page.locator("#tierset input")).toBeChecked();
+  await expect(page.locator('#tierset input[value="certified"]')).toBeChecked();
   await expect(page.locator("#pay")).toContainText("hold on your card");
   expect((await call(page, "GET", "/health")).mode).toBe("fake");
   // The production-build rehearsal has no hosted Stripe card fixture. Use the

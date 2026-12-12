@@ -1,33 +1,46 @@
-# Sprint 5 Handoff — 2026-12-11 — commit `bce33d4`
+# Sprint 5 Handoff — 2026-12-11 — branch `sprint-05-launch-readiness`
 
 ## Status
 
 - [x] 5.1 pricing/tiers (`CERTIFIED_CENTS=2500`, `STANDARD_CENTS=1500`, `LAUNCH_STANDARD_OFFERED`)
 - [x] 5.1 Chicago OCR/lockbox/disclosure (`CHICAGO_OCR_FLOOR=0.90`, lockboxes 6289/88298)
 - [x] 5.1 allowlist BOS+CHI / Saugus qual-only (`test_sprint5_launch_readiness`, `test_launch_allowlist`)
-- [x] 5.1 Task 3.3 (72h Lob module, H9 webhook 200 ack) — **H12 cursor wakeup not verified in code** (handoff debt)
-- [x] V5-check `make check` exit 0 — log `/var/tmp/pb-s5-make-check.log` (lint, mypy, **15078** pytest passed ~52m)
+- [x] 5.1 Task 3.3 (72h Lob module, H9 webhook backlog on contention, H12 cursor wakeup) — closure tests in `test_h9_h12_launch_closure.py`
+- [x] **V5-check** `make check` exit 0 — `/var/tmp/pb-s5-make-check-post-debt.log` (**15,080** pytest passed)
 - [x] Saugus pytest slice green (`tools/qualification/test_saugus_*`, cutover **2500**)
-- [x] `make test-fast` green — `/var/tmp/pb-s5-test-fast-final2.log` (**15078** passed)
-- [x] VF-doctor `kit.py doctor` (`workspace_ready: true`)
-- [ ] VF-qual `make qualification-check` (not run this session)
-- [ ] VF-web `make web-check` (Playwright price literals still **2499/2999** in several specs)
-- [ ] VF-offline `saugus_post_login.py offline` (not run this session)
-- [ ] VF-pw targeted Playwright (not run this session)
+- [x] Playwright cents sync (**2500 / 1500**, arms `P2500` / `P1500`); `npm run api-types` run on closure pass
+- [x] **VF-doctor** `python3 build-kit/scripts/kit.py doctor` exit 0 — `/var/tmp/pb-s5-vf-doctor.log` (`workspace_ready: true`)
+- [x] **VF-qual** `make qualification-check` exit 0 — `/var/tmp/pb-s5-vf-qual-final.log`
+- [x] **VF-web** `make web-check` exit 0 — `/var/tmp/pb-s5-vf-web-check-final.log`
+- [x] **VF-pw** targeted Playwright exit 0 — `/var/tmp/pb-s5-vf-pw-final.log` (`pricing-assignment`, `launch1`, `destination-choice`, `service-quality`; **47** passed). Requires production build with `NEXT_PUBLIC_LIVE_API=1` served on **3001** for pricing-assignment mocks.
+- [x] **VF-pw** synthetic ticket-reading harness exit 0 — `/var/tmp/pb-s5-vf-pw-vision-2.log`, evidence `/var/tmp/pb-s5-synthetic-vision-2/rehearsal.json` (`build-kit/scripts/synthetic_rehearsal.py --ticket-reading-preview`; **21** specs in `beta-ticket-vision.spec.ts`, tier locator fix for two-tier `#tierset`).
+- [x] **VF-offline** exit 0 — preflight `/var/tmp/pb-s5-vf-offline-preflight.log`; offline `/var/tmp/pb-s5-vf-offline-saugus.log` (`saugus_post_login.py offline` prints success line when clean). **Replay note:** `component-replay.py` must run against sealed candidate source — use `PYTHONPATH=/var/tmp/pb-export-f50129c/backend/src` with the worktree venv when the host interpreter’s `backend/src` has drifted from pin `f50129c`.
+- [ ] **VF-hosted** `[EXTERNAL: Amir window]` — not run (live Gate-1 spend)
 
-## Files touched (exhaustive; no frozen research guard paths)
+**BOS / CHI / 72h browser specs:** no dedicated `web/tests/*` filenames; coverage is backend pytest (`test_sprint5_launch_readiness.py`, `test_launch_allowlist.py`, `test_lob_send_confirmation_timeout.py`, H9/H12 closure) inside **V5-check**.
 
-**backend/src/parkingbreaker:** `api/app.py`, `case_service.py`, `config.py`, `launch_cities.py`, `lob_send_confirmation_timeout.py`, `lob_send_confirmation_timeout_store.py`, `prices.py`, `retention_inventory.py`, `retention_plan.py`, `ticket_intake_service.py`, `ticket_ocr.py`, `transaction_store.py`
+## Final engineering gates (summary)
 
-**backend/tests:** `fixtures/api-contract-launch1.json`, `samples.py`, `test_sprint5_launch_readiness.py` (new), and launch/pricing/intake/t14/t16/t20/t22/t24/t30/t39/stripe/support/prehold/retention/journey/payment suites (see `git diff --name-only` on commit)
+| Gate | Exit | Evidence |
+| --- | ---: | --- |
+| V5-check | 0 | `/var/tmp/pb-s5-make-check-post-debt.log` (15,080 passed) |
+| VF-doctor | 0 | `/var/tmp/pb-s5-vf-doctor.log` |
+| VF-qual | 0 | `/var/tmp/pb-s5-vf-qual-final.log` |
+| VF-web | 0 | `/var/tmp/pb-s5-vf-web-check-final.log` |
+| VF-pw (core) | 0 | `/var/tmp/pb-s5-vf-pw-final.log` |
+| VF-pw (synthetic vision) | 0 | `/var/tmp/pb-s5-synthetic-vision-2/rehearsal.json` |
+| VF-offline | 0 | `/var/tmp/pb-s5-vf-offline-preflight.log`, `/var/tmp/pb-s5-vf-offline-saugus.log` |
+| VF-hosted | — | `[EXTERNAL: Amir]` |
 
-**tools/qualification:** `saugus_cutover.py`, `test_saugus_cutover_target.py`, `test_saugus_post_login.py`
+## Files touched (S5 closure; frozen research paths unchanged)
 
-**docs:** `plans/five-sprint-build-plan.md` (execution state sync), this handoff
+**backend/** (prior commits on branch; **no further production edits** on final verification pass): H9/H12 webhook backlog + cursor wakeup; launch readiness tests; deploy `LAUNCH-ALLOWLIST.md`.
 
-**deploy / web / data/cities_2x:** unchanged on S5 tip (S4 deploy commit `3492201` parent)
+**web/tests:** Playwright **2500/1500** mocks; `beta-ticket-vision.spec.ts` certified-tier selector (`input[value="certified"]`); `pricing-assignment.spec.ts` Sprint 3.1 standard-tier title.
 
-Frozen paths **not** modified: `research/support.py`, `procedure.py`, `route_requirements.py`, `findings.py` (guard SHA), `build-kit/state/guard-freeze.json`, `free-beta-policy.json`, legacy api-contract/architecture archives.
+**docs:** this handoff, `docs/plans/post-sprint-5-plan.md`.
+
+Frozen paths **not** modified: `research/support.py`, `procedure.py`, `route_requirements.py`, `findings.py`, `build-kit/state/guard-freeze.json`, `free-beta-policy.json`.
 
 ## External blockers (not engineering-done)
 
@@ -36,17 +49,15 @@ Frozen paths **not** modified: `research/support.py`, `procedure.py`, `route_req
 - [ ] Amir: hosted Gate-1 (`saugus_post_login.py run`)
 - [ ] standing host: alert + restore drills
 
-## Open debt / risks for 20-part consolidation
+## Risks for consolidation
 
-1. **H12:** Worker sleep should include `MIN(non-terminal cursor next_at)` when effects outbox empty — not located/verified on tip; treat as consolidation follow-up.
-2. **H9 backlog:** HTTP 200 on contention implemented; full `RevisionConflict` → `pb_webhook_backlog` persistence may be partial vs 3.3 spec — re-audit before prod.
-3. **Prod `launch_allowlist=None`** vs test-injected `LAUNCH_ALLOWLIST` (fake/preview vs production composition).
-4. **Playwright / web:** `web/tests/launch1.spec.ts`, `service-quality.spec.ts`, `pricing-assignment.spec.ts`, `beta-phase-gate.spec.ts`, etc. still mock **2499/2999** — blocks `make web-check` until updated + `npm run api-types`.
-5. **Branch not on `main`:** `sprint-05-launch-readiness` stacked on S4; merge/rebase plan before consolidation.
-6. **Chicago city JSON / disclosure copy** — confirm counsel-approved strings on consolidation branch.
+1. **Prod `launch_allowlist`** must be set to BOS+CHI for nationwide launch (`deploy/LAUNCH-ALLOWLIST.md`); default `None` in config is not launch nationwide.
+2. **VF-pw pricing-assignment** requires `NEXT_PUBLIC_LIVE_API=1` at **build** time and the same env when serving; without it, production shell shows unavailable and mocks never attach.
+3. **VF-offline replay** pinned to `f50129c` export checkout; keep `/var/tmp/pb-export-f50129c` at candidate SHA for sealed scorer bytes.
+4. **Branch not on `main`:** merge `sprint-05-launch-readiness` after review (`origin/main` at `c11cab2`).
 
-## Recommended next consolidation entry points
+## Recommended next steps
 
-1. Merge stack `sprint-01` → … → `sprint-05` into consolidation worktree; run `make web-check` after Playwright cent sync.
-2. Close H12 with a targeted test on worker/sweep wakeup query + scheduler documentation.
-3. Run VF-qual + offline Saugus; schedule VF-hosted with Amir.
+1. Fast-forward or merge `sprint-05-launch-readiness` into consolidation / `main`.
+2. Schedule **VF-hosted** with Amir; archive receipt under `docs/verification/` on pass.
+3. Close counsel / .gov / standing-host rows before go-live.

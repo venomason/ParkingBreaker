@@ -87,31 +87,27 @@ Run from repo root of the active worktree unless noted. **Skip re-running `make 
 
 | ID | Step | Command / action | Owner | Status |
 | --- | --- | --- | --- | --- |
-| VF-qual | [ ] Full qualification gate | `make qualification-check` | Engineering | Not run post–V5-check |
+| VF-qual | [x] Full qualification gate | `make qualification-check` | Engineering | exit 0 — `/var/tmp/pb-s5-vf-qual-final.log` |
 
 On failure: fix on owning sprint branch → rebase children (five-sprint plan §2) → resume from failing row.
 
 ### 2.3 Web and Playwright (VF-web + VF-pw)
 
-**Known blocker (handoff):** Several `web/tests/*.spec.ts` files still mock **2499 / 2999** (e.g. `launch1.spec.ts`, `service-quality.spec.ts`, `pricing-assignment.spec.ts`, `beta-phase-gate.spec.ts`, and others). Paid launch constants are **2500 / 1500** (`CERTIFIED_CENTS`, `STANDARD_CENTS`, arms `P2500` / standard tier).
+**Cents sync (done):** Playwright mocks use **2500 / 1500** and arms `P2500` / `P1500`. `pricing-assignment` exercises Sprint 3.1 launch tiers (not retired T56 multi-arm); live path needs `NEXT_PUBLIC_LIVE_API=1` build on port **3001**.
 
 | Step | Action | Owner | Status |
 | --- | --- | --- | --- |
-| 2.3.1 | [ ] Sync Playwright mocks and assertions to **2500 / 1500** (and `P2500` / standard arm names where applicable) | Engineering | |
-| 2.3.2 | [ ] Regenerate types if API contract changed: `npm run api-types` (from `web/` per project convention) | Engineering | |
-| 2.3.3 | [ ] **VF-web** — run **alone** | `make web-check` | Engineering | |
-| 2.3.4 | [ ] **VF-pw** — targeted Playwright (full suite or critical subset per §10): | Engineering | |
-| | | • `beta-ticket-vision.spec.ts` (provider outage / REFUSED path) | | |
-| | | • `launch1.spec.ts` (pricing / generated constants) | | |
-| | | • `pricing-assignment.spec.ts` | | |
-| | | • Sprint 3 BOS / CHI / 72h specs (as authored in S3–S5) | | |
+| 2.3.1 | [x] Sync Playwright mocks and assertions to **2500 / 1500** | Engineering | branch closure |
+| 2.3.2 | [x] Regenerate types: `npm run api-types` | Engineering | closure pass |
+| 2.3.3 | [x] **VF-web** — `make web-check` | Engineering | exit 0 — `/var/tmp/pb-s5-vf-web-check-final.log` |
+| 2.3.4 | [x] **VF-pw** — targeted Playwright + synthetic vision | Engineering | `/var/tmp/pb-s5-vf-pw-final.log` (47 passed); `/var/tmp/pb-s5-synthetic-vision-2/rehearsal.json` (`beta-ticket-vision`, 21 specs). BOS/CHI/72h: backend only in V5-check. |
 
 ### 2.4 Offline Gate-1 (VF-offline)
 
 | ID | Step | Command / action | Owner | Status |
 | --- | --- | --- | --- | --- |
-| VF-preflight | [ ] Runner syntax preflight | `python3 tools/qualification/runner_syntax_preflight.py` | Engineering | |
-| VF-offline | [ ] Offline Saugus dry run | `backend/.venv/bin/python -IB tools/qualification/saugus_post_login.py offline` | Engineering | |
+| VF-preflight | [x] Runner syntax preflight | `python3 tools/qualification/runner_syntax_preflight.py` | Engineering | exit 0 — `/var/tmp/pb-s5-vf-offline-preflight.log` |
+| VF-offline | [x] Offline Saugus dry run | `PYTHONPATH=/var/tmp/pb-export-f50129c/backend/src backend/.venv/bin/python -IB tools/qualification/saugus_post_login.py offline` | Engineering | exit 0 — `/var/tmp/pb-s5-vf-offline-saugus.log` (sealed `f50129c` export required for replay) |
 
 **Note:** S5 already ran the **pytest slice** (`tools/qualification/test_saugus_*`, cutover **2500**). VF-offline is the **script** dry run, distinct from pytest.
 
@@ -120,7 +116,7 @@ On failure: fix on owning sprint branch → rebase children (five-sprint plan §
 | ID | Step | Command / action | Owner | Status |
 | --- | --- | --- | --- | --- |
 | VF-hosted-prep | [ ] Amir confirms window, spend caps, and cleared Run 11 markers | **Amir** | |
-| VF-hosted-run | [ ] Live Gate-1 | `tools/qualification/saugus_post_login.py run` (only after approval) | **Amir** + Engineering observe |
+| VF-hosted-run | [ ] Live Gate-1 | `tools/qualification/saugus_post_login.py run` (only after approval) | **[EXTERNAL: Amir window]** |
 | VF-hosted-receipt | [ ] Archive receipt under `docs/verification/`: C1 certified offer, C2 non-owner stop before hold, **zero** Stripe/Lob spend | Engineering | |
 
 **Do not** execute VF-hosted without Amir’s explicit window and approval (live spend invariant, five-sprint plan §3).
@@ -168,10 +164,10 @@ These do not replace engineering gates but **block go-live** and consolidation s
 
 Post–Sprint 5 work is **engineering-complete** for launch consolidation when:
 
-- [ ] §1.1 H12 and §1.2 H9 acceptance checkboxes are satisfied.  
-- [ ] VF-qual, VF-web, VF-offline, and VF-pw steps in §2 are green on the chosen consolidation commit.  
-- [ ] VF-hosted receipt archived **or** explicitly deferred with Amir’s written waiver for a later window.  
-- [ ] Handoff / consolidation entry updated with commit SHA and log paths (mirror `docs/verification/sprint-5-handoff.md` style).
+- [x] §1.1 H12 and §1.2 H9 acceptance checkboxes are satisfied (branch `sprint-05-launch-readiness`).  
+- [x] VF-qual, VF-web, VF-offline, and VF-pw steps in §2 are green (V5-check **15,080** passed; logs under `/var/tmp/pb-s5-*`).  
+- [ ] VF-hosted receipt archived **or** explicitly deferred — **[EXTERNAL: Amir window]**.  
+- [x] Handoff updated — `docs/verification/sprint-5-handoff.md`.
 
 ---
 
