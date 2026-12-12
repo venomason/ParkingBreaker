@@ -6,10 +6,17 @@ from datetime import timedelta
 
 import pytest
 
-from parkingbreaker.transaction_store import RevisionConflict, SqliteTransactionStore
-from test_t20_webhook_recovery import app_for, distinct_event, land_cursor, letter_body, numbered_case, pending
-from test_t20_webhook_recovery import NOW
 from parkingbreaker.lob_submission import LobResponse
+from parkingbreaker.transaction_store import RevisionConflict, SqliteTransactionStore
+from test_t20_webhook_recovery import (
+    NOW,
+    app_for,
+    distinct_event,
+    land_cursor,
+    letter_body,
+    numbered_case,
+    pending,
+)
 
 
 def test_h12_earliest_wakeup_uses_submission_cursor_with_empty_outbox(tmp_path) -> None:

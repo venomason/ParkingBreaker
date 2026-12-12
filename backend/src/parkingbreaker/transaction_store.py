@@ -4807,7 +4807,7 @@ class SqliteTransactionStore(
         payload: str,
         received_at: datetime,
     ) -> bool:
-        """Persist a verified reduced envelope when binding contends on submission ownership (H9)."""
+        """Park a verified reduced envelope when submission ownership contends (H9)."""
         received_at = _aware(received_at, "received_at")
         database = self._require_open()
         database.execute("BEGIN IMMEDIATE")
@@ -4823,7 +4823,7 @@ class SqliteTransactionStore(
             raise
 
     def earliest_worker_wakeup_at(self, now: datetime) -> datetime | None:
-        """Earliest non-terminal cursor schedule even when letter/payment outbox rows are empty (H12)."""
+        """Earliest non-terminal cursor schedule with an empty letter/payment outbox (H12)."""
         from parkingbreaker.case_state import TERMINAL_STATES
         from parkingbreaker.payment_records import decode_cursor as decode_payment_cursor
 

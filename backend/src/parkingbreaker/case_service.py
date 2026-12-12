@@ -4969,10 +4969,8 @@ class CaseService:
         except RevisionConflict:
             parked = envelope if provider == "lob" and envelope else None
             if parked is not None:
-                try:
+                with contextlib.suppress(RevisionConflict):
                     self._store.park_webhook_immediate(provider, event_id, parked, now)
-                except RevisionConflict:
-                    pass
             return True
         # Payment webhooks are reconciliation signals. The existing coordinator retrieves
         # full original-object evidence and atomically records payment events/cursor/outbox.
@@ -5011,10 +5009,8 @@ class CaseService:
                 new_effect_id=self._deps.new_id,
             )
         except RevisionConflict:
-            try:
+            with contextlib.suppress(RevisionConflict):
                 self._store.park_webhook_immediate("stripe", event_id, fact.to_json(), now)
-            except RevisionConflict:
-                pass
             return True
 
     def _match_lob_attempt(
@@ -5112,10 +5108,8 @@ class CaseService:
         except RevisionConflict:
             parked_payload = envelope if saved is None else saved.payload
             if parked_payload:
-                try:
+                with contextlib.suppress(RevisionConflict):
                     self._store.park_webhook_immediate("lob", event_id, parked_payload, now)
-                except RevisionConflict:
-                    pass
             return True
         if moved:
             # Opaque ids and a fixed reason only, never provider or customer content. Only
