@@ -3,23 +3,18 @@
 from __future__ import annotations
 
 from datetime import timedelta
+from pathlib import Path
 
 import pytest
 
 from parkingbreaker.lob_submission import LobResponse
 from parkingbreaker.transaction_store import RevisionConflict, SqliteTransactionStore
-from test_t20_webhook_recovery import (
-    NOW,
-    app_for,
-    distinct_event,
-    land_cursor,
-    letter_body,
-    numbered_case,
-    pending,
-)
+from test_submission_coordinator import NOW
+from test_t17_pieceB_review import distinct_event
+from test_t20_webhook_recovery import app_for, land_cursor, letter_body, numbered_case, pending
 
 
-def test_h12_earliest_wakeup_uses_submission_cursor_with_empty_outbox(tmp_path) -> None:
+def test_h12_earliest_wakeup_uses_submission_cursor_with_empty_outbox(tmp_path: Path) -> None:
     path = tmp_path / "cases.sqlite"
     with SqliteTransactionStore(path) as store:
         case = numbered_case(store, 12)
@@ -41,7 +36,7 @@ def test_h12_earliest_wakeup_uses_submission_cursor_with_empty_outbox(tmp_path) 
 
 @pytest.mark.anyio
 async def test_h9_revision_conflict_parks_lob_envelope(
-    tmp_path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     path = tmp_path / "cases.sqlite"
     token = pending(path)
