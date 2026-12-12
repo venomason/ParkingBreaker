@@ -88,7 +88,7 @@ def decision(packet, candidate, state, now):
     require(
         packet["cap"] == 1
         and type(packet["cap"]) is int
-        and packet["price_cents"] in (1999, 2499, 2999)
+        and packet["price_cents"] in (1500, 2500)
         and type(packet["funded_postage_cents"]) is int
         and packet["funded_postage_cents"] > 0
         and type(packet["cash_refund_reserve_cents"]) is int

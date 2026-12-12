@@ -13,7 +13,8 @@ CHICAGO_OCR_FLOOR = 0.90
 
 
 def _hosts(agency: ResolvedAgency) -> frozenset[str]:
-    return frozenset({agency.id, *agency.official_domains, *(s.host for s in agency.delegated_scopes)})
+    hosts = (s.host for s in agency.delegated_scopes)
+    return frozenset({agency.id, *agency.official_domains, *hosts})
 
 
 def is_boston_launch_agency(agency: ResolvedAgency) -> bool:
@@ -55,6 +56,4 @@ def chicago_blocks_system_destination(
         return False
     if provenance is AddressProvenance.CUSTOMER_DIRECTED_UNVERIFIED:
         return False
-    return not chicago_appeal_address_eligible(
-        ocr_confidence=ocr_confidence, provenance=provenance
-    )
+    return not chicago_appeal_address_eligible(ocr_confidence=ocr_confidence, provenance=provenance)

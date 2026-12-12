@@ -37,7 +37,7 @@ def test_changing_any_rule_changes_the_fingerprint() -> None:
     changed: dict[str, Any] = {
         "prices_cents": (2900,),
         "price_split": "all_one_price",
-        "certified_only": False,
+        "certified_only": True,
         "max_ticket_age_days": 11,
         "held_states": ("AZ",),
         "nationwide_intake": False,

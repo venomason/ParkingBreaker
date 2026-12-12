@@ -96,7 +96,7 @@ def test_host_applies_only_the_qualified_offer(tmp_path, monkeypatch, fault):
     service = "parkingbreaker"
     db_path = tmp_path / "parkingbreaker.sqlite"
     tiers = [
-        {"tier": "CERTIFIED", "amount_cents": 1999 if fault == "wrong-price" else 2499}
+        {"tier": "CERTIFIED", "amount_cents": 1500 if fault == "wrong-price" else 2500}
     ]
     if fault == "extra-tier":
         tiers.append({"tier": "STANDARD", "amount_cents": 999})
@@ -113,7 +113,7 @@ def test_host_applies_only_the_qualified_offer(tmp_path, monkeypatch, fault):
         )
         db.execute("INSERT INTO pb_intake_records VALUES('fictional',?,NULL)", (offer,))
         if fault == "already-consumed":
-            db.execute("INSERT INTO pb_cases VALUES (2499)")
+            db.execute("INSERT INTO pb_cases VALUES (2500)")
         if fault == "prior-attempt":
             db.execute(
                 "INSERT INTO pb_intake_authorization_attempts VALUES ('fictional')"
@@ -183,7 +183,7 @@ def test_host_applies_only_the_qualified_offer(tmp_path, monkeypatch, fault):
             sha(env),
             sha(b"fictional"),
             sha(offer.encode()),
-            "2499",
+            "2500",
             future.isoformat(),
             "d" * 64,
         ],
@@ -468,7 +468,7 @@ def test_post_cutover_close_authenticates_scope_and_works_after_expiry(
             "env",
             hashlib.sha256(b"fictional").hexdigest(),
             "offer",
-            "2499",
+            "2500",
             expired,
             "d" * 64,
         ],

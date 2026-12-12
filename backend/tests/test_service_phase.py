@@ -302,7 +302,7 @@ async def test_real_pricing_reports_the_single_service_phase_and_keeps_its_price
             assert first.status_code == 200
             shown = first.json()
             assert shown["service_phase"] == "controlled_free_beta"
-            assert shown["amount_cents"] in {1999, 2499, 2999}
+            assert shown["amount_cents"] in {1500, 2500}
             assert second.json() == shown
             assert (
                 await client.post("/auth/pricing", headers={"Origin": ORIGIN}, json={"x": 1})
@@ -325,7 +325,7 @@ def test_controlled_phase_still_recovers_an_uncertain_exact_intent_once(
     authorization = recovery.real.authorize(recovery.case_id, BODY)
     assert payments.calls == [
         *calls,
-        ("authorize", BODY.payment_method_id, 2999, recovery.key),
+        ("authorize", BODY.payment_method_id, 2500, recovery.key),
     ]
     assert authorization.payment_intent_id == payments.object.authorization_ref
     assert len(payments.authorizations) == 1
@@ -349,8 +349,8 @@ def test_controlled_phase_recovers_a_known_reference_hold_once(recovery: Recover
     authorization = recovery.real.authorize(recovery.case_id, BODY)
     calls = list(payments.calls)
     assert calls == [
-        ("authorize", BODY.payment_method_id, 2999, recovery.key),
-        ("retrieve", saved.authorization_ref, 2999, ""),
+        ("authorize", BODY.payment_method_id, 2500, recovery.key),
+        ("retrieve", saved.authorization_ref, 2500, ""),
     ]
     recovery.assert_one_case(authorization)
     assert recovery.real.authorize(recovery.case_id, BODY) == authorization
@@ -395,7 +395,7 @@ def test_controlled_phase_keeps_a_linked_paid_case_readable_and_unchanged(
     assert recovery.real.authorize(recovery.case_id, BODY) == authorization
     status = recovery.real.status(recovery.case_id)
     assert status.case_id == recovery.case_id
-    assert status.amount_cents == 2999
+    assert status.amount_cents == 2500
     assert status.payment_state is not None
     assert status.payment_state.value == "AUTHORIZED"
     assert payments.calls == calls

@@ -11,6 +11,7 @@ import pytest
 from fastapi import FastAPI
 from httpx2 import ASGITransport, AsyncClient, Request
 
+import test_config
 from parkingbreaker import config, pricing_store
 from parkingbreaker.api.app import create_app
 from parkingbreaker.api.customer_auth import CSRF_COOKIE, PRICING_COOKIE, SESSION_COOKIE, AuthHttp
@@ -18,7 +19,7 @@ from parkingbreaker.config import ProviderMode, Settings, build_services
 from parkingbreaker.config_fakes import FakeStripeTransport
 from parkingbreaker.customer_access import AccessService, token_digest
 from parkingbreaker.price_funnel import price_funnel
-from parkingbreaker.prices import ALLOWED_PRICE_CENTS, assigned_price
+from parkingbreaker.prices import CERTIFIED_CENTS, STANDARD_CENTS, assigned_price
 from parkingbreaker.transaction_store import SqliteTransactionStore
 from test_config import test_fake_mode_runs_one_transaction_offline as run_existing_flow
 from test_customer_auth import ORIGIN, FakeRequester
@@ -127,15 +128,27 @@ async def test_authenticated_scope_restores_price_after_cookie_loss_and_legacy_s
             ).status_code == 400
 
 
-@pytest.mark.parametrize("price", sorted(ALLOWED_PRICE_CENTS))
+@pytest.mark.parametrize(
+    ("charge_cents", "mail_tier"),
+    [(CERTIFIED_CENTS, "CERTIFIED"), (STANDARD_CENTS, "STANDARD")],
+)
 async def test_each_real_browser_assignment_follows_original_flow_through_capture(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
-    price: int,
+    charge_cents: int,
+    mail_tier: str,
 ) -> None:
-    # Inject only visitor entropy, preserving the real pinned assignment algorithm.
-    visitor = next(UUID(int=i) for i in range(1, 100) if assigned_price(UUID(int=i).hex) == price)
+    # Launch pricing pins the visitor arm to certified; standard is chosen at tier select.
+    visitor = UUID(int=1)
+    assert assigned_price(visitor.hex) == CERTIFIED_CENTS
     monkeypatch.setattr(pricing_store, "uuid4", lambda: visitor)
+
+    original_held_case = test_config.held_case
+
+    async def held_case(client: AsyncClient) -> str:
+        return await original_held_case(client, tier=mail_tier)
+
+    monkeypatch.setattr(test_config, "held_case", held_case)
     transport = FakeStripeTransport()
     monkeypatch.setattr(config, "FakeStripeTransport", lambda: transport)
     with SqliteTransactionStore(tmp_path / "flow.db") as store:
@@ -155,7 +168,7 @@ async def test_each_real_browser_assignment_follows_original_flow_through_captur
         )
         async with AsyncClient(transport=ASGITransport(app=app), base_url=ORIGIN) as client:
             shown = await client.post("/auth/pricing", headers=headers(client), json={})
-            assert shown.json()["amount_cents"] == price
+            assert shown.json()["amount_cents"] == CERTIFIED_CENTS
             assert (
                 await client.post("/auth/appeals", headers=headers(client), json={})
             ).status_code == 201
@@ -175,8 +188,8 @@ async def test_each_real_browser_assignment_follows_original_flow_through_captur
             await run_existing_flow(client)
             assert len(transport.objects) == 1
             (payment,) = transport.objects.values()
-            assert payment["amount"] == price
-            assert payment["amount_received"] == price
+            assert payment["amount"] == charge_cents
+            assert payment["amount_received"] == charge_cents
             assert payment["status"] == "succeeded"
             (request_json,) = (
                 store._require_open()
@@ -184,25 +197,33 @@ async def test_each_real_browser_assignment_follows_original_flow_through_captur
                 .fetchone()
             )
             metadata = json.loads(request_json)["metadata"]
-            assert metadata["price_arm"] == shown.json()["arm"]
-            assert metadata["price_experiment_id"] == shown.json()["experiment_id"]
+            if mail_tier == "CERTIFIED":
+                assert metadata["price_arm"] == shown.json()["arm"]
+                assert metadata["price_experiment_id"] == shown.json()["experiment_id"]
+            else:
+                assert "price_arm" not in metadata
+                assert "price_experiment_id" not in metadata
             rows = price_funnel(tmp_path / "flow.db")
-            assert len(rows) == 3
-            for row in rows:
-                enrolled = int(row["arm"] == metadata["price_arm"])
-                assert row["assigned_visitors"] == row["recorded_offers"] == enrolled
-                assert row["checkout_appeals"] == row["held_appeals"] == enrolled
-                assert row["captured_appeals"] == enrolled
-                assert row["refunded_appeals"] == 0
-                assert row["gross_captured_cents"] == enrolled * price
+            assert len(rows) == 2
+            certified_row = next(row for row in rows if row["arm"] == shown.json()["arm"])
+            assert certified_row["assigned_visitors"] == certified_row["recorded_offers"] == 1
+            if mail_tier == "CERTIFIED":
+                assert certified_row["checkout_appeals"] == certified_row["held_appeals"] == 1
+                assert certified_row["captured_appeals"] == 1
+                assert certified_row["gross_captured_cents"] == charge_cents
+            else:
+                assert certified_row["checkout_appeals"] == certified_row["held_appeals"] == 0
+                assert certified_row["captured_appeals"] == 0
+                assert certified_row["gross_captured_cents"] == 0
             cases = store._require_open().execute("SELECT amount_cents FROM pb_cases").fetchall()
-            assert cases == [(price,)]
+            assert cases == [(charge_cents,)]
             offers = (
                 store._require_open()
                 .execute("SELECT prehold_json FROM pb_intake_records")
                 .fetchall()
             )
-            assert [tier["amount_cents"] for tier in json.loads(offers[0][0])["tiers"]] == [price]
+            tier_amounts = {tier["amount_cents"] for tier in json.loads(offers[0][0])["tiers"]}
+            assert tier_amounts == {STANDARD_CENTS, CERTIFIED_CENTS}
             assert (
                 await client.post("/auth/pricing", headers=headers(client), json={})
             ).json() == shown.json()
@@ -224,7 +245,7 @@ async def test_each_real_browser_assignment_follows_original_flow_through_captur
             assert (await client.get(f"/workspaces/{prior_workspace}")).status_code == 404
             assert store._require_open().execute(
                 "SELECT amount_cents FROM pb_cases WHERE case_token=?", (prior_case,)
-            ).fetchone() == (price,)
+            ).fetchone() == (charge_cents,)
             assert store._require_open().execute(
                 "SELECT prehold_json FROM pb_intake_records"
             ).fetchone() == (prior_offer,)

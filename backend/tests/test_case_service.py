@@ -295,7 +295,7 @@ async def test_sfmta_intake_gets_the_certified_offer(api: AsyncClient) -> None:
     offer = (await api.get(f"/cases/{receipt['case_id']}/pre-hold", headers=ALICE)).json()
     assert offer["kind"] == "offer"
     assert offer["issuer"]["issuer_name"] == SAN_FRANCISCO.name
-    assert [t["tier"] for t in offer["tiers"]] == ["CERTIFIED"]
+    assert [t["tier"] for t in offer["tiers"]] == ["CERTIFIED", "STANDARD"]
     chosen = await api.put(
         f"/cases/{receipt['case_id']}/tier", headers=ALICE, json={"tier": "CERTIFIED"}
     )
@@ -303,7 +303,8 @@ async def test_sfmta_intake_gets_the_certified_offer(api: AsyncClient) -> None:
     standard = await api.put(
         f"/cases/{receipt['case_id']}/tier", headers=ALICE, json={"tier": "STANDARD"}
     )
-    assert standard.status_code == 409
+    assert standard.status_code == 200
+    assert standard.json()["selected_tier"] == "STANDARD"
 
 
 async def test_ladot_intake_reaches_resolution_and_offer_by_default(
@@ -314,7 +315,7 @@ async def test_ladot_intake_reaches_resolution_and_offer_by_default(
     stop = (await api.get(f"/cases/{receipt['case_id']}/pre-hold", headers=ALICE)).json()
     assert stop["kind"] == "offer"
     assert stop["issuer"]["issuer_id"] == "CA:lacity.gov"
-    assert [tier["tier"] for tier in stop["tiers"]] == ["CERTIFIED"]
+    assert [tier["tier"] for tier in stop["tiers"]] == ["CERTIFIED", "STANDARD"]
     assert fake_resolution == ["Los Angeles Department of Transportation"]
 
 
@@ -329,7 +330,7 @@ async def test_unfamiliar_government_without_city_json_reaches_offer_by_default(
     offer = (await api.get(f"/cases/{receipt['case_id']}/pre-hold", headers=ALICE)).json()
     assert offer["kind"] == "offer"
     assert offer["issuer"]["issuer_id"] == "CA:county.gov"
-    assert [tier["tier"] for tier in offer["tiers"]] == ["CERTIFIED"]
+    assert [tier["tier"] for tier in offer["tiers"]] == ["CERTIFIED", "STANDARD"]
     assert fake_resolution == ["Unfamiliar County Parking Board"]
 
 
@@ -423,10 +424,10 @@ async def test_authorization_holds_39_and_starts_the_window(tmp_path: Path) -> N
         response = await client.post(f"/cases/{case}/authorization", headers=ALICE, json=PM)
         body = response.json()
         assert response.status_code == 200, response.text
-        assert (body["status"], body["amount_cents"], body["fake"]) == ("authorized", 2999, False)
+        assert (body["status"], body["amount_cents"], body["fake"]) == ("authorized", 2500, False)
         assert (await client.get(f"/cases/{case}/status", headers=ALICE)).json()[
             "amount_cents"
-        ] == 2999
+        ] == 2500
         assert body["payment_intent_id"] == REF
         started = datetime.fromisoformat(body["window_started_at"])
         assert datetime.fromisoformat(body["window_expires_at"]) - started == DEFAULT_WINDOW
@@ -437,7 +438,7 @@ async def test_authorization_holds_39_and_starts_the_window(tmp_path: Path) -> N
         assert params["payment_method"] == ["pm_card_visa"]
         assert params["capture_method"] == ["manual"]
         assert transport.calls[0][3] == mutation_key(
-            "authorization", case, "CERTIFIED:2999", "pm_card_visa"
+            "authorization", case, "CERTIFIED:2500", "pm_card_visa"
         )
         locked = await client.put(f"/cases/{case}/tier", headers=ALICE, json={"tier": "STANDARD"})
         assert locked.status_code == 409

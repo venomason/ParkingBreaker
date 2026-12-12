@@ -26,8 +26,9 @@ def anyio_backend() -> str:
 
 
 def test_launch_prices_and_default_assignment() -> None:
-    assert ALLOWED_PRICE_CENTS == {1500, 2500}
-    assert CERTIFIED_CENTS == 2500 and STANDARD_CENTS == 1500
+    assert {1500, 2500} == ALLOWED_PRICE_CENTS
+    assert CERTIFIED_CENTS == 2500
+    assert STANDARD_CENTS == 1500
     assert assigned_price("alice") == CERTIFIED_CENTS
     assert assigned_price("bob") == CERTIFIED_CENTS
     assert {price_arm(cents) for cents in ALLOWED_PRICE_CENTS} == set(PRICE_ARMS)

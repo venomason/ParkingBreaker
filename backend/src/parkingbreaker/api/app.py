@@ -746,8 +746,11 @@ def create_app(
         try:
             recorded = services.webhook(provider, await request.body(), dict(request.headers))
         except ServiceConflict as exc:
-            if str(exc) == "invalid_signature":
+            reason = str(exc)
+            if reason == "invalid_signature":
                 raise HTTPException(400, "invalid_signature") from None
+            if reason in {"webhook_busy", "webhook_case_not_ready"}:
+                return {"received": True, "duplicate": False}
             raise
         return {"received": True, "duplicate": not recorded}
 
@@ -820,15 +823,14 @@ def app_from_environment() -> FastAPI:
                 # PREVIEW builds no durable service, so keep the phase resolved by the
                 # configuration boundary on the fake instead of falling back to PAID.
                 services = FakeServices(service_phase=resolve_service_phase(settings))
-            auth, notifications = build_customer_access(
-                auth_settings, store, clock=lambda: datetime.now(UTC)
-            )
-            follow_ups, outcome_links = build_outcome_follow_up(
-                auth_settings, store, clock=lambda: datetime.now(UTC)
-            )
-            clock = lambda: datetime.now(UTC)
+
+            def utc_now() -> datetime:
+                return datetime.now(UTC)
+
+            auth, notifications = build_customer_access(auth_settings, store, clock=utc_now)
+            follow_ups, outcome_links = build_outcome_follow_up(auth_settings, store, clock=utc_now)
             support_comms, support_intake_secret = build_support_comms(
-                settings, store, clock=clock
+                settings, store, clock=utc_now
             )
             return create_app(
                 services,
@@ -856,10 +858,11 @@ def app_from_environment() -> FastAPI:
         services = build_services(settings, store=store)
         if services is None:
             services = FakeServices(service_phase=resolve_service_phase(settings))
-        clock = lambda: datetime.now(UTC)
-        support_comms, support_intake_secret = build_support_comms(
-            settings, store, clock=clock
-        )
+
+        def utc_now() -> datetime:
+            return datetime.now(UTC)
+
+        support_comms, support_intake_secret = build_support_comms(settings, store, clock=utc_now)
         return create_app(
             services,
             worker_secret=settings.worker_secret,

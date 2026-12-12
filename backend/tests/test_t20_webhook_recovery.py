@@ -532,8 +532,8 @@ async def test_revision_conflict_is_retryable_without_dedup_commit(
             transport=ASGITransport(app=create_app(real)), base_url="http://test"
         ) as client:
             response = await client.post("/webhooks/lob", content=payload, headers=headers)
-            assert response.status_code == 409
-            assert response.json() == {"detail": "webhook_busy"}
+            assert response.status_code == 200
+            assert response.json() == {"received": True, "duplicate": False}
             assert real._store.tracking_payloads(token) == ()
             monkeypatch.setattr(real._store, "record_webhook", original)
             response = await client.post("/webhooks/lob", content=payload, headers=headers)

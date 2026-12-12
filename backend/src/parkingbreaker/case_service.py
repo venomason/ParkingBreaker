@@ -162,6 +162,7 @@ from parkingbreaker.intake_store import (
     authorization_dispatch_refusal,
     authorization_request_json,
 )
+from parkingbreaker.launch_cities import chicago_payment_lockbox_address
 from parkingbreaker.llm import LlmBudgetExceeded, LlmProviderError, Usage
 from parkingbreaker.lob_run import production_date
 from parkingbreaker.lob_submission import (
@@ -207,7 +208,6 @@ from parkingbreaker.prehold import (
     PreholdResult,
     run_prehold,
 )
-from parkingbreaker.launch_cities import chicago_payment_lockbox_address
 from parkingbreaker.prices import CERTIFIED_CENTS, STANDARD_CENTS
 from parkingbreaker.research.extractor import Extractor
 from parkingbreaker.research.findings import FindingStatus, verify_quote

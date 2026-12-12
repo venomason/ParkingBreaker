@@ -613,7 +613,7 @@ async def test_genuine_paid_case_refused_without_notice_or_payment_effect_writes
     with SqliteTransactionStore(path) as store:
         paid = _paid_case(store)
         assert paid.payment_state is PaymentState.AUTHORIZED
-        assert paid.amount_cents == 2999
+        assert paid.amount_cents == 2500
     clock = [NOW]
     service = _local_service(path, root, lambda: clock[0])
     store = service._store

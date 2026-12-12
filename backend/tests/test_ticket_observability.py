@@ -179,8 +179,12 @@ def test_primary_failures_have_reasons_without_raw_error(
     fx = h.harness(tmp_path / "failed.sqlite", h.FailingVisionClient(error))
     try:
         ws, _, _, _ = h.ready(fx)
-        with pytest.raises(TicketIntakeServiceError):
-            fx.coordinator.request_reading(ws, "extract", 2)
+        if isinstance(error, LlmProviderError):
+            result = fx.coordinator.request_reading(ws, "extract", 2)
+            assert result.status == "refused"
+        else:
+            with pytest.raises(TicketIntakeServiceError):
+                fx.coordinator.request_reading(ws, "extract", 2)
         view = fx.coordinator.ticket_observability(ws)
         detail = view.ocr_observations[0].observation
         assert detail is not None

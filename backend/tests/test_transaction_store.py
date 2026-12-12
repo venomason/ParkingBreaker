@@ -107,7 +107,7 @@ def test_case_authorization_clock_is_immutable_under_workspace_activity(tmp_path
         assert case.letter_state is CaseState.RESEARCHING
         assert case.payment_state is PaymentState.AUTHORIZED
         assert case.attempt == case.revision == 1
-        assert case.amount_cents == 2999
+        assert case.amount_cents == 2500
         store.save_workspace(
             "workspace-1", replace(WORKSPACE, notes="Updated"), NOW + timedelta(minutes=20), 1
         )

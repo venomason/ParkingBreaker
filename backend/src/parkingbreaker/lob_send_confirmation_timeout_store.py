@@ -6,6 +6,7 @@ import json
 import sqlite3
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from typing import Protocol
 
 from parkingbreaker.identity_store import _stamp, _utc
 from parkingbreaker.mail_attempt_store import StorageCorruption, rollback_preserving_error
@@ -45,7 +46,7 @@ class LobSendConfirmationTimeoutEmail:
         return "LobSendConfirmationTimeoutEmail(<redacted>)"
 
 
-class _Connected:
+class _Connected(Protocol):
     _submission_locked: bool
 
     def _require_open(self) -> sqlite3.Connection: ...
@@ -64,17 +65,13 @@ def initialize_lob_send_confirmation_timeout(database: sqlite3.Connection) -> No
                 "AND name='pb_lob_send_confirmation_timeout_emails'"
             )
         }
-        expected = {
-            "pb_lob_send_confirmation_timeout_emails": " ".join(_DDL[0].upper().split())
-        }
+        expected = {"pb_lob_send_confirmation_timeout_emails": " ".join(_DDL[0].upper().split())}
         if version is None:
             if tables:
                 raise StorageCorruption("unversioned lob send confirmation timeout schema")
             for ddl in _DDL:
                 database.execute(ddl)
-            database.execute(
-                "INSERT INTO pb_store_versions VALUES (?, 1)", (COMPONENT,)
-            )
+            database.execute("INSERT INTO pb_store_versions VALUES (?, 1)", (COMPONENT,))
         elif version != (1,) or tables != expected:
             raise StorageCorruption("malformed lob send confirmation timeout schema")
         database.execute("COMMIT")
@@ -158,9 +155,7 @@ def _pending_submit_requests(
 
 
 class LobSendConfirmationTimeoutStoreMixin:
-    def queue_lob_send_confirmation_timeout_emails(
-        self: _Connected, now: datetime
-    ) -> int:
+    def queue_lob_send_confirmation_timeout_emails(self: _Connected, now: datetime) -> int:
         if not self._submission_locked:
             raise ValueError("lob send confirmation timeout ownership required")
         now = _utc(now)
@@ -168,9 +163,7 @@ class LobSendConfirmationTimeoutStoreMixin:
         database.execute("BEGIN IMMEDIATE")
         try:
             queued = 0
-            for case_token, letter_id, requested_at in _pending_submit_requests(
-                database, now
-            ):
+            for case_token, letter_id, requested_at in _pending_submit_requests(database, now):
                 email = _contact(database, case_token)
                 immediate = None if email else "no_contact"
                 cursor = database.execute(

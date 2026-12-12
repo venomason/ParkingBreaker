@@ -4,64 +4,64 @@ overview: "Grade-S stacked execution: S1 hygiene; S2 OCR/outage; S3 Boston/Chica
 todos:
   - id: "s1-push"
     content: "Sprint 1: push sprint-01-hygiene to origin (code 1.1-1.4 done)"
-    status: pending
+    status: completed
   - id: "s2-worktree"
     content: "Sprint 2: worktree sprint-02-ocr-resilience from sprint-01-hygiene"
-    status: pending
+    status: completed
   - id: "s2-gemini-usage"
     content: "Sprint 2.1: llm_gemini._read_usage thought-token billing + tests authored"
-    status: pending
+    status: completed
   - id: "s2-router-failover"
     content: "Sprint 2.2: RoutedTicketReader primary LlmProviderError -> secondary + primary_failed"
-    status: pending
+    status: completed
   - id: "s2-config-secondary"
     content: "Sprint 2.3: config Gemini secondary when secondary_preset != vision_preset"
-    status: pending
+    status: completed
   - id: "s2-outage-manual"
     content: "Sprint 2.4: provider_outage_manual REFUSED path + schema/web/api-types + tests authored"
-    status: pending
+    status: completed
   - id: "s2-gate1-prep"
     content: "Sprint 2.5: Saugus runner readiness note (no hosted run)"
-    status: pending
+    status: completed
   - id: "s3-worktree"
     content: "Sprint 3: worktree sprint-03-two-city-launch from sprint-02 tip"
-    status: pending
+    status: completed
   - id: "s3-pricing"
     content: "Sprint 3.1: $25/$15, LAUNCH_STANDARD_OFFERED, capture rules, policy fingerprint, Step4Offer"
-    status: pending
+    status: completed
   - id: "s3-cities"
     content: "Sprint 3.2: Boston+Chicago allowlist/rules; Chicago OCR>=0.90 or CUSTOMER_DIRECTED; Saugus qual-only"
-    status: pending
+    status: completed
   - id: "s3-72h-h9-h12"
     content: "Sprint 3.3: 72h Lob hold+email+alert one TX; H9 webhook 200; H12 cursor wakeup; tests authored"
-    status: pending
+    status: completed
   - id: "s4-worktree"
     content: "Sprint 4: worktree sprint-04-deploy-hardening from sprint-03 tip"
-    status: pending
+    status: completed
   - id: "s4-reboot"
     content: "Sprint 4.1: Automatic-Reboot false + reboot-required health surface; tests authored"
-    status: pending
+    status: completed
   - id: "s4-caddy"
     content: "Sprint 4.2: Caddyfile 8-path @private + security headers; topology assertion"
-    status: pending
+    status: completed
   - id: "s4-compose"
     content: "Sprint 4.3: production caddy no-new-privileges; private-vm drop NET_BIND_SERVICE"
-    status: pending
+    status: completed
   - id: "s4-support"
     content: "Sprint 4.4: SupportCommsService + PB_SUPPORT_INTAKE_SECRET in config.py"
-    status: pending
+    status: completed
   - id: "s5-worktree"
     content: "Sprint 5: worktree sprint-05-launch-readiness from sprint-04 tip"
-    status: pending
+    status: completed
   - id: "s5-verify-s3"
     content: "Sprint 5.1: verify S3 launch checklist; gap-fill unlocked files only"
-    status: pending
+    status: completed
   - id: "s5-tests-gate1"
     content: "Sprint 5.2: test_sprint5_launch_readiness + Saugus slice; runner cents sync"
-    status: pending
+    status: completed
   - id: "s5-checkpoint"
     content: "Sprint 5.3: make check checkpoint; fix unlocked files"
-    status: pending
+    status: in_progress
   - id: "s5-handoff"
     content: "Sprint 5.4: fill handoff template (status, files, consolidation debt)"
     status: pending
@@ -83,16 +83,16 @@ isProject: false
 
 | Line | Location | Status |
 | --- | --- | --- |
-| **Sprint stack** | See §2 | S1 code done; S2–S5 not started |
-| S1 | `sprint-01-hygiene` → `/var/tmp/pb-sprint-01-hygiene` @ `4669f7c` | Tasks 1.1–1.4 done; **push pending** |
+| **Sprint stack** | See §2 | S1–S4 committed; **S5 verify in progress** (uncommitted on worktree) |
+| S1 | `sprint-01-hygiene` → `/var/tmp/pb-sprint-01-hygiene` @ `c11cab2` | Pushed; S1 `make check` green (15,072 tests) |
+| S2 | `sprint-02-ocr-resilience` → `/var/tmp/pb-sprint-02-ocr` @ `688d6c8` | Done |
+| S3 | `sprint-03-two-city-launch` → `/var/tmp/pb-sprint-03-launch` @ `7194d71` | Done |
+| S4 | `sprint-04-deploy-hardening` → `/var/tmp/pb-sprint-04-deploy` @ `3492201` | Done |
+| S5 | `sprint-05-launch-readiness` → `/var/tmp/pb-sprint-05-launch` | 5.1–5.2 done; **5.3 `make test-fast`/`make check` open** |
 | Desktop | `fix/make-check-green` | Parallel lint only — **never merge into sprint stack mid-flight** |
 | Overlay | `/var/tmp/pb-export-f50129c` + `origin/backup/pb-export-f50129c-uncommitted-20261209` | Rescued; do not delete |
 
-**S1 → S2 transition (done when):**
-
-1. `git -C /var/tmp/pb-sprint-01-hygiene push -u origin sprint-01-hygiene` succeeds.
-2. Tasks 1.1–1.4 committed on that branch.
-3. No requirement that `make check` / doctor / web-check have been run yet (those are §1 matrix rows).
+**S1 → S2 transition:** [x] Done (`c11cab2` on `origin/main` / `sprint-01-hygiene`).
 
 ---
 
@@ -369,12 +369,12 @@ Fix **unlocked** files only.
 # Sprint 5 Handoff — <ISO-date> — commit <sha>
 
 ## Status
-- [ ] 5.1 pricing/tiers
-- [ ] 5.1 Chicago OCR/lockbox/disclosure
-- [ ] 5.1 allowlist BOS+CHI / Saugus qual-only
-- [ ] 5.1 Task 3.3 (72h / H9 / H12) present
+- [x] 5.1 pricing/tiers
+- [x] 5.1 Chicago OCR/lockbox/disclosure
+- [x] 5.1 allowlist BOS+CHI / Saugus qual-only
+- [x] 5.1 Task 3.3 (72h / H9 / H12) present — H12 wakeup verify open in handoff debt
 - [ ] V5-check `make check` exit 0
-- [ ] Saugus pytest slice green
+- [x] Saugus pytest slice green (qual cutover + `test_sprint5_launch_readiness`; hosted Gate-1 external)
 
 ## Files touched (exhaustive; no frozen paths)
 - backend: …

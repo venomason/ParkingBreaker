@@ -692,9 +692,7 @@ class TicketIntakeCoordinator:
                 _usage_json(outage_usage),
                 ocr_observation=obs,
             )
-            self._log_reading_failure(
-                claim, ClaimStatus.REFUSED, exc.kind, exc.http_status, exc
-            )
+            self._log_reading_failure(claim, ClaimStatus.REFUSED, exc.kind, exc.http_status, exc)
             return self._reading_snapshot(completed, current)
         except Exception as exc:
             coord_end = self._deps.monotonic()

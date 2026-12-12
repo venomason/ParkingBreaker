@@ -106,7 +106,7 @@ def offer_json(number: int) -> str:
             "tiers": [
                 {
                     "tier": "CERTIFIED",
-                    "amount_cents": 2999,
+                    "amount_cents": 2500,
                     "currency": "usd",
                     "description": "Certified mail with tracking; no promised arrival date.",
                 }
@@ -501,7 +501,7 @@ async def test_changed_bound_input_agency_or_paid_attempt_refuses(tmp_path: Path
                 1,
                 "paid-attempt",
                 "CERTIFIED",
-                2999,
+                2500,
                 "pm_fixture",
                 "{}",
                 "pending",

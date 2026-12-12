@@ -252,9 +252,15 @@
       "tiers": [
         {
           "tier": "CERTIFIED",
-          "amount_cents": 2999,
+          "amount_cents": 2500,
           "currency": "usd",
           "description": "Certified mail with tracking; no promised arrival date."
+        },
+        {
+          "tier": "STANDARD",
+          "amount_cents": 1500,
+          "currency": "usd",
+          "description": "First-class mail; no arrival guarantee."
         }
       ],
       "selected_tier": null
@@ -304,9 +310,15 @@
       "tiers": [
         {
           "tier": "CERTIFIED",
-          "amount_cents": 2999,
+          "amount_cents": 2500,
           "currency": "usd",
           "description": "Certified mail with tracking; no promised arrival date."
+        },
+        {
+          "tier": "STANDARD",
+          "amount_cents": 1500,
+          "currency": "usd",
+          "description": "First-class mail; no arrival guarantee."
         }
       ],
       "selected_tier": "CERTIFIED"
@@ -324,7 +336,7 @@
       "case_id": "case_00000000000000000000000000000001",
       "payment_intent_id": "pi_fake_case_00000000000000000000000000000001",
       "client_secret": "pi_fake_case_00000000000000000000000000000001_secret_placeholder",
-      "amount_cents": 2999,
+      "amount_cents": 2500,
       "currency": "usd",
       "status": "requires_confirmation",
       "window_started_at": null,
@@ -343,7 +355,7 @@
       "state": "INTAKE",
       "payment_state": null,
       "selected_tier": "CERTIFIED",
-      "amount_cents": 2999,
+      "amount_cents": 2500,
       "window_started_at": null,
       "window_expires_at": null,
       "seconds_remaining": null,
@@ -367,7 +379,7 @@
       "state": "RESEARCHING",
       "payment_state": "AUTHORIZED",
       "selected_tier": "CERTIFIED",
-      "amount_cents": 2999,
+      "amount_cents": 2500,
       "window_started_at": "2026-10-14T12:00:00Z",
       "window_expires_at": "2026-10-14T14:00:00Z",
       "seconds_remaining": 7200,
@@ -391,7 +403,7 @@
       "state": "NEEDS_CUSTOMER",
       "payment_state": "AUTHORIZED",
       "selected_tier": "CERTIFIED",
-      "amount_cents": 2999,
+      "amount_cents": 2500,
       "window_started_at": "2026-10-14T12:00:00Z",
       "window_expires_at": "2026-10-14T14:00:00Z",
       "seconds_remaining": 7200,
@@ -424,7 +436,7 @@
       "state": "NEEDS_CUSTOMER",
       "payment_state": "AUTHORIZED",
       "selected_tier": "CERTIFIED",
-      "amount_cents": 2999,
+      "amount_cents": 2500,
       "window_started_at": "2026-10-14T12:00:00Z",
       "window_expires_at": "2026-10-14T14:00:00Z",
       "seconds_remaining": 7200,
@@ -482,7 +494,7 @@
       "state": "RESEARCHING",
       "payment_state": "AUTHORIZED",
       "selected_tier": "CERTIFIED",
-      "amount_cents": 2999,
+      "amount_cents": 2500,
       "window_started_at": "2026-10-14T12:00:00Z",
       "window_expires_at": "2026-10-14T14:00:00Z",
       "seconds_remaining": 7200,
@@ -506,7 +518,7 @@
       "state": "AWAITING_ADOPTION",
       "payment_state": "AUTHORIZED",
       "selected_tier": "CERTIFIED",
-      "amount_cents": 2999,
+      "amount_cents": 2500,
       "window_started_at": "2026-10-14T12:00:00Z",
       "window_expires_at": "2026-10-14T14:00:00Z",
       "seconds_remaining": 7200,
@@ -588,7 +600,7 @@
       "state": "FROZEN",
       "payment_state": "AUTHORIZED",
       "selected_tier": "CERTIFIED",
-      "amount_cents": 2999,
+      "amount_cents": 2500,
       "window_started_at": "2026-10-14T12:00:00Z",
       "window_expires_at": "2026-10-14T14:00:00Z",
       "seconds_remaining": 7200,
@@ -612,7 +624,7 @@
       "state": "IN_TRANSIT",
       "payment_state": "CAPTURED",
       "selected_tier": "CERTIFIED",
-      "amount_cents": 2999,
+      "amount_cents": 2500,
       "window_started_at": "2026-10-14T12:00:00Z",
       "window_expires_at": "2026-10-14T14:00:00Z",
       "seconds_remaining": null,
@@ -788,10 +800,10 @@
         "current": false,
         "synthetic": false,
         "fields": [],
+        "printed_direction_suggestion": null,
         "primary_model": null,
         "escalation": null,
-        "confidence_basis": "uncalibrated model estimate",
-        "printed_direction_suggestion": null
+        "confidence_basis": "uncalibrated model estimate"
       },
       "review": {
         "request_id": null,

@@ -294,15 +294,15 @@ def test_full_five_hook_funnel_replays_and_privacy_projection(
 
         # Tier selection + begin_authorization_attempt must NOT emit hold_authorized
         service.choose(case_id, s.ChooseTier(tier=s.MailTier.CERTIFIED))
-        key = mutation_key("authorization", case_id, "CERTIFIED:2999", "pm_card_visa")
+        key = mutation_key("authorization", case_id, "CERTIFIED:2500", "pm_card_visa")
         req_json = json.dumps(
             {
-                "amount_cents": 2999,
+                "amount_cents": 2500,
                 "currency": "usd",
                 "metadata": {
                     "case": case_id,
                     "tier": "CERTIFIED",
-                    "service_amount_cents": "2999",
+                    "service_amount_cents": "2500",
                 },
                 "payment_method_id": "pm_card_visa",
                 "tier": "CERTIFIED",
@@ -311,7 +311,7 @@ def test_full_five_hook_funnel_replays_and_privacy_projection(
             separators=(",", ":"),
         )
         store.begin_authorization_attempt(
-            case_id, key, "CERTIFIED", 2999, "pm_card_visa", req_json, clock()
+            case_id, key, "CERTIFIED", 2500, "pm_card_visa", req_json, clock()
         )
         kinds_before_hold = [e.kind for e in store.journey_events(workspace_token=workspace).events]
         assert JourneyEventKind.HOLD_AUTHORIZED not in kinds_before_hold
@@ -483,23 +483,22 @@ def confirm_command_for(revision: int, review_id: str) -> s.TicketConfirmationRe
 
 
 def test_ticket_read_refused_unknown_and_unknown_cost(tmp_path: Path) -> None:
-    # Provider failure -> TICKET_READ_UNKNOWN with cost_cents=None and CostStatus.UNKNOWN
+    # Provider failure -> durable REFUSED with provider_outage_manual (S2), not HTTP 409.
     failing = FailingVisionClient(LlmProviderError("upstream 503"))
     service_u, store_u, coord_u, _ = _full_service(
         tmp_path / "unknown.sqlite", vision_client=failing
     )
     try:
         ws_u, _, _, _ = _prepare_ready_workspace(service_u)
-        with pytest.raises(Exception, match="ticket_reading_provider_unavailable"):
-            coord_u.request_reading(ws_u, "req-u", 2)
+        assert coord_u.request_reading(ws_u, "req-u", 2).status == "refused"
         events_u = store_u.journey_events(workspace_token=ws_u).events
         assert len(events_u) == 1
-        assert events_u[0].kind is JourneyEventKind.TICKET_READ_UNKNOWN
-        assert events_u[0].outcome is JourneyEventOutcome.UNKNOWN
-        assert events_u[0].cost_cents is None
-        assert events_u[0].cost_status is CostStatus.UNKNOWN
+        assert events_u[0].kind is JourneyEventKind.TICKET_READ_REFUSED
+        assert events_u[0].outcome is JourneyEventOutcome.REFUSED
+        assert events_u[0].cost_cents == 0
+        assert events_u[0].cost_status is CostStatus.KNOWN
         assert events_u[0].context is not None
-        assert events_u[0].context.reason is ContextReason.READING_RESULT_UNKNOWN
+        assert events_u[0].context.reason is ContextReason.READING_REFUSED
     finally:
         store_u.close()
 
@@ -902,15 +901,15 @@ def test_rollback_fault_injection_removes_business_and_ledger_writes(tmp_path: P
     try:
         case_store.record_intake("intake_1", "ws_1", '{"i":1}', '{"p":1}', NOW)
         case_store.update_intake("intake_1", 1, selected_tier="CERTIFIED", case_token=None)
-        key = mutation_key("authorization", "intake_1", "CERTIFIED:2999", "pm_card_visa")
+        key = mutation_key("authorization", "intake_1", "CERTIFIED:2500", "pm_card_visa")
         req_json = json.dumps(
             {
-                "amount_cents": 2999,
+                "amount_cents": 2500,
                 "currency": "usd",
                 "metadata": {
                     "case": "intake_1",
                     "tier": "CERTIFIED",
-                    "service_amount_cents": "2999",
+                    "service_amount_cents": "2500",
                 },
                 "payment_method_id": "pm_card_visa",
                 "tier": "CERTIFIED",
@@ -919,7 +918,7 @@ def test_rollback_fault_injection_removes_business_and_ledger_writes(tmp_path: P
             separators=(",", ":"),
         )
         case_store.begin_authorization_attempt(
-            "intake_1", key, "CERTIFIED", 2999, "pm_card_visa", req_json, NOW
+            "intake_1", key, "CERTIFIED", 2500, "pm_card_visa", req_json, NOW
         )
         hooked_auth = _HookedConnection(case_store._require_open())
         case_store._database = hooked_auth  # type: ignore[assignment]

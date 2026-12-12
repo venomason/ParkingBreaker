@@ -444,9 +444,9 @@ def packet_fixture(tmp_path):
         "starts_at": (now - timedelta(seconds=5)).isoformat(),
         "ends_at": (now + timedelta(minutes=5)).isoformat(),
         "cap": 1,
-        "price_cents": 2499,
+        "price_cents": 2500,
         "funded_postage_cents": 1000,
-        "cash_refund_reserve_cents": 2499,
+        "cash_refund_reserve_cents": 2500,
         "stop_owner": "fictional owner",
         "gates": {},
     }

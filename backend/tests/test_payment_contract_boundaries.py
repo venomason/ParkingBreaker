@@ -11,7 +11,7 @@ from parkingbreaker import payment_state as ps
 
 
 def test_original_full_capture_can_be_recorded_for_compensation() -> None:
-    event = ps.UnexpectedCaptureConfirmed("pi_Original1", "ch_Original1", 2999, "usd")
+    event = ps.UnexpectedCaptureConfirmed("pi_Original1", "ch_Original1", 2500, "usd")
     result = ps.payment_transition(ps.PaymentState.RELEASED, event)
     assert result.target is ps.PaymentState.CAPTURED
     assert result.effects == (ps.PaymentEffect.REFUND_FULL, ps.PaymentEffect.LOG_COMPENSATION)
@@ -20,17 +20,17 @@ def test_original_full_capture_can_be_recorded_for_compensation() -> None:
 @pytest.mark.parametrize(
     ("authorization", "charge", "amount", "currency"),
     [
-        ("ch_Original1", "ch_Original1", 2999, "usd"),
-        ("pi_", "ch_Original1", 2999, "usd"),
-        ("pi_Original!", "ch_Original1", 2999, "usd"),
-        ("pi_Original1", "pi_Original1", 2999, "usd"),
-        ("pi_Original1", "ch_", 2999, "usd"),
-        ("pi_Original1", "ch_Original!", 2999, "usd"),
+        ("ch_Original1", "ch_Original1", 2500, "usd"),
+        ("pi_", "ch_Original1", 2500, "usd"),
+        ("pi_Original!", "ch_Original1", 2500, "usd"),
+        ("pi_Original1", "pi_Original1", 2500, "usd"),
+        ("pi_Original1", "ch_", 2500, "usd"),
+        ("pi_Original1", "ch_Original!", 2500, "usd"),
         ("pi_Original1", "ch_Original1", 2899, "usd"),
         ("pi_Original1", "ch_Original1", 3000, "usd"),
-        ("pi_Original1", "ch_Original1", 2999.0, "usd"),
+        ("pi_Original1", "ch_Original1", 2500.0, "usd"),
         ("pi_Original1", "ch_Original1", True, "usd"),
-        ("pi_Original1", "ch_Original1", 2999, "USD"),
+        ("pi_Original1", "ch_Original1", 2500, "USD"),
     ],
 )
 def test_compensation_requires_original_full_usd_capture(
@@ -40,7 +40,7 @@ def test_compensation_requires_original_full_usd_capture(
         ps.UnexpectedCaptureConfirmed(authorization, charge, cast(int, amount), currency)
 
 
-@pytest.mark.parametrize(("amount", "captured"), [(1, 1), (1, 2999), (2100, 2999), (2999, 2999)])
+@pytest.mark.parametrize(("amount", "captured"), [(1, 1), (1, 2500), (2100, 2500), (2500, 2500)])
 def test_refund_records_exact_full_or_partial_amount(amount: int, captured: int) -> None:
     event = ps.RefundIssued("re_Original1", amount, captured)
     assert event.amount_cents == amount
@@ -49,7 +49,7 @@ def test_refund_records_exact_full_or_partial_amount(amount: int, captured: int)
     assert ps.payment_transition(ps.PaymentState.CAPTURED, event).target is ps.PaymentState.REFUNDED
 
 
-@pytest.mark.parametrize(("amount", "captured"), [(0, 2999), (-1, 2999), (3000, 2999), (1, 0)])
+@pytest.mark.parametrize(("amount", "captured"), [(0, 2500), (-1, 2500), (3000, 2500), (1, 0)])
 def test_refund_never_records_zero_negative_or_more_than_capture(
     amount: int, captured: int
 ) -> None:
@@ -60,7 +60,7 @@ def test_refund_never_records_zero_negative_or_more_than_capture(
 
 
 @pytest.mark.parametrize(
-    ("kind", "amount"), [("FULL_REFUND", 2999), ("PARTIAL_REFUND", 1), ("PARTIAL_REFUND", 2999)]
+    ("kind", "amount"), [("FULL_REFUND", 2500), ("PARTIAL_REFUND", 1), ("PARTIAL_REFUND", 2500)]
 )
 @pytest.mark.parametrize("attempt", [1, 2])
 def test_return_refund_keeps_capture_until_exact_settlement(
@@ -76,7 +76,7 @@ def test_return_refund_keeps_capture_until_exact_settlement(
 @pytest.mark.parametrize(
     ("kind", "amount", "attempt"),
     [
-        ("REFUND", 2999, 1),
+        ("REFUND", 2500, 1),
         ("FULL_REFUND", 2899, 1),
         ("PARTIAL_REFUND", 0, 1),
         ("PARTIAL_REFUND", 3000, 1),
@@ -115,7 +115,7 @@ def test_uncertain_capture_closes_at_literal_thirty_days_without_second_charge(
 
     class StillUncertain(FakePaymentClient):
         def retrieve(self, authorization_ref: str) -> PaymentOutcome:
-            self.calls.append(("retrieve", authorization_ref, 2999, ""))
+            self.calls.append(("retrieve", authorization_ref, 2500, ""))
             return PaymentOutcome("uncertain", authorization_ref)
 
     path = tmp_path / "original.sqlite"

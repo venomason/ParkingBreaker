@@ -33,13 +33,13 @@ VERSION = "offline-version-fixture"  # Arbitrary explicit config; not a claimed 
 
 
 def fixture(status: str = "requires_capture", expiry: object = EXPIRY) -> dict[str, object]:
-    received = 2999 if status == "succeeded" else 0
+    received = CERTIFIED_CENTS if status == "succeeded" else 0
     charge: dict[str, object] = {
         "created": int(NOW.timestamp()),
         "id": CHARGE,
         "object": "charge",
         "payment_intent": REF,
-        "amount": 2999,
+        "amount": CERTIFIED_CENTS,
         "currency": "usd",
         "amount_captured": received,
         "captured": status == "succeeded",
@@ -52,10 +52,10 @@ def fixture(status: str = "requires_capture", expiry: object = EXPIRY) -> dict[s
         "id": REF,
         "object": "payment_intent",
         "capture_method": "manual",
-        "amount": 2999,
+        "amount": CERTIFIED_CENTS,
         "currency": "usd",
         "amount_received": received,
-        "amount_capturable": 2999 if status == "requires_capture" else 0,
+        "amount_capturable": CERTIFIED_CENTS if status == "requires_capture" else 0,
         "status": status,
         "latest_charge": charge,
         "client_secret": "PRIVATE RESPONSE SECRET",
@@ -117,7 +117,7 @@ def test_sdk_exact_request_boundary() -> None:
     assert held.status == "requires_capture"
     assert held.authorization_inspection is not None
     assert held.authorization_inspection.expires_at == datetime.fromtimestamp(EXPIRY, UTC)
-    assert adapter.capture(REF, 2999, "capture-key", final_capture=True).status == "succeeded"
+    assert adapter.capture(REF, 2500, "capture-key", final_capture=True).status == "succeeded"
     assert adapter.release(REF, "cancel-key").status == "canceled"
     assert transport.calls == [
         ("get", f"/v1/payment_intents/{REF}", {"expand[0]": ["latest_charge"]}, None, VERSION),
@@ -125,7 +125,7 @@ def test_sdk_exact_request_boundary() -> None:
             "post",
             f"/v1/payment_intents/{REF}/capture",
             {
-                "amount_to_capture": ["2999"],
+                "amount_to_capture": ["2500"],
                 "expand[0]": ["latest_charge"],
             },
             "capture-key",
@@ -168,7 +168,7 @@ def test_missing_or_invalid_expiry_never_invents_clock(expiry: object) -> None:
         ("currency", "eur"),
         ("amount", 2800),
         ("amount", True),
-        ("amount", "2999"),
+        ("amount", "2500"),
         ("amount_received", 100),
         ("amount_capturable", 2800),
         ("capture_method", "automatic_delayed"),
@@ -269,7 +269,7 @@ def test_errors_uncertain_without_retries(status: int, classification: str, meth
     result = (
         adapter.retrieve(REF)
         if method == "retrieve"
-        else adapter.capture(REF, 2999, "key", final_capture=True)
+        else adapter.capture(REF, 2500, "key", final_capture=True)
         if method == "capture"
         else adapter.release(REF, "key")
     )
@@ -282,7 +282,7 @@ def test_errors_uncertain_without_retries(status: int, classification: str, meth
 @pytest.mark.parametrize("error", [TimeoutError("PRIVATE TEXT"), ConnectionError("PRIVATE TEXT")])
 def test_transport_failures_uncertain(error: Exception) -> None:
     transport = Transport(error)
-    result = client(transport).capture(REF, 2999, "key", final_capture=True)
+    result = client(transport).capture(REF, 2500, "key", final_capture=True)
     assert result.status == "uncertain"
     assert result.classification == "transport"
     assert len(transport.calls) == 1
@@ -333,7 +333,7 @@ def test_safe_sdk_logging_and_repr(caplog: pytest.LogCaptureFixture) -> None:
     assert "PRIVATE" not in caplog.text
 
 
-@pytest.mark.parametrize(("amount", "final"), [(2800, True), (2999, False), (True, True)])
+@pytest.mark.parametrize(("amount", "final"), [(2800, True), (2500, False), (True, True)])
 def test_invalid_capture_has_no_request(amount: int, final: bool) -> None:
     transport = Transport()
     with pytest.raises(ValueError, match="full final"):
@@ -496,7 +496,7 @@ def test_old_outcome_encoding_unchanged_and_evidence_explicit() -> None:
     old = PaymentOutcome("uncertain", "auth")
     assert (
         outcome_json(old)
-        == '{"amount_cents":2999,"authorization_ref":"auth","charge_ref":null,"status":"uncertain"}'
+        == '{"amount_cents":2500,"authorization_ref":"auth","charge_ref":null,"status":"uncertain"}'
     )
     with pytest.raises(ValueError, match="unversioned"):
         outcome_json(replace(old, capture_before=EXPIRY))
@@ -579,13 +579,13 @@ def test_canceled_contradictory_charge_refused(field: str) -> None:
         "status": "pending",
         "paid": False,
         "captured": True,
-        "amount_captured": 2999,
+        "amount_captured": 2500,
     }[field]
     assert client(Transport(obj)).retrieve(REF).status == "uncertain"
 
 
 def test_mutation_without_confirmed_terminal_object_stays_uncertain() -> None:
-    result = client(Transport(fixture())).capture(REF, 2999, "key", final_capture=True)
+    result = client(Transport(fixture())).capture(REF, 2500, "key", final_capture=True)
     assert result.status == "uncertain"
     assert result.classification == "unconfirmed_mutation"
 
@@ -631,7 +631,7 @@ def test_terminal_object_needs_no_inferred_expiry(status: str) -> None:
 
 
 def refund_fixture(
-    status: str = "succeeded", amount: int = 2999, ref: str = "re_Original"
+    status: str = "succeeded", amount: int = 2500, ref: str = "re_Original"
 ) -> dict[str, object]:
     return {
         "object": "refund",
@@ -657,7 +657,7 @@ def test_sdk_original_full_refund_request_and_authoritative_lookup(
     adapter = client(transport)
     with caplog.at_level(logging.DEBUG):
         response = adapter.refund(
-            REF, CHARGE, 2999, "immutable-refund-key", captured_cents=CERTIFIED_CENTS
+            REF, CHARGE, 2500, "immutable-refund-key", captured_cents=CERTIFIED_CENTS
         )
         assert response.refunds is not None
         reconciled = adapter.retrieve_refunds(REF, CHARGE)
@@ -666,7 +666,7 @@ def test_sdk_original_full_refund_request_and_authoritative_lookup(
         (
             "post",
             "/v1/refunds",
-            {"charge": [CHARGE], "amount": ["2999"]},
+            {"charge": [CHARGE], "amount": ["2500"]},
             "immutable-refund-key",
             VERSION,
         ),
@@ -678,7 +678,7 @@ def test_sdk_original_full_refund_request_and_authoritative_lookup(
 
 
 def test_sdk_refund_pagination_complete_dedup_exact_total() -> None:
-    first = refund_fixture(amount=1999, ref="re_First")
+    first = refund_fixture(amount=1500, ref="re_First")
     last = refund_fixture(amount=1000, ref="re_Last")
     transport = Transport(
         fixture("succeeded"), refund_page(first, more=True), refund_page(first, last)
@@ -767,7 +767,7 @@ def test_sdk_refund_cached500_no_retry_and_later_full_reconciliation(tmp_path: P
 
 def test_amount_refunded_is_not_success_and_invalid_refund_amount_is_refused() -> None:
     obj = fixture("succeeded")
-    charge(obj)["amount_refunded"] = 2999
+    charge(obj)["amount_refunded"] = 2500
     adapter = client(Transport(obj, refund_page(refund_fixture("pending"))))
     outcome = adapter.retrieve_refunds(REF, CHARGE)
     assert not outcome.full_refund
@@ -800,7 +800,7 @@ def test_refund_page_failure_or_no_progress_is_not_absence() -> None:
 def test_authorize_serializes_manual_confirmed_card_hold_and_parses_evidence() -> None:
     transport = Transport(fixture())
     adapter: PaymentClient = client(transport)
-    result = adapter.authorize(2999, "pm_card_visa", "intake-key", {"submission_token": "opaque"})
+    result = adapter.authorize(2500, "pm_card_visa", "intake-key", {"submission_token": "opaque"})
     assert result.status == "requires_capture"
     assert result.authorization_inspection is not None
     assert result.authorization_ref == REF
@@ -809,7 +809,7 @@ def test_authorize_serializes_manual_confirmed_card_hold_and_parses_evidence() -
             "post",
             "/v1/payment_intents",
             {
-                "amount": ["2999"],
+                "amount": ["2500"],
                 "currency": ["usd"],
                 "capture_method": ["manual"],
                 "confirm": ["true"],
@@ -837,7 +837,7 @@ def test_authorize_rejects_non_service_amount_without_transport(amount: int) -> 
 def test_authorize_rejects_invalid_inputs_without_transport(method: str, key: str) -> None:
     transport = Transport()
     with pytest.raises(ValueError, match="required"):
-        client(transport).authorize(2999, method, key, {})
+        client(transport).authorize(2500, method, key, {})
     assert not transport.calls
 
 
@@ -846,7 +846,7 @@ def test_authorize_rejects_invalid_inputs_without_transport(method: str, key: st
 )
 def test_authorize_uncertainty_has_no_exception_details(response: object) -> None:
     transport = Transport(response)
-    result = client(transport).authorize(2999, "pm_card_visa", "key", {})
+    result = client(transport).authorize(2500, "pm_card_visa", "key", {})
     assert result.status == "uncertain"
     assert "private" not in repr(result)
     assert len(transport.calls) == 1
@@ -854,11 +854,11 @@ def test_authorize_uncertainty_has_no_exception_details(response: object) -> Non
 
 def test_fake_authorize_caches_and_checks_idempotency_parameters() -> None:
     adapter: PaymentClient = FakePaymentClient()
-    held = adapter.authorize(2999, "pm_card_visa", "key", {"smoke": "token"})
+    held = adapter.authorize(2500, "pm_card_visa", "key", {"smoke": "token"})
     assert held.status == "requires_capture"
-    assert adapter.authorize(2999, "pm_card_visa", "key", {"smoke": "token"}) == held
+    assert adapter.authorize(2500, "pm_card_visa", "key", {"smoke": "token"}) == held
     with pytest.raises(ValueError, match="idempotency parameters"):
-        adapter.authorize(2999, "pm_other", "key", {"smoke": "token"})
+        adapter.authorize(2500, "pm_other", "key", {"smoke": "token"})
 
 
 def test_fake_stripe_transport_forbids_multicapture_final_capture_parameter() -> None:
@@ -871,15 +871,15 @@ def test_fake_stripe_transport_forbids_multicapture_final_capture_parameter() ->
         api_version=STRIPE_API_VERSION,
         transport=fake_transport,
     )
-    held = adapter.authorize(2999, "pm_card_visa", "auth-key", {})
+    held = adapter.authorize(2500, "pm_card_visa", "auth-key", {})
     assert held.status == "requires_capture"
     _, bad_status, _ = fake_transport.request(
         "post",
         f"https://api.stripe.com/v1/payment_intents/{held.authorization_ref}/capture",
         {"Idempotency-Key": "bad-multicapture-key"},
-        "amount_to_capture=2999&final_capture=true&expand%5B0%5D=latest_charge",
+        "amount_to_capture=2500&final_capture=true&expand%5B0%5D=latest_charge",
     )
     assert bad_status == 400
-    captured = adapter.capture(held.authorization_ref, 2999, "cap-key", final_capture=True)
+    captured = adapter.capture(held.authorization_ref, 2500, "cap-key", final_capture=True)
     assert captured.status == "succeeded"
-    assert captured.amount_received == 2999
+    assert captured.amount_received == 2500

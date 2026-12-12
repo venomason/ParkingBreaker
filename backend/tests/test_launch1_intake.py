@@ -142,7 +142,7 @@ async def test_intake_stops_before_research_and_authorization(
         else:
             assert receipt["state"] == "INTAKE"
             assert prehold["kind"] == "offer"
-            assert prehold["tiers"][0]["amount_cents"] == 2999
+            assert prehold["tiers"][0]["amount_cents"] == 2500
             await api.put(f"/cases/{case_id}/tier", headers=ALICE, json={"tier": "CERTIFIED"})
             auth = await api.post(
                 f"/cases/{case_id}/authorization",
@@ -150,8 +150,8 @@ async def test_intake_stops_before_research_and_authorization(
                 json={"terms_accepted": True, "payment_method_id": "pm_card_visa"},
             )
             assert auth.status_code == 200, auth.text
-            assert auth.json()["amount_cents"] == 2999
-            assert payments.calls[0][:3] == ("authorize", "pm_card_visa", 2999)
+            assert auth.json()["amount_cents"] == 2500
+            assert payments.calls[0][:3] == ("authorize", "pm_card_visa", 2500)
             assert payments.captures == 0
 
 

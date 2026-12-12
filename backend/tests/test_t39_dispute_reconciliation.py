@@ -29,10 +29,10 @@ def test_same_rank_contradictions_are_unresolved_in_every_order(variant: str) ->
     ledgers = []
     for facts in permutations((original, conflicting)):
         assert latest_disputes(facts) == {original.object_ref: None}
-        ledger = appeal_ledger(2999, _events(AppealEventKind.CHARGED), None, facts)
+        ledger = appeal_ledger(2500, _events(AppealEventKind.CHARGED), None, facts)
         assert LedgerLine(LineKind.DISPUTE_OUTCOME, LineStatus.PENDING, None) in ledger.lines
         assert LedgerLine(LineKind.DISPUTE_FEE, LineStatus.PENDING, None) in ledger.lines
-        assert ledger.known_net_cents == 2999
+        assert ledger.known_net_cents == 2500
         assert ledger.complete is False
         ledgers.append(ledger)
     assert ledgers[0] == ledgers[1]
@@ -65,7 +65,7 @@ def test_final_over_open_tie_and_legacy_time_ranking_are_preserved() -> None:
         assert latest_disputes(facts) == {final.object_ref: None}
 
 
-@pytest.mark.parametrize("price", [1999, 2499, 2999])
+@pytest.mark.parametrize("price", [1999, 2499, 2500])
 @pytest.mark.parametrize("status", ["needs_response", "lost", "won"])
 def test_recorded_partial_dispute_refund_arithmetic_and_unknown_fees(
     price: int, status: str

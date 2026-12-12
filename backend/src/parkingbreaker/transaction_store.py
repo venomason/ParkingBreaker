@@ -105,6 +105,10 @@ from parkingbreaker.journey_events import (
     prior_journey_event_reference_in_transaction,
 )
 from parkingbreaker.journey_timeline import JourneyTimelineStoreMixin
+from parkingbreaker.lob_send_confirmation_timeout_store import (
+    LobSendConfirmationTimeoutStoreMixin,
+    initialize_lob_send_confirmation_timeout,
+)
 from parkingbreaker.lob_submission import (
     FALLBACK_LEAD,
     LOCAL_REFUSAL_REASON,
@@ -208,10 +212,6 @@ from parkingbreaker.ticket_intake_store import initialize_ticket_intake
 from parkingbreaker.ticket_observability import (
     TicketObservabilityStoreMixin,
     initialize_ticket_observability,
-)
-from parkingbreaker.lob_send_confirmation_timeout_store import (
-    LobSendConfirmationTimeoutStoreMixin,
-    initialize_lob_send_confirmation_timeout,
 )
 from parkingbreaker.tracking_email_store import (
     TrackingEmailStoreMixin,

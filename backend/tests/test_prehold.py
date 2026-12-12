@@ -57,19 +57,18 @@ def deps() -> PreholdDeps:
     )
 
 
-def test_resolved_sfmta_is_supported(monkeypatch: pytest.MonkeyPatch) -> None:
-    calls: list[int] = []
-
-    def resolve(*args: object, budget_cents: int, **kwargs: object) -> Resolved:
-        calls.append(budget_cents)
+def test_resolved_sfmta_outside_launch_allowlist_is_excluded(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def resolve(*_args: object, **_kwargs: object) -> Resolved:
         return Resolved(SAN_FRANCISCO)
 
     monkeypatch.setattr(prehold, "resolve_ticket_issuer", resolve)
     result = run_prehold(request(), deps(), launch_allowlist=LAUNCH_ALLOWLIST)
-    assert result.support.status is IntakeSupport.SUPPORTED
+    assert result.support.status is IntakeSupport.BUSINESS_EXCLUSION
+    assert result.support.detail == LAUNCH_EXCLUSION_DETAIL
     assert result.agency is SAN_FRANCISCO
     assert result.provider_error is None
-    assert calls == [25]
 
 
 def test_private_notice_is_excluded_without_any_resolution(

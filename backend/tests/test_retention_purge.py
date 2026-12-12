@@ -730,7 +730,7 @@ def test_current_uncertain_or_malformed_cursors_override_clean_blockers(
                 effect_id="synthetic-effect",
                 kind="capture",
                 authorization_ref="pi_synthetic",
-                amount_cents=1999,
+                amount_cents=2500,
                 key="synthetic-key",
                 first_at=fixture.EVALUATED,
                 failed_attempts=1,
@@ -739,7 +739,7 @@ def test_current_uncertain_or_malformed_cursors_override_clean_blockers(
                 case_revision=1,
                 owner=None,
                 call_kind="retrieve",
-                outcome=PaymentOutcome("uncertain", "pi_synthetic", 1999),
+                outcome=PaymentOutcome("uncertain", "pi_synthetic", 2500),
                 done=False,
             )
         )

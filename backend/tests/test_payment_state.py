@@ -103,17 +103,17 @@ def test_release_only_from_authorized() -> None:
             payment_transition(other, ReleaseRequested())
 
 
-@pytest.mark.parametrize("amount", [1, 1950, 2999])
+@pytest.mark.parametrize("amount", [1, 1950, 2500])
 def test_refund_full_or_partial_records_amount(amount: int) -> None:
-    refund = RefundIssued("re_1", amount, 2999)
+    refund = RefundIssued("re_1", amount, 2500)
     state, effects = run([CaptureRequested(), CaptureSucceeded("ch_1"), refund])
     assert state is P.REFUNDED
     assert effects == [PE.CAPTURE_PAYMENT]
     assert refund.amount_cents == amount
-    assert refund.is_full is (amount == 2999)
+    assert refund.is_full is (amount == 2500)
 
 
-@pytest.mark.parametrize(("amount", "captured"), [(3000, 2999), (0, 2999), (-1, 2999), (1, 0)])
+@pytest.mark.parametrize(("amount", "captured"), [(3000, 2500), (0, 2500), (-1, 2500), (1, 0)])
 def test_refund_never_above_captured_amount(amount: int, captured: int) -> None:
     with pytest.raises(ValueError, match=r"positive|captured"):
         RefundIssued("re_1", amount, captured)
@@ -122,7 +122,7 @@ def test_refund_never_above_captured_amount(amount: int, captured: int) -> None:
 def test_refund_only_from_captured() -> None:
     for state in set(PaymentState) - {P.CAPTURED}:
         with pytest.raises(IllegalTransition):
-            payment_transition(state, RefundIssued("re_1", 100, 2999))
+            payment_transition(state, RefundIssued("re_1", 100, 2500))
 
 
 def test_reauthorization_is_a_stub_until_f4() -> None:

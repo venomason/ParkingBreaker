@@ -44,8 +44,8 @@ PAYMENT_EVENTS: tuple[ps.PaymentEvent, ...] = (
     ps.AuthorizationLapsed(),
     ps.ReconciliationExhausted(),
     ps.ReleaseRequested(),
-    ps.RefundIssued("re_1", 1000, 2999),
-    ps.ReturnedMailRefundRequested("FULL_REFUND", 2999, 1),
+    ps.RefundIssued("re_1", 1000, 2500),
+    ps.ReturnedMailRefundRequested("FULL_REFUND", 2500, 1),
     ps.UnexpectedCaptureConfirmed("pi_1", "ch_1"),
     ps.ReauthorizationNeeded(),
 )
@@ -58,7 +58,7 @@ PAYMENT_OUTCOMES: tuple[ps.PaymentEvent, ...] = (
     ps.CardDeclined("card_declined"),
     ps.AuthorizationLapsed(),
     ps.ReconciliationExhausted(),
-    ps.RefundIssued("re_1", 2999, 2999),
+    ps.RefundIssued("re_1", 2500, 2500),
 )
 
 

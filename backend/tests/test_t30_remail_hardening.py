@@ -252,7 +252,7 @@ def seed_closed_returned(
             f"auth-{name}",
             stamp,
             (NOW + timedelta(days=5)).isoformat(),
-            2999,
+            2500,
             cs.CaseState.CLOSED_RETURNED.value,
             payment_state,
             attempt,
@@ -290,7 +290,7 @@ def seed_closed_returned(
                 PaymentState.CAPTURED.value,
                 PaymentState.CAPTURED.value,
                 json.dumps(
-                    {"amount_cents": 2999, "attempt": attempt, "kind": "FULL_REFUND"},
+                    {"amount_cents": 2500, "attempt": attempt, "kind": "FULL_REFUND"},
                     sort_keys=True,
                     separators=(",", ":"),
                 ),

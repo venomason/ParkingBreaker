@@ -99,7 +99,9 @@ def test_production_compose_has_only_tls_ingress(tmp_path: Path) -> None:
         "/api/dev-worker",
         "/api/dev-worker/*",
     }
-    private_line = next(line for line in caddy.splitlines() if line.strip().startswith("@private path"))
+    private_line = next(
+        line for line in caddy.splitlines() if line.strip().startswith("@private path")
+    )
     assert private_paths <= set(private_line.split()[2:])
     assert caddy.index("respond @private 404") < caddy.index("reverse_proxy web:3000")
     assert "tls internal" not in caddy

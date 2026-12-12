@@ -27,23 +27,31 @@ def _released(cents: int) -> OfferedAppeal:
 
 def test_rows_follow_ledgers_and_never_name_a_winner() -> None:
     appeals = [
-        _charged(1999),
-        _charged(1999),
-        _released(1999),
-        OfferedAppeal(1999, None),
-        _charged(2999, refund=999),
-        OfferedAppeal(2999, None),
+        _charged(1500),
+        _charged(1500),
+        _released(1500),
+        OfferedAppeal(1500, None),
+        _charged(2500, refund=999),
+        OfferedAppeal(2500, None),
     ]
     report = price_report(appeals, minimum=2)
     rows = {row.amount_cents: row for row in report.rows}
-    low, mid, high = rows[1999], rows[2499], rows[2999]
-    assert (low.offered, low.held, low.charged, low.revenue_cents) == (4, 3, 2, 3998)
-    assert (low.known_net_cents, low.known_net_per_offered_cents) == (3998, 999)
-    assert low.minimum_orders_reached is True
-    assert (mid.offered, mid.charged, mid.known_net_per_offered_cents) == (0, 0, None)
-    assert (high.charged, high.refunded_cents, high.known_net_cents) == (1, 999, 2000)
-    assert high.minimum_orders_reached is False
-    assert low.pending_lines == 4  # fee and mailing cost per charged order, never estimated
+    standard, certified = rows[1500], rows[2500]
+    assert (standard.offered, standard.held, standard.charged, standard.revenue_cents) == (
+        4,
+        3,
+        2,
+        3000,
+    )
+    assert (standard.known_net_cents, standard.known_net_per_offered_cents) == (3000, 750)
+    assert standard.minimum_orders_reached is True
+    assert (certified.charged, certified.refunded_cents, certified.known_net_cents) == (
+        1,
+        999,
+        1501,
+    )
+    assert certified.minimum_orders_reached is False
+    assert standard.pending_lines == 4  # fee and mailing cost per charged order, never estimated
     assert report.winner is None
 
 
@@ -53,5 +61,5 @@ def test_only_price_test_amounts_and_a_positive_minimum() -> None:
     with pytest.raises(ValueError, match="positive"):
         price_report([], minimum=0)
     report = price_report([])
-    assert [row.arm for row in report.rows] == ["P1999", "P2499", "P2999"]
+    assert [row.arm for row in report.rows] == ["P1500", "P2500"]
     assert "customer" not in repr([asdict(row) for row in report.rows])

@@ -52,7 +52,7 @@ def test_error_body_supplies_only_a_strict_identity_hint(
     status: int, body: object, expected_ref: str, caplog: pytest.LogCaptureFixture
 ) -> None:
     transport = Transport(body, status=status)
-    result = client(transport).authorize(2999, BODY.payment_method_id, "original-key", {})
+    result = client(transport).authorize(2500, BODY.payment_method_id, "original-key", {})
     assert result == PaymentOutcome(
         "uncertain",
         expected_ref,
@@ -72,11 +72,11 @@ def test_error_body_supplies_only_a_strict_identity_hint(
         ("ambiguous_error", 0, 0),
         ("verified_object", None, 0),
         ("verified_object", 1, 0),
-        ("verified_object", 2999, 0),
+        ("verified_object", 2500, 0),
         ("verified_object", False, 0),
         ("verified_object", 0.0, 0),
         ("verified_object", 0, None),
-        ("verified_object", 0, 2999),
+        ("verified_object", 0, 2500),
     ],
 )
 def test_unverified_or_contradictory_cancellation_keeps_new_card_blocked(

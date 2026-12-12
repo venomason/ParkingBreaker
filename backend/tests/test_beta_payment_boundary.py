@@ -24,11 +24,11 @@ from test_beta_admission import NOW, campaign, candidate
 def reserve(store: SqliteTransactionStore, *, filing_verified: bool = True) -> str:
     iid = "case_1"
     pm = "pm_fixture"
-    key = mutation_key("authorization", iid, "CERTIFIED:2999", pm)
+    key = mutation_key("authorization", iid, "CERTIFIED:2500", pm)
     request = {
-        "amount_cents": 2999,
+        "amount_cents": 2500,
         "currency": "usd",
-        "metadata": {"case": iid, "tier": "CERTIFIED", "service_amount_cents": "2999"},
+        "metadata": {"case": iid, "tier": "CERTIFIED", "service_amount_cents": "2500"},
         "payment_method_id": pm,
         "tier": "CERTIFIED",
     }
@@ -36,7 +36,7 @@ def reserve(store: SqliteTransactionStore, *, filing_verified: bool = True) -> s
         iid,
         key,
         "CERTIFIED",
-        2999,
+        2500,
         pm,
         json.dumps(request, sort_keys=True, separators=(",", ":")),
         NOW,

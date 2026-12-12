@@ -35,7 +35,7 @@ def test_zero_capture_names_the_captured_amount() -> None:
 
 def test_refund_above_capture_names_the_refund() -> None:
     with pytest.raises(ValueError, match="never above the captured amount"):
-        RefundIssued("re_1", 4000, 2999)
+        RefundIssued("re_1", 4000, 2500)
 
 
 def test_one_cent_capture_is_a_valid_full_refund() -> None:

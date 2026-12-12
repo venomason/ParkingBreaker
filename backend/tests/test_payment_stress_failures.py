@@ -578,7 +578,7 @@ async def test_unknown_webhook_types_have_explicit_safe_dispositions(tmp_path: P
             response = await api.post("/webhooks/stripe", content=known, headers=known_headers)
             assert response.status_code == 200
             assert response.json() == {"received": True, "duplicate": False}
-            assert payments.calls == [("retrieve", case.authorization_ref, 2999, "")]
+            assert payments.calls == [("retrieve", case.authorization_ref, 2500, "")]
             assert current_case(real._store, case).payment_state is ps.PaymentState.CAPTURE_PENDING
             count = (
                 real._store._require_open().execute("SELECT COUNT(*) FROM pb_webhooks").fetchone()
@@ -595,8 +595,8 @@ async def test_unknown_webhook_types_have_explicit_safe_dispositions(tmp_path: P
                 content=unrelated,
                 headers={"stripe-signature": signature(unrelated)},
             )
-            assert rejected.status_code == 409
-            assert rejected.json() == {"detail": "webhook_case_not_ready"}
+            assert rejected.status_code == 200
+            assert rejected.json() == {"received": True, "duplicate": False}
             assert (
                 real._store._require_open().execute("SELECT COUNT(*) FROM pb_webhooks").fetchone()
                 == count

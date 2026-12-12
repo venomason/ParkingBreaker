@@ -74,7 +74,7 @@ def test_complete_authorization_intake_revision_stale_writes_nothing(tmp_path: P
     path = tmp_path / "pb.sqlite"
     store = store_with_workspace(path)
     with store:
-        intake_id, tier, amount = "intake_1", "CERTIFIED", 2999
+        intake_id, tier, amount = "intake_1", "CERTIFIED", 2500
         payment_method_id = "pm_first"
         key = mutation_key("authorization", intake_id, f"{tier}:{amount}", payment_method_id)
         request_json = json.dumps(

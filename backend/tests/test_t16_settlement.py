@@ -97,13 +97,13 @@ async def test_capture_uses_t14_identity_only_after_durable_lob_acceptance(
         intake = real._intake(intake_id)
         token = intake.case_token
         assert token is not None
-        key = mutation_key("authorization", intake_id, "CERTIFIED:2999", "pm_card_visa")
+        key = mutation_key("authorization", intake_id, "CERTIFIED:2500", "pm_card_visa")
         original = real._store.get_authorization_attempt(intake_id, key)
         assert original is not None
         assert (original.state, original.tier, original.amount_cents) == (
             "authorized",
             "CERTIFIED",
-            2999,
+            2500,
         )
 
         class AcceptedCaptureTransport(Transport):
@@ -214,10 +214,13 @@ def test_changed_offer_cannot_replace_t14_authorization_or_capture_amount(
     ]
 
 
-@pytest.mark.parametrize("changed_amount", [2500, 5900])
+@pytest.mark.parametrize(
+    ("changed_amount", "expected"),
+    [(5900, StorageCorruption), (2500, EffectConflict)],
+)
 @pytest.mark.usefixtures("fake_resolution")
 def test_changed_case_amount_cannot_reach_provider(
-    recovery: RecoveryCase, changed_amount: int
+    recovery: RecoveryCase, changed_amount: int, expected: type[Exception]
 ) -> None:
     recovery.real.authorize(recovery.case_id, BODY)
     original = recovery.attempt
@@ -229,7 +232,7 @@ def test_changed_case_amount_cannot_reach_provider(
             (changed_amount, intake.case_token),
         )
     calls = list(recovery.payments.calls)
-    with pytest.raises(StorageCorruption):
+    with pytest.raises(expected):
         advance(recovery.real._store, recovery.payments, intake.case_token, recovery.clock())
     assert recovery.payments.calls == calls
     assert recovery.attempt == original
@@ -429,7 +432,7 @@ def test_capture_confirmed_after_release_is_fully_refunded_exactly_once(tmp_path
         assert store.payment_cursor(case.case_token) == cursor
     mutations = [call for call in transport.calls if call[0] == "post"]
     assert [call[1] for call in mutations] == [f"/v1/payment_intents/{REF}/cancel", "/v1/refunds"]
-    assert mutations[1][2] == {"charge": [CHARGE], "amount": ["2999"]}
+    assert mutations[1][2] == {"charge": [CHARGE], "amount": ["2500"]}
     assert mutations[1][3] is not None
     assert not lob.calls
 
@@ -439,7 +442,7 @@ def test_capture_confirmed_after_release_is_fully_refunded_exactly_once(tmp_path
 def test_fake_refuses_fresh_mutation_after_terminal_money_state(first: str, second: str) -> None:
     payments = FakePaymentClient(REF)
     if first == "capture":
-        result = payments.capture(REF, 2999, "original", final_capture=True)
+        result = payments.capture(REF, 2500, "original", final_capture=True)
     else:
         result = payments.release(REF, "original")
     assert result.status == ("succeeded" if first == "capture" else "canceled")
@@ -453,8 +456,8 @@ def test_fake_refuses_fresh_mutation_after_terminal_money_state(first: str, seco
 def test_fake_exact_mutation_key_replay_is_idempotent(kind: str) -> None:
     payments = FakePaymentClient(REF)
     if kind == "capture":
-        first = payments.capture(REF, 2999, "same", final_capture=True)
-        assert payments.capture(REF, 2999, "same", final_capture=True) == first
+        first = payments.capture(REF, 2500, "same", final_capture=True)
+        assert payments.capture(REF, 2500, "same", final_capture=True) == first
     else:
         first = payments.release(REF, "same")
         assert payments.release(REF, "same") == first
@@ -467,23 +470,23 @@ def test_fake_exact_mutation_key_replay_is_idempotent(kind: str) -> None:
 @pytest.mark.parametrize("changed", ["amount", "final", "operation", "metadata", "card"])
 def test_fake_rejects_same_key_with_changed_parameters(changed: str) -> None:
     payments = FakePaymentClient(REF)
-    payments.authorize(2999, "pm_original", "authorization", {"case": "original"})
+    payments.authorize(2500, "pm_original", "authorization", {"case": "original"})
     if changed in {"metadata", "card"}:
         with pytest.raises(ValueError, match="idempotency parameters"):
             payments.authorize(
-                2999,
+                2500,
                 "pm_other" if changed == "card" else "pm_original",
                 "authorization",
                 {"case": "other" if changed == "metadata" else "original"},
             )
     else:
-        payments.capture(REF, 2999, "capture", final_capture=True)
+        payments.capture(REF, 2500, "capture", final_capture=True)
         with pytest.raises(ValueError, match=r"idempotency parameters|full final capture"):
             mutate(
                 payments,
                 "release" if changed == "operation" else "capture",
                 "capture",
-                amount=5900 if changed == "amount" else 2999,
+                amount=5900 if changed == "amount" else 2500,
                 final=changed != "final",
             )
     assert payments.captures <= 1
@@ -493,7 +496,7 @@ def test_fake_rejects_same_key_with_changed_parameters(changed: str) -> None:
 @pytest.mark.parametrize("kind", ["capture", "release"])
 def test_fake_authorization_key_cannot_be_reused_for_different_operation(kind: str) -> None:
     payments = FakePaymentClient(REF)
-    payments.authorize(2999, "pm_original", "shared", {"case": "original"})
+    payments.authorize(2500, "pm_original", "shared", {"case": "original"})
     with pytest.raises(ValueError, match="idempotency"):
         mutate(payments, kind, "shared")
     assert payments.captures == payments.releases == 0
@@ -502,9 +505,9 @@ def test_fake_authorization_key_cannot_be_reused_for_different_operation(kind: s
 def test_fake_caches_uncertain_mutation_without_inventing_capture() -> None:
     payments = FakePaymentClient(REF)
     payments.responses = [PaymentOutcome("uncertain", REF)]
-    first = payments.capture(REF, 2999, "cached-500", final_capture=True)
+    first = payments.capture(REF, 2500, "cached-500", final_capture=True)
     assert first.status == "uncertain"
-    assert payments.capture(REF, 2999, "cached-500", final_capture=True) == first
+    assert payments.capture(REF, 2500, "cached-500", final_capture=True) == first
     assert payments.retrieve(REF).status == "requires_capture"
     assert payments.captures == 0
 
@@ -513,9 +516,9 @@ def test_fake_caches_uncertain_mutation_without_inventing_capture() -> None:
 def test_fake_full_refund_replay_and_changed_parameters(changed: str) -> None:
     payments = FakePaymentClient(REF)
     payments.object = client(Transport(fixture("succeeded"))).retrieve(REF)
-    first = payments.refund(REF, CHARGE, 2999, "refund", captured_cents=CERTIFIED_CENTS)
+    first = payments.refund(REF, CHARGE, 2500, "refund", captured_cents=CERTIFIED_CENTS)
     assert first.full_refund
-    assert payments.refund(REF, CHARGE, 2999, "refund", captured_cents=CERTIFIED_CENTS) == first
+    assert payments.refund(REF, CHARGE, 2500, "refund", captured_cents=CERTIFIED_CENTS) == first
     assert payments.refund_calls == 1
     if changed == "operation":
         with pytest.raises(ValueError, match="idempotency parameters"):
@@ -525,7 +528,7 @@ def test_fake_full_refund_replay_and_changed_parameters(changed: str) -> None:
             payments.refund(
                 REF,
                 "ch_Other" if changed == "charge" else CHARGE,
-                5900 if changed == "amount" else 2999,
+                5900 if changed == "amount" else 2500,
                 "refund",
                 captured_cents=CERTIFIED_CENTS,
             )
@@ -535,12 +538,12 @@ def test_fake_full_refund_replay_and_changed_parameters(changed: str) -> None:
 def test_fake_refuses_refund_before_capture() -> None:
     payments = FakePaymentClient(REF)
     with pytest.raises(ValueError, match="original full refund"):
-        payments.refund(REF, CHARGE, 2999, "premature-refund", captured_cents=CERTIFIED_CENTS)
+        payments.refund(REF, CHARGE, 2500, "premature-refund", captured_cents=CERTIFIED_CENTS)
     assert payments.refund_calls == 0
 
 
 def mutate(
-    payments: FakePaymentClient, kind: str, key: str, *, amount: int = 2999, final: bool = True
+    payments: FakePaymentClient, kind: str, key: str, *, amount: int = 2500, final: bool = True
 ) -> PaymentOutcome:
     if kind == "capture":
         return payments.capture(REF, amount, key, final_capture=final)

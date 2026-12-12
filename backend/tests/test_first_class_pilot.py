@@ -220,18 +220,18 @@ def test_phase_pausing_and_any_previous_paid_intent_refuse_selection(tmp_path: P
         assert case is not None
         store.update_intake(saved, case.revision, selected_tier="CERTIFIED", case_token=None)
         request = {
-            "amount_cents": 2999,
+            "amount_cents": 2500,
             "currency": "usd",
-            "metadata": {"case": saved, "tier": "CERTIFIED", "service_amount_cents": "2999"},
+            "metadata": {"case": saved, "tier": "CERTIFIED", "service_amount_cents": "2500"},
             "payment_method_id": "pm_fixture",
             "tier": "CERTIFIED",
         }
-        key = mutation_key("authorization", saved, "CERTIFIED:2999", "pm_fixture")
+        key = mutation_key("authorization", saved, "CERTIFIED:2500", "pm_fixture")
         store.begin_authorization_attempt(
             saved,
             key,
             "CERTIFIED",
-            2999,
+            2500,
             "pm_fixture",
             json.dumps(request, sort_keys=True, separators=(",", ":")),
             NOW,

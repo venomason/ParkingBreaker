@@ -169,21 +169,21 @@ def test_expired_changed_or_payment_started_candidates_cannot_be_admitted(tmp_pa
         assert record is not None
         store.update_intake("case_3", record.revision, selected_tier="CERTIFIED", case_token=None)
         request = {
-            "amount_cents": 2999,
+            "amount_cents": 2500,
             "currency": "usd",
             "metadata": {
                 "case": "case_3",
                 "tier": "CERTIFIED",
-                "service_amount_cents": "2999",
+                "service_amount_cents": "2500",
             },
             "payment_method_id": "pm_fixture",
             "tier": "CERTIFIED",
         }
         store.begin_authorization_attempt(
             "case_3",
-            mutation_key("authorization", "case_3", "CERTIFIED:2999", "pm_fixture"),
+            mutation_key("authorization", "case_3", "CERTIFIED:2500", "pm_fixture"),
             "CERTIFIED",
-            2999,
+            2500,
             "pm_fixture",
             json.dumps(request, sort_keys=True, separators=(",", ":")),
             NOW,

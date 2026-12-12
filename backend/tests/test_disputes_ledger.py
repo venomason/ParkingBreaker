@@ -41,7 +41,7 @@ def _dispute(status: str = "needs_response", **extra: object) -> dict[str, objec
     return {
         "id": "dp_Dispute123",
         "object": "dispute",
-        "amount": 2999,
+        "amount": 2500,
         "currency": "usd",
         "status": status,
         "reason": "fraudulent",
@@ -73,7 +73,7 @@ def test_dispute_facts_keep_only_identity_status_amount_and_category() -> None:
         "dispute",
         REF,
         DisputeStatus.NEEDS_RESPONSE,
-        2999,
+        2500,
         "fraudulent",
     )
     stored = fact.to_json()
@@ -108,7 +108,7 @@ def test_dispute_facts_keep_only_identity_status_amount_and_category() -> None:
         _dispute(currency="eur"),
         _dispute(status="mystery"),
         _dispute(amount=0),
-        _dispute(amount="2999"),
+        _dispute(amount="2500"),
         _dispute(id="ch_NotADispute"),
         _dispute(payment_intent="pi_bad/path"),
         _dispute(payment_intent=None),
@@ -198,48 +198,48 @@ async def test_disputes_for_unknown_payments_or_bad_objects_store_nothing(
 
 
 def test_ledger_counts_revenue_at_charge_and_keeps_unbilled_costs_pending() -> None:
-    held = appeal_ledger(2999, _events(AppealEventKind.MAIL_SUBMITTED), None)
+    held = appeal_ledger(2500, _events(AppealEventKind.MAIL_SUBMITTED), None)
     assert held.lines == ()
-    sale = appeal_ledger(2999, _events(AppealEventKind.MAILED, AppealEventKind.CHARGED), None)
+    sale = appeal_ledger(2500, _events(AppealEventKind.MAILED, AppealEventKind.CHARGED), None)
     assert [(line.kind, line.status, line.amount_cents) for line in sale.lines] == [
-        (LineKind.SALE, LineStatus.RECORDED, 2999),
+        (LineKind.SALE, LineStatus.RECORDED, 2500),
         (LineKind.PROCESSOR_FEE, LineStatus.PENDING, None),
         (LineKind.MAIL_COST, LineStatus.PENDING, None),
     ]
-    assert (sale.known_net_cents, sale.complete) == (2999, False)
-    refunded = appeal_ledger(2999, _events(AppealEventKind.CHARGED, AppealEventKind.REFUNDED), 1900)
-    assert refunded.known_net_cents == 1099
-    unknown = appeal_ledger(2999, _events(AppealEventKind.CHARGED, AppealEventKind.REFUNDED), None)
+    assert (sale.known_net_cents, sale.complete) == (2500, False)
+    refunded = appeal_ledger(2500, _events(AppealEventKind.CHARGED, AppealEventKind.REFUNDED), 1900)
+    assert refunded.known_net_cents == 600
+    unknown = appeal_ledger(2500, _events(AppealEventKind.CHARGED, AppealEventKind.REFUNDED), None)
     assert unknown.lines[-1] == LedgerLine(LineKind.REFUND, LineStatus.PENDING, None)
     with pytest.raises(ValueError, match="within the charged amount"):
-        appeal_ledger(2999, _events(AppealEventKind.CHARGED), 3000)
+        appeal_ledger(2500, _events(AppealEventKind.CHARGED), 3000)
     with pytest.raises(ValueError, match="requires a recorded charge"):
-        appeal_ledger(2999, _events(AppealEventKind.REFUNDED), 100)
+        appeal_ledger(2500, _events(AppealEventKind.REFUNDED), 100)
 
 
 @pytest.mark.parametrize(
     ("status", "net"),
-    [("warning_needs_response", 2999), ("needs_response", 0), ("won", 2999), ("lost", 0)],
+    [("warning_needs_response", 2500), ("needs_response", 0), ("won", 2500), ("lost", 0)],
 )
 def test_ledger_follows_the_latest_status_of_each_dispute(status: str, net: int) -> None:
     opened = dispute_fact("charge.dispute.created", _dispute("needs_response"), CREATED)
     later = dispute_fact("charge.dispute.updated", _dispute(status), CREATED + 60)
     facts = (opened, later)
-    ledger = appeal_ledger(2999, _events(AppealEventKind.CHARGED), None, facts)
+    ledger = appeal_ledger(2500, _events(AppealEventKind.CHARGED), None, facts)
     assert ledger.known_net_cents == net
     # A delayed delivery of the older event cannot roll the status back.
-    late_arrival = appeal_ledger(2999, _events(AppealEventKind.CHARGED), None, (later, opened))
+    late_arrival = appeal_ledger(2500, _events(AppealEventKind.CHARGED), None, (later, opened))
     assert late_arrival == ledger
     if status in {"won", "lost"}:
         # A closed outcome outranks an open status stamped in the same second.
         tie = dispute_fact("charge.dispute.updated", _dispute(status), CREATED)
         assert (
             appeal_ledger(
-                2999, _events(AppealEventKind.CHARGED), None, (tie, opened)
+                2500, _events(AppealEventKind.CHARGED), None, (tie, opened)
             ).known_net_cents
             == net
         )
     fee = [line for line in ledger.lines if line.kind is LineKind.DISPUTE_FEE]
     assert len(fee) == (0 if status.startswith("warning") else 1)
     with pytest.raises(ValueError, match="requires a recorded charge"):
-        appeal_ledger(2999, _events(), None, facts)
+        appeal_ledger(2500, _events(), None, facts)

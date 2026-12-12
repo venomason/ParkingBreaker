@@ -53,7 +53,7 @@ def test_paid_report_preserves_holds_partial_refunds_and_cohort_boundary(tmp_pat
         assert store.transition_history(case.case_token) == before
     assert report["paid_cases"] == 3
     assert report["payment_states"] == {"AUTHORIZED": 2, "REFUNDED": 1}
-    assert report["recorded_gross_capture_cents"] == 2999
+    assert report["recorded_gross_capture_cents"] == 2500
     assert report["recorded_refund_cents"] == 1200
     assert report["capture_outcome_unknown"] == report["refund_amount_unknown"] == 0
     assert report["holds_expiring_within_24h"] == report["expired_holds"] == 1
@@ -161,7 +161,7 @@ def test_first_twenty_live_captures_stay_fixed_as_results_arrive(tmp_path: Path)
             "'REFUNDED', 'RefundIssued', ?, ?)",
             (
                 twentieth,
-                json.dumps({"amount_cents": 2999, "captured_cents": 2999}),
+                json.dumps({"amount_cents": 2500, "captured_cents": 2500}),
                 NOW.isoformat(),
             ),
         )

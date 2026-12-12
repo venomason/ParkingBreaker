@@ -74,7 +74,7 @@ def _offer_json() -> str:
         tiers=[
             s.TierOffer(
                 tier=s.MailTier.CERTIFIED,
-                amount_cents=2999,
+                amount_cents=2500,
                 description="Certified mail",
             )
         ],

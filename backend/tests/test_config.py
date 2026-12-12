@@ -24,13 +24,13 @@ from parkingbreaker.config import (
     build_support_comms,
     load_settings,
 )
-from parkingbreaker.support_comms import SupportCommsService
-from parkingbreaker.transaction_store import SqliteTransactionStore
 from parkingbreaker.llm import LlmClient
 from parkingbreaker.llm_models import ModelPricing
 from parkingbreaker.minimax_search import MiniMaxSearcher
 from parkingbreaker.oplog.ai_journal import AiWorker
+from parkingbreaker.support_comms import SupportCommsService
 from parkingbreaker.ticket_ocr import RoutedTicketReader
+from parkingbreaker.transaction_store import SqliteTransactionStore
 
 pytestmark = pytest.mark.anyio
 ALICE = {"Authorization": "Bearer fake-alice"}
@@ -241,7 +241,7 @@ async def ok(response: Any, status: int = 200) -> Any:
     return response.json()
 
 
-async def held_case(c: AsyncClient) -> str:
+async def held_case(c: AsyncClient, *, tier: str = "CERTIFIED") -> str:
     """Intake through the card hold at the customer's assigned price, in fake mode."""
     workspace = (
         await ok(await c.post("/workspaces", headers=ALICE, json={"notes": "Meter broken."}), 201)
@@ -285,7 +285,7 @@ async def held_case(c: AsyncClient) -> str:
     ]
     offer = await ok(await c.get(f"/cases/{case}/pre-hold", headers=ALICE))
     assert offer["kind"] == "offer", offer
-    await ok(await c.put(f"/cases/{case}/tier", headers=ALICE, json={"tier": "CERTIFIED"}))
+    await ok(await c.put(f"/cases/{case}/tier", headers=ALICE, json={"tier": tier}))
     hold = await ok(
         await c.post(
             f"/cases/{case}/authorization",
@@ -614,7 +614,9 @@ def test_support_intake_composes_distinct_service_and_enables_case_codes(tmp_pat
         assert secret == SUPPORT_INTAKE
         assert isinstance(service, SupportCommsService)
         built = build_services(settings, store=store)
-        assert built is not None
+        from parkingbreaker.case_service import CaseService
+
+        assert isinstance(built, CaseService)
         assert built._deps.support_codes_enabled is True
 
 
@@ -642,6 +644,8 @@ def test_support_intake_refuses_unsafe_configuration(
         merged["PB_WORKER_SECRET"],
         merged,
     )
-    with SqliteTransactionStore(tmp_path / "db.sqlite") as store:
-        with pytest.raises(ConfigError, match=match):
-            build_support_comms(settings, store)
+    with (
+        SqliteTransactionStore(tmp_path / "db.sqlite") as store,
+        pytest.raises(ConfigError, match=match),
+    ):
+        build_support_comms(settings, store)

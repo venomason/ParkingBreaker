@@ -149,8 +149,8 @@ def test_v1_linked_case_and_unselected_intake_migrate_and_retry(recovery: Recove
         (
             "authorize",
             PM,
-            2999,
-            mutation_key("authorization", receipt.case_id, "CERTIFIED:2999", PM),
+            2500,
+            mutation_key("authorization", receipt.case_id, "CERTIFIED:2500", PM),
         )
     ]
     assert store._require_open().execute(
@@ -216,7 +216,7 @@ def test_decline_race_keeps_same_card_final_and_allows_one_new_card(recovery: Re
     declined = recovery.attempt
     assert declined.state == "declined"
     calls = list(payments.calls)
-    assert calls == [("authorize", PM, 2999, recovery.key)]
+    assert calls == [("authorize", PM, 2500, recovery.key)]
     recovery.clock.now += timedelta(seconds=1)
     assert (
         recovery.real._store.record_authorization_outcome(
@@ -235,10 +235,10 @@ def test_decline_race_keeps_same_card_final_and_allows_one_new_card(recovery: Re
     payments.object = full_outcome(PaymentOutcome("requires_capture", "auth_new_card"))
     new_card = s.StartAuthorization(payment_method_id="pm_new_card", terms_accepted=True)
     authorization = recovery.real.authorize(recovery.case_id, new_card)
-    new_key = mutation_key("authorization", recovery.case_id, "CERTIFIED:2999", "pm_new_card")
+    new_key = mutation_key("authorization", recovery.case_id, "CERTIFIED:2500", "pm_new_card")
     assert authorization.payment_intent_id == "auth_new_card"
     assert authorization.status == "authorized"
-    assert payments.calls == [*calls, ("authorize", "pm_new_card", 2999, new_key)]
+    assert payments.calls == [*calls, ("authorize", "pm_new_card", 2500, new_key)]
     assert recovery.real._store._require_open().execute(
         "SELECT attempt_number, payment_method_id, state FROM pb_intake_authorization_attempts "
         "ORDER BY attempt_number"
@@ -273,7 +273,7 @@ def test_tier_change_cannot_replace_an_unresolved_or_authorized_hold(
         with pytest.raises(ServiceConflict, match=r"^card_not_authorized$"):
             recovery.real.authorize(recovery.case_id, BODY)
     saved = recovery.attempt
-    assert (saved.state, saved.tier, saved.amount_cents) == (state, "CERTIFIED", 2999)
+    assert (saved.state, saved.tier, saved.amount_cents) == (state, "CERTIFIED", 2500)
     calls = list(recovery.payments.calls)
     assert len(calls) == (0 if state == "pending" else 1)
     recovery.restart()
@@ -285,8 +285,8 @@ def test_tier_change_cannot_replace_an_unresolved_or_authorized_hold(
     assert recovery.payments.calls == calls
     assert recovery.attempt == saved
     authorization = recovery.real.authorize(recovery.case_id, BODY)
-    assert recovery.payments.calls == [*calls, ("authorize", PM, 2999, recovery.key)]
-    assert recovery.payments.requests == [(2999, PM, recovery.key, recovery.metadata)] * len(
+    assert recovery.payments.calls == [*calls, ("authorize", PM, 2500, recovery.key)]
+    assert recovery.payments.requests == [(2500, PM, recovery.key, recovery.metadata)] * len(
         recovery.payments.calls
     )
     recovery.assert_one_case(authorization)
@@ -381,7 +381,7 @@ def assert_single_retained_hold(
 ) -> None:
     assert transport.holds == ["pi_Hold1"]
     assert authorization.status == "authorized"
-    assert authorization.amount_cents == 2999
+    assert authorization.amount_cents == 2500
     assert authorization.payment_intent_id == transport.holds[0]
     assert case.attempt.state == "authorized"
     assert case.attempt.authorization_ref == authorization.payment_intent_id
@@ -394,7 +394,7 @@ def assert_single_retained_hold(
     saved = case.real._store.get_case(intake.case_token)
     assert saved is not None
     assert saved.authorization_ref == authorization.payment_intent_id
-    assert saved.amount_cents == 2999
+    assert saved.amount_cents == 2500
     assert saved.workspace_token == intake.workspace_token
     assert case.real._store._require_open().execute("SELECT COUNT(*) FROM pb_cases").fetchone() == (
         1,
@@ -626,11 +626,11 @@ def test_round4_newer_retry_watermark_refuses_paused_dispatch(
             assert saved.authorization_ref == original.authorization_ref
             calls = list(payments.calls)
             assert calls == [
-                ("authorize", PM, 2999, recovery.key),
+                ("authorize", PM, 2500, recovery.key),
                 (
-                    ("retrieve", saved.authorization_ref, 2999, "")
+                    ("retrieve", saved.authorization_ref, 2500, "")
                     if known_reference
-                    else ("authorize", PM, 2999, recovery.key)
+                    else ("authorize", PM, 2500, recovery.key)
                 ),
             ]
             recovery.clock.now -= timedelta(seconds=1)
@@ -845,6 +845,6 @@ def test_authorized_between_begin_and_claim_returns_existing_case(
         finally:
             resume.set()
         assert paused.result(timeout=10) == authorization
-    assert recovery.payments.calls == [("authorize", PM, 2999, recovery.key)]
+    assert recovery.payments.calls == [("authorize", PM, 2500, recovery.key)]
     assert recovery.attempt == saved
     recovery.assert_one_case(authorization)

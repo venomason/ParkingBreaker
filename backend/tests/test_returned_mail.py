@@ -26,7 +26,7 @@ OFFICIAL = "Parking Adjudication, 100 North Main Street, Suite 200, Springfield,
 SAME = "PARKING ADJUDICATION 100 N MAIN ST STE 200 SPRINGFIELD IL 62701"
 DIFFERENT = "Parking Adjudication, 101 North Main Street, Suite 200, Springfield, IL 62701"
 
-PRICE = 2999
+PRICE = 2500
 MAILING = 1150
 
 

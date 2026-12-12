@@ -545,9 +545,9 @@ def test_row06_authorized_explains_hold_not_charge(tmp_path: Path) -> None:
     llm = ScriptedLlm(
         lambda _p: {
             "intent": "PAYMENT_STATUS",
-            "facts_used": ["payment_state=AUTHORIZED", "amount_usd=$29.99"],
+            "facts_used": ["payment_state=AUTHORIZED", "amount_usd=$25.00"],
             "draft": (
-                "There is a $29.99 hold on your card, not a charge. "
+                "There is a $25.00 hold on your card, not a charge. "
                 "You are charged only after the letter is accepted for mailing."
             ),
             "confidence": 0.95,
@@ -567,9 +567,9 @@ def test_row06_authorized_explains_hold_not_charge(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     ("payment_state", "refunded_cents", "expected_phrase"),
     [
-        (PaymentState.CAPTURED, None, "Your card was charged $29.99."),
-        (PaymentState.RELEASED, None, "The $29.99 hold on your card was released."),
-        (PaymentState.REFUNDED, CERTIFIED_CENTS, "A full refund of $29.99 was issued."),
+        (PaymentState.CAPTURED, None, "Your card was charged $25.00."),
+        (PaymentState.RELEASED, None, "The $25.00 hold on your card was released."),
+        (PaymentState.REFUNDED, CERTIFIED_CENTS, "A full refund of $25.00 was issued."),
         (PaymentState.REFUNDED, 1999, "A partial refund of $19.99 was issued."),
     ],
 )
@@ -624,7 +624,7 @@ def test_row08_capture_retrying_and_written_off_auto_for_facts_and_hold_if_dispu
             "intent": "PAYMENT_STATUS",
             "facts_used": ["payment_state=WRITTEN_OFF", "payment_link_sent=true"],
             "draft": (
-                "The $29.99 card hold expired before capture completed. "
+                "The $25.00 card hold expired before capture completed. "
                 "A payment link was already sent; we have not sent another payment request."
             ),
             "confidence": 0.92,
@@ -832,7 +832,7 @@ def test_negative_deterministic_guard_rejects_ticket_leak_and_mailed_while_autho
             "intent": "APPEAL_STATUS",
             "facts_used": ["case_state=RESEARCHING"],
             "draft": (
-                f"Your ticket {CITATION} to {AGENCY} was mailed and your card was charged $29.99."
+                f"Your ticket {CITATION} to {AGENCY} was mailed and your card was charged $25.00."
             ),
             "confidence": 0.99,
             "needs_sign_in_link": False,

@@ -79,15 +79,15 @@ def submitted_service(
 
 
 def authorization_identity(case_id: str, payment_method_id: str = SWITCH_PM) -> tuple[str, str]:
-    key = mutation_key("authorization", case_id, "CERTIFIED:2999", payment_method_id)
+    key = mutation_key("authorization", case_id, "CERTIFIED:2500", payment_method_id)
     request_json = json.dumps(
         {
-            "amount_cents": 2999,
+            "amount_cents": 2500,
             "currency": "usd",
             "metadata": {
                 "case": case_id,
                 "tier": "CERTIFIED",
-                "service_amount_cents": "2999",
+                "service_amount_cents": "2500",
             },
             "payment_method_id": payment_method_id,
             "tier": "CERTIFIED",
@@ -284,7 +284,7 @@ def test_malformed_stored_phase_blocks_a_new_paid_intent(
             recovery.case_id,
             recovery.key,
             "CERTIFIED",
-            2999,
+            2500,
             PM,
             recovery.request_json,
             recovery.clock(),
@@ -311,13 +311,13 @@ def test_runtime_paid_override_of_startup_beta_permits_a_new_intent(tmp_path: Pa
         assert beta.service_phase.value == "paid"
         authorization = beta.authorize(case_id, BODY)
         assert authorization.status == "authorized"
-        assert authorization.amount_cents == 2999
+        assert authorization.amount_cents == 2500
         assert payments.calls == [
             (
                 "authorize",
                 BODY.payment_method_id,
-                2999,
-                mutation_key("authorization", case_id, "CERTIFIED:2999", BODY.payment_method_id),
+                2500,
+                mutation_key("authorization", case_id, "CERTIFIED:2500", BODY.payment_method_id),
             )
         ]
     finally:
@@ -345,7 +345,7 @@ def test_stale_pre_transaction_paid_boolean_is_beaten_by_beta_on(tmp_path: Path)
                 case_id,
                 key,
                 "CERTIFIED",
-                2999,
+                2500,
                 SWITCH_PM,
                 request_json,
                 clock.now,
@@ -364,7 +364,7 @@ def test_stale_pre_transaction_paid_boolean_is_beaten_by_beta_on(tmp_path: Path)
             case_id,
             key,
             "CERTIFIED",
-            2999,
+            2500,
             SWITCH_PM,
             request_json,
             clock.now,
@@ -430,7 +430,7 @@ def test_existing_uncertain_intent_recovery_survives_a_switch(recovery: Recovery
     authorization = recovery.real.authorize(recovery.case_id, BODY)
     assert payments.calls == [
         *calls,
-        ("authorize", BODY.payment_method_id, 2999, recovery.key),
+        ("authorize", BODY.payment_method_id, 2500, recovery.key),
     ]
     assert len(payments.authorizations) == 1
     recovery.assert_one_case(authorization)

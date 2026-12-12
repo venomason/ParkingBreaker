@@ -236,6 +236,7 @@ _RESTRICTED_IDENTITY_OPERATIONAL: Final = frozenset(
         "pb_support_codes",
         "pb_support_messages",
         "pb_support_confirmation_emails",
+        "pb_lob_send_confirmation_timeout_emails",
     }
 )
 _STRUCTURAL_METADATA: Final = frozenset({"pb_store_versions"})

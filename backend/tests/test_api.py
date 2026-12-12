@@ -532,7 +532,7 @@ async def test_pending_hold_countdown_and_replays(
     preview: tuple[AsyncClient, FakeServices],
 ) -> None:
     client, services = preview
-    services.standard_offered = True  # exercises the post-launch $25 tier
+    services.standard_offered = True  # exercises the post-launch two-tier offer
     workspace, case = await create_case(client)
     first = await client.post(f"/workspaces/{workspace}/intake", headers=ALICE, json=INTAKE)
     assert first.json()["case_id"] == case
@@ -549,7 +549,7 @@ async def test_pending_hold_countdown_and_replays(
     pending = await client.post(
         path, headers=ALICE, json={"terms_accepted": True, "payment_method_id": "pm_card_visa"}
     )
-    assert pending.json()["amount_cents"] == 2500
+    assert pending.json()["amount_cents"] == 1500
     assert pending.json()["window_started_at"] is None
     assert (
         await client.post(
@@ -679,7 +679,7 @@ async def test_certified_only_offer_rejects_standard() -> None:
     ) as client:
         _, case = await create_case(client)
         offer = (await client.get(f"/cases/{case}/pre-hold", headers=ALICE)).json()
-        assert [tier["amount_cents"] for tier in offer["tiers"]] == [2999]
+        assert [tier["amount_cents"] for tier in offer["tiers"]] == [2500]
         assert (
             await client.put(f"/cases/{case}/tier", headers=ALICE, json={"tier": "STANDARD"})
         ).status_code == 409
@@ -777,10 +777,11 @@ async def test_launch_offers_certified_only(preview: tuple[AsyncClient, FakeServ
     client, _services = preview
     _workspace, case = await create_case(client)
     offer = (await client.get(f"/cases/{case}/pre-hold", headers=ALICE)).json()
-    assert [tier["tier"] for tier in offer["tiers"]] == ["CERTIFIED"]
-    assert offer["tiers"][0]["amount_cents"] == 2999
+    assert [tier["tier"] for tier in offer["tiers"]] == ["CERTIFIED", "STANDARD"]
+    assert offer["tiers"][0]["amount_cents"] == 2500
     chosen = await client.put(f"/cases/{case}/tier", headers=ALICE, json={"tier": "STANDARD"})
-    assert chosen.status_code == 409
+    assert chosen.status_code == 200
+    assert chosen.json()["selected_tier"] == "STANDARD"
 
 
 @pytest.mark.parametrize(
@@ -882,8 +883,9 @@ async def test_environment_app_keeps_preview_and_fake_build_path(
     settings = Settings(mode, tmp_path, "worker-secret-test-value", {})
     built: list[ProviderMode] = []
 
-    def build(_settings: Settings) -> FakeServices | None:
+    def build(_settings: Settings, *, store: object | None = None) -> FakeServices | None:
         built.append(_settings.mode)
+        assert store is not None
         return None if mode is ProviderMode.PREVIEW else FakeServices()
 
     monkeypatch.setattr(config, "load_settings", lambda: settings)

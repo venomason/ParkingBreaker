@@ -146,7 +146,7 @@ def test_transient_retry_timing_and_success(tmp_path: Path) -> None:
         assert cursor.done
         assert client.captures == 1
         assert len({call[3] for call in client.calls if call[0] == "capture"}) == 3
-        assert all(call[1:3] == ("auth", 2999) for call in client.calls)
+        assert all(call[1:3] == ("auth", 2500) for call in client.calls)
 
 
 @pytest.mark.parametrize("status", ["declined", "expired", "canceled"])
@@ -352,7 +352,7 @@ def test_exact_completion_and_public_claim_semantics(tmp_path: Path) -> None:
                 key=cursor.key,
                 retry_effect_id="unused",
             )
-            outcome = full_outcome(PaymentOutcome("succeeded", "auth", 2999, "charge-1"))
+            outcome = full_outcome(PaymentOutcome("succeeded", "auth", 2500, "charge-1"))
             saved = store.finish_payment(claimed, outcome, now=NOW)
             assert store.finish_payment(claimed, outcome, now=NOW + timedelta(days=1)) == saved
             with pytest.raises(EffectConflict, match="different"):
@@ -478,7 +478,7 @@ with SqliteTransactionStore(Path(sys.argv[1])) as store:
     assert crashed.returncode == 71, crashed.stderr.decode()
     client = FakePaymentClient()
     if marker.exists():
-        client.object = full_outcome(PaymentOutcome("succeeded", "auth", 2999, marker.read_text()))
+        client.object = full_outcome(PaymentOutcome("succeeded", "auth", 2500, marker.read_text()))
     with SqliteTransactionStore(path) as store:
         interrupted = store.payment_cursor(case.case_token)
         assert interrupted is not None
@@ -547,7 +547,7 @@ def test_release_succeeded_and_expired_clock_remain_unresolved(tmp_path: Path) -
     with SqliteTransactionStore(tmp_path / "cases.sqlite") as store:
         case = letter(store, start(store), cs.WindowExpired())
         client = FakePaymentClient()
-        client.object = full_outcome(PaymentOutcome("succeeded", "auth", 2999, "external-charge"))
+        client.object = full_outcome(PaymentOutcome("succeeded", "auth", 2500, "external-charge"))
         cursor = step(store, client, case)
         assert not cursor.done
         assert cursor.outcome == client.object
@@ -672,7 +672,7 @@ def test_fake_caches_failed_responses_and_preserves_original_terminal_state(kind
 
     def mutate(key: str) -> PaymentOutcome:
         if kind == "capture":
-            return client.capture("auth", 2999, key, final_capture=True)
+            return client.capture("auth", 2500, key, final_capture=True)
         return client.release("auth", key)
 
     failure = mutate("failed-500")
@@ -731,7 +731,7 @@ def test_delayed_orphan_recovery_after_24h_uses_original_object(
             )
             assert pending.mutation_key is not None
             if succeeded:
-                client.capture("auth", 2999, pending.mutation_key, final_capture=True)
+                client.capture("auth", 2500, pending.mutation_key, final_capture=True)
     with SqliteTransactionStore(path) as store:
         cursor = run_payment_step(
             store,
@@ -845,7 +845,7 @@ def test_legacy_pending_intent_retained_and_reconciled_before_new_key(tmp_path: 
         assert client.captures == 1
 
 
-@pytest.mark.parametrize(("amount", "final"), [(2800, True), (2999, False)])
+@pytest.mark.parametrize(("amount", "final"), [(2800, True), (2500, False)])
 def test_fake_refuses_partial_capture_and_multicapture(amount: int, final: bool) -> None:
     client = FakePaymentClient()
     with pytest.raises(ValueError, match="full final"):
@@ -1006,12 +1006,12 @@ def test_full_compensation_reopen_exact_effects_and_no_other_mutations(tmp_path:
 @pytest.mark.parametrize(
     ("statuses", "amounts"),
     [
-        (["succeeded"], [2999]),
-        (["succeeded", "succeeded"], [1900, 1000]),
-        (["pending"], [2999]),
-        (["failed"], [2999]),
+        (["succeeded"], [2500]),
+        (["succeeded", "succeeded"], [1500, 1000]),
+        (["pending"], [2500]),
+        (["failed"], [2500]),
         (["succeeded"], [1900]),
-        (["succeeded", "pending"], [1900, 1000]),
+        (["succeeded", "pending"], [1500, 1000]),
     ],
 )
 def test_existing_refunds_settle_only_exact_succeeded_total(
@@ -1025,7 +1025,7 @@ def test_existing_refunds_settle_only_exact_succeeded_total(
         RefundEvidence(f"re_{i}", "pi_Original", "ch_Original", amount, "usd", status)
         for i, (amount, status) in enumerate(zip(amounts, statuses, strict=True))
     )
-    full = sum(a for a, s in zip(amounts, statuses, strict=True) if s == "succeeded") == 2999
+    full = sum(a for a, s in zip(amounts, statuses, strict=True) if s == "succeeded") == 2500
     with SqliteTransactionStore(tmp_path / "cases.sqlite") as store:
         case = stopped_compensation(store)
         compensation_step(store, client, case, reconcile_capture=True)
@@ -1067,7 +1067,7 @@ def test_confirmed_failed_request_requires_matching_reconciliation_then_new_key(
     from parkingbreaker.payment_records import RefundEvidence
 
     client = compensation_client()
-    failed = RefundEvidence("re_Failed", "pi_Original", "ch_Original", 2999, "usd", "failed")
+    failed = RefundEvidence("re_Failed", "pi_Original", "ch_Original", 2500, "usd", "failed")
     client.refund_responses = [replace(client.object, refunds=(failed,))]
     with SqliteTransactionStore(tmp_path / "cases.sqlite") as store:
         case = stopped_compensation(store)
@@ -1094,7 +1094,7 @@ def test_bad_refund_evidence_never_settles_or_mutates(tmp_path: Path, change: st
     with SqliteTransactionStore(tmp_path / "cases.sqlite") as store:
         case = stopped_compensation(store)
         compensation_step(store, client, case, reconcile_capture=True)
-        refund = RefundEvidence("re_1", "pi_Original", "ch_Original", 2999, "usd", "succeeded")
+        refund = RefundEvidence("re_1", "pi_Original", "ch_Original", 2500, "usd", "succeeded")
         if change == "charge":
             refund = replace(refund, charge_ref="ch_Other")
         if change == "currency":
@@ -1181,7 +1181,7 @@ with SqliteTransactionStore(Path(sys.argv[1])) as store:
     if marker.exists():
         client.refunds = (
             RefundEvidence(
-                marker.read_text(), "pi_Original", "ch_Original", 2999, "usd", "succeeded"
+                marker.read_text(), "pi_Original", "ch_Original", 2500, "usd", "succeeded"
             ),
         )
     with SqliteTransactionStore(path) as store:
@@ -1230,7 +1230,7 @@ def test_after_call_replay_uses_shared_provider_cache_with_stale_inventory(tmp_p
         original_key = claimed.mutation_key
         assert original_key is not None
         first_response = client.refund(
-            "pi_Original", "ch_Original", 2999, original_key, captured_cents=CERTIFIED_CENTS
+            "pi_Original", "ch_Original", 2500, original_key, captured_cents=CERTIFIED_CENTS
         )
         assert first_response.full_refund
         actual_inventory = client.refunds
@@ -1526,11 +1526,11 @@ def test_public_events_cannot_invent_compensation_or_settle_partial_stop(tmp_pat
         compensation_step(store, compensation_client(), case, reconcile_capture=True)
         saved = store.get_case(case.case_token)
         assert saved is not None
-        for amount in (1900, 2999):
+        for amount in (1900, 2500):
             with pytest.raises(ValueError, match="reconciled full compensation"):
                 store.apply_payment_event(
                     case.case_token,
-                    ps.RefundIssued("re_Invented", amount, 2999),
+                    ps.RefundIssued("re_Invented", amount, 2500),
                     saved.revision,
                     occurred_at=NOW,
                 )
@@ -1543,32 +1543,32 @@ def test_fake_refund_cached_uncertainty_and_original_charge_cap() -> None:
     client.refund_responses = [failed]
     assert (
         client.refund(
-            "pi_Original", "ch_Original", 2999, "cached500", captured_cents=CERTIFIED_CENTS
+            "pi_Original", "ch_Original", 2500, "cached500", captured_cents=CERTIFIED_CENTS
         )
         == failed
     )
     assert (
         client.refund(
-            "pi_Original", "ch_Original", 2999, "cached500", captured_cents=CERTIFIED_CENTS
+            "pi_Original", "ch_Original", 2500, "cached500", captured_cents=CERTIFIED_CENTS
         )
         == failed
     )
     assert client.refund_calls == 0
     success = client.refund(
-        "pi_Original", "ch_Original", 2999, "new", captured_cents=CERTIFIED_CENTS
+        "pi_Original", "ch_Original", 2500, "new", captured_cents=CERTIFIED_CENTS
     )
     assert success.full_refund
     assert client.refund_calls == 1
     assert (
-        client.refund("pi_Original", "ch_Original", 2999, "new", captured_cents=CERTIFIED_CENTS)
+        client.refund("pi_Original", "ch_Original", 2500, "new", captured_cents=CERTIFIED_CENTS)
         == success
     )
     assert (
         client.refund(
-            "pi_Original", "ch_Original", 2999, "different", captured_cents=CERTIFIED_CENTS
+            "pi_Original", "ch_Original", 2500, "different", captured_cents=CERTIFIED_CENTS
         ).status
         == "uncertain"
     )
     assert client.refund_calls == 1
     with pytest.raises(ValueError, match="original full"):
-        client.refund("pi_Original", "ch_Other", 2999, "new", captured_cents=CERTIFIED_CENTS)
+        client.refund("pi_Original", "ch_Other", 2500, "new", captured_cents=CERTIFIED_CENTS)

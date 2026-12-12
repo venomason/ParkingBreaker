@@ -180,25 +180,25 @@ class RoutedTicketReader(TicketVisionReader):
                     final_reading=None,
                 )
                 raise
-            s_start = self._monotonic()
+            fo_s_start = self._monotonic()
             status = "failed"
-            escalation_exc_kind: str | None = None
-            second: TicketReading | None = None
+            fo_exc_kind: str | None = None
+            fo_second: TicketReading | None = None
             try:
-                second = self._secondary.extract(images, max_cost_cents=remaining_after_primary)
-                status = "refused" if second.refused else "completed"
+                fo_second = self._secondary.extract(images, max_cost_cents=remaining_after_primary)
+                status = "refused" if fo_second.refused else "completed"
             except LlmBudgetExceeded:
                 status = "budget_exhausted"
-                escalation_exc_kind = "budget_exhausted"
+                fo_exc_kind = "budget_exhausted"
             except (TicketVisionInputError, UnboundableRequestError):
                 status = "failed"
-                escalation_exc_kind = "input_error"
+                fo_exc_kind = "input_error"
             except LlmProviderError:
                 status = "failed"
-                escalation_exc_kind = "provider_error"
-            s_end = self._monotonic()
-            if second is not None and not second.refused:
-                fields = [
+                fo_exc_kind = "provider_error"
+            fo_s_end = self._monotonic()
+            if fo_second is not None and not fo_second.refused:
+                fo_fields = [
                     (
                         field
                         if field.state is not ReadingState.SHOWN
@@ -208,18 +208,18 @@ class RoutedTicketReader(TicketVisionReader):
                         )
                         else FieldReading(field.field, ReadingState.UNREADABLE, None)
                     )
-                    for field in second.fields
+                    for field in fo_second.fields
                 ]
                 usage = Usage(
                     (primary_usage.input_tokens if primary_usage else 0)
-                    + second.usage.input_tokens,
+                    + fo_second.usage.input_tokens,
                     (primary_usage.output_tokens if primary_usage else 0)
-                    + second.usage.output_tokens,
-                    primary_cost + second.usage.cost_cents,
+                    + fo_second.usage.output_tokens,
+                    primary_cost + fo_second.usage.cost_cents,
                 )
                 recovered = replace(
-                    second,
-                    fields=tuple(fields),
+                    fo_second,
+                    fields=tuple(fo_fields),
                     usage=usage,
                     primary_model=self._primary_model,
                     escalation="primary_failed",
@@ -232,17 +232,17 @@ class RoutedTicketReader(TicketVisionReader):
                     primary_started_monotonic=p_start,
                     primary_ended_monotonic=p_end,
                     escalation_status=status,
-                    escalation_started_monotonic=s_start,
-                    escalation_ended_monotonic=s_end,
-                    escalation_exception_kind=escalation_exc_kind,
+                    escalation_started_monotonic=fo_s_start,
+                    escalation_ended_monotonic=fo_s_end,
+                    escalation_exception_kind=fo_exc_kind,
                     first_reading=None,
-                    second_reading=second,
+                    second_reading=fo_second,
                     final_reading=recovered,
                 )
                 return recovered
-            if second is not None and second.refused:
+            if fo_second is not None and fo_second.refused:
                 final_refused = replace(
-                    second, primary_model=self._primary_model, escalation="manual"
+                    fo_second, primary_model=self._primary_model, escalation="manual"
                 )
                 self._last_routed_trace = RoutedExtractTrace(
                     primary_model=self._primary_model,
@@ -252,11 +252,11 @@ class RoutedTicketReader(TicketVisionReader):
                     primary_started_monotonic=p_start,
                     primary_ended_monotonic=p_end,
                     escalation_status="refused",
-                    escalation_started_monotonic=s_start,
-                    escalation_ended_monotonic=s_end,
-                    escalation_exception_kind=escalation_exc_kind,
+                    escalation_started_monotonic=fo_s_start,
+                    escalation_ended_monotonic=fo_s_end,
+                    escalation_exception_kind=fo_exc_kind,
                     first_reading=None,
-                    second_reading=second,
+                    second_reading=fo_second,
                     final_reading=final_refused,
                 )
                 return final_refused
@@ -268,11 +268,11 @@ class RoutedTicketReader(TicketVisionReader):
                 primary_started_monotonic=p_start,
                 primary_ended_monotonic=p_end,
                 escalation_status=status,
-                escalation_started_monotonic=s_start,
-                escalation_ended_monotonic=s_end,
-                escalation_exception_kind=escalation_exc_kind,
+                escalation_started_monotonic=fo_s_start,
+                escalation_ended_monotonic=fo_s_end,
+                escalation_exception_kind=fo_exc_kind,
                 first_reading=None,
-                second_reading=second,
+                second_reading=fo_second,
                 final_reading=None,
             )
             raise exc
@@ -296,12 +296,13 @@ class RoutedTicketReader(TicketVisionReader):
             raise
         p_end = self._monotonic()
         remaining = max_cost_cents - max(primary_limit, first.usage.cost_cents)
+        second: TicketReading | None = None
+        status = "not_needed"
+        s_start: float | None = None
+        s_end: float | None = None
+        escalation_exc_kind: str | None = None
         if first.refused:
-            second: TicketReading | None = None
             status = "not_applicable"
-            s_start: float | None = None
-            s_end: float | None = None
-            escalation_exc_kind: str | None = None
             if self._secondary is not None and remaining > 0:
                 status = "unavailable"
                 s_start = self._monotonic()
@@ -394,12 +395,6 @@ class RoutedTicketReader(TicketVisionReader):
             and f.confidence is not None
             and self._policy.manual_below <= f.confidence < self._policy.escalate_below
         }
-        second = None
-        status = "not_needed"
-        s_start = None
-        s_end = None
-        escalation_exc_kind = None
-        remaining = max_cost_cents - max(primary_limit, first.usage.cost_cents)
         if borderline:
             status = "unavailable" if self._secondary is None else "budget_exhausted"
             if self._secondary is not None and remaining > 0:

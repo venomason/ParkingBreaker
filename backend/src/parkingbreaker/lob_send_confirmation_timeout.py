@@ -60,9 +60,7 @@ class LobSendConfirmationTimeoutService:
                     allowed=True,
                 )
                 try:
-                    outcome = self._client.send(
-                        timeout_message(item), idempotency_key(item)
-                    )
+                    outcome = self._client.send(timeout_message(item), idempotency_key(item))
                     if not isinstance(outcome, EmailOutcome):
                         raise ValueError("invalid email outcome")
                     label = outcome.status

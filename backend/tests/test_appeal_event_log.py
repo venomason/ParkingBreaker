@@ -91,7 +91,7 @@ async def test_mailed_and_charged_appeal_has_one_log_after_replays_and_restart(
     assert (telemetry.mail_attempts, telemetry.returned, telemetry.stop_family) == (1, False, None)
     assert (telemetry.hours_to_mailed, telemetry.hours_to_charged) == (0, 0)
     published = repr(asdict(telemetry))
-    for secret in (token, case, "ltr_original", "pi_", "ch_", "940000001", "2999", "2026"):
+    for secret in (token, case, "ltr_original", "pi_", "ch_", "940000001", "2500", "2026"):
         assert secret not in published
 
 

@@ -89,11 +89,11 @@ class RecoveryCase:
 
     @property
     def key(self) -> str:
-        return mutation_key("authorization", self.case_id, "CERTIFIED:2999", PM)
+        return mutation_key("authorization", self.case_id, "CERTIFIED:2500", PM)
 
     @property
     def legacy_metadata(self) -> dict[str, str]:
-        return {"case": self.case_id, "tier": "CERTIFIED", "service_amount_cents": "2999"}
+        return {"case": self.case_id, "tier": "CERTIFIED", "service_amount_cents": "2500"}
 
     @property
     def metadata(self) -> dict[str, str]:
@@ -111,7 +111,7 @@ class RecoveryCase:
     def encode_request(self, metadata: dict[str, str]) -> str:
         return json.dumps(
             {
-                "amount_cents": 2999,
+                "amount_cents": 2500,
                 "currency": "usd",
                 "metadata": metadata,
                 "payment_method_id": PM,
@@ -131,7 +131,7 @@ class RecoveryCase:
     def reserve(self, *, legacy: bool = False) -> AuthorizationAttempt:
         request = self.encode_request(self.legacy_metadata) if legacy else self.request_json
         return self.real._store.begin_authorization_attempt(
-            self.case_id, self.key, "CERTIFIED", 2999, PM, request, self.clock()
+            self.case_id, self.key, "CERTIFIED", 2500, PM, request, self.clock()
         )
 
     def restart(self) -> None:
@@ -148,7 +148,7 @@ class RecoveryCase:
 
     def assert_one_case(self, authorization: s.Authorization) -> None:
         assert authorization.status == "authorized"
-        assert authorization.amount_cents == 2999
+        assert authorization.amount_cents == 2500
         assert self.attempt.state == "authorized"
         assert self.attempt.authorization_ref == authorization.payment_intent_id
         intake = self.real._store.get_intake(self.case_id)
@@ -157,7 +157,7 @@ class RecoveryCase:
         saved = self.real._store.get_case(intake.case_token)
         assert saved is not None
         assert saved.authorization_ref == authorization.payment_intent_id
-        assert saved.amount_cents == 2999
+        assert saved.amount_cents == 2500
         assert saved.workspace_token == intake.workspace_token
         assert self.real._store._require_open().execute(
             "SELECT COUNT(*) FROM pb_cases"
@@ -172,19 +172,19 @@ def test_existing_untagged_reservation_replays_after_pricing_rollout(
     recovery: RecoveryCase, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     original = recovery.reserve(legacy=True)
-    assignment = PricingAssignment("visitor", PRICE_EXPERIMENT_ID, "P2999", 2999, recovery.clock())
+    assignment = PricingAssignment("visitor", PRICE_EXPERIMENT_ID, "P2500", 2500, recovery.clock())
     monkeypatch.setattr(recovery.real._store, "pricing_for_scope", lambda _: assignment)
     recovery.assert_one_case(recovery.real.authorize(recovery.case_id, BODY))
     assert recovery.attempt.request_json == original.request_json
-    assert recovery.payments.requests == [(2999, PM, recovery.key, recovery.legacy_metadata)]
+    assert recovery.payments.requests == [(2500, PM, recovery.key, recovery.legacy_metadata)]
 
 
 @pytest.mark.parametrize(
     "fields",
     [
-        {"price_experiment_id": PRICE_EXPERIMENT_ID, "price_arm": "P1999"},
-        {"price_experiment_id": "unrecognized", "price_arm": "P2999"},
-        {"price_arm": "P2999"},
+        {"price_experiment_id": PRICE_EXPERIMENT_ID, "price_arm": "P1500"},
+        {"price_experiment_id": "unrecognized", "price_arm": "P2500"},
+        {"price_arm": "P2500"},
     ],
 )
 def test_unverified_experiment_metadata_cannot_be_reserved(
@@ -197,7 +197,7 @@ def test_unverified_experiment_metadata_cannot_be_reserved(
             recovery.case_id,
             recovery.key,
             "CERTIFIED",
-            2999,
+            2500,
             PM,
             json.dumps(request, sort_keys=True, separators=(",", ":")),
             recovery.clock(),
@@ -250,7 +250,7 @@ async def test_new_durable_hold_requires_current_terms(
         accepted = await client.post(endpoint, headers=ALICE, json=current)
         assert accepted.status_code == 200, accepted.text
         recovery.assert_one_case(s.Authorization.model_validate(accepted.json()))
-        assert recovery.payments.requests == [(2999, PM, recovery.key, recovery.metadata)]
+        assert recovery.payments.requests == [(2500, PM, recovery.key, recovery.metadata)]
 
 
 @pytest.mark.parametrize("elapsed", [timedelta(), timedelta(hours=25)])
@@ -271,8 +271,8 @@ def test_known_reference_retry_retrieves_and_completes_once(
     authorization = recovery.real.authorize(recovery.case_id, BODY)
     calls = list(payments.calls)
     assert calls == [
-        ("authorize", PM, 2999, recovery.key),
-        ("retrieve", saved.authorization_ref, 2999, ""),
+        ("authorize", PM, 2500, recovery.key),
+        ("retrieve", saved.authorization_ref, 2500, ""),
     ]
     recovery.assert_one_case(authorization)
     assert recovery.real.authorize(recovery.case_id, BODY) == authorization
@@ -291,7 +291,7 @@ def test_unknown_reference_at_or_after_replay_window_never_calls_provider(
     assert saved.state == "uncertain"
     assert saved.authorization_ref is None
     calls = list(recovery.payments.calls)
-    assert calls == [("authorize", PM, 2999, recovery.key)]
+    assert calls == [("authorize", PM, 2500, recovery.key)]
     recovery.restart()
     recovery.clock.now = saved.created_at + elapsed
 
@@ -316,11 +316,11 @@ def test_unknown_reference_one_second_before_window_replays_exact_request(
     recovery.clock.now = saved.created_at + timedelta(hours=23, seconds=-1)
 
     authorization = recovery.real.authorize(recovery.case_id, BODY)
-    assert recovery.payments.requests == [(2999, PM, recovery.key, recovery.metadata)] * 2
-    assert recovery.payments.calls == [("authorize", PM, 2999, recovery.key)] * 2
+    assert recovery.payments.requests == [(2500, PM, recovery.key, recovery.metadata)] * 2
+    assert recovery.payments.calls == [("authorize", PM, 2500, recovery.key)] * 2
     assert_dispatch_claim(recovery.payments.observed_attempts[-1], saved)
     assert recovery.payments.authorizations[recovery.key][:3] == (
-        2999,
+        2500,
         PM,
         recovery.metadata,
     )
@@ -335,7 +335,7 @@ def test_definitive_decline_is_final_without_another_provider_call(recovery: Rec
     assert saved.state == "declined"
     assert saved.authorization_ref == "auth_declined"
     calls = list(recovery.payments.calls)
-    assert calls == [("authorize", PM, 2999, recovery.key)]
+    assert calls == [("authorize", PM, 2500, recovery.key)]
     recovery.restart()
 
     with pytest.raises(ServiceConflict, match=r"^card_not_authorized$"):
@@ -451,9 +451,9 @@ def test_response_loss_records_uncertainty_and_reuses_the_single_hold(
 
     authorization = recovery.real.authorize(recovery.case_id, BODY)
     assert authorization.payment_intent_id == original_hold.authorization_ref
-    expected_request = (2999, PM, recovery.key, recovery.metadata)
+    expected_request = (2500, PM, recovery.key, recovery.metadata)
     assert recovery.payments.requests == [expected_request, expected_request]
-    assert recovery.payments.calls == [("authorize", PM, 2999, recovery.key)] * 2
+    assert recovery.payments.calls == [("authorize", PM, 2500, recovery.key)] * 2
     assert recovery.payments.authorizations[recovery.key][3] is original_hold
     recovery.assert_one_case(authorization)
     assert recovery.real.authorize(recovery.case_id, BODY) == authorization
@@ -492,7 +492,7 @@ async def test_checkout_recovery_uses_only_the_saved_attempt_after_restart(
         assert (await client.post(f"{case}/authorization/recovery", headers=ALICE)).json() == (
             response.json()
         )
-    assert recovery.payments.requests == [(2999, PM, recovery.key, recovery.metadata)] * 2
+    assert recovery.payments.requests == [(2500, PM, recovery.key, recovery.metadata)] * 2
     assert len(recovery.payments.authorizations) == 1
     recovery.assert_one_case(recovery.real.authorize(recovery.case_id, BODY))
 
@@ -578,7 +578,7 @@ def test_nonfuture_hold_expiry_cannot_complete_a_case(
     )
     with pytest.raises(ServiceConflict, match=r"^card_not_authorized$"):
         recovery.real.authorize(recovery.case_id, BODY)
-    assert recovery.payments.calls == [("authorize", PM, 2999, recovery.key)]
+    assert recovery.payments.calls == [("authorize", PM, 2500, recovery.key)]
     recovery.restart()
     saved = recovery.attempt
     assert saved.state == "uncertain"
@@ -600,18 +600,18 @@ def test_persisted_identity_precedes_provider_and_rejects_a_different_card(
             recovery.real.authorize(recovery.case_id, BODY)
         assert len(recovery.payments.observed_attempts) == 1
         original = recovery.payments.observed_attempts[0]
-        assert recovery.payments.requests == [(2999, PM, recovery.key, recovery.metadata)]
+        assert recovery.payments.requests == [(2500, PM, recovery.key, recovery.metadata)]
     assert original.state == "pending"
     assert (original.tier, original.amount_cents, original.payment_method_id) == (
         "CERTIFIED",
-        2999,
+        2500,
         PM,
     )
     assert original.request_json == recovery.request_json
     recovery.restart()
     saved = recovery.attempt
     assert saved.state == state
-    assert (saved.tier, saved.amount_cents, saved.payment_method_id) == ("CERTIFIED", 2999, PM)
+    assert (saved.tier, saved.amount_cents, saved.payment_method_id) == ("CERTIFIED", 2500, PM)
     assert saved.idempotency_key == recovery.key
     assert saved.request_json == recovery.request_json
     assert json.loads(saved.request_json)["metadata"] == recovery.metadata
@@ -636,7 +636,7 @@ def test_persisted_identity_precedes_provider_and_rejects_a_different_card(
     assert_dispatch_claim(observed, saved)
     assert (observed.tier, observed.amount_cents, observed.payment_method_id) == (
         "CERTIFIED",
-        2999,
+        2500,
         PM,
     )
     assert observed.request_json == recovery.request_json

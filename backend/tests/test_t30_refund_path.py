@@ -75,9 +75,9 @@ def returned(store: SqliteTransactionStore, payments: FakePaymentClient) -> Case
 @pytest.mark.parametrize(
     ("kind", "amount"),
     [
-        (RemedyKind.FULL_REFUND, 2999),
-        (RemedyKind.PARTIAL_REFUND, 2617),
-        (RemedyKind.PARTIAL_REFUND, 2999),
+        (RemedyKind.FULL_REFUND, 2500),
+        (RemedyKind.PARTIAL_REFUND, 1700),
+        (RemedyKind.PARTIAL_REFUND, 2500),
         (RemedyKind.PARTIAL_REFUND, 1),
     ],
 )
@@ -113,7 +113,7 @@ def test_refund_exactly_once_and_restart(tmp_path: Path, kind: RemedyKind, amoun
         ]
         assert len(issued) == 1
         assert f'"amount_cents":{amount}' in issued[0].event_json
-        assert '"captured_cents":2999' in issued[0].event_json
+        assert '"captured_cents":2500' in issued[0].event_json
         assert store.request_returned_mail_refund(case.case_token, kind, amount, now=NOW) == saved
         assert step(store, payments, case.case_token) == cursor
         assert payments.refund_calls == 1
@@ -140,20 +140,20 @@ def test_full_must_equal_capture_and_conflicting_second_request_refused(tmp_path
         case = returned(store, FakePaymentClient(REF))
         with pytest.raises(ValueError, match="invalid returned-mail refund intent"):
             store.request_returned_mail_refund(
-                case.case_token, RemedyKind.FULL_REFUND, 2600, now=NOW
+                case.case_token, RemedyKind.FULL_REFUND, 3000, now=NOW
             )
         store.request_returned_mail_refund(
-            case.case_token, RemedyKind.PARTIAL_REFUND, 2600, now=NOW
+            case.case_token, RemedyKind.PARTIAL_REFUND, 1700, now=NOW
         )
         before = store.transition_history(case.case_token), store.effects(case.case_token)
-        for kind, amount in [(RemedyKind.FULL_REFUND, 2999), (RemedyKind.PARTIAL_REFUND, 2601)]:
+        for kind, amount in [(RemedyKind.FULL_REFUND, 2500), (RemedyKind.PARTIAL_REFUND, 1701)]:
             with pytest.raises(ValueError, match="refund intent changed"):
                 store.request_returned_mail_refund(case.case_token, kind, amount, now=NOW)
         assert (store.transition_history(case.case_token), store.effects(case.case_token)) == before
 
 
 @pytest.mark.parametrize("crash", [False, True])
-@pytest.mark.parametrize("amount", [2600, 2999])
+@pytest.mark.parametrize("amount", [1700, 2500])
 def test_lost_response_retrieves_without_second_refund(
     tmp_path: Path, crash: bool, amount: int
 ) -> None:
@@ -200,7 +200,7 @@ def test_ambiguous_replay_is_bounded_and_keeps_intent_pending(tmp_path: Path) ->
     with SqliteTransactionStore(tmp_path / "cases.sqlite") as store:
         case = returned(store, payments)
         store.request_returned_mail_refund(
-            case.case_token, RemedyKind.PARTIAL_REFUND, 2600, now=NOW
+            case.case_token, RemedyKind.PARTIAL_REFUND, 1700, now=NOW
         )
         payments.refund_responses = [PaymentOutcome("uncertain", REF)]
         step(store, payments, case.case_token)
@@ -220,36 +220,36 @@ def test_ambiguous_replay_is_bounded_and_keeps_intent_pending(tmp_path: Path) ->
 def test_fake_partial_idempotency_and_parameter_mismatch() -> None:
     payments = FakePaymentClient(REF)
     payments.object = client(Transport(fixture("succeeded"))).retrieve(REF)
-    result = payments.refund(REF, CHARGE, 2600, "key", captured_cents=CERTIFIED_CENTS)
+    result = payments.refund(REF, CHARGE, 1700, "key", captured_cents=CERTIFIED_CENTS)
     assert result.refunds is not None
-    assert result.refunds[0].amount_cents == 2600
-    assert payments.refund(REF, CHARGE, 2600, "key", captured_cents=CERTIFIED_CENTS) == result
+    assert result.refunds[0].amount_cents == 1700
+    assert payments.refund(REF, CHARGE, 1700, "key", captured_cents=CERTIFIED_CENTS) == result
     with pytest.raises(ValueError, match="idempotency parameters"):
         payments.refund(REF, CHARGE, 2500, "key", captured_cents=CERTIFIED_CENTS)
     assert payments.refund_calls == 1
 
 
 def test_stripe_partial_request_and_full_object_evidence() -> None:
-    transport = Transport(refund_fixture(amount=2600))
+    transport = Transport(refund_fixture(amount=1700))
     result = client(transport).refund(
-        REF, CHARGE, 2600, "partial-key", captured_cents=CERTIFIED_CENTS
+        REF, CHARGE, 1700, "partial-key", captured_cents=CERTIFIED_CENTS
     )
     assert transport.calls[0][:4] == (
         "post",
         "/v1/refunds",
-        {"charge": [CHARGE], "amount": ["2600"]},
+        {"charge": [CHARGE], "amount": ["1700"]},
         "partial-key",
     )
     assert result.full_object
     assert result.refunds is not None
-    assert result.refunds[0].amount_cents == 2600
+    assert result.refunds[0].amount_cents == 1700
 
 
 def test_dispatch_consumes_requested_refund_only(tmp_path: Path) -> None:
     payments = FakePaymentClient(REF)
     with SqliteTransactionStore(tmp_path / "cases.sqlite") as store:
         case = returned(store, payments)
-        store.request_returned_mail_refund(case.case_token, RemedyKind.FULL_REFUND, 2999, now=NOW)
+        store.request_returned_mail_refund(case.case_token, RemedyKind.FULL_REFUND, 2500, now=NOW)
         ids = iter(f"dispatch-{n}" for n in range(30))
 
         def clock() -> datetime:
@@ -287,7 +287,7 @@ def test_existing_stopped_compensation_stays_full(tmp_path: Path) -> None:
             cursor = compensation_step(store, payments, case)
         assert cursor.done
         assert payments.refund_calls == 1
-        assert payments.refunds[0].amount_cents == 2999
+        assert payments.refunds[0].amount_cents == 2500
 
 
 def test_before_call_crash_replays_original_key_only_after_lookup(tmp_path: Path) -> None:
@@ -296,7 +296,7 @@ def test_before_call_crash_replays_original_key_only_after_lookup(tmp_path: Path
     with SqliteTransactionStore(path) as store:
         case = returned(store, payments)
         requested = store.request_returned_mail_refund(
-            case.case_token, RemedyKind.PARTIAL_REFUND, 2600, now=NOW
+            case.case_token, RemedyKind.PARTIAL_REFUND, 1700, now=NOW
         )
         lookup = step(store, payments, case.case_token)
         with store.submission_ownership():
@@ -321,7 +321,7 @@ def test_before_call_crash_replays_original_key_only_after_lookup(tmp_path: Path
         assert payments.refund_calls == 1
 
 
-@pytest.mark.parametrize("existing_amount", [1000, 2600, 2999])
+@pytest.mark.parametrize("existing_amount", [1000, 1700, 2500])
 def test_existing_refunds_never_trigger_an_additional_refund(
     tmp_path: Path, existing_amount: int
 ) -> None:
@@ -332,10 +332,10 @@ def test_existing_refunds_never_trigger_an_additional_refund(
             RefundEvidence("re_Existing", REF, CHARGE, existing_amount, "usd", "succeeded"),
         )
         store.request_returned_mail_refund(
-            case.case_token, RemedyKind.PARTIAL_REFUND, 2600, now=NOW
+            case.case_token, RemedyKind.PARTIAL_REFUND, 1700, now=NOW
         )
         cursor = step(store, payments, case.case_token)
-        assert cursor.done is (existing_amount == 2600)
+        assert cursor.done is (existing_amount == 1700)
         step(store, payments, case.case_token)
         assert payments.refund_calls == 0
 
@@ -348,9 +348,9 @@ def test_identified_unsettled_refund_stays_pending_without_new_key(
     with SqliteTransactionStore(tmp_path / "cases.sqlite") as store:
         case = returned(store, payments)
         store.request_returned_mail_refund(
-            case.case_token, RemedyKind.PARTIAL_REFUND, 2600, now=NOW
+            case.case_token, RemedyKind.PARTIAL_REFUND, 1700, now=NOW
         )
-        refund = RefundEvidence("re_Unsettled", REF, CHARGE, 2600, "usd", status)
+        refund = RefundEvidence("re_Unsettled", REF, CHARGE, 1700, "usd", status)
         payments.refund_responses = [replace(payments.object, refunds=(refund,))]
         step(store, payments, case.case_token)
         created = step(store, payments, case.case_token)
@@ -369,7 +369,7 @@ def test_only_returned_original_capture_can_request_refund(tmp_path: Path) -> No
         case = store.start_case("workspace", REF, NOW, NOW + timedelta(days=5))
         with pytest.raises(ValueError, match="requires confirmed original capture"):
             store.request_returned_mail_refund(
-                case.case_token, RemedyKind.FULL_REFUND, 2999, now=NOW
+                case.case_token, RemedyKind.FULL_REFUND, 2500, now=NOW
             )
 
 
@@ -377,12 +377,12 @@ def test_direct_refund_confirmation_cannot_bypass_reconciliation(tmp_path: Path)
     with SqliteTransactionStore(tmp_path / "cases.sqlite") as store:
         case = returned(store, FakePaymentClient(REF))
         case = store.request_returned_mail_refund(
-            case.case_token, RemedyKind.PARTIAL_REFUND, 2600, now=NOW
+            case.case_token, RemedyKind.PARTIAL_REFUND, 1700, now=NOW
         )
         with pytest.raises(ValueError, match="requires reconciled exact intent"):
             store.apply_payment_event(
                 case.case_token,
-                ps.RefundIssued("re_Invented", 2600, 2999),
+                ps.RefundIssued("re_Invented", 1700, 2500),
                 case.revision,
                 occurred_at=NOW,
             )
@@ -394,7 +394,7 @@ def test_request_refuses_clock_rollback_without_writes(tmp_path: Path) -> None:
         before = store.transition_history(case.case_token), store.effects(case.case_token)
         with pytest.raises(ValueError, match="precedes case/payment evidence"):
             store.request_returned_mail_refund(
-                case.case_token, RemedyKind.FULL_REFUND, 2999, now=NOW - timedelta(seconds=1)
+                case.case_token, RemedyKind.FULL_REFUND, 2500, now=NOW - timedelta(seconds=1)
             )
         assert (store.transition_history(case.case_token), store.effects(case.case_token)) == before
 
@@ -409,7 +409,7 @@ def test_second_attempt_key_and_single_case_intent(tmp_path: Path) -> None:
             cs.ReturnConfirmed("address"),
         ):
             case = letter(store, case, event)
-        store.request_returned_mail_refund(case.case_token, RemedyKind.FULL_REFUND, 2999, now=NOW)
+        store.request_returned_mail_refund(case.case_token, RemedyKind.FULL_REFUND, 2500, now=NOW)
         step(store, payments, case.case_token)
         cursor = step(store, payments, case.case_token)
         assert cursor.mutation_key == mutation_key(
@@ -418,7 +418,7 @@ def test_second_attempt_key_and_single_case_intent(tmp_path: Path) -> None:
         assert step(store, payments, case.case_token).done
         with pytest.raises(ValueError, match="refund intent changed"):
             store.request_returned_mail_refund(
-                case.case_token, RemedyKind.PARTIAL_REFUND, 2600, now=cursor.next_at
+                case.case_token, RemedyKind.PARTIAL_REFUND, 1700, now=cursor.next_at
             )
         assert payments.captures == 1
         assert payments.refund_calls == 1

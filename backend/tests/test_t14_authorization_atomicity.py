@@ -251,7 +251,7 @@ def test_a_complete_authorization_attempt_boundaries(tmp_path: Path, sql_boundar
     iid, ws_token = "intake_a123", "ws_a123"
     stmt = "  Line 1: I parked lawfully at 10:00 AM.\nLine 2: Euro € test.  "
     photos, provs = ("photo_1.jpg", "photo_2.jpg"), frozenset(["prov_meter", "prov_sign"])
-    prehold_json = json.dumps({"tiers": [{"tier": "CERTIFIED", "amount_cents": 2999}]})
+    prehold_json = json.dumps({"tiers": [{"tier": "CERTIFIED", "amount_cents": 2500}]})
     intake_json = json.dumps(
         {"statement": stmt, "photos": list(photos), "provisions": sorted(provs)}
     )
@@ -264,16 +264,16 @@ def test_a_complete_authorization_attempt_boundaries(tmp_path: Path, sql_boundar
         store.update_intake(iid, 1, selected_tier="CERTIFIED", case_token=None)
 
         req_dict = {
-            "amount_cents": 2999,
+            "amount_cents": 2500,
             "currency": "usd",
-            "metadata": {"case": iid, "tier": "CERTIFIED", "service_amount_cents": "2999"},
+            "metadata": {"case": iid, "tier": "CERTIFIED", "service_amount_cents": "2500"},
             "payment_method_id": "pm_first",
             "tier": "CERTIFIED",
         }
         req_json = json.dumps(req_dict, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-        key = mutation_key("authorization", iid, "CERTIFIED:2999", "pm_first")
+        key = mutation_key("authorization", iid, "CERTIFIED:2500", "pm_first")
 
-        store.begin_authorization_attempt(iid, key, "CERTIFIED", 2999, "pm_first", req_json, NOW)
+        store.begin_authorization_attempt(iid, key, "CERTIFIED", 2500, "pm_first", req_json, NOW)
         store.record_authorization_outcome(iid, key, "uncertain", "pi_Original123", NOW)
 
         hooked = HookedConnection(store._require_open())
@@ -337,7 +337,7 @@ def test_b_lost_reply_after_commit(tmp_path: Path) -> None:
     store = SqliteTransactionStore(db_path)
     iid, ws_token = "intake_b123", "ws_b123"
     stmt, photos, provs = "Statement B\nNewline", ("photo_b1.jpg",), frozenset(["prov_b"])
-    prehold_json = json.dumps({"tiers": [{"tier": "CERTIFIED", "amount_cents": 2999}]})
+    prehold_json = json.dumps({"tiers": [{"tier": "CERTIFIED", "amount_cents": 2500}]})
     intake_json = json.dumps(
         {"statement": stmt, "photos": list(photos), "provisions": sorted(provs)}
     )
@@ -350,16 +350,16 @@ def test_b_lost_reply_after_commit(tmp_path: Path) -> None:
         store.update_intake(iid, 1, selected_tier="CERTIFIED", case_token=None)
 
         req_dict = {
-            "amount_cents": 2999,
+            "amount_cents": 2500,
             "currency": "usd",
-            "metadata": {"case": iid, "tier": "CERTIFIED", "service_amount_cents": "2999"},
+            "metadata": {"case": iid, "tier": "CERTIFIED", "service_amount_cents": "2500"},
             "payment_method_id": "pm_first",
             "tier": "CERTIFIED",
         }
         req_json = json.dumps(req_dict, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-        key = mutation_key("authorization", iid, "CERTIFIED:2999", "pm_first")
+        key = mutation_key("authorization", iid, "CERTIFIED:2500", "pm_first")
 
-        store.begin_authorization_attempt(iid, key, "CERTIFIED", 2999, "pm_first", req_json, NOW)
+        store.begin_authorization_attempt(iid, key, "CERTIFIED", 2500, "pm_first", req_json, NOW)
         store.record_authorization_outcome(iid, key, "uncertain", "pi_Original123", NOW)
 
         hooked = HookedConnection(store._require_open())

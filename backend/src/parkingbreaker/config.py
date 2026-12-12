@@ -38,8 +38,10 @@ from parkingbreaker.config_fakes import (
     FixtureLlm,
     SyntheticVisionLlm,
 )
+from parkingbreaker.customer_access import token_digest
 from parkingbreaker.customer_checkout import CustomerCheckout
 from parkingbreaker.dotgov_source import load_dotgov_snapshot
+from parkingbreaker.email_client import FakeEmailClient, ResendEmailClient
 from parkingbreaker.flash_key import with_flash_key
 from parkingbreaker.http_fetcher import HttpFetcher
 from parkingbreaker.journey_context import JourneyBuildIdentity
@@ -61,8 +63,6 @@ from parkingbreaker.research.sources import Fetcher
 from parkingbreaker.service_phase import ServicePhase, parse_service_phase
 from parkingbreaker.service_policy import SERVICE_CONTROL, STATE_BASIS
 from parkingbreaker.smoke import LOB_API_VERSION, load_environment
-from parkingbreaker.customer_access import token_digest
-from parkingbreaker.email_client import FakeEmailClient, ResendEmailClient
 from parkingbreaker.stripe_payment import STRIPE_API_VERSION, StripePaymentClient
 from parkingbreaker.support_comms import SupportCommsService
 from parkingbreaker.ticket_intake_service import TicketIntakeCoordinator, TicketIntakeDeps
@@ -597,9 +597,7 @@ def build_support_comms(
     if hmac.compare_digest(secret, worker):
         raise ConfigError("PB_SUPPORT_INTAKE_SECRET must be distinct from PB_WORKER_SECRET")
     if overseer and hmac.compare_digest(secret, overseer):
-        raise ConfigError(
-            "PB_SUPPORT_INTAKE_SECRET must be distinct from PB_OVERSEER_FEED_SECRET"
-        )
+        raise ConfigError("PB_SUPPORT_INTAKE_SECRET must be distinct from PB_OVERSEER_FEED_SECRET")
     link_key = settings.values.get("PB_AUTH_LINK_KEY", "")
     try:
         token_digest(link_key)
@@ -630,11 +628,7 @@ def build_support_comms(
             ResendEmailClient(api_key, sender)
         except ValueError:
             raise ConfigError("RESEND_API_KEY must be configured for support intake") from None
-    email = (
-        FakeEmailClient()
-        if api_key is None
-        else ResendEmailClient(api_key, sender)
-    )
+    email = FakeEmailClient() if api_key is None else ResendEmailClient(api_key, sender)
     if settings.mode is ProviderMode.FAKE:
         llm: LlmClient = FixtureLlm(FIXTURE.read_text(encoding="utf-8"))
         model_label = "offline-fixture"

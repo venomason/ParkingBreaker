@@ -102,7 +102,7 @@ def _seed(path: Path, size: int, *, settled: int = 0) -> str:
                 "auth",
                 NOW.isoformat(),
                 (NOW + timedelta(days=5)).isoformat(),
-                2999,
+                2500,
                 "NEEDS_CUSTOMER",
                 "AUTHORIZED",
                 1,

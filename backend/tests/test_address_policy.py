@@ -141,13 +141,13 @@ def assert_unconditional_full_refund(result: ResponsibilityDecision) -> None:
             result,
             deadline_feasible=feasible,
             other_verified_address_exists=True,
-            price_cents=2999,
+            price_cents=2500,
             mailing_cost_cents=800,
             remails_used=remails_used,
         )
         assert remedy is not None
         assert remedy.kind is RemedyKind.FULL_REFUND
-        assert remedy.refund_cents == 2999
+        assert remedy.refund_cents == 2500
 
 
 def assert_existing_service_error_remedy(result: ResponsibilityDecision) -> None:
@@ -161,13 +161,13 @@ def assert_existing_service_error_remedy(result: ResponsibilityDecision) -> None
             result,
             deadline_feasible=deadline_feasible,
             other_verified_address_exists=False,
-            price_cents=2999,
+            price_cents=2500,
             mailing_cost_cents=800,
             remails_used=remails_used,
         )
         assert remedy is not None
         assert remedy.kind is kind
-        assert remedy.refund_cents == (2999 if kind is RemedyKind.FULL_REFUND else 0)
+        assert remedy.refund_cents == (2500 if kind is RemedyKind.FULL_REFUND else 0)
 
 
 # ------------------------------------------------------------------ table rows
@@ -496,7 +496,7 @@ def test_A09_customer_directed_address_alone_caused_failed_mailing() -> None:
             result,
             deadline_feasible=True,
             other_verified_address_exists=False,
-            price_cents=2999,
+            price_cents=2500,
             mailing_cost_cents=800,
             remails_used=0,
         )
@@ -601,18 +601,18 @@ def test_A13_returned_mail_cause_unknown_follows_existing_remedy() -> None:
         result,
         deadline_feasible=False,
         other_verified_address_exists=False,
-        price_cents=2999,
+        price_cents=2500,
         mailing_cost_cents=800,
         remails_used=0,
     )
     assert remedy is not None
     assert remedy.kind is RemedyKind.PARTIAL_REFUND
-    assert remedy.refund_cents == 2199
+    assert remedy.refund_cents == 1700
     feasible = remedy_for_responsibility(
         result,
         deadline_feasible=True,
         other_verified_address_exists=False,
-        price_cents=2999,
+        price_cents=2500,
         mailing_cost_cents=800,
         remails_used=0,
     )
@@ -635,7 +635,7 @@ def test_A13_agency_side_return_keeps_existing_proof_packet_remedy() -> None:
         result,
         deadline_feasible=True,
         other_verified_address_exists=False,
-        price_cents=2999,
+        price_cents=2500,
         mailing_cost_cents=800,
         remails_used=0,
     )

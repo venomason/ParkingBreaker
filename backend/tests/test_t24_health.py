@@ -224,7 +224,7 @@ def test_payment_backoff_is_not_stuck_but_an_overdue_cursor_or_orphan_effect_is(
                 f"eff_{token}",
                 "capture",
                 "pi_x",
-                2999,
+                2500,
                 "key",
                 NOW - timedelta(hours=2),
                 1,
@@ -233,7 +233,7 @@ def test_payment_backoff_is_not_stuck_but_an_overdue_cursor_or_orphan_effect_is(
                 1,
                 None,
                 "capture",
-                PaymentOutcome("uncertain", "pi_x", 2999),
+                PaymentOutcome("uncertain", "pi_x", 2500),
                 False,
             )
         )

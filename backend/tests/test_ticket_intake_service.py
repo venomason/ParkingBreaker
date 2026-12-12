@@ -588,13 +588,14 @@ def test_schema_provider_and_budget_failures_retain_usage_truth(tmp_path: Path) 
     provider_client = FailingVisionClient(LlmProviderError("sanitized"))
     provider = harness(tmp_path / "provider.sqlite", provider_client)
     workspace, _binding, _front, _back = ready(provider)
-    with pytest.raises(TicketIntakeServiceError, match="ticket_reading_provider_unavailable"):
-        provider.coordinator.request_reading(workspace, "req-provider", 2)
+    reading = provider.coordinator.request_reading(workspace, "req-provider", 2)
+    assert reading.status == "refused"
     claim = provider.intake.operation_claim("req-provider")
     assert claim is not None
-    assert claim.status is ClaimStatus.UNKNOWN
-    assert claim.result_json is None
-    assert claim.usage_json is None
+    assert claim.status is ClaimStatus.REFUSED
+    assert claim.result_json is not None
+    assert "provider_outage_manual" in claim.result_json
+    assert claim.usage_json is not None
     assert provider_client.calls == 1
 
     budget_client = FailingVisionClient(LlmBudgetExceeded("cap"))
