@@ -4,29 +4,29 @@
 
 | | |
 |---|---|
-| Git HEAD | `8a467a49c686c70e74220efbda2b4589ff8002c2` |
-| Tracked files | 1202 |
+| Git HEAD | `f29ed0f43bc46d1a8c026f18fcaf4faa4a1ffb5f` |
+| Tracked files | 1222 |
 | Manifest | [`file-manifest.tsv`](file-manifest.tsv) |
 
 ## Summary stats
 
 | classification | count |
 |---|---|
-| CONFIG_INFRA | 66 |
-| DOC_ACTIVE | 53 |
+| CONFIG_INFRA | 65 |
+| DOC_ACTIVE | 65 |
 | LEGACY_DEAD_CANDIDATE | 10 |
 | OPS_TOOLING | 50 |
-| PROD_RUNTIME | 380 |
-| TEST_SUITE | 401 |
-| VERIFICATION_ARTIFACT | 242 |
+| PROD_RUNTIME | 383 |
+| TEST_SUITE | 404 |
+| VERIFICATION_ARTIFACT | 245 |
 
 | primary_system (PROD_RUNTIME only) | count |
 |---|---|
-| UNCLASSIFIED | 173 |
+| UNCLASSIFIED | 174 |
 | S7_SHARED_FOUNDATION | 109 |
 | S2_JURISDICTION_LEGAL | 45 |
 | S6_OPS_OBSERVABILITY | 18 |
-| S5_FULFILLMENT_DISPATCH | 12 |
+| S5_FULFILLMENT_DISPATCH | 14 |
 | S3_WORKSPACE_STATE | 9 |
 | S1_INTAKE_OCR | 8 |
 | S4_PAYMENTS_LEDGER | 6 |
@@ -129,6 +129,8 @@
 - `backend/src/parkingbreaker/lob_client.py`
 - `backend/src/parkingbreaker/lob_fakes.py`
 - `backend/src/parkingbreaker/lob_run.py`
+- `backend/src/parkingbreaker/lob_send_confirmation_timeout.py`
+- `backend/src/parkingbreaker/lob_send_confirmation_timeout_store.py`
 - `backend/src/parkingbreaker/lob_submission.py`
 - `backend/src/parkingbreaker/lob_webhook.py`
 - `backend/src/parkingbreaker/returned_mail.py`
@@ -204,7 +206,7 @@
 ## 2. State machine & persistence map
 
 **SQLite tables (from CREATE TABLE / DDL strings across backend):**
-`base`, `kv`, `measured`, `pb_access_email_calls`, `pb_address_consents`, `pb_address_decisions`, `pb_address_locks`, `pb_address_revisions`, `pb_ai_calls`, `pb_ai_journal`, `pb_ai_spend`, `pb_approval_manifests`, `pb_beta_batches`, `pb_beta_campaigns`, `pb_beta_candidates`, `pb_beta_contact_commands`, `pb_beta_contact_evidence`, `pb_beta_contact_replies`, `pb_beta_contact_targets`, `pb_beta_entitlements`, `pb_beta_feedback_notices`, `pb_beta_jurisdiction_aliases`, `pb_beta_notice_triage`, `pb_capture_fallback_evidence`, `pb_case_history`, `pb_case_hold_busy`, `pb_case_hold_commands`, `pb_case_holds`, `pb_case_ops_ids`, `pb_cases`, `pb_coverage_counters`, `pb_draft_attempts`, `pb_draft_runs`, `pb_draft_slots`, `pb_existing`, `pb_identity_accounts`, `pb_identity_extra`, `pb_identity_links`, `pb_identity_sessions`, `pb_incidents`, … (+78 more)
+`base`, `kv`, `measured`, `pb_access_email_calls`, `pb_address_consents`, `pb_address_decisions`, `pb_address_locks`, `pb_address_revisions`, `pb_ai_calls`, `pb_ai_journal`, `pb_ai_spend`, `pb_approval_manifests`, `pb_beta_batches`, `pb_beta_campaigns`, `pb_beta_candidates`, `pb_beta_contact_commands`, `pb_beta_contact_evidence`, `pb_beta_contact_replies`, `pb_beta_contact_targets`, `pb_beta_entitlements`, `pb_beta_feedback_notices`, `pb_beta_jurisdiction_aliases`, `pb_beta_notice_triage`, `pb_capture_fallback_evidence`, `pb_case_history`, `pb_case_hold_busy`, `pb_case_hold_commands`, `pb_case_holds`, `pb_case_ops_ids`, `pb_cases`, `pb_coverage_counters`, `pb_draft_attempts`, `pb_draft_runs`, `pb_draft_slots`, `pb_existing`, `pb_identity_accounts`, `pb_identity_extra`, `pb_identity_links`, `pb_identity_sessions`, `pb_incidents`, … (+79 more)
 
 **Case / payment enums:** `case_state.py` (`CaseState`, `StopReason`, `StopFamily`), `payment_state.py`.
 
@@ -391,8 +393,10 @@
 - `backend/src/parkingbreaker/health_service.py`
 - `backend/src/parkingbreaker/intake_pause_store.py`
 - `backend/src/parkingbreaker/json_types.py`
+- `backend/src/parkingbreaker/launch_cities.py`
 - `backend/src/parkingbreaker/llm_config.py`
 - `backend/src/parkingbreaker/lob_fakes.py`
+- `backend/src/parkingbreaker/lob_send_confirmation_timeout_store.py`
 - `backend/src/parkingbreaker/mail_pages.py`
 - `backend/src/parkingbreaker/minimax_search.py`
 - `backend/src/parkingbreaker/oplog/appeal_events.py`
@@ -445,8 +449,6 @@
 - `web/app/page.tsx`
 - `web/app/privacy/page.tsx`
 - `web/app/refund-policy/page.tsx`
-- `web/app/robots.ts`
-- `web/app/sitemap.ts`
 
 ---
 
