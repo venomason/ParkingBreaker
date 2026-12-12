@@ -23,7 +23,7 @@ test("assigned price is displayed and gates the live journey before it renders",
     requests.push(route.request().method());
     expect(route.request().headers()["x-csrf-token"]).toBe("visitor-csrf");
     await blocked;
-    await route.fulfill({ json: assignment(2499, "P2499", "paid") });
+    await route.fulfill({ json: assignment(2500, "P2500", "paid") });
   });
   await page.goto("/");
   await expect.poll(() => requests).toEqual(["POST"]);
@@ -31,15 +31,15 @@ test("assigned price is displayed and gates the live journey before it renders",
   await expect(page.getByRole("button", { name: "Start an appeal" })).toBeEnabled();
   await expect(page.locator("#actSnap")).toHaveCount(0);
   release();
-  await expect(page.getByLabel("Assigned certified mailing price")).toHaveText("Early beta price: $24.99 · Certified Mail, everything included");
+  await expect(page.getByLabel("Assigned certified mailing price")).toHaveText("Early beta price: $25.00 · Certified Mail, everything included");
   await expect(page.locator("#actSnap")).toBeVisible();
 });
 
 test("another visitor assignment arm is displayed without a hardcoded fallback", async ({ page }) => {
   await mockBase(page);
-  await page.route("**/api/auth/pricing", (route) => route.fulfill({ json: assignment(1999, "P1999", "paid") }));
+  await page.route("**/api/auth/pricing", (route) => route.fulfill({ json: assignment(1500, "P1500", "paid") }));
   await page.goto("/");
-  await expect(page.getByLabel("Assigned certified mailing price")).toHaveText("Early beta price: $19.99 · Certified Mail, everything included");
+  await expect(page.getByLabel("Assigned certified mailing price")).toHaveText("Early beta price: $15.00 · Certified Mail, everything included");
 });
 
 test("pricing failure has no default, offers retry, and keeps children gated until retry resolves", async ({ page }) => {
@@ -48,7 +48,7 @@ test("pricing failure has no default, offers retry, and keeps children gated unt
   await page.route("**/api/auth/pricing", (route) => {
     calls++;
     if (calls === 1) return route.abort();
-    return route.fulfill({ json: assignment(2999, "P2999", "paid") });
+    return route.fulfill({ json: assignment(2500, "P2500", "paid") });
   });
   await page.goto("/");
   await expect(page.locator("p[role=alert]")).toContainText("couldn’t load pricing");
@@ -58,7 +58,7 @@ test("pricing failure has no default, offers retry, and keeps children gated unt
   await expect(page.getByLabel("Assigned certified mailing price")).toHaveCount(0);
   await expect(page.locator("#actSnap")).toHaveCount(0);
   await page.getByRole("button", { name: "Retry" }).click();
-  await expect(page.getByLabel("Assigned certified mailing price")).toHaveText("Early beta price: $29.99 · Certified Mail, everything included");
+  await expect(page.getByLabel("Assigned certified mailing price")).toHaveText("Early beta price: $25.00 · Certified Mail, everything included");
   await expect(page.locator("#actSnap")).toBeVisible();
   expect(calls).toBe(2);
 });
@@ -72,7 +72,7 @@ test("retry keeps journey gated until delayed pricing assignment resolves", asyn
     calls++;
     if (calls === 1) return route.abort();
     await pending;
-    return route.fulfill({ json: assignment(2499, "P2499", "paid") });
+    return route.fulfill({ json: assignment(2500, "P2500", "paid") });
   });
   await page.goto("/");
   await expect(page.locator("p[role=alert]")).toContainText("couldn’t load pricing");
@@ -80,7 +80,7 @@ test("retry keeps journey gated until delayed pricing assignment resolves", asyn
   await expect(page.getByRole("button", { name: "Start an appeal" })).toBeEnabled();
   await expect(page.locator("#actSnap")).toHaveCount(0);
   release();
-  await expect(page.getByLabel("Assigned certified mailing price")).toHaveText("Early beta price: $24.99 · Certified Mail, everything included");
+  await expect(page.getByLabel("Assigned certified mailing price")).toHaveText("Early beta price: $25.00 · Certified Mail, everything included");
   await expect(page.locator("#actSnap")).toBeVisible();
   expect(calls).toBe(2);
 });
@@ -102,14 +102,14 @@ test("malformed assignment stays blocked with retry and no price", async ({ page
   await page.route("**/api/auth/pricing", (route) => {
     calls++;
     // The phase is present and paid; only the raw arm/amount pair is invalid.
-    return route.fulfill({ json: calls === 1 ? { experiment_id: "certified-price-v1", arm: "P2499", amount_cents: 1999, service_phase: "paid" } : assignment(2499, "P2499", "paid") });
+    return route.fulfill({ json: calls === 1 ? { experiment_id: "certified-price-v1", arm: "P2500", amount_cents: 1500, service_phase: "paid" } : assignment(2500, "P2500", "paid") });
   });
   await page.goto("/");
   await expect(page.locator("p[role=alert]")).toContainText("couldn’t load pricing");
   await expect(page.locator("#actSnap")).toHaveCount(0);
   await expect(page.getByLabel("Assigned certified mailing price")).toHaveCount(0);
   await page.getByRole("button", { name: "Retry" }).click();
-  await expect(page.getByLabel("Assigned certified mailing price")).toHaveText("Early beta price: $24.99 · Certified Mail, everything included");
+  await expect(page.getByLabel("Assigned certified mailing price")).toHaveText("Early beta price: $25.00 · Certified Mail, everything included");
   expect(calls).toBe(2);
 });
 
@@ -128,7 +128,7 @@ test("server-confirmed beta case survives pricing failure without a paid price",
 // UI-only phase mocks: the real server gate remains the authority.
 test("controlled free beta never exposes the assigned paid price", async ({ page }) => {
   await mockBase(page);
-  await page.route("**/api/auth/pricing", (route) => route.fulfill({ json: assignment(2499, "P2499", "controlled_free_beta") }));
+  await page.route("**/api/auth/pricing", (route) => route.fulfill({ json: assignment(2500, "P2500", "controlled_free_beta") }));
   await page.goto("/");
   await expect(page.getByLabel("Assigned certified mailing price")).toHaveCount(0);
   await expect(page.locator("#actSnap")).toBeVisible();
@@ -140,20 +140,20 @@ test("missing service_phase fails closed, shows retry and never defaults paid", 
   await mockBase(page);
   await page.route("**/api/auth/pricing", (route) => {
     calls++;
-    return route.fulfill({ json: calls === 1 ? { experiment_id: "certified-price-v1", arm: "P2499", amount_cents: 2499 } : assignment(2499, "P2499", "paid") });
+    return route.fulfill({ json: calls === 1 ? { experiment_id: "certified-price-v1", arm: "P2500", amount_cents: 2500 } : assignment(2500, "P2500", "paid") });
   });
   await page.goto("/");
   await expect(page.locator("p[role=alert]")).toContainText("couldn’t load pricing");
   await expect(page.getByLabel("Assigned certified mailing price")).toHaveCount(0);
   await expect(page.locator("#actSnap")).toHaveCount(0);
   await page.getByRole("button", { name: "Retry" }).click();
-  await expect(page.getByLabel("Assigned certified mailing price")).toHaveText("Early beta price: $24.99 · Certified Mail, everything included");
+  await expect(page.getByLabel("Assigned certified mailing price")).toHaveText("Early beta price: $25.00 · Certified Mail, everything included");
   expect(calls).toBe(2);
 });
 
 test("unknown service_phase stays gated with no paid price or journey", async ({ page }) => {
   await mockBase(page);
-  await page.route("**/api/auth/pricing", (route) => route.fulfill({ json: assignment(2499, "P2499", "unexpected_phase") }));
+  await page.route("**/api/auth/pricing", (route) => route.fulfill({ json: assignment(2500, "P2500", "unexpected_phase") }));
   await page.goto("/");
   await expect(page.locator("p[role=alert]")).toContainText("couldn’t load pricing");
   await expect(page.getByLabel("Assigned certified mailing price")).toHaveCount(0);

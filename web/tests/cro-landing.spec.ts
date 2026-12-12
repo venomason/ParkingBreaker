@@ -8,7 +8,7 @@ async function visitor(page: Page, phase: "paid" | "controlled_free_beta") {
   await page.route("**/api/auth/appeal", route => route.fulfill({ status: 401, json: { detail: "no_session" } }));
   await page.route("**/api/auth/pricing", route => route.fulfill({ json: {
     experiment_id: "certified-price-v1", service_phase: phase,
-    amount_cents: phase === "paid" ? 2499 : null, arm: phase === "paid" ? "P2499" : null,
+    amount_cents: phase === "paid" ? 2500 : null, arm: phase === "paid" ? "P2500" : null,
   } }));
 }
 
@@ -36,7 +36,7 @@ for (const phase of ["paid", "controlled_free_beta"] as const) {
       await expect(page.locator(".intake-trust")).toContainText("delivery guarantee");
       await expect(page.locator(".intake-trust")).toContainText("without evaluating the merits");
       await expect(page.locator(".desk-aside")).toHaveCount(0);
-      if (phase === "paid") await expect(page.getByLabel("Assigned certified mailing price")).toContainText("$24.99");
+      if (phase === "paid") await expect(page.getByLabel("Assigned certified mailing price")).toContainText("$25.00");
       else {
         await expect(page.getByLabel("Assigned certified mailing price")).toHaveCount(0);
         await expect(page.locator("#actAuthBtn, #card-element")).toHaveCount(0);

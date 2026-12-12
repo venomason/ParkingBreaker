@@ -60,7 +60,7 @@ async function mockSelectedCase(page: Page, tier: MailTier, receiptTier = tier) 
   });
   await page.route("**/api/auth/session", (route) => route.fulfill({ json: { authenticated: true } }));
   await page.route("**/api/auth/pricing", (route) => route.fulfill({
-    json: { experiment_id: "certified-price-v1", service_phase: "paid", amount_cents: 2499, arm: "P2499" },
+    json: { experiment_id: "certified-price-v1", service_phase: "paid", amount_cents: 2500, arm: "P2500" },
   }));
   await page.route("**/api/auth/appeal", (route) => route.fulfill({ json: workspace }));
   await page.route(`**/api/cases/${caseId}/status`, (route) => route.fulfill({ json: status() }));

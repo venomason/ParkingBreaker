@@ -57,7 +57,7 @@ for (const [scenario, observed] of Object.entries(stops)) {
           if (editing) return route.fulfill({ json: { authenticated: true } });
           return route.fulfill({ status: 401, json: { detail: "no_session" } });
         case "/api/auth/pricing":
-          return route.fulfill({ json: { experiment_id: "certified-price-v1", arm: "P2499", amount_cents: 2499, service_phase: "paid" } });
+          return route.fulfill({ json: { experiment_id: "certified-price-v1", arm: "P2500", amount_cents: 2500, service_phase: "paid" } });
         case "/api/auth/appeal":
           return route.fulfill({ json: { workspace_id: "ws_fixture", case_id: "case_fixture", notes: "", intake: { ticket: { citation_number: "SYN-1", license_plate: "SIM123", license_plate_state: "MA", issue_date: "2026-12-02", issuer_hint: "Fixture", violation_description: "Meter" }, customer_position: { statement: "Synthetic test statement." } }, intake_form: { values: {}, step: 2 } } });
         case "/api/cases/case_fixture/status":

@@ -54,17 +54,17 @@ test("pre-payment stop shows recorded message and official link without a paymen
   expect(render("Step8Stop", {liveStop: {...props.liveStop, officialUrl: "javascript:alert(1)"}})).not.toMatch(/<a\b[^>]*href=/);
 });
 
-test("generated prototype and live price is $29", () => {
+test("generated prototype and live price is $25", () => {
   const source = readFileSync("../backend/src/parkingbreaker/prices.py", "utf8");
   const generated = readFileSync("lib/prices.ts", "utf8");
-  expect(source).toMatch(/^CERTIFIED_CENTS = PRICE_ARMS\["P2999"\]$/m);
-  expect(generated).toContain("export const CERTIFIED_CENTS = 2999;");
+  expect(source).toMatch(/^CERTIFIED_CENTS = 2500$/m);
+  expect(generated).toContain("export const CERTIFIED_CENTS = 2500;");
   const offer = {selectedTier: "certified"};
-  expect(render("Step4Offer", offer)).toContain("$29");
-  expect(render("Step5Window", {tier: "certified", now: 0, timerEnd: 100000})).toContain("$29");
-  const current = {issuerName: "Recorded agency", decidingBody: "Review office", standardOffered: false, testMode: false, certifiedCents: 2999, standardCents: null};
-  expect(render("Step4Offer", {...offer, liveOffer: current})).toContain("$29");
-  expect(render("Step5Window", {live: true, tier: "certified", amountCents: 2999, now: 0, timerEnd: 100000})).toContain("$29");
+  expect(render("Step4Offer", offer)).toContain("$25");
+  expect(render("Step5Window", {tier: "certified", now: 0, timerEnd: 100000})).toContain("$25");
+  const current = {issuerName: "Recorded agency", decidingBody: "Review office", standardOffered: false, testMode: false, certifiedCents: 2500, standardCents: null};
+  expect(render("Step4Offer", {...offer, liveOffer: current})).toContain("$25");
+  expect(render("Step5Window", {live: true, tier: "certified", amountCents: 2500, now: 0, timerEnd: 100000})).toContain("$25");
 });
 
 test("legal effective date matches backend TERMS_VERSION", () => {

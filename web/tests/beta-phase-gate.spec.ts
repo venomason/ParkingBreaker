@@ -72,7 +72,7 @@ const status = { case_id: "case_gate", payment_state: "PENDING", state: "INTAKE"
 const offer = {
   kind: "offer",
   issuer: { issuer_name: "San Francisco Municipal Transportation Agency", deciding_body: "SFMTA" },
-  tiers: [{ tier: "CERTIFIED", amount_cents: 2499 }],
+  tiers: [{ tier: "CERTIFIED", amount_cents: 2500 }],
 };
 
 async function instrument(page: Page, allowPaid = false) {
@@ -119,7 +119,7 @@ function activity(page: Page) {
 
 async function mockUnselectedIntake(page: Page, service_phase: string) {
   await page.route("**/api/auth/session", (route) => route.fulfill({ status: 401, json: { detail: "no_session" } }));
-  await page.route("**/api/auth/pricing", (route) => route.fulfill({ json: assignment(service_phase, 2499, "P2499") }));
+  await page.route("**/api/auth/pricing", (route) => route.fulfill({ json: assignment(service_phase, 2500, "P2500") }));
   await page.route("**/api/auth/appeal", (route) => route.fulfill({ json: workspace }));
   await page.route("**/api/cases/case_gate/status", (route) => route.fulfill({ json: status }));
   await page.route("**/api/cases/case_gate/beta-offer", (route) => route.fulfill({ status: 409, json: { detail: "beta_entitlement_required" } }));
@@ -177,7 +177,7 @@ test("missing service_phase on unselected intake never mounts the paid path", as
     if (/(\/authorization|\/tier)$/.test(new URL(request.url()).pathname)) paid.push(request.url());
   });
   await page.route("**/api/auth/session", (route) => route.fulfill({ status: 401, json: { detail: "no_session" } }));
-  await page.route("**/api/auth/pricing", (route) => route.fulfill({ json: { experiment_id: "certified-price-v1", arm: "P2499", amount_cents: 2499 } }));
+  await page.route("**/api/auth/pricing", (route) => route.fulfill({ json: { experiment_id: "certified-price-v1", arm: "P2500", amount_cents: 2500 } }));
   await page.route("**/api/auth/appeal", (route) => route.fulfill({ json: workspace }));
   await page.route("**/api/cases/case_gate/status", (route) => route.fulfill({ json: status }));
   await page.route("**/api/cases/case_gate/beta-offer", (route) => route.fulfill({ status: 409, json: { detail: "beta_entitlement_required" } }));
@@ -200,7 +200,7 @@ test("delayed phase never transiently mounts a paid price or card", async ({ pag
   await page.route("**/api/auth/appeal", (route) => route.fulfill({ status: 401, json: { detail: "no_session" } }));
   await page.route("**/api/auth/pricing", async (route) => {
     await gate;
-    await route.fulfill({ json: assignment("controlled_free_beta", 2499, "P2499") });
+    await route.fulfill({ json: assignment("controlled_free_beta", 2500, "P2500") });
   });
   await page.goto("/");
   await expect(page.getByRole("status")).toContainText("Loading");
@@ -219,7 +219,7 @@ test("explicit paid phase keeps the paid offer and assigned price", async ({ pag
   await instrument(page, true);
   await mockUnselectedIntake(page, "paid");
   await page.goto("/");
-  await expect(page.getByLabel("Assigned certified mailing price")).toHaveText("Early beta price: $24.99 · Certified Mail, everything included");
+  await expect(page.getByLabel("Assigned certified mailing price")).toHaveText("Early beta price: $25.00 · Certified Mail, everything included");
   await expect(page.locator("#h-s4")).not.toHaveText("This controlled beta has no paid mailing option.");
   await expect(page.locator("#tierset")).toBeVisible();
   await expect(page.locator("#s4")).toBeVisible();
@@ -236,7 +236,7 @@ test("stale paid UI 409 refreshes actual phase, removes every paid affordance, a
   await page.route("**/api/auth/session", (route) => route.fulfill({ status: 401, json: { detail: "no_session" } }));
   await page.route("**/api/auth/pricing", (route) => {
     pricingCalls += 1;
-    return route.fulfill({ json: pricingCalls === 1 ? assignment("paid", 2499, "P2499") : assignment("controlled_free_beta", 2499, "P2499") });
+    return route.fulfill({ json: pricingCalls === 1 ? assignment("paid", 2500, "P2500") : assignment("controlled_free_beta", 2500, "P2500") });
   });
   await page.route("**/api/auth/appeal", (route) => route.fulfill({ json: workspace }));
   await page.route("**/api/cases/case_gate/status", (route) => {
@@ -253,7 +253,7 @@ test("stale paid UI 409 refreshes actual phase, removes every paid affordance, a
   await page.route("**/api/health", (route) => route.fulfill({ json: { status: "ok", mode: "fake" } }));
 
   await page.goto("/");
-  await expect(page.getByLabel("Assigned certified mailing price")).toHaveText("Early beta price: $24.99 · Certified Mail, everything included");
+  await expect(page.getByLabel("Assigned certified mailing price")).toHaveText("Early beta price: $25.00 · Certified Mail, everything included");
   await expect(page.locator("#tierset")).toBeVisible();
   await page.locator('input[name="tier"][value="certified"]').check();
   // Real DOM identity: a reload would detach this handle. The mounted Journey
@@ -502,7 +502,7 @@ test("an uncertain checkout uses the saved hold across reload without creating a
         ...status,
         state: "RESEARCHING",
         payment_state: "AUTHORIZED",
-        amount_cents: 2499,
+        amount_cents: 2500,
         window_started_at: new Date().toISOString(),
         window_status: "ACTIVE",
         seconds_remaining: 7180,
@@ -599,7 +599,7 @@ test("saved-status refresh discovers a selected preaccept beta under paid phase 
   await page.route("**/api/auth/session", (route) => route.fulfill({ status: 401, json: { detail: "no_session" } }));
   await page.route("**/api/auth/pricing", (route) => {
     pricingCalls += 1;
-    return route.fulfill({ json: pricingCalls === 1 ? assignment("controlled_free_beta", 2499, "P2499") : assignment("paid", 2499, "P2499") });
+    return route.fulfill({ json: pricingCalls === 1 ? assignment("controlled_free_beta", 2500, "P2500") : assignment("paid", 2500, "P2500") });
   });
   await page.route("**/api/auth/appeal", (route) => route.fulfill({ json: workspace }));
   await page.route("**/api/cases/case_gate/status", (route) => {
@@ -664,7 +664,7 @@ test("waiting retry hydrates the owned draft before stage 6 mounts", async ({ pa
   await page.unroute("**/api/cases/case_gate/status");
   await page.unroute("**/api/cases/case_gate/beta-offer");
   await page.route("**/api/cases/case_gate/status", (route) => route.fulfill({ json: restored ? {
-    ...status, payment_state: "AUTHORIZED", state: "AWAITING_ADOPTION", amount_cents: 2499, selected_tier: "CERTIFIED",
+    ...status, payment_state: "AUTHORIZED", state: "AWAITING_ADOPTION", amount_cents: 2500, selected_tier: "CERTIFIED",
     window_started_at: new Date(Date.now() - 300000).toISOString(), window_expires_at: new Date(Date.now() + 1500000).toISOString(),
     seconds_remaining: 1500, window_status: "ACTIVE",
   } : status }));
@@ -693,13 +693,13 @@ test("waiting retry hydrates the owned draft before stage 6 mounts", async ({ pa
 // saved payment/window and is never relabeled free under a controlled phase.
 test("existing admitted paid case under controlled phase keeps saved-payment copy and its saved work", async ({ page }) => {
   await page.route("**/api/auth/session", (route) => route.fulfill({ status: 401, json: { detail: "no_session" } }));
-  await page.route("**/api/auth/pricing", (route) => route.fulfill({ json: assignment("controlled_free_beta", 2499, "P2499") }));
+  await page.route("**/api/auth/pricing", (route) => route.fulfill({ json: assignment("controlled_free_beta", 2500, "P2500") }));
   await page.route("**/api/auth/appeal", (route) => route.fulfill({ json: workspace }));
   await page.route("**/api/cases/case_gate/status", (route) => route.fulfill({ json: {
     ...status,
     payment_state: "AUTHORIZED",
     state: "RESEARCHING",
-    amount_cents: 2499,
+    amount_cents: 2500,
     selected_tier: "CERTIFIED",
     window_started_at: "2026-11-07T12:00:00Z",
     window_expires_at: "2026-11-07T12:30:00Z",
@@ -720,7 +720,7 @@ test("failed offer refresh under paid phase keeps funding unresolved without a p
   await instrument(page);
   let refresh = false;
   await mockUnselectedIntake(page, "controlled_free_beta");
-  await page.route("**/api/auth/pricing", (route) => route.fulfill({ json: assignment(refresh ? "paid" : "controlled_free_beta", 2499, "P2499") }));
+  await page.route("**/api/auth/pricing", (route) => route.fulfill({ json: assignment(refresh ? "paid" : "controlled_free_beta", 2500, "P2500") }));
   await page.route("**/api/cases/case_gate/beta-offer", (route) => route.fulfill(refresh
     ? { status: 503, json: { detail: "request_unavailable" } }
     : { status: 409, json: { detail: "beta_entitlement_required" } }));

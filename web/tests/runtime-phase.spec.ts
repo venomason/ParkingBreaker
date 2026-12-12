@@ -13,8 +13,8 @@ function assignment(phase: Phase) {
   return {
     experiment_id: "certified-price-v1",
     service_phase: phase,
-    amount_cents: phase === "paid" ? 2499 : null,
-    arm: phase === "paid" ? "P2499" : null,
+    amount_cents: phase === "paid" ? 2500 : null,
+    arm: phase === "paid" ? "P2500" : null,
   };
 }
 
@@ -59,7 +59,7 @@ test("focus and visibility refresh the server posture without remounting the jou
 
   await page.goto("/");
   const price = page.getByLabel("Assigned certified mailing price");
-  await expect(price).toContainText("$24.99");
+  await expect(price).toContainText("$25.00");
 
   // A mounted journey with customer input must survive the posture refresh untouched.
   await expect(page.locator("#story")).toHaveValue("My saved statement.");
@@ -118,7 +118,7 @@ test("a failed refresh blocks paid UI again and a pending retry cannot flash it"
 
   await page.goto("/");
   const price = page.getByLabel("Assigned certified mailing price");
-  await expect(price).toContainText("$24.99");
+  await expect(price).toContainText("$25.00");
 
   // One failed refresh withholds the paid posture immediately.
   failNext = true;
@@ -144,6 +144,6 @@ test("a failed refresh blocks paid UI again and a pending retry cannot flash it"
   await expect(page.locator("#cardField")).toHaveCount(0);
 
   release();
-  await expect(price).toContainText("$24.99");
+  await expect(price).toContainText("$25.00");
   await expect(page.locator("#actSnap")).toBeVisible();
 });

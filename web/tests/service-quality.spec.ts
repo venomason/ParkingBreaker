@@ -65,7 +65,7 @@ test.describe("M1 optional photos and intake", () => {
   });
 });
 
-const status = {case_id:"case-synthetic",workspace_id:"workspace-synthetic",state:"IN_TRANSIT",payment_state:"AUTHORIZED",selected_tier:"CERTIFIED",amount_cents:2999,window_started_at:null,window_expires_at:null,seconds_remaining:null,window_status:null,question:null,stop:null,fake:true};
+const status = {case_id:"case-synthetic",workspace_id:"workspace-synthetic",state:"IN_TRANSIT",payment_state:"AUTHORIZED",selected_tier:"CERTIFIED",amount_cents:2500,window_started_at:null,window_expires_at:null,seconds_remaining:null,window_status:null,question:null,stop:null,fake:true};
 const tracking = {case_id:"case-synthetic",state:"IN_TRANSIT",tier:"CERTIFIED",tracking_number:null,events:[],delivery_confirmation_title:"ParkingBreaker Delivery Confirmation",fake:true};
 
 test.describe("M2 authoritative fulfillment", () => {
@@ -82,7 +82,7 @@ test.describe("M2 authoritative fulfillment", () => {
   test("payment is independent of postal state and describes uncertainty without new charges", () => {
     expect(decide("fulfillment","paymentCopy",{...status,payment_state:"CAPTURE_PENDING"})).toMatch(/checking your existing payment/);
     expect(decide("fulfillment","paymentCopy",{...status,payment_state:"CAPTURE_RETRYING"})).toMatch(/existing card payment/);
-    expect(decide("fulfillment","paymentCopy",{...status,payment_state:"CAPTURED"})).toContain("$29.99");
+    expect(decide("fulfillment","paymentCopy",{...status,payment_state:"CAPTURED"})).toContain("$25.00");
     expect(decide("fulfillment","paymentCopy",{...status,payment_state:"REFUNDED"})).toMatch(/refunded/i);
     expect(decide("fulfillment","paymentCopy",{...status,payment_state:null})).not.toMatch(/nothing was charged/i);
   });
@@ -116,7 +116,7 @@ test.describe("M2 authoritative fulfillment", () => {
     expect(decide("fulfillment","fulfillmentCopy",{...status,state:"DELIVERED"},{...tracking,state:"DELIVERED"}).title).toBe("USPS reports delivery.");
   });
   test("returned-mail screen shows only recorded refund and mailing evidence", () => {
-    const html = render("LiveFulfillment",{status:{...status,state:"RETURNED",return_remedy:{attempt:1,kind:"FULL_REFUND",reason_code:"SYNTHETIC",message:"The packet was returned. Your original refund is pending.",refund_cents:2999,refund_status:"pending",remail:false,proof_packet:null}},tracking:{...tracking,state:"RETURNED"},busy:false,error:null});
+    const html = render("LiveFulfillment",{status:{...status,state:"RETURNED",return_remedy:{attempt:1,kind:"FULL_REFUND",reason_code:"SYNTHETIC",message:"The packet was returned. Your original refund is pending.",refund_cents:2500,refund_status:"pending",remail:false,proof_packet:null}},tracking:{...tracking,state:"RETURNED"},busy:false,error:null});
     expect(html).toContain("Mail returned");
     expect(html).toContain("Refund pending");
     expect(html).not.toContain("Refund completed");
@@ -137,10 +137,10 @@ test.describe("M2 authoritative fulfillment", () => {
   test("paid fulfillment keeps its paid footer, hold copy and record control", () => {
     const html = render("LiveFulfillment",{status,tracking,busy:false,error:null});
     expect(html).toContain("You can return using this appeal’s private link. Our mailing mistakes are ours to fix under the return policy.");
-    expect(html).toContain("$29.99 card hold authorized.");
+    expect(html).toContain("$25.00 card hold authorized.");
     expect(html).not.toContain("This selected beta appeal is free");
     const paidMailed = render("LiveFulfillment",{status:{...status,payment_state:"CAPTURED"},tracking,busy:false,error:null});
-    expect(paidMailed).toContain("$29.99 card payment confirmed.");
+    expect(paidMailed).toContain("$25.00 card payment confirmed.");
     expect(paidMailed).toContain('id="livePrepareMailingRecord"');
   });
   test("free beta accepted and returned mail expose the original record download control", () => {
@@ -175,14 +175,14 @@ test.describe("M2 authoritative fulfillment", () => {
     expect(html).not.toContain("No additional card authorization");
     expect(html).toContain("This selected beta appeal is free.");
     expect(html).toContain('id="livePrepareMailingRecord"');
-    const stale = render("LiveFulfillment",{status:{...closed,return_remedy:{...closed.return_remedy,refund_cents:2999,refund_status:"pending",remail:true}},tracking:{...tracking,state:"CLOSED_RETURNED"},busy:false,error:null});
+    const stale = render("LiveFulfillment",{status:{...closed,return_remedy:{...closed.return_remedy,refund_cents:2500,refund_status:"pending",remail:true}},tracking:{...tracking,state:"CLOSED_RETURNED"},busy:false,error:null});
     expect(stale).toContain(message);
     expect(stale).not.toContain("Refund pending");
     expect(stale).not.toContain("free re-mail");
   });
   test("service explains the first USPS scan charge and contains no prohibited promotion", () => {
     const aside = render("DesktopAside",{servicePhase:"paid",funding:"paid"});
-    const offer = render("Step4Offer",{selectedTier:"certified",liveOffer:{issuerName:"Synthetic agency",decidingBody:"Synthetic review office",standardOffered:false,testMode:false,certifiedCents:2999,standardCents:null},cardSlot:"Card entry"});
+    const offer = render("Step4Offer",{selectedTier:"certified",liveOffer:{issuerName:"Synthetic agency",decidingBody:"Synthetic review office",standardOffered:false,testMode:false,certifiedCents:2500,standardCents:null},cardSlot:"Card entry"});
     expect(offer).toContain(ATTORNEY_DISCLOSURE);
     for (const html of [aside,offer]) {
       expect(html).toContain("first USPS scan");
@@ -259,7 +259,7 @@ test.describe("T37 accessible names contain their visible text", () => {
 test("paid checkout discloses the no-scan charge and refund before authorization", () => {
   const offer = render("Step4Offer",{
     selectedTier:"certified",
-    liveOffer:{issuerName:"Synthetic agency",decidingBody:"Synthetic review office",standardOffered:false,testMode:false,certifiedCents:2999,standardCents:null},
+    liveOffer:{issuerName:"Synthetic agency",decidingBody:"Synthetic review office",standardOffered:false,testMode:false,certifiedCents:2500,standardCents:null},
     cardSlot:"Card entry",
   });
   expect(offer.indexOf("Card entry")).toBeGreaterThan(offer.indexOf("automatically refund the full original charge"));

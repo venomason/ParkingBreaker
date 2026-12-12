@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const price = { experiment_id: "certified-price-v1", arm: "P2499", amount_cents: 2499, service_phase: "paid" };
+const price = { experiment_id: "certified-price-v1", arm: "P2500", amount_cents: 2500, service_phase: "paid" };
 const startButton = (page: Page, existing = false) => page.getByRole("button", { name: existing ? "Start another appeal" : "Start an appeal", exact: true });
 
 async function session(page: Page) {

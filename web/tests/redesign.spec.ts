@@ -89,7 +89,7 @@ for(const phase of ["paid","controlled_free_beta"] as const){
       await page.emulateMedia({reducedMotion:"reduce"});
       await page.route("**/api/auth/session",r=>r.fulfill({status:401,json:{detail:"no_session"}}));
       await page.route("**/api/auth/appeal",r=>r.fulfill({status:401,json:{detail:"no_session"}}));
-      await page.route("**/api/auth/pricing",r=>r.fulfill({json:{experiment_id:"certified-price-v1",service_phase:phase,amount_cents:phase==="paid"?2499:null,arm:phase==="paid"?"P2499":null}}));
+      await page.route("**/api/auth/pricing",r=>r.fulfill({json:{experiment_id:"certified-price-v1",service_phase:phase,amount_cents:phase==="paid"?2500:null,arm:phase==="paid"?"P2500":null}}));
       await page.goto("/");
       await expect(page.locator("#actSnap")).toBeVisible();
       await expect(page.getByRole("heading",{level:1})).toHaveText("Appeal your parking ticket in your own words.");
@@ -103,7 +103,7 @@ for(const phase of ["paid","controlled_free_beta"] as const){
       expect(action.x+action.width).toBeLessThanOrEqual(width+0.5);
       expect(action.y+action.height).toBeLessThanOrEqual(900.5);
       if(phase==="controlled_free_beta") await expect(page.getByLabel("Assigned certified mailing price")).toHaveCount(0);
-      else await expect(page.getByLabel("Assigned certified mailing price")).toContainText("$24.99");
+      else await expect(page.getByLabel("Assigned certified mailing price")).toContainText("$25.00");
       await page.addScriptTag({content:readFileSync(require.resolve("axe-core/axe.min.js"),"utf8")});
       const violations=await page.evaluate(async()=>{
         const axe=(window as unknown as {axe:{run:(context:Document,options:object)=>Promise<AxeResults>}}).axe;
