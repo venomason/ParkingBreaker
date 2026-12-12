@@ -12,7 +12,7 @@ This folder exists so expensive reviewers (Launch Lead, Grok, humans) do **not**
 | View | What it is | File count | When generated | Use for |
 | --- | --- | ---: | --- | --- |
 | **Live git repo** | What you develop in: `~/Desktop/ParkingBreaker-Codebase` | **1,202** tracked files (`git ls-files`) | Continuous | Building, testing, HANDOFF, Launch Lead brief pack |
-| **Consolidated dump** | Monolith JSON → 20 part files on Desktop (see below) | **1141** text files | Regenerate with current `main` | Pasting one file’s content into review AIs |
+| **Consolidated dump** | Monolith JSON → sized part files on Desktop (≤ 1 MiB each) | **1141** text files | `regenerate_consolidated_parts.py` | Pasting one file’s content into review AIs |
 
 They are **related but not identical**. The live repo has moved on (post–Sprint 5 consolidation on `main`). The 20 parts are a **snapshot**. Prefer the **live repo** for truth; use the 20 parts only when someone needs file contents without opening the tree.
 
@@ -59,7 +59,7 @@ Each `part-NN-of-20.md` is **JSON** (despite `.md`): schema `parkingbreaker-revi
 python3 docs/audit/regenerate_consolidated_parts.py --repo .
 ```
 
-Writes `~/Desktop/ParkingBreaker-Codebase-review.consolidated.json`, then splits into `~/Desktop/ParkingBreaker-Codebase-review/consolidated-parts/`, then refreshes the part maps. Use `--split-only` to re-chunk an existing monolith.
+Writes `~/Desktop/ParkingBreaker-Codebase-review.consolidated.json`, then splits into `~/Desktop/ParkingBreaker-Codebase-review/consolidated-parts/` with **≤ 1 MiB** per part (`--max-part-bytes`, default 1_000_000), then refreshes the part maps. Use `--split-only` to re-chunk an existing monolith.
 **Do not paste a whole part into an expensive model.** Extract one `path` at a time (or use the maps below).
 
 ---

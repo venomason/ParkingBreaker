@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Rebuild the Desktop 20-part review pack from a live git checkout.
+"""Rebuild the Desktop review pack from a live git checkout.
 
-Pipeline (same as the original Dec 2025 workflow):
+Pipeline (consolidate → split):
 
   1. **Consolidate** — one monolithic JSON on disk:
      `~/Desktop/ParkingBreaker-Codebase-review.consolidated.json`
      (`files[]` holds every tracked text file + full content).
 
-  2. **Split** — load that JSON and write 20 standalone chapter files:
-     `~/Desktop/ParkingBreaker-Codebase-review/consolidated-parts/part-NN-of-20.md`
-     (each file is JSON; global `id` values match the monolith).
+  2. **Split** — load that JSON and write as many part files as needed so each
+     on-disk chapter is **≤ 1 MiB** (default): `consolidated-parts/part-NNNN-of-MMMM.md`
+     (JSON inside; global `id` values match the monolith).
 
   3. **Map** — `consolidated-parts-index.md` + `consolidated-parts-file-map.tsv`.
 
@@ -27,7 +27,8 @@ from collections import defaultdict
 from pathlib import Path
 
 SCHEMA = "parkingbreaker-review-consolidation/v1"
-PARTS = 20
+DEFAULT_MAX_PART_BYTES = 1_000_000
+PART_NAME = "part-{index:04d}-of-{total:04d}.md"
 
 CODE_EXT = {".py", ".ts", ".tsx", ".js", ".cjs", ".mjs", ".gs", ".css", ".html", ".sh", ".typed", ".jsx"}
 DOC_EXT = {".md", ".mdc", ".txt", ".rst"}
@@ -173,23 +174,84 @@ def agg(items: list[dict], key: str) -> dict:
     return dict(sorted(out.items()))
 
 
-def split_bounds(files: list[dict], parts: int) -> list[tuple[int, int]]:
-    total = sum(f["size_bytes"] for f in files)
-    cum, running = [], 0
-    for f in files:
-        running += f["size_bytes"]
-        cum.append(running)
+def part_filename(index: int, total: int) -> str:
+    return PART_NAME.format(index=index, total=total)
 
+
+def build_part_document(
+    doc: dict,
+    index: int,
+    total: int,
+    chunk: list[dict],
+    *,
+    max_part_bytes: int,
+    split_at: str | None = None,
+) -> dict:
+    return {
+        "schema": doc["schema"],
+        "part": {
+            "index": index,
+            "of": total,
+            "global_id_range": [chunk[0]["id"], chunk[-1]["id"]] if chunk else [],
+        },
+        "split_policy": {"max_part_bytes": max_part_bytes},
+        "generated_at": doc["generated_at"],
+        "split_at": split_at or dt.datetime.now().astimezone().isoformat(timespec="seconds"),
+        "source_root": doc["source_root"],
+        "source_document": doc.get("source_document"),
+        "description": (
+            f"Part {index} of {total} of the ParkingBreaker review consolidation. "
+            "Each part is standalone JSON with the same schema; global file ids are stable across parts."
+        ),
+        "excluded_rules": doc["excluded_rules"],
+        "git": doc["git"],
+        "stats": {
+            "file_count": len(chunk),
+            "total_size_bytes": sum(f["size_bytes"] for f in chunk),
+            "total_lines": sum(f["lines"] for f in chunk),
+            "by_area": agg(chunk, "area"),
+            "by_category": agg(chunk, "category"),
+        },
+        "index": {"paths": [f["path"] for f in chunk]},
+        "files": chunk,
+        "excluded": doc["excluded"],
+    }
+
+
+def serialized_part_size(
+    doc: dict, index: int, total: int, chunk: list[dict], max_part_bytes: int
+) -> int:
+    payload = build_part_document(doc, index, total, chunk, max_part_bytes=max_part_bytes, split_at="")
+    return len(json.dumps(payload, ensure_ascii=False).encode("utf-8"))
+
+
+def split_bounds_max_part_bytes(
+    doc: dict, files: list[dict], max_bytes: int
+) -> list[tuple[int, int]]:
+    """Greedily pack files[] so each serialized part is ≤ max_bytes (best effort)."""
     bounds: list[tuple[int, int]] = []
-    prev = 0
-    for k in range(1, parts):
-        goal = total * k / parts
-        lo = prev + 1
-        hi = len(files) - (parts - k)
-        best = min(range(lo, hi + 1), key=lambda i: (abs(cum[i - 1] - goal), i))
-        bounds.append((prev, best))
-        prev = best
-    bounds.append((prev, len(files)))
+    n = len(files)
+    i = 0
+    # Placeholder total only affects a few digits in JSON metadata during sizing.
+    estimate_total = max(1, sum(f["size_bytes"] for f in files) // max(1, max_bytes) + 1)
+    # Reserve bytes for split_at timestamps and final part-count metadata in filenames.
+    budget = max(64_000, max_bytes - 16_384)
+    while i < n:
+        lo, hi = i + 1, n
+        best = i + 1
+        part_index = len(bounds) + 1
+        while lo <= hi:
+            mid = (lo + hi) // 2
+            chunk = files[i:mid]
+            if serialized_part_size(doc, part_index, estimate_total, chunk, max_bytes) <= budget:
+                best = mid
+                lo = mid + 1
+            else:
+                hi = mid - 1
+        if best <= i:
+            best = i + 1
+        bounds.append((i, best))
+        i = best
     return bounds
 
 
@@ -237,11 +299,13 @@ def build_consolidated_document(repo: Path, consolidated_json: Path) -> dict:
     return doc
 
 
-def split_consolidated_document(doc: dict, parts_dir: Path) -> list[tuple[int, list[dict]]]:
-    """Step 2: load monolith JSON (already in memory or from disk) → 20 part files."""
+def split_consolidated_document(
+    doc: dict, parts_dir: Path, max_part_bytes: int
+) -> list[tuple[int, list[dict], Path, int]]:
+    """Step 2: load monolith JSON → sized part files (each ≤ max_part_bytes when possible)."""
     files = doc["files"]
-    bounds = split_bounds(files, PARTS)
-    return write_parts(doc, files, parts_dir, bounds)
+    bounds = split_bounds_max_part_bytes(doc, files, max_part_bytes)
+    return write_parts(doc, files, parts_dir, bounds, max_part_bytes)
 
 
 def write_parts(
@@ -249,60 +313,42 @@ def write_parts(
     files: list[dict],
     parts_dir: Path,
     bounds: list[tuple[int, int]],
-) -> list[tuple[int, list[dict]]]:
+    max_part_bytes: int,
+) -> list[tuple[int, list[dict], Path, int]]:
     parts_dir.mkdir(parents=True, exist_ok=True)
     for old in parts_dir.iterdir():
         if old.name.startswith("part-") and old.suffix == ".md":
             old.unlink()
 
-    written: list[tuple[int, list[dict]]] = []
+    total_parts = len(bounds)
+    split_at = dt.datetime.now().astimezone().isoformat(timespec="seconds")
+    written: list[tuple[int, list[dict], Path, int]] = []
     for k, (start, end) in enumerate(bounds, 1):
         chunk = files[start:end]
-        part_doc = {
-            "schema": doc["schema"],
-            "part": {
-                "index": k,
-                "of": PARTS,
-                "global_id_range": [chunk[0]["id"], chunk[-1]["id"]] if chunk else [],
-            },
-            "generated_at": doc["generated_at"],
-            "split_at": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
-            "source_root": doc["source_root"],
-            "source_document": doc.get("source_document"),
-            "description": (
-                f"Part {k} of {PARTS} of the ParkingBreaker review consolidation. "
-                "Each part is standalone JSON with the same schema; global file ids are stable across parts."
-            ),
-            "excluded_rules": doc["excluded_rules"],
-            "git": doc["git"],
-            "stats": {
-                "file_count": len(chunk),
-                "total_size_bytes": sum(f["size_bytes"] for f in chunk),
-                "total_lines": sum(f["lines"] for f in chunk),
-                "by_area": agg(chunk, "area"),
-                "by_category": agg(chunk, "category"),
-            },
-            "index": {"paths": [f["path"] for f in chunk]},
-            "files": chunk,
-            "excluded": doc["excluded"],
-        }
-        path = parts_dir / f"part-{k:02d}-of-{PARTS:02d}.md"
-        path.write_text(json.dumps(part_doc, ensure_ascii=False, indent=1), encoding="utf-8")
-        written.append((k, chunk))
+        part_doc = build_part_document(
+            doc, k, total_parts, chunk, max_part_bytes=max_part_bytes, split_at=split_at
+        )
+        path = parts_dir / part_filename(k, total_parts)
+        text = json.dumps(part_doc, ensure_ascii=False, indent=1)
+        path.write_text(text, encoding="utf-8")
+        on_disk = path.stat().st_size
+        written.append((k, chunk, path, on_disk))
     return written
 
 
 def write_maps(
     review_dir: Path,
     parts_dir: Path,
-    written: list[tuple[int, list[dict]]],
+    written: list[tuple[int, list[dict], Path, int]],
     head: str,
     total_files: int,
+    max_part_bytes: int,
 ) -> None:
     lines_tsv = ["path\tpart\tglobal_id\tsize_bytes\tlines\tcategory\tarea"]
-    part_rows: list[tuple[int, str, str, int, str]] = []
+    part_rows: list[tuple[int, str, str, int, str, int]] = []
+    part_count = len(written)
 
-    for part_no, chunk in written:
+    for part_no, chunk, path, on_disk in written:
         areas = defaultdict(int)
         for f in chunk:
             areas[f["area"]] += 1
@@ -311,25 +357,26 @@ def write_maps(
             )
         top = ", ".join(f"{a}({n})" for a, n in sorted(areas.items(), key=lambda x: (-x[1], x[0]))[:6])
         gid = f"{chunk[0]['id']}–{chunk[-1]['id']}" if chunk else "—"
-        part_rows.append((part_no, gid, top, len(chunk), f"part-{part_no:02d}-of-{PARTS:02d}.md"))
+        part_rows.append((part_no, gid, top, len(chunk), path.name, on_disk))
 
     (review_dir / "consolidated-parts-file-map.tsv").write_text("\n".join(lines_tsv) + "\n", encoding="utf-8")
 
     md = f"""# Consolidated parts → file map
 
 Source: `{parts_dir}/`
-Snapshot in parts: git head **`{head[:12]}`** (see JSON `git.head` in part-01).
-Total files in consolidation: **{total_files}** across **{PARTS}** parts.
+Snapshot in parts: git head **`{head[:12]}`** (see JSON `git.head` in part 0001).
+Split policy: **≤ {max_part_bytes // 1024} KiB** per part file on disk.
+Total files in consolidation: **{total_files}** across **{part_count}** parts.
 
 Machine-readable: [`consolidated-parts-file-map.tsv`](consolidated-parts-file-map.tsv) (`path` → `part`).
 
 ## Part summary
 
-| Part | File | Global IDs | Files | Top areas |
-| ---: | --- | --- | ---: | --- |
+| Part | File | On-disk (bytes) | Global IDs | Files | Top areas |
+| ---: | --- | ---: | --- | ---: | --- |
 """
-    for part_no, gid, top, count, fname in part_rows:
-        md += f"| {part_no} | `{fname}` | {gid} | {count} | {top} |\n"
+    for part_no, gid, top, count, fname, on_disk in part_rows:
+        md += f"| {part_no} | `{fname}` | {on_disk:,} | {gid} | {count} | {top} |\n"
 
     md += """
 ## Lookup
@@ -369,9 +416,15 @@ def main() -> None:
         help="Monolithic consolidation output (step 1) and split input (step 2)",
     )
     parser.add_argument(
+        "--max-part-bytes",
+        type=int,
+        default=DEFAULT_MAX_PART_BYTES,
+        help=f"Maximum on-disk size per split part file (default: {DEFAULT_MAX_PART_BYTES})",
+    )
+    parser.add_argument(
         "--split-only",
         action="store_true",
-        help="Skip step 1; load --consolidated-json from disk and re-split into 20 parts",
+        help="Skip step 1; load --consolidated-json from disk and re-split into sized parts",
     )
     parser.add_argument(
         "--consolidate-only",
@@ -396,10 +449,19 @@ def main() -> None:
         if args.consolidate_only:
             return
 
-    written = split_consolidated_document(doc, parts_dir)
+    max_part = args.max_part_bytes
+    written = split_consolidated_document(doc, parts_dir, max_part)
     head = doc["git"]["head"]
-    write_maps(review_dir, parts_dir, written, head, len(doc["files"]))
-    print(f"step 2 split: {parts_dir}/ ({PARTS} part files)")
+    write_maps(review_dir, parts_dir, written, head, len(doc["files"]), max_part)
+
+    over = [(p.name, sz) for _, _, p, sz in written if sz > max_part]
+    print(f"step 2 split: {parts_dir}/ ({len(written)} part files, max {max_part} bytes each)")
+    for _, _, path, on_disk in written:
+        print(f"  {path.name}: {on_disk:,} bytes")
+    if over:
+        print(f"  warning: {len(over)} part(s) exceed cap (single source file too large):")
+        for name, sz in over:
+            print(f"    {name}: {sz:,} bytes")
     print(f"step 3 maps: {review_dir}/consolidated-parts-index.md")
     print(f"             {review_dir}/consolidated-parts-file-map.tsv")
 
