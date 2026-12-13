@@ -100,6 +100,61 @@ def test_launch_allowlist_applies_to_resolved_agencies(monkeypatch: pytest.Monke
     assert result.support.detail == LAUNCH_EXCLUSION_DETAIL
 
 
+def test_closed_allowlist_stops_before_any_issuer_resolution(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The deliberate pre-launch closed state must reach no provider at all."""
+
+    def resolve(*_args: object, **_kwargs: object) -> None:
+        pytest.fail("a closed launch allowlist must not enter search, fetch or issuer assessment")
+
+    monkeypatch.setattr(prehold, "resolve_ticket_issuer", resolve)
+    result = run_prehold(request(), deps(), launch_allowlist=frozenset(), closed_by_allowlist=True)
+    assert result.issuer is None
+    assert result.provider_error is None
+    assert result.support.status is IntakeSupport.BUSINESS_EXCLUSION
+    assert result.support.family is StopFamily.BUSINESS_EXCLUSION
+    assert result.support.detail == LAUNCH_EXCLUSION_DETAIL
+
+
+def test_closed_allowlist_does_not_stop_a_private_notice(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Private scope is excluded by product scope either way, so the detail must say so."""
+
+    def resolve(*_args: object, **_kwargs: object) -> None:
+        pytest.fail("a private notice must never enter issuer resolution")
+
+    monkeypatch.setattr(prehold, "resolve_ticket_issuer", resolve)
+    result = run_prehold(
+        request(IssuerKind.PRIVATE), deps(), launch_allowlist=frozenset(), closed_by_allowlist=True
+    )
+    assert result.issuer is None
+    assert result.support.detail == "Private parking notices are excluded by product scope."
+
+
+def test_closed_flag_is_ignored_when_the_allowlist_is_not_empty(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A named allowlist must still resolve and be checked normally."""
+    monkeypatch.setattr(prehold, "resolve_ticket_issuer", lambda *a, **k: Resolved(SAN_FRANCISCO))
+    result = run_prehold(
+        request(), deps(), launch_allowlist=LAUNCH_ALLOWLIST, closed_by_allowlist=True
+    )
+    assert result.agency is SAN_FRANCISCO
+    assert result.support.detail == LAUNCH_EXCLUSION_DETAIL
+
+
+def test_nationwide_intake_is_unaffected_by_the_closed_flag(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """None means no allowlist gate, so the closed flag must not refuse it."""
+    monkeypatch.setattr(prehold, "resolve_ticket_issuer", lambda *a, **k: Resolved(SAN_FRANCISCO))
+    result = run_prehold(request(), deps(), launch_allowlist=None, closed_by_allowlist=True)
+    assert result.agency is SAN_FRANCISCO
+    assert result.support.status is not IntakeSupport.BUSINESS_EXCLUSION
+
+
 @pytest.mark.parametrize("state", ["AZ", "NV"])
 @pytest.mark.parametrize("kind", [IssuerKind.GOVERNMENT, IssuerKind.PRIVATE])
 def test_held_state_uses_no_issuer_providers(
