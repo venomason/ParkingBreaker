@@ -42,6 +42,7 @@ output/
 .codex/
 .claude/
 .agents-scratch/
+.cursor/settings.json
 *.tmp
 
 # Local verification receipts and mutable stores are never publication inputs.
