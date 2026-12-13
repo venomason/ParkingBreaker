@@ -220,10 +220,12 @@ def launch_allowlist_from_settings(
     if (
         mode is not None
         and mode is ProviderMode.LIVE
-        and not values.get(LIVE_ALLOWLIST_OVERRIDE_VARIABLE)
+        # Only the exact value "1" opens a live allowlist. Any other present value
+        # (0, false, no, off) must refuse startup, never silently widen live intake.
+        and values.get(LIVE_ALLOWLIST_OVERRIDE_VARIABLE) != "1"
     ):
         raise ConfigError(
-            f"{LAUNCH_ALLOWLIST_VARIABLE} requires {LIVE_ALLOWLIST_OVERRIDE_VARIABLE}"
+            f"{LAUNCH_ALLOWLIST_VARIABLE} requires {LIVE_ALLOWLIST_OVERRIDE_VARIABLE}=1"
         )
     hosts = tuple(item.strip().lower() for item in raw.split(","))
     if not all(hosts) or any(not _ALLOWLIST_HOST.fullmatch(host) for host in hosts):

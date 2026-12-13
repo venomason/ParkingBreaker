@@ -216,11 +216,6 @@ LAUNCH_STANDARD_OFFERED = True
 LAUNCH_EXCLUSION_DETAIL = (
     "ParkingBreaker is not yet available for this issuer. We will let you know when it is."
 )
-TOWED_TICKET_DETAIL = (
-    "This appears to be a towed, booted or impounded-vehicle ticket. That dispute has its "
-    "own hearing route and deadline, which we have not verified, so we will not take your "
-    "payment for a standard mail-in appeal."
-)
 
 
 def on_launch_allowlist(agency: ResolvedAgency, allowlist: AbstractSet[str]) -> bool:
@@ -345,21 +340,6 @@ def launch_exclusion_stop() -> IntakeSupportResult:
         IntakeSupport.BUSINESS_EXCLUSION,
         StopFamily.BUSINESS_EXCLUSION,
         detail=LAUNCH_EXCLUSION_DETAIL,
-    )
-
-
-def towed_ticket_stop() -> IntakeSupportResult:
-    """The ticket is a tow, boot or impound dispute, not an ordinary mail-in contest.
-
-    A tow dispute has its own hearing route, deadline and destination. Quoting the
-    ordinary first-level mail-in window for it would be wrong, so the case stops
-    before any research, hold or capture.
-    """
-    return IntakeSupportResult(
-        IntakeSupport.NOT_YET_VERIFIED,
-        StopFamily.NOT_YET_VERIFIED,
-        HardStop.S2,
-        TOWED_TICKET_DETAIL,
     )
 
 
