@@ -3,6 +3,7 @@
   "name": "Chicago, IL",
   "jurisdiction": "city",
   "status": "paused",
+  "launch_status_note": "NOT READY. This entry is deliberately paused and its appeal mailing address is 'unverified', so Chicago is not a verified paid launch city. The official eHearing FAQ describes correspondence hearings but does not establish a mailing address, and the filing windows differ for a new ticket (7 days) and a Notice of Violation (21 days). Do not add this issuer to any active allowlist, and do not enable intake for it, until the address is verified against official evidence and the owner decides to open it. The pre-launch closed state (an empty launch allowlist) refuses this issuer before any research, hold or capture.",
   "accepts_mail_appeals": true,
   "timezone": "America/Chicago",
   "online_appeal_available": true,

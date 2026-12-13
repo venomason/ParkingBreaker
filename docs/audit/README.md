@@ -1,9 +1,9 @@
 # ParkingBreaker audit artifacts — how to read this folder
 
 **Also mirrored** (for Desktop reviewers) at  
-`~/Desktop/ParkingBreaker-Codebase-review/` — **beside** `consolidated-parts/`, not inside it. Prefer that folder when working with the 20-part dump; this `docs/audit/` copy stays in the live git tree.
+`~/Desktop/ParkingBreaker-Codebase-review/` — **beside** `consolidated-parts/`, not inside it. Prefer that folder when working with the 10-part dump; this `docs/audit/` copy stays in the live git tree.
 
-This folder exists so expensive reviewers (Launch Lead, Grok, humans) do **not** have to load the whole repo or the 20-part dump. Use this README as the map of maps.
+This folder exists so expensive reviewers (Launch Lead, Grok, humans) do **not** have to load the whole repo or the 10-part dump. Use this README as the map of maps.
 
 ---
 
@@ -12,9 +12,9 @@ This folder exists so expensive reviewers (Launch Lead, Grok, humans) do **not**
 | View | What it is | File count | When generated | Use for |
 | --- | --- | ---: | --- | --- |
 | **Live git repo** | What you develop in: `~/Desktop/ParkingBreaker-Codebase` | **1,202** tracked files (`git ls-files`) | Continuous | Building, testing, HANDOFF, Launch Lead brief pack |
-| **Consolidated dump** | Monolith JSON → sized part files on Desktop (≤ 1 MiB each) | **1141** text files | `regenerate_consolidated_parts.py` | Pasting one file’s content into review AIs |
+| **Consolidated dump** | Monolith JSON → **10** byte-balanced parts on Desktop | **1144** text files (typical) | `regenerate_consolidated_parts.py` | Pasting one file’s content into review AIs |
 
-They are **related but not identical**. The live repo has moved on (post–Sprint 5 consolidation on `main`). The 20 parts are a **snapshot**. Prefer the **live repo** for truth; use the 20 parts only when someone needs file contents without opening the tree.
+They are **related but not identical**. The live repo moves continuously. The 10 parts are a **snapshot**. Prefer the **live repo** for truth; use the parts only when someone needs file contents without opening the tree.
 
 **Workstation audits (not launch authority):** [filesystem-audit-2026-12-09.md](filesystem-audit-2026-12-09.md) · [worktree-branch-review-2026-12-09.md](worktree-branch-review-2026-12-09.md)
 
@@ -47,19 +47,19 @@ ParkingBreaker-Codebase/
 ```
 ~/Desktop/ParkingBreaker-Codebase-review/
 └── consolidated-parts/
-    ├── part-01-of-20.md   … through …
-    └── part-20-of-20.md
+    ├── part-0001-of-0010.md   … through …
+    └── part-0010-of-0010.md
 ```
 
-Each `part-NN-of-20.md` is **JSON** (despite `.md`): schema `parkingbreaker-review-consolidation/v1`, with a `files[]` array of `{ id, path, content, … }`.  
+Each `part-NNNN-of-MMMM.md` is **JSON** (despite `.md`): schema `parkingbreaker-review-consolidation/v1`, with a `files[]` array of `{ id, path, content, … }`.  
 
-**Regenerate (one file → twenty):**
+**Regenerate (monolith → 10 parts):**
 
 ```bash
 python3 docs/audit/regenerate_consolidated_parts.py --repo .
 ```
 
-Writes `~/Desktop/ParkingBreaker-Codebase-review.consolidated.json`, then splits into `~/Desktop/ParkingBreaker-Codebase-review/consolidated-parts/` with **≤ 1 MiB** per part (`--max-part-bytes`, default 1_000_000), then refreshes the part maps. Use `--split-only` to re-chunk an existing monolith.
+Writes `~/Desktop/ParkingBreaker-Codebase-review.consolidated.json`, then splits into `~/Desktop/ParkingBreaker-Codebase-review/consolidated-parts/` as **10 byte-balanced parts** (`--part-count 10`, default). Use `--split-only` to re-chunk an existing monolith. Legacy **≤ 1 MiB** chunking: `--part-count 0`.
 **Do not paste a whole part into an expensive model.** Extract one `path` at a time (or use the maps below).
 
 ---
@@ -73,24 +73,14 @@ Writes `~/Desktop/ParkingBreaker-Codebase-review.consolidated.json`, then splits
 | Fail-closed / dead-end copy | `docs/plans/dead-end-ux-copy-matrix.md` | Invented UX |
 | “How is the product structured?” | **`docs/audit/system-index.md`** | Guessing from folder names |
 | “What system is file X in (live repo)?” | **`docs/audit/file-manifest.tsv`** | Reading all of `system-index` for one path |
-| “Which of the 20 parts has file X?” | **`docs/audit/consolidated-parts-file-map.tsv`** or `consolidated-parts-index.md` | Opening all 20 parts |
-| Full file text for an AI without disk | Extract from the matching `part-NN-of-20.md` by `path` | Dumping part-01…part-20 |
+| “Which of the 10 parts has file X?” | **`docs/audit/consolidated-parts-file-map.tsv`** or `consolidated-parts-index.md` | Opening all 10 parts |
+| Full file text for an AI without disk | Extract from the matching `part-NNNN-of-0010.md` by `path` | Dumping every part file |
 
 ---
 
-## The 20 parts — simple picture
+## The 10 parts — simple picture
 
-Think of the 997-file snapshot as a book cut into 20 chapters:
-
-| Parts | Rough contents |
-| ---: | --- |
-| **01** | Repo root + start of `backend` (includes `HANDOFF.md`, `AGENTS.md`) |
-| **02–10** | More `backend` |
-| **11** | `deploy` + beginning of `docs` |
-| **12–16** | `docs` (plans, verification receipts — some parts are huge single files) |
-| **17** | More `docs` + `legacy/` |
-| **18** | `tools/` (qualification) + some support/`web` |
-| **19–20** | Rest of `web` |
+The snapshot is split into **10 byte-balanced JSON chapters** (stable global `id`s). Per-part file counts and areas: **`consolidated-parts-index.md`** (regenerated with the script).
 
 **Lookup:**
 
@@ -137,7 +127,7 @@ python3 docs/audit/_build_system_index.py
 
 ## How this fits Launch Lead (Grok bot)
 
-**Launch Lead** is a mission-control Grok bot. She should **not** load the 20 parts or the full audit folder by default.
+**Launch Lead** is a mission-control Grok bot. She should **not** load all 10 parts or the full audit folder by default.
 
 Her minimal brief pack remains:
 
@@ -159,9 +149,9 @@ She may **on demand** open:
 | Confusion | Clarification |
 | --- | --- |
 | “997 vs 1202 files?” | 997 = consolidated snapshot. 1202 = current `git ls-files`. |
-| “Are the 20 parts the system index?” | **No.** Parts = file content dump. System index = architecture map of the **live** repo. |
-| “Is `system-index.md` inside the 20 parts?” | **No.** It was generated later into `docs/audit/` on the live repo. |
-| “Should I feed part-01…part-20 to Launch Lead?” | **No.** Token sink. Use path maps + extract single files. |
+| “Are the 10 parts the system index?” | **No.** Parts = file content dump. System index = architecture map of the **live** repo. |
+| “Is `system-index.md` inside the parts?” | **No.** It lives in `docs/audit/` on the live repo. |
+| “Should I feed all part files to Launch Lead?” | **No.** Token sink. Use path maps + extract single files. |
 | “Which HEAD is authoritative?” | Live git HEAD for code; HANDOFF for launch status; consolidated dump only as frozen reading pack. |
 | “e430ccf vs 8a467a4?” | Dump frozen near handoff tip `e430ccf`. Live repo may be newer (`8a467a4` when the system index was built). |
 

@@ -24,8 +24,8 @@ _RETRY = "You can review your saved details and try again."
 _OFFICIAL_NEXT = "You can check the agency's official instructions for other ways to proceed."
 
 _UNVERIFIED: dict[HardStop, str] = {
-    HardStop.S1: "a mail-in appeal route for this ticket and stage",
-    HardStop.S2: "the correct address for an appeal at this stage",
+    HardStop.S1: "a mail-in appeal route for this ticket and appeal step",
+    HardStop.S2: "the correct mailing address for your appeal step",
     HardStop.S3: "the procedural requirements for this appeal",
     HardStop.S4: "the applicable deadline and whether mailing can meet it",
     HardStop.S5: "the mailing requirements for this appeal",
@@ -51,7 +51,7 @@ _VETO: dict[VetoCode, str] = {
     VetoCode.DELEGATED_ROOT: "the official source for this appeal",
     VetoCode.ISSUER_NOT_NAMED: "which agency the appeal page serves",
     VetoCode.UNSAFE_URL: "an official page we can safely access",
-    VetoCode.PURPOSE_UNRESOLVED: "that the address accepts appeals at this stage",
+    VetoCode.PURPOSE_UNRESOLVED: "that the address accepts appeals for your appeal step",
     VetoCode.PURPOSE_NOT_CONTEST: "an address for appeals rather than other correspondence",
     VetoCode.QUERY_TENANT: "that the appeal page belongs to your agency",
     VetoCode.ROOT_NOT_DOTGOV: "the agency's official website",
@@ -64,7 +64,7 @@ _VETO: dict[VetoCode, str] = {
     VetoCode.NOT_ISSUER: "that the page serves the agency on your ticket",
     VetoCode.PAYMENT_AS_CONTEST: "an appeal address separate from a payment address",
     VetoCode.AI_GUARD_DISAGREE: "that the appeal details match the official source",
-    VetoCode.STAGE_MISMATCH: "that the official instructions apply to your appeal stage",
+    VetoCode.STAGE_MISMATCH: "that the official instructions match the appeal step on your ticket",
     VetoCode.NO_CANDIDATE: "which official agency issued your ticket",
     VetoCode.PRIVATE_CLAIM: "whether the issuer is a public agency or a private operator",
     VetoCode.NO_OFFICIAL_DOMAINS: "the agency's official website",
@@ -211,6 +211,12 @@ def stop_message(
                 "We need to confirm whether the rental company has already paid this ticket "
                 "before we can take your payment.",
                 "Contact the rental company to check, then return with its answer.",
+            ),
+            IntakeStop.TOWED_OR_IMPOUNDED: (
+                "This looks like a towed, booted or impounded-vehicle ticket. That dispute "
+                "has its own hearing route and deadline, which we have not verified, so we "
+                "will not take your payment for a standard mail-in appeal.",
+                "Check the agency's official instructions for the tow or impound process.",
             ),
         }[intake_stop]
     if payment_state is PaymentState.CAPTURED:

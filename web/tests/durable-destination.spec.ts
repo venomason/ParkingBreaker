@@ -78,7 +78,7 @@ async function createAuthorizedUnverifiedCase(page: Page, citation: string) {
   });
   expect(research.status(), await research.text()).toBe(200);
   await page.reload();
-  await expect(page.locator("#liveStopMessage")).toContainText("correct address for an appeal at this stage");
+  await expect(page.locator("#liveStopMessage")).toContainText("correct mailing address for your appeal step");
   return caseId;
 }
 
@@ -120,7 +120,7 @@ test("unverified destination stops durably without accepting a new address waive
   expect(consentResult.status).toBe(409);
   expect(consentResult.body.detail).toBe("destination_verification_required");
   await page.reload();
-  await expect(page.locator("#liveStopMessage")).toContainText("correct address for an appeal at this stage");
+  await expect(page.locator("#liveStopMessage")).toContainText("correct mailing address for your appeal step");
   expect(await proof(page, caseId)).toEqual(before);
   const stranger = await browser.newContext({ ignoreHTTPSErrors: true });
   try {

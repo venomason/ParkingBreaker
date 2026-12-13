@@ -492,7 +492,11 @@ def _build_saugus_checkout(
         ProviderMode.FAKE,
         tmp_path / "data",
         "worker-secret-0123456789",
-        {"PB_PAID_COHORT_CAP": str(paid_cohort_cap)} if paid_cohort_cap is not None else {},
+        {
+            # Offline fixture only: the public path stays closed (empty allowlist).
+            "PB_NATIONWIDE_INTAKE_OVERRIDE": "1",
+            **({"PB_PAID_COHORT_CAP": str(paid_cohort_cap)} if paid_cohort_cap is not None else {}),
+        },
     )
     base_svc = build_services(settings)
     assert isinstance(base_svc, CustomerCheckout)

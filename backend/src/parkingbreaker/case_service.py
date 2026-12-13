@@ -162,7 +162,11 @@ from parkingbreaker.intake_store import (
     authorization_dispatch_refusal,
     authorization_request_json,
 )
-from parkingbreaker.launch_cities import chicago_payment_lockbox_address
+from parkingbreaker.launch_cities import (
+    chicago_blocks_system_destination,
+    chicago_payment_lockbox_address,
+    ticket_mentions_tow_or_impound,
+)
 from parkingbreaker.llm import LlmBudgetExceeded, LlmProviderError, Usage
 from parkingbreaker.lob_run import production_date
 from parkingbreaker.lob_submission import (
@@ -615,6 +619,9 @@ class CaseServiceDeps:
     new_id: Callable[[], str] = lambda: uuid4().hex
     # Nationwide research is the customer default. An explicit set is an operator pause/test.
     launch_allowlist: AbstractSet[str] | None = None
+    # True only when the launch allowlist is the deliberately closed empty set on
+    # the public path. Then a prehold stops before any research, hold or capture.
+    closed_by_launch_allowlist: bool = False
     standard_offered: bool = LAUNCH_STANDARD_OFFERED
     # The customer's price for the T56 test; production assigns one of three per customer.
     price_for: Callable[[str], int] = lambda _owner: CERTIFIED_CENTS
@@ -705,12 +712,13 @@ def prehold_view(
 def intake_stop_view(case_id: str, stop: IntakeStop) -> s.Stop:
     """Use the existing pre-hold no-charge stop, without opening a payment case."""
     unknown = stop is IntakeStop.RENTAL_PAYMENT_UNKNOWN
-    reason = StopReason.NOT_YET_VERIFIED if unknown else StopReason.BUSINESS_EXCLUSION
-    hard_stop = HardStop.S7 if unknown else None
+    towed = stop is IntakeStop.TOWED_OR_IMPOUNDED
+    reason = StopReason.NOT_YET_VERIFIED if unknown or towed else StopReason.BUSINESS_EXCLUSION
+    hard_stop = HardStop.S7 if unknown else (HardStop.S2 if towed else None)
     message = stop_message(
         reason,
         hard_stop,
-        policy_reason=None if unknown else stop.value,
+        policy_reason=None if unknown or towed else stop.value,
         intake_stop=stop,
     )
     return s.Stop(
@@ -1287,6 +1295,15 @@ class CaseService:
             deadline_days=deadline_days,
             deadline_rule=deadline_rule,
         )
+        if early_stop is None and ticket_mentions_tow_or_impound(
+            ticket.violation_description,
+            ticket.violation_code,
+            ticket.stage,
+        ):
+            # A tow, boot or impound dispute is not the ordinary first-level contest.
+            # Its hearing route and deadline are unverified, so the case stops before
+            # any research, hold or capture instead of quoting a mail-in appeal window.
+            early_stop = IntakeStop.TOWED_OR_IMPOUNDED
         result: PreholdResult | None = None
         if early_stop is not None:
             view: s.PreHoldResult = intake_stop_view(case_id, early_stop)
@@ -1307,6 +1324,7 @@ class CaseService:
                 ),
                 prehold_deps,
                 launch_allowlist=self._deps.launch_allowlist,
+                closed_by_allowlist=self._deps.closed_by_launch_allowlist,
             )
             view = prehold_view(case_id, ticket, result, self._deps, self._deps.price_for(owner))
         prehold_json = _PREHOLD.dump_json(view).decode()
@@ -2955,6 +2973,14 @@ class CaseService:
         if saved is None:
             address = self._mailing_address(research)
             self._refuse_payment_address(record, address)
+            if record.agency_json is not None:
+                agency = decode_agency(record.agency_json)
+                if chicago_blocks_system_destination(
+                    agency,
+                    ocr_confidence=None,
+                    provenance=AddressProvenance.SYSTEM_VERIFIED,
+                ):
+                    raise ServiceConflict("destination_verification_required")
             official = {
                 source.sha256
                 for source in research.sources

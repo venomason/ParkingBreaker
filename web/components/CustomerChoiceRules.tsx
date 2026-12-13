@@ -10,7 +10,7 @@ export function CustomerChoiceRules() {
         point or details yourself, review the exact choice and explicitly confirm it. Required
         information must still be complete, and an option may remain unavailable.</p>
       <p>Customer-chosen details include an address or submission entry point, citation number,
-        vehicle details, dates, review stage or another fact you supply or deliberately replace.
+        vehicle details, dates, appeal-step wording, or another fact you supply or deliberately replace.
         Your choice does not become verified just because you confirm it. An OCR confidence
         score is not proof that a detail is correct.</p>
       <p>If evidence establishes that your explicitly chosen detail caused an undeliverable,

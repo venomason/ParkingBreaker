@@ -190,7 +190,7 @@ async def test_unverified_destination_stops_without_offering_a_waiver(
         assert status.stop.hard_stop is not None
         assert status.stop.hard_stop.value == "S2"
         assert status.stop.message == (
-            "We couldn't confirm the correct address for an appeal at this stage yet. "
+            "We couldn't confirm the correct mailing address for your appeal step yet. "
             "Nothing was charged. Your work is saved. "
             "You can review your saved details and try again."
         )

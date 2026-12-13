@@ -2,7 +2,9 @@
 
 import { Children, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
-const topics = ["1 · Ticket & plate", "2 · Issuer", "3 · Dates & stage"];
+import { TICKET_FACT_GROUPS } from "../lib/ticketFieldCopy";
+
+const topics = [...TICKET_FACT_GROUPS];
 
 export function TicketFactCards({ children }: { children: ReactNode }) {
   const track = useRef<HTMLDivElement>(null);

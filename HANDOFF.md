@@ -1,8 +1,18 @@
 # ParkingBreaker launch handoff
 
+## Pre-launch closed state (2026-12-12)
+
+**We are not ready to launch. The public site is deliberately closed and must stay unusable by random visitors.**
+
+- The customer API runs with an **empty launch allowlist**, so every agency is refused before any research, card hold, capture or mailing. See [deploy/LAUNCH-ALLOWLIST.md](deploy/LAUNCH-ALLOWLIST.md).
+- `PB_ALLOW_LIVE=0` and the live provider keys are staged but **not** enabled. `PB_PROVIDER_MODE=test`.
+- The live paid cohort cap stays **0** (or unset). Do not raise it to open the site.
+- **Chicago is not a verified launch city** and must not be added to any allowlist: its city entry is `paused` and its appeal address is `unverified`.
+- **Gate-1 (the hosted Saugus filing pair) is deliberately not run.** It remains the next required proof only *after* the site is deliberately reopened by an owner decision and the owner gates (live keys, Chase payouts, the two sign-offs) are passed.
+
 ## Engineering stack (2026-12-11)
 
-Grade-S sprints **S1–S5** are consolidated on `main`. Local engineering gates: **`make check` 15,080 passed**; **VF-doctor, VF-qual, VF-web, VF-pw, VF-offline** green. Launch pricing **$25 Certified / $15 Standard** (`P2500` / `P1500`); production must set **Boston + Chicago** allowlist per [deploy/LAUNCH-ALLOWLIST.md](deploy/LAUNCH-ALLOWLIST.md). **Hosted Gate-1** remains **[EXTERNAL: Amir]** until `saugus_post_login.py run` receipts are archived.
+Grade-S sprints **S1–S5** are consolidated on `main`. Local engineering gates: **`make check` 15,080 passed**; **VF-doctor, VF-qual, VF-web, VF-pw, VF-offline** green. Launch pricing **$25 Certified / $15 Standard** (`P2500` / `P1500`). **Paid launch cities:** Boston is verified in city data; Chicago is **customer-directed only** until appeal address is verified — use [deploy/LAUNCH-ALLOWLIST.md](deploy/LAUNCH-ALLOWLIST.md) + [docs/plans/boston-chicago-go-live.md](docs/plans/boston-chicago-go-live.md) for the owner flip (`PB_LAUNCH_ALLOWLIST`, `PB_LIVE_ALLOWLIST_OVERRIDE`). **Hosted Gate-1** remains **[EXTERNAL: Amir]** until `saugus_post_login.py run` receipts are archived.
 
 **Closure evidence:** [docs/verification/sprint-5-handoff.md](docs/verification/sprint-5-handoff.md) · [docs/plans/post-sprint-5-plan.md](docs/plans/post-sprint-5-plan.md)
 

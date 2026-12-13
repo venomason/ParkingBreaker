@@ -194,13 +194,17 @@ SERVICE_CONTROL: tuple[ServiceControlEntry, ...] = ()
 # Retained for compatibility with explicit operator pause/testing injections.
 # Entries match an agency id, one of its official domains, or a delegated scope host.
 # Customer intake defaults to nationwide research; this constant is not a default gate.
+# PB_LAUNCH_ALLOWLIST carries the same host set at runtime for a paid launch that
+# must stop before any hold outside the named launch cities.
+#
+# Chicago is deliberately absent: its city entry is paused and its appeal mailing
+# address is unverified, so it is not a verified paid launch city and must never
+# reach an allowlist that could serve it. See launch_cities.CHICAGO_LAUNCH_NOT_VERIFIED.
 LAUNCH_ALLOWLIST: frozenset[str] = frozenset(
     {
         "boston.gov",
         "www.boston.gov",
         "cityofboston.gov",
-        "chicago.gov",
-        "parkingtickets.chicago.gov",
     }
 )
 # Owner decision 2026-10-27: intake turns away tickets older than this, before any research
@@ -211,6 +215,11 @@ MAX_TICKET_AGE_DAYS = 10
 LAUNCH_STANDARD_OFFERED = True
 LAUNCH_EXCLUSION_DETAIL = (
     "ParkingBreaker is not yet available for this issuer. We will let you know when it is."
+)
+TOWED_TICKET_DETAIL = (
+    "This appears to be a towed, booted or impounded-vehicle ticket. That dispute has its "
+    "own hearing route and deadline, which we have not verified, so we will not take your "
+    "payment for a standard mail-in appeal."
 )
 
 
@@ -259,6 +268,7 @@ class IntakeStop(StrEnum):
     TOO_OLD = "too_old"
     RENTAL_PAID = "rental_paid"
     RENTAL_PAYMENT_UNKNOWN = "rental_payment_unknown"
+    TOWED_OR_IMPOUNDED = "towed_or_impounded"
 
 
 def is_ticket_age_serviceable(
@@ -327,6 +337,47 @@ def unrecorded_basis_stop() -> IntakeSupportResult:
         HardStop.S6,
         "Service basis is not yet recorded.",
     )
+
+
+def launch_exclusion_stop() -> IntakeSupportResult:
+    """The launch allowlist refused this issuer."""
+    return IntakeSupportResult(
+        IntakeSupport.BUSINESS_EXCLUSION,
+        StopFamily.BUSINESS_EXCLUSION,
+        detail=LAUNCH_EXCLUSION_DETAIL,
+    )
+
+
+def towed_ticket_stop() -> IntakeSupportResult:
+    """The ticket is a tow, boot or impound dispute, not an ordinary mail-in contest.
+
+    A tow dispute has its own hearing route, deadline and destination. Quoting the
+    ordinary first-level mail-in window for it would be wrong, so the case stops
+    before any research, hold or capture.
+    """
+    return IntakeSupportResult(
+        IntakeSupport.NOT_YET_VERIFIED,
+        StopFamily.NOT_YET_VERIFIED,
+        HardStop.S2,
+        TOWED_TICKET_DETAIL,
+    )
+
+
+def intake_closed_by_launch_allowlist(
+    issuer_kind: IssuerKind, launch_allowlist: AbstractSet[str] | None
+) -> bool:
+    """True when no issuer at all may be served under this allowlist.
+
+    An empty allowlist is the deliberate pre-launch closed state: every agency is
+    refused, so the caller can stop before any research, hold or capture. ``None``
+    means no allowlist gate, which serves every issuer.
+    """
+    if launch_allowlist is None:
+        return False
+    if issuer_kind is IssuerKind.PRIVATE:
+        # A private issuer is excluded by product scope either way.
+        return False
+    return not launch_allowlist
 
 
 def intake_support_check(

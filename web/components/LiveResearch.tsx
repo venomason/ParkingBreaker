@@ -178,7 +178,7 @@ export function ResearchEvidence({
     <div className="research-detail">
       {(research.jurisdiction || research.stage) && (
         <p className="jurisdiction-tag mono">
-          {[issuerName || research.jurisdiction, research.stage].filter(Boolean).join(" · ")}
+          {[issuerName || research.jurisdiction, research.stage ? `Appeal step: ${research.stage}` : null].filter(Boolean).join(" · ")}
         </p>
       )}
       <RequirementChecks findings={rules} idPrefix={idPrefix} />

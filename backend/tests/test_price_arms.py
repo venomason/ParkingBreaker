@@ -40,7 +40,13 @@ def test_launch_prices_and_default_assignment() -> None:
 
 async def test_prehold_offers_both_launch_tiers(tmp_path: Path) -> None:
     settings = load_settings(
-        {"PB_PROVIDER_MODE": "fake", "PB_WORKER_SECRET": SECRET, "PB_DATA_DIR": str(tmp_path)},
+        {
+            "PB_PROVIDER_MODE": "fake",
+            "PB_WORKER_SECRET": SECRET,
+            "PB_DATA_DIR": str(tmp_path),
+            # The Standard tier is owner-enabled, not on by default.
+            "PB_OFFER_STANDARD_MAIL": "1",
+        },
         tmp_path / "no.env",
     )
     services = build_services(settings)
@@ -50,3 +56,17 @@ async def test_prehold_offers_both_launch_tiers(tmp_path: Path) -> None:
         offer = (await c.get(f"/cases/{case}/pre-hold", headers=ALICE)).json()
     amounts = sorted(t["amount_cents"] for t in offer["tiers"])
     assert amounts == [STANDARD_CENTS, CERTIFIED_CENTS]
+
+
+async def test_prehold_is_certified_only_without_the_owner_setting(tmp_path: Path) -> None:
+    """The launch default offers Certified only; Standard needs the owner switch."""
+    settings = load_settings(
+        {"PB_PROVIDER_MODE": "fake", "PB_WORKER_SECRET": SECRET, "PB_DATA_DIR": str(tmp_path)},
+        tmp_path / "no.env",
+    )
+    services = build_services(settings)
+    app = create_app(services, worker_secret=settings.worker_secret)
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://fake.test") as c:
+        case = await held_case(c)
+        offer = (await c.get(f"/cases/{case}/pre-hold", headers=ALICE)).json()
+    assert [t["amount_cents"] for t in offer["tiers"]] == [CERTIFIED_CENTS]

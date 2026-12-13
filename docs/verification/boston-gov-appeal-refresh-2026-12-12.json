@@ -1,0 +1,14 @@
+{
+  "captured_at": "2026-12-12T22:52:00-08:00",
+  "purpose": "Boston launch — refresh official by-mail appeal destination before enabling paid intake",
+  "url": "https://www.boston.gov/departments/parking-clerk/how-appeal-parking-ticket",
+  "method": "HTTPS GET via operator fetch (Cursor WebFetch)",
+  "mail_appeal_excerpt": "You can mail your letter to: City of Boston P.O. Box 55800 Boston, MA 02205",
+  "matches_city_record": {
+    "file": "backend/data/cities_2x/us-ma-boston.json",
+    "address1": "P.O. Box 55800",
+    "zip": "02205"
+  },
+  "towed_window_evidence": "not_captured_this_pass — schedule dedicated .gov capture for towed/stolen wording per post-sprint-5 external row",
+  "operator_note": "Satisfies partial .gov evidence refresh; towed pre-hold rules still need explicit capture sign-off."
+}

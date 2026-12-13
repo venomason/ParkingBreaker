@@ -12,6 +12,7 @@ import type {
   TicketReadingStatus,
   WorkspaceView,
 } from "./api";
+import { TICKET_LITERAL_LABELS_PLAIN } from "./ticketFieldCopy";
 
 export function contactErrors(values: Record<string, string>, hasTicket: boolean): Record<string, string> {
   const errors: Record<string, string> = {};
@@ -63,17 +64,17 @@ export const TICKET_ADOPTED_FIELD_ORDER: readonly TicketAdoptedFieldName[] = [
 ] as const;
 
 export const TICKET_LITERAL_LABELS: Record<TicketLiteralFieldName, string> = {
-  citation_number: "Citation number",
-  license_plate: "License plate",
-  license_plate_state: "Plate state",
-  issuer_name: "Issuer name",
-  issue_date: "Issue date as printed",
-  notice_date: "Notice date as printed",
-  printed_deadline: "Printed deadline as printed",
-  violation_text: "Violation text",
-  issued_city: "Issued city",
-  issued_state: "Issued state",
-  stage_text: "Stage as printed",
+  citation_number: TICKET_LITERAL_LABELS_PLAIN.citation_number,
+  license_plate: TICKET_LITERAL_LABELS_PLAIN.license_plate,
+  license_plate_state: TICKET_LITERAL_LABELS_PLAIN.license_plate_state,
+  issuer_name: TICKET_LITERAL_LABELS_PLAIN.issuer_name,
+  issue_date: TICKET_LITERAL_LABELS_PLAIN.issue_date,
+  notice_date: TICKET_LITERAL_LABELS_PLAIN.notice_date,
+  printed_deadline: TICKET_LITERAL_LABELS_PLAIN.printed_deadline,
+  violation_text: TICKET_LITERAL_LABELS_PLAIN.violation_text,
+  issued_city: TICKET_LITERAL_LABELS_PLAIN.issued_city,
+  issued_state: TICKET_LITERAL_LABELS_PLAIN.issued_state,
+  stage_text: TICKET_LITERAL_LABELS_PLAIN.stage_text,
 };
 
 /** The literal field that a customer's adopted fact corresponds to, if any. */
@@ -190,7 +191,7 @@ export function validateFactDraft(draft: FactDraft): { errors: Record<string, st
   required("violation_code", "the violation code");
   required("violation_description", "the violation description");
   if (!isIsoCalendarDate(draft.issue_date)) errors["fact-issue_date"] = "Choose the issue date as a calendar date.";
-  required("stage", "the stage printed on the ticket");
+  required("stage", "the appeal step wording printed on your ticket (for example “Initial review”)");
   isOptionalDate(draft.notice_date, draft.notice_date_absent, errors, "fact-notice_date", "the notice date");
   isOptionalDate(draft.printed_deadline, draft.printed_deadline_absent, errors, "fact-printed_deadline", "the printed deadline");
   if (draft.issue_date && !isIsoCalendarDate(draft.issue_date)) {

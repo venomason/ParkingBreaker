@@ -58,7 +58,18 @@ def test_production_composes_no_launch_allowlist() -> None:
         if keyword.arg == "launch_allowlist"
     ]
     assert values
-    assert all(isinstance(v, ast.Constant) and v.value is None for v in values)
+    # The allowlist is read from the environment through one helper, so the
+    # running service always receives a concrete set. It is never a bare None
+    # (nationwide) and never the Boston+Chicago constant on the public path.
+    assert all(
+        isinstance(v, ast.Call)
+        and isinstance(v.func, ast.Name)
+        and v.func.id == "launch_allowlist_from_settings"
+        for v in values
+    )
+    # The public path never receives the Boston+Chicago constant directly.
+    assert "service_policy import LAUNCH_ALLOWLIST" not in source
+    assert "LAUNCH_ALLOWLIST," not in source
 
 
 def test_intake_cutoff_reads_the_recorded_age() -> None:

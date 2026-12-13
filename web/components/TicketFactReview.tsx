@@ -20,6 +20,7 @@ import {
   type AdoptedFacts,
   type FactDraft,
 } from "../lib/intake";
+import { TICKET_FACT_HINTS, TICKET_FACT_LABELS } from "../lib/ticketFieldCopy";
 
 export interface TicketFactReviewProps {
   workspaceId?: string | null;
@@ -220,17 +221,17 @@ export function TicketFactReview({
         )}
         <TicketFactCards>
           <div className="local-ids single">
-            {textField("citation_number", "Citation number")}
-            {textField("license_plate", "License plate")}
-            {textField("license_plate_state", "Plate state (two letters)")}
-            {textField("violation_code", "Violation code")}
-            {textField("violation_description", "Violation description")}
+            {textField("citation_number", TICKET_FACT_LABELS.citation_number)}
+            {textField("license_plate", TICKET_FACT_LABELS.license_plate)}
+            {textField("license_plate_state", TICKET_FACT_LABELS.license_plate_state)}
+            {textField("violation_code", TICKET_FACT_LABELS.violation_code)}
+            {textField("violation_description", TICKET_FACT_LABELS.violation_description)}
           </div>
           <div>
             <div className="local-ids single">
-              {textField("issuer_hint", "Who issued the ticket, as printed")}
-              {textField("issued_city", "City where the ticket was issued")}
-              {textField("issued_state", "State where issued (two letters)")}
+              {textField("issuer_hint", TICKET_FACT_LABELS.issuer_hint)}
+              {textField("issued_city", TICKET_FACT_LABELS.issued_city)}
+              {textField("issued_state", TICKET_FACT_LABELS.issued_state)}
             </div>
             <fieldset
               id="fact-issuer_kind"
@@ -259,7 +260,7 @@ export function TicketFactReview({
           <div>
             <div className="local-ids single">
               <label>
-                Issue date (calendar date)
+                {TICKET_FACT_LABELS.issue_date}
                 <input
                   id="fact-issue_date"
                   type="date"
@@ -270,14 +271,17 @@ export function TicketFactReview({
                   onChange={(event) => set("issue_date")(event.target.value)}
                 />
                 <span id="fact-issue_date-reading" className="muted small mono-hint">{dateReadingHint(reading, "issue_date")}</span>
+                <span className="muted small field-hint">{TICKET_FACT_HINTS.issue_date}</span>
                 {errors["fact-issue_date"] && <span className="field-error" id="fact-issue_date-error">{errors["fact-issue_date"]}</span>}
               </label>
-              {textField("stage", "Stage printed on the ticket")}
             </div>
+            <p className="small muted" style={{ margin: "8px 0 4px" }}>
+              Dates are calendar fields. The appeal step below is wording from your ticket — not another date.
+            </p>
             <div className="local-ids single">
               <div>
                 <label htmlFor="fact-notice_date">
-                  Notice date (calendar date)
+                  {TICKET_FACT_LABELS.notice_date}
                   <input
                     id="fact-notice_date"
                     type="date"
@@ -291,6 +295,7 @@ export function TicketFactReview({
                 <span id="fact-notice_date-reading" className="muted small mono-hint" style={{ display: "block", marginTop: "4px" }}>
                   {dateReadingHint(reading, "notice_date")}
                 </span>
+                <span className="muted small field-hint">{TICKET_FACT_HINTS.notice_date}</span>
                 <label className={`tap-option compact ${draft.notice_date_absent ? "is-selected" : ""}`} htmlFor="fact-notice_date-absent">
                   <input
                     id="fact-notice_date-absent"
@@ -305,7 +310,7 @@ export function TicketFactReview({
               </div>
               <div>
                 <label htmlFor="fact-printed_deadline">
-                  Printed deadline (calendar date)
+                  {TICKET_FACT_LABELS.printed_deadline}
                   <input
                     id="fact-printed_deadline"
                     type="date"
@@ -319,6 +324,7 @@ export function TicketFactReview({
                 <span id="fact-printed_deadline-reading" className="muted small mono-hint" style={{ display: "block", marginTop: "4px" }}>
                   {dateReadingHint(reading, "printed_deadline")}
                 </span>
+                <span className="muted small field-hint">{TICKET_FACT_HINTS.printed_deadline}</span>
                 <label className={`tap-option compact ${draft.printed_deadline_absent ? "is-selected" : ""}`} htmlFor="fact-printed_deadline-absent">
                   <input
                     id="fact-printed_deadline-absent"
@@ -331,6 +337,23 @@ export function TicketFactReview({
                 </label>
                 {errors["fact-printed_deadline"] && <span className="field-error" id="fact-printed_deadline-error">{errors["fact-printed_deadline"]}</span>}
               </div>
+            </div>
+            <div className="local-ids single">
+              <label>
+                {TICKET_FACT_LABELS.appeal_step}
+                <input
+                  id="fact-stage"
+                  type="text"
+                  value={draft.stage}
+                  disabled={locked || busy}
+                  aria-invalid={Boolean(errors["fact-stage"])}
+                  aria-describedby={errors["fact-stage"] ? "fact-stage-hint fact-stage-error" : "fact-stage-hint"}
+                  onChange={(event) => set("stage")(event.target.value)}
+                  autoComplete="off"
+                />
+                <span id="fact-stage-hint" className="muted small field-hint">{TICKET_FACT_HINTS.appeal_step}</span>
+                {errors["fact-stage"] && <span className="field-error" id="fact-stage-error">{errors["fact-stage"]}</span>}
+              </label>
             </div>
           </div>
         </TicketFactCards>

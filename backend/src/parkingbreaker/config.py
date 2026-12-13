@@ -165,6 +165,81 @@ def journey_identity_from_settings(settings: Settings) -> JourneyBuildIdentity |
 
 TICKET_READING_PREVIEW_VARIABLE = "PB_TICKET_READING_PREVIEW"
 
+# The Standard tier ($15 / First-Class) is offered only when the owner enables it.
+# Its capture trigger differs from Certified mail, so the published terms must
+# match before it is offered; until then a launch stays Certified-only.
+STANDARD_OFFERED_VARIABLE = "PB_OFFER_STANDARD_MAIL"
+
+LAUNCH_ALLOWLIST_VARIABLE = "PB_LAUNCH_ALLOWLIST"
+# Explicit, non-production-only escape hatches. Both are refused in live mode, so
+# the public/live path can never be widened by an environment value alone.
+NATIONWIDE_INTAKE_OVERRIDE_VARIABLE = "PB_NATIONWIDE_INTAKE_OVERRIDE"
+LIVE_ALLOWLIST_OVERRIDE_VARIABLE = "PB_LIVE_ALLOWLIST_OVERRIDE"
+# The deliberate pre-launch closed state: an empty allowlist rejects every agency,
+# so a public intake stops with the launch exclusion before any research, hold or
+# capture. Only an explicit owner decision opens it.
+CLOSED_LAUNCH_ALLOWLIST: frozenset[str] = frozenset()
+_ALLOWLIST_HOST = re.compile(
+    r"\A[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*\Z"
+)
+
+
+def launch_allowlist_from_settings(
+    values: Mapping[str, str], *, mode: ProviderMode | None = None
+) -> frozenset[str] | None:
+    """The paid-launch issuer allowlist for the running service.
+
+    The default is the closed pre-launch state: an empty allowlist, which rejects
+    every agency. An explicit ``PB_LAUNCH_ALLOWLIST`` names the official hosts that
+    may be served; every other issuer stops before any card hold, with the launch
+    exclusion reason.
+
+    ``None`` means "no allowlist gate at all", which is nationwide intake. That is
+    never the default here, and it is only reachable through the explicit
+    non-production override below.
+
+    Hosts are exact and lowercase. A wildcard or a partial domain would widen or
+    narrow coverage in a way no operator wrote, so it is refused outright.
+    """
+    raw = values.get(LAUNCH_ALLOWLIST_VARIABLE)
+    if raw is None or not raw.strip():
+        # Unset or blank: closed, unless this is a non-production run.
+        #
+        # The public/live path is always closed. Offline modes (fake, test and
+        # preview) keep their historical nationwide intake, because those modes
+        # never reach a real provider and their fixtures assert a served offer.
+        # Live mode is never widened this way: PB_ALLOW_LIVE must be 1 and the
+        # explicit live override below is required to name any launch host.
+        if mode is not None and mode is ProviderMode.LIVE:
+            return CLOSED_LAUNCH_ALLOWLIST
+        if values.get(NATIONWIDE_INTAKE_OVERRIDE_VARIABLE) == "1":
+            return None
+        if mode is not None:
+            return None
+        return CLOSED_LAUNCH_ALLOWLIST
+    if (
+        mode is not None
+        and mode is ProviderMode.LIVE
+        and not values.get(LIVE_ALLOWLIST_OVERRIDE_VARIABLE)
+    ):
+        raise ConfigError(
+            f"{LAUNCH_ALLOWLIST_VARIABLE} requires {LIVE_ALLOWLIST_OVERRIDE_VARIABLE}"
+        )
+    hosts = tuple(item.strip().lower() for item in raw.split(","))
+    if not all(hosts) or any(not _ALLOWLIST_HOST.fullmatch(host) for host in hosts):
+        raise ConfigError(f"{LAUNCH_ALLOWLIST_VARIABLE} must be comma-separated exact host names")
+    return frozenset(hosts)
+
+
+def standard_offered_from_settings(values: Mapping[str, str]) -> bool:
+    """Whether the Standard ($15 / First-Class) tier is offered on this service.
+
+    Off unless the owner sets ``PB_OFFER_STANDARD_MAIL=1``. Standard's capture
+    trigger differs from Certified mail, so the published terms must match before
+    it is offered; a launch stays Certified-only until then.
+    """
+    return values.get(STANDARD_OFFERED_VARIABLE) == "1"
+
 
 def ticket_reading_required(mode: ProviderMode, values: Mapping[str, str]) -> bool:
     """Whether this process must require the actual ticket-reading confirmation path.
@@ -243,6 +318,10 @@ def load_settings(
     if mode is ProviderMode.LIVE and phase is None:
         raise ConfigError(f"{_PHASE_ERROR} in live mode")
     _paid_intake_id(values, _paid_cohort_cap(mode, values))
+    # Validate the paid-launch allowlist here, so a malformed value stops the
+    # process at startup instead of silently widening or narrowing intake. In live
+    # mode this also refuses any widening without the explicit live override.
+    launch_allowlist_from_settings(values, mode=mode)
     try:
         load_review_canary_config(values)
     except ValueError as exc:
@@ -560,7 +639,13 @@ def build_services(
             lob=lob,  # type: ignore[arg-type]
             stripe_webhook_secret=settings.values.get("STRIPE_WEBHOOK_SECRET", ""),
             lob_webhook_secret=settings.values.get("LOB_WEBHOOK_SECRET", ""),
-            launch_allowlist=None,
+            launch_allowlist=launch_allowlist_from_settings(settings.values, mode=settings.mode),
+            standard_offered=standard_offered_from_settings(settings.values),
+            closed_by_launch_allowlist=(
+                settings.mode is ProviderMode.LIVE
+                and launch_allowlist_from_settings(settings.values, mode=settings.mode)
+                == CLOSED_LAUNCH_ALLOWLIST
+            ),
             price_for=recorded_price_for,
             prehold_for_subject=prehold_for_subject,
             research_for_subject=research_for_subject,

@@ -71,9 +71,17 @@ def check(
     )
 
 
-@pytest.mark.parametrize("agency", [BOSTON, CHICAGO], ids=["boston", "chicago"])
+@pytest.mark.parametrize("agency", [BOSTON], ids=["boston"])
 def test_paid_launch_cities_are_served(agency: ResolvedAgency) -> None:
     assert check(agency).status is IntakeSupport.SUPPORTED
+
+
+def test_chicago_is_excluded_until_its_address_is_verified() -> None:
+    """Chicago is paused with an unverified address, so it is never served."""
+    assert not on_launch_allowlist(CHICAGO, LAUNCH_ALLOWLIST)
+    result = check(CHICAGO)
+    assert result.status is IntakeSupport.BUSINESS_EXCLUSION
+    assert result.detail == LAUNCH_EXCLUSION_DETAIL
 
 
 def test_saugus_is_qualification_only_not_on_paid_allowlist() -> None:

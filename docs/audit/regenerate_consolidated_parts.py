@@ -7,9 +7,12 @@ Pipeline (consolidate → split):
      `~/Desktop/ParkingBreaker-Codebase-review.consolidated.json`
      (`files[]` holds every tracked text file + full content).
 
-  2. **Split** — load that JSON and write as many part files as needed so each
-     on-disk chapter is **≤ 1 MiB** (default): `consolidated-parts/part-NNNN-of-MMMM.md`
-     (JSON inside; global `id` values match the monolith).
+  2. **Split** — load that JSON and write part files under `consolidated-parts/`:
+     - **`--part-count 10`** (review default): **10 parts**, file order preserved,
+       bytes balanced across parts (`split_policy.mode=equal_parts`).
+     - **`--max-part-bytes`** (legacy): as many parts as needed so each chapter is
+       **≤ 1 MiB** when `--part-count` is unset.
+     Names: `part-NNNN-of-MMMM.md` (JSON inside; global `id` values match the monolith).
 
   3. **Map** — `consolidated-parts-index.md` + `consolidated-parts-file-map.tsv`.
 
@@ -28,6 +31,7 @@ from pathlib import Path
 
 SCHEMA = "parkingbreaker-review-consolidation/v1"
 DEFAULT_MAX_PART_BYTES = 1_000_000
+DEFAULT_PART_COUNT = 10
 PART_NAME = "part-{index:04d}-of-{total:04d}.md"
 
 CODE_EXT = {".py", ".ts", ".tsx", ".js", ".cjs", ".mjs", ".gs", ".css", ".html", ".sh", ".typed", ".jsx"}
@@ -184,7 +188,7 @@ def build_part_document(
     total: int,
     chunk: list[dict],
     *,
-    max_part_bytes: int,
+    split_policy: dict,
     split_at: str | None = None,
 ) -> dict:
     return {
@@ -194,7 +198,7 @@ def build_part_document(
             "of": total,
             "global_id_range": [chunk[0]["id"], chunk[-1]["id"]] if chunk else [],
         },
-        "split_policy": {"max_part_bytes": max_part_bytes},
+        "split_policy": split_policy,
         "generated_at": doc["generated_at"],
         "split_at": split_at or dt.datetime.now().astimezone().isoformat(timespec="seconds"),
         "source_root": doc["source_root"],
@@ -219,14 +223,51 @@ def build_part_document(
 
 
 def serialized_part_size(
-    doc: dict, index: int, total: int, chunk: list[dict], max_part_bytes: int
+    doc: dict, index: int, total: int, chunk: list[dict], split_policy: dict
 ) -> int:
-    payload = build_part_document(doc, index, total, chunk, max_part_bytes=max_part_bytes, split_at="")
+    payload = build_part_document(doc, index, total, chunk, split_policy=split_policy, split_at="")
     return len(json.dumps(payload, ensure_ascii=False).encode("utf-8"))
 
 
+def split_bounds_equal_parts(files: list[dict], part_count: int) -> list[tuple[int, int]]:
+    """Split files[] into exactly `part_count` chunks, preserving order, balancing size_bytes."""
+    n = len(files)
+    if part_count < 1:
+        raise ValueError("part_count must be at least 1")
+    if n == 0:
+        return []
+    if part_count == 1:
+        return [(0, n)]
+    total_bytes = sum(f["size_bytes"] for f in files)
+    target = total_bytes / part_count
+    bounds: list[tuple[int, int]] = []
+    i = 0
+    for part in range(part_count):
+        if part == part_count - 1:
+            bounds.append((i, n))
+            break
+        start = i
+        chunk_bytes = 0
+        while i < n:
+            remaining_parts = part_count - part - 1
+            remaining_files = n - i
+            if remaining_files <= remaining_parts:
+                break
+            next_bytes = files[i]["size_bytes"]
+            if chunk_bytes > 0 and chunk_bytes + next_bytes > target:
+                break
+            chunk_bytes += next_bytes
+            i += 1
+            if chunk_bytes >= target:
+                break
+        if i <= start:
+            i = start + 1
+        bounds.append((start, i))
+    return bounds
+
+
 def split_bounds_max_part_bytes(
-    doc: dict, files: list[dict], max_bytes: int
+    doc: dict, files: list[dict], max_bytes: int, split_policy: dict
 ) -> list[tuple[int, int]]:
     """Greedily pack files[] so each serialized part is ≤ max_bytes (best effort)."""
     bounds: list[tuple[int, int]] = []
@@ -243,7 +284,7 @@ def split_bounds_max_part_bytes(
         while lo <= hi:
             mid = (lo + hi) // 2
             chunk = files[i:mid]
-            if serialized_part_size(doc, part_index, estimate_total, chunk, max_bytes) <= budget:
+            if serialized_part_size(doc, part_index, estimate_total, chunk, split_policy) <= budget:
                 best = mid
                 lo = mid + 1
             else:
@@ -300,12 +341,21 @@ def build_consolidated_document(repo: Path, consolidated_json: Path) -> dict:
 
 
 def split_consolidated_document(
-    doc: dict, parts_dir: Path, max_part_bytes: int
+    doc: dict,
+    parts_dir: Path,
+    *,
+    part_count: int | None,
+    max_part_bytes: int,
 ) -> list[tuple[int, list[dict], Path, int]]:
-    """Step 2: load monolith JSON → sized part files (each ≤ max_part_bytes when possible)."""
+    """Step 2: load monolith JSON → part files."""
     files = doc["files"]
-    bounds = split_bounds_max_part_bytes(doc, files, max_part_bytes)
-    return write_parts(doc, files, parts_dir, bounds, max_part_bytes)
+    if part_count is not None:
+        split_policy = {"mode": "equal_parts", "part_count": part_count}
+        bounds = split_bounds_equal_parts(files, part_count)
+    else:
+        split_policy = {"mode": "max_part_bytes", "max_part_bytes": max_part_bytes}
+        bounds = split_bounds_max_part_bytes(doc, files, max_part_bytes, split_policy)
+    return write_parts(doc, files, parts_dir, bounds, split_policy, max_part_bytes)
 
 
 def write_parts(
@@ -313,6 +363,7 @@ def write_parts(
     files: list[dict],
     parts_dir: Path,
     bounds: list[tuple[int, int]],
+    split_policy: dict,
     max_part_bytes: int,
 ) -> list[tuple[int, list[dict], Path, int]]:
     parts_dir.mkdir(parents=True, exist_ok=True)
@@ -326,7 +377,7 @@ def write_parts(
     for k, (start, end) in enumerate(bounds, 1):
         chunk = files[start:end]
         part_doc = build_part_document(
-            doc, k, total_parts, chunk, max_part_bytes=max_part_bytes, split_at=split_at
+            doc, k, total_parts, chunk, split_policy=split_policy, split_at=split_at
         )
         path = parts_dir / part_filename(k, total_parts)
         text = json.dumps(part_doc, ensure_ascii=False, indent=1)
@@ -342,6 +393,7 @@ def write_maps(
     written: list[tuple[int, list[dict], Path, int]],
     head: str,
     total_files: int,
+    split_policy: dict,
     max_part_bytes: int,
 ) -> None:
     lines_tsv = ["path\tpart\tglobal_id\tsize_bytes\tlines\tcategory\tarea"]
@@ -361,11 +413,16 @@ def write_maps(
 
     (review_dir / "consolidated-parts-file-map.tsv").write_text("\n".join(lines_tsv) + "\n", encoding="utf-8")
 
+    if split_policy.get("mode") == "equal_parts":
+        policy_line = f"**{split_policy['part_count']} equal parts** (byte-balanced, stable file order)."
+    else:
+        policy_line = f"**≤ {max_part_bytes // 1024} KiB** per part file on disk."
+
     md = f"""# Consolidated parts → file map
 
 Source: `{parts_dir}/`
 Snapshot in parts: git head **`{head[:12]}`** (see JSON `git.head` in part 0001).
-Split policy: **≤ {max_part_bytes // 1024} KiB** per part file on disk.
+Split policy: {policy_line}
 Total files in consolidation: **{total_files}** across **{part_count}** parts.
 
 Machine-readable: [`consolidated-parts-file-map.tsv`](consolidated-parts-file-map.tsv) (`path` → `part`).
@@ -389,8 +446,9 @@ awk -F'\\t' '$1=="HANDOFF.md" {print "part",$2,"id",$3}' consolidated-parts-file
 awk -F'\\t' 'NR>1 && $2==11 {print $1}' consolidated-parts-file-map.tsv
 ```
 
-Regenerate (consolidate + split): `python3 docs/audit/regenerate_consolidated_parts.py --repo <checkout>`
+Regenerate (consolidate + 10 parts): `python3 docs/audit/regenerate_consolidated_parts.py --repo <checkout>`
 Re-split only: `python3 docs/audit/regenerate_consolidated_parts.py --split-only`
+Legacy size cap: `--part-count 0 --max-part-bytes 1000000`
 """
     (review_dir / "consolidated-parts-index.md").write_text(md, encoding="utf-8")
 
@@ -416,10 +474,19 @@ def main() -> None:
         help="Monolithic consolidation output (step 1) and split input (step 2)",
     )
     parser.add_argument(
+        "--part-count",
+        type=int,
+        default=DEFAULT_PART_COUNT,
+        help=(
+            f"Split monolith into this many byte-balanced parts (default: {DEFAULT_PART_COUNT}). "
+            "Use 0 to use --max-part-bytes sizing instead."
+        ),
+    )
+    parser.add_argument(
         "--max-part-bytes",
         type=int,
         default=DEFAULT_MAX_PART_BYTES,
-        help=f"Maximum on-disk size per split part file (default: {DEFAULT_MAX_PART_BYTES})",
+        help=f"Max on-disk bytes per part when --part-count is 0 (default: {DEFAULT_MAX_PART_BYTES})",
     )
     parser.add_argument(
         "--split-only",
@@ -449,13 +516,30 @@ def main() -> None:
         if args.consolidate_only:
             return
 
+    part_count = None if args.part_count == 0 else args.part_count
     max_part = args.max_part_bytes
-    written = split_consolidated_document(doc, parts_dir, max_part)
+    split_policy_for_maps = (
+        {"mode": "equal_parts", "part_count": part_count}
+        if part_count is not None
+        else {"mode": "max_part_bytes", "max_part_bytes": max_part}
+    )
+    written = split_consolidated_document(
+        doc, parts_dir, part_count=part_count, max_part_bytes=max_part
+    )
     head = doc["git"]["head"]
-    write_maps(review_dir, parts_dir, written, head, len(doc["files"]), max_part)
+    write_maps(
+        review_dir, parts_dir, written, head, len(doc["files"]), split_policy_for_maps, max_part
+    )
 
-    over = [(p.name, sz) for _, _, p, sz in written if sz > max_part]
-    print(f"step 2 split: {parts_dir}/ ({len(written)} part files, max {max_part} bytes each)")
+    over = (
+        []
+        if part_count is not None
+        else [(p.name, sz) for _, _, p, sz in written if sz > max_part]
+    )
+    if part_count is not None:
+        print(f"step 2 split: {parts_dir}/ ({len(written)} parts, --part-count {part_count})")
+    else:
+        print(f"step 2 split: {parts_dir}/ ({len(written)} part files, max {max_part} bytes each)")
     for _, _, path, on_disk in written:
         print(f"  {path.name}: {on_disk:,} bytes")
     if over:

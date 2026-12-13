@@ -26,7 +26,9 @@ from parkingbreaker.service_policy import (
     ServiceControlEntry,
     StateBasis,
     held_state_before_resolution,
+    intake_closed_by_launch_allowlist,
     intake_support_check,
+    launch_exclusion_stop,
     unrecorded_basis_stop,
 )
 
@@ -76,10 +78,24 @@ def run_prehold(
     deps: PreholdDeps,
     *,
     launch_allowlist: AbstractSet[str] | None,
+    closed_by_allowlist: bool = False,
 ) -> PreholdResult:
-    """Resolve only issuers whose intake can use an official source."""
+    """Resolve only issuers whose intake can use an official source.
+
+    ``closed_by_allowlist`` is set by the running service when the launch
+    allowlist is the empty (deliberately closed) set. It stops the prehold before
+    any research, hold or capture, so a public intake costs nothing and reaches
+    no provider.
+    """
     issuer: IssuerResolutionRun | None = None
     error: Exception | None = None
+    # The closed pre-launch allowlist refuses every issuer. Stop here, before any
+    # research, hold or capture, so a public intake costs nothing and reaches
+    # no provider.
+    if closed_by_allowlist and intake_closed_by_launch_allowlist(
+        request.issuer_kind, launch_allowlist
+    ):
+        return PreholdResult(None, launch_exclusion_stop())
     if request.issuer_kind is not IssuerKind.PRIVATE:
         # Query state is the customer-confirmed violation state, never a mailing address.
         if held_state_before_resolution(request.query.customer_state, deps.state_basis):

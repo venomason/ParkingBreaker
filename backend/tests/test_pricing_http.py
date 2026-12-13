@@ -153,7 +153,14 @@ async def test_each_real_browser_assignment_follows_original_flow_through_captur
     monkeypatch.setattr(config, "FakeStripeTransport", lambda: transport)
     with SqliteTransactionStore(tmp_path / "flow.db") as store:
         services = build_services(
-            Settings(ProviderMode.FAKE, tmp_path, "worker-secret-0123456789", {}), store=store
+                Settings(
+                    ProviderMode.FAKE,
+                    tmp_path,
+                    "worker-secret-0123456789",
+                    # The Standard tier is owner-enabled; this flow exercises both tiers.
+                    {"PB_OFFER_STANDARD_MAIL": "1"},
+                ),
+                store=store,
         )
         assert services is not None
         app = create_app(

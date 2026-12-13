@@ -38,6 +38,7 @@ PB_GCLOUD_STATE=${PB_GCLOUD_STATE:?absolute Cloud SDK state path required}
 
 log() { printf '{"event":"%s"}\n' "$1" >&2; }
 
+# shellcheck disable=SC2329  # invoked indirectly through the EXIT trap below
 failed() {
   result=$?
   if (( result != 0 )); then
@@ -78,7 +79,7 @@ docker run --rm --network host --user 0:0 \
   -w /app/backend \
   -e PATH="$(dirname "$PB_OBJECT_BACKUP_PYTHON"):$PB_GCLOUD_SDK/current/bin:/usr/local/bin:/usr/bin:/bin" \
   -e PYTHONPATH=/app/backend/src \
-  -e HOME=/tmp/gcloud-home \
+  -e HOME=/tmp/pb-cloud-sdk-home \
   "$PB_BACKUP_IMAGE" \
   sh -ec "
     mkdir -p \"\$HOME\"

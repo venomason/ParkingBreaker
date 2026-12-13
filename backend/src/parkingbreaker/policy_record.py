@@ -50,7 +50,9 @@ def current_policy() -> PolicyRecord:
         certified_only=not LAUNCH_STANDARD_OFFERED,
         max_ticket_age_days=MAX_TICKET_AGE_DAYS,
         held_states=tuple(sorted(US_STATES_AND_DC - set(STATE_BASIS))),
-        # Production composes no launch allowlist (config.app_from_environment passes None).
+        # Intake is nationwide by default. An explicit PB_LAUNCH_ALLOWLIST narrows
+        # paid intake to the named launch hosts; the recorded owner policy keeps
+        # nationwide intake as its documented baseline.
         nationwide_intake=True,
         charge_trigger="first_usps_scan_or_t17_expiry_fallback",
     )

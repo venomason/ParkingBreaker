@@ -22,6 +22,7 @@ from parkingbreaker.config import (
     Settings,
     build_services,
     build_support_comms,
+    launch_allowlist_from_settings,
     load_settings,
 )
 from parkingbreaker.llm import LlmClient
@@ -55,7 +56,13 @@ def png(ink: bool = False) -> str:
 @pytest.fixture
 async def fake_api(tmp_path: Path) -> AsyncIterator[AsyncClient]:
     settings = load_settings(
-        {"PB_PROVIDER_MODE": "fake", "PB_WORKER_SECRET": SECRET, "PB_DATA_DIR": str(tmp_path)},
+        {
+            "PB_PROVIDER_MODE": "fake",
+            "PB_WORKER_SECRET": SECRET,
+            "PB_DATA_DIR": str(tmp_path),
+            # Offline fixture only: the public path stays closed (empty allowlist).
+            "PB_NATIONWIDE_INTAKE_OVERRIDE": "1",
+        },
         tmp_path / "no.env",
     )
     assert settings.mode is ProviderMode.FAKE
@@ -90,7 +97,84 @@ def test_real_service_compositions_use_nationwide_default(tmp_path: Path, mode: 
     settings = load_settings(values, tmp_path / "no.env")
     services = build_services(settings)
     assert services is not None
+    # Offline modes keep their historical nationwide intake. The public/live path
+    # is closed: an empty allowlist rejects every agency before any hold.
     assert services._deps.launch_allowlist is None  # type: ignore[attr-defined]
+
+
+def test_nationwide_override_is_refused_in_live_mode(tmp_path: Path) -> None:
+    """Live mode can never be widened to nationwide by an environment value."""
+    values = {
+        "PB_PROVIDER_MODE": "live",
+        "PB_WORKER_SECRET": SECRET,
+        "PB_DATA_DIR": str(tmp_path),
+        "PB_NATIONWIDE_INTAKE_OVERRIDE": "1",
+        "PB_ALLOW_LIVE": "1",
+        "PB_SERVICE_PHASE": "paid",
+        "STRIPE_SECRET_KEY": "sk_live_offline",
+        "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY": "pk_live_offline",
+        "LOB_API_KEY": "live_offline",
+        "STRIPE_WEBHOOK_SECRET": "whsec_offline",
+        "LOB_WEBHOOK_SECRET": "lob-offline-secret",
+    }
+    settings = load_settings(values, tmp_path / "no.env")
+    # Live mode stays closed even when the override is present.
+    assert launch_allowlist_from_settings(settings.values, mode=settings.mode) == frozenset()
+
+
+def test_live_allowlist_needs_an_explicit_live_override(tmp_path: Path) -> None:
+    """Naming launch hosts in live mode needs a second, explicit confirmation."""
+    base = {
+        "PB_PROVIDER_MODE": "live",
+        "PB_WORKER_SECRET": SECRET,
+        "PB_DATA_DIR": str(tmp_path),
+        "PB_SERVICE_PHASE": "paid",
+        "PB_ALLOW_LIVE": "1",
+        "STRIPE_SECRET_KEY": "sk_live_offline",
+        "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY": "pk_live_offline",
+        "LOB_API_KEY": "live_offline",
+        "STRIPE_WEBHOOK_SECRET": "whsec_offline",
+        "LOB_WEBHOOK_SECRET": "lob-offline-secret",
+        "PB_LAUNCH_ALLOWLIST": "boston.gov,chicago.gov",
+    }
+    with pytest.raises(ConfigError, match="PB_LIVE_ALLOWLIST_OVERRIDE"):
+        load_settings(dict(base), tmp_path / "no.env")
+    values = dict(base)
+    values["PB_LIVE_ALLOWLIST_OVERRIDE"] = "1"
+    settings = load_settings(values, tmp_path / "no.env")
+    assert launch_allowlist_from_settings(settings.values, mode=settings.mode) == frozenset(
+        {"boston.gov", "chicago.gov"}
+    )
+
+
+def test_explicit_launch_allowlist_narrows_paid_intake(tmp_path: Path) -> None:
+    """An explicit PB_LAUNCH_ALLOWLIST is honored, not ignored."""
+    values = {
+        "PB_PROVIDER_MODE": "fake",
+        "PB_WORKER_SECRET": SECRET,
+        "PB_DATA_DIR": str(tmp_path),
+        "PB_LAUNCH_ALLOWLIST": "boston.gov,cityofboston.gov,chicago.gov",
+    }
+    settings = load_settings(values, tmp_path / "no.env")
+    services = build_services(settings)
+    assert services is not None
+    assert services._deps.launch_allowlist == frozenset(  # type: ignore[attr-defined]
+        {"boston.gov", "cityofboston.gov", "chicago.gov"}
+    )
+
+
+@pytest.mark.parametrize(
+    "raw", ["*.boston.gov", "boston.gov,", "boston.gov, .chicago.gov", "https://boston.gov"]
+)
+def test_malformed_launch_allowlist_is_refused(tmp_path: Path, raw: str) -> None:
+    values = {
+        "PB_PROVIDER_MODE": "fake",
+        "PB_WORKER_SECRET": SECRET,
+        "PB_DATA_DIR": str(tmp_path),
+        "PB_LAUNCH_ALLOWLIST": raw,
+    }
+    with pytest.raises(ConfigError):
+        load_settings(values, tmp_path / "no.env")
 
 
 def _test_mode_values(tmp_path: Path) -> dict[str, str]:

@@ -590,7 +590,7 @@ if (paid) test("required OCR with an unverified destination releases the hold wi
     return (await call(page, "GET", `/cases/${caseId}/status`)).payment_state;
   }).toBe("RELEASED");
   await page.reload();
-  await expect(page.locator("#liveStopMessage")).toContainText("correct address for an appeal at this stage");
+  await expect(page.locator("#liveStopMessage")).toContainText("correct mailing address for your appeal step");
   expect(await proof(page, caseId)).toMatchObject({ prepared_attempts: 0, dispatch_manifest: null });
 });
 
@@ -1087,9 +1087,9 @@ test("ticket fact cards keep edits while switching with keyboard and reduced mot
   const groups = page.getByRole("group", { name: "Ticket fact groups" });
   const citation = page.locator("#fact-citation_number");
   await citation.fill("TEST-PB-042");
-  await groups.getByRole("button", { name: "Dates & stage" }).focus();
+  await groups.getByRole("button", { name: "Dates & appeal step" }).focus();
   await page.keyboard.press("Enter");
-  await expect(groups.getByRole("button", { name: "Dates & stage" })).toHaveAttribute("aria-current", "step");
+  await expect(groups.getByRole("button", { name: "Dates & appeal step" })).toHaveAttribute("aria-current", "step");
   await page.keyboard.press("Tab");
   await expect(page.locator("#fact-issue_date")).toBeFocused();
   await groups.getByRole("button", { name: "Ticket & plate" }).click();

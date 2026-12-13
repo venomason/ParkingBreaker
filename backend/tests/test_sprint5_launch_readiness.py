@@ -8,10 +8,13 @@ from pathlib import Path
 from parkingbreaker.address_policy import AddressProvenance
 from parkingbreaker.agencies import MailingAddress
 from parkingbreaker.launch_cities import (
+    BOSTON_LAUNCH_HOSTS,
+    BOSTON_PAID_LAUNCH_HOSTS,
     CHICAGO_OCR_FLOOR,
     CHICAGO_PAYMENT_LOCKBOX_NUMBERS,
     SAUGUS_QUALIFICATION_HOSTS,
     chicago_appeal_address_eligible,
+    chicago_blocks_system_destination,
     chicago_payment_lockbox_address,
     is_saugus_qualification_agency,
 )
@@ -46,8 +49,15 @@ def test_launch_pricing_and_recorded_policy() -> None:
 
 def test_launch_allowlist_and_saugus_qual_only() -> None:
     assert LAUNCH_STANDARD_OFFERED is True
+    # Boston is the only verified paid launch city. There is no two-city set:
+    # Chicago's appeal address is unverified, so it must never be combined into
+    # something that could be handed to an allowlist.
+    assert BOSTON_PAID_LAUNCH_HOSTS == BOSTON_LAUNCH_HOSTS
+    assert CHICAGO_HOST not in BOSTON_PAID_LAUNCH_HOSTS
     assert BOSTON_HOST in LAUNCH_ALLOWLIST
-    assert CHICAGO_HOST in LAUNCH_ALLOWLIST
+    # Chicago is not a verified paid launch city: paused city entry, unverified
+    # appeal address. It must never reach an allowlist that could serve it.
+    assert CHICAGO_HOST not in LAUNCH_ALLOWLIST
     saugus = replace(
         SAN_FRANCISCO,
         id="MA:saugus-ma.gov",
@@ -76,6 +86,22 @@ def test_chicago_lockbox_and_ocr_floor() -> None:
     )
     assert chicago_appeal_address_eligible(
         ocr_confidence=None, provenance=AddressProvenance.CUSTOMER_DIRECTED_UNVERIFIED
+    )
+    chicago = replace(SAN_FRANCISCO, official_domains=(CHICAGO_HOST,))
+    assert chicago_blocks_system_destination(
+        chicago,
+        ocr_confidence=None,
+        provenance=AddressProvenance.SYSTEM_VERIFIED,
+    )
+    assert not chicago_blocks_system_destination(
+        chicago,
+        ocr_confidence=0.90,
+        provenance=AddressProvenance.SYSTEM_VERIFIED,
+    )
+    assert not chicago_blocks_system_destination(
+        chicago,
+        ocr_confidence=None,
+        provenance=AddressProvenance.CUSTOMER_DIRECTED_UNVERIFIED,
     )
 
 

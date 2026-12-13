@@ -25,7 +25,12 @@ from parkingbreaker.payment_records import PaymentClient, mutation_key
 from parkingbreaker.prehold import PreholdDeps
 from parkingbreaker.research.resolution import VehicleRelationship
 from parkingbreaker.research.search import SearchError
-from parkingbreaker.service_policy import LAUNCH_ALLOWLIST, SERVICE_CONTROL, STATE_BASIS
+from parkingbreaker.service_policy import (
+    LAUNCH_ALLOWLIST,
+    LAUNCH_STANDARD_OFFERED,
+    SERVICE_CONTROL,
+    STATE_BASIS,
+)
 from parkingbreaker.session_window import DEFAULT_WINDOW
 from parkingbreaker.stripe_payment import STRIPE_API_VERSION, StripePaymentClient
 from parkingbreaker.transaction_store import SqliteTransactionStore
@@ -140,6 +145,7 @@ def service(
     payments: PaymentClient | None = None,
     clock: Callable[[], datetime] = lambda: NOW,
     launch_allowlist: frozenset[str] | None = None,
+    standard_offered: bool = LAUNCH_STANDARD_OFFERED,
 ) -> CaseService:
     unused: Any = object()
     deps = PreholdDeps(
@@ -155,6 +161,7 @@ def service(
             FakeBlobStore(),
             new_id=lambda: f"{next(counter):032x}",
             launch_allowlist=launch_allowlist,
+            standard_offered=standard_offered,
         )
     )
 
