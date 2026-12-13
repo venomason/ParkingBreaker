@@ -50,6 +50,11 @@ from parkingbreaker.llm import (
 )
 from parkingbreaker.llm_input_budget import UnboundableRequestError
 from parkingbreaker.mail_attempt_store import StorageCorruption
+from parkingbreaker.printed_destination import (
+    STATE_SHOWN,
+    PrintedDestinationOutcome,
+    decide_printed_destination,
+)
 from parkingbreaker.ticket_fact_binding import (
     TicketFactBinding,
     TicketFactBindingError,
@@ -204,6 +209,7 @@ def _reading_result_json(
     primary_model: str | None = None,
     escalation: str | None = None,
     printed_direction_suggestion: str | None = None,
+    printed_direction_confidence: float | None = None,
 ) -> str:
     return json.dumps(
         {
@@ -215,6 +221,7 @@ def _reading_result_json(
             "primary_model": primary_model,
             "escalation": escalation,
             "printed_direction_suggestion": printed_direction_suggestion,
+            "printed_direction_confidence": printed_direction_confidence,
             "fields": {
                 item.field.value: {
                     "state": item.state.value,
@@ -745,6 +752,7 @@ class TicketIntakeCoordinator:
                     primary_model=reading.primary_model,
                     escalation=reading.escalation,
                     printed_direction_suggestion=reading.printed_direction_suggestion,
+                    printed_direction_confidence=reading.printed_direction_confidence,
                 ),
                 _usage_json(reading.usage),
                 ocr_observation=obs,
@@ -804,6 +812,17 @@ class TicketIntakeCoordinator:
                 EXTRACT_OPERATION, current.images
             )
         metadata = _json_object(claim.result_json) if claim.result_json is not None else {}
+        # Rows stored before printed-direction confidence existed carry no such key.
+        # A missing or malformed value must read as None so replay and rollback of an
+        # older reading never crash; None then fails the promotion floor cleanly.
+        raw_confidence = metadata.get("printed_direction_confidence")
+        printed_confidence: float | None = None
+        if (
+            not isinstance(raw_confidence, bool)
+            and isinstance(raw_confidence, (int, float))
+            and 0 <= float(raw_confidence) <= 1
+        ):
+            printed_confidence = float(raw_confidence)
         return s.TicketReadingSnapshot.model_validate(
             {
                 "request_id": claim.request_id,
@@ -816,6 +835,7 @@ class TicketIntakeCoordinator:
                 "printed_direction_suggestion": metadata.get("printed_direction_suggestion")
                 if is_current
                 else None,
+                "printed_direction_confidence": printed_confidence if is_current else None,
             }
         )
 
@@ -1150,6 +1170,57 @@ class TicketIntakeCoordinator:
             review_request_id=confirmation.review_request_id,
             discrepancy_status=confirmation.discrepancy_status.value,
             synthetic=self._deps.synthetic,
+        )
+
+    def printed_destination_outcome(
+        self, workspace_id: str, intake_id: str
+    ) -> PrintedDestinationOutcome | None:
+        """The image-bound printed contest destination for this intake, if any.
+
+        Reads the stored extraction claim and the customer's confirmation, so the
+        evidence is bound to the exact uploaded image digest and the exact transcribed
+        text. Returns None when there is no usable extraction, which leaves the
+        caller's existing refusal untouched.
+        """
+        current = self._load_current_or_none(workspace_id)
+        if current is None:
+            return None
+        extraction = next(
+            (
+                claim
+                for claim in reversed(self._deps.intake.claims_for(intake_id))
+                if claim.operation is IntakeOperation.EXTRACT
+            ),
+            None,
+        )
+        if extraction is None or extraction.result_json is None:
+            return None
+        if extraction.binding_sha256 != input_binding_hash(EXTRACT_OPERATION, current.images):
+            return None
+        metadata = _json_object(extraction.result_json)
+        if bool(metadata.get("refused")):
+            return None
+        text = metadata.get("printed_direction_suggestion")
+        if not isinstance(text, str):
+            return None
+        raw_confidence = metadata.get("printed_direction_confidence")
+        confidence: float | None = None
+        if (
+            not isinstance(raw_confidence, bool)
+            and isinstance(raw_confidence, (int, float))
+            and 0 <= float(raw_confidence) <= 1
+        ):
+            confidence = float(raw_confidence)
+        latest = self._latest_confirmation(intake_id, workspace_id, current.owner)
+        if latest is None or latest.images_sha256 != current.images_digest:
+            return None
+        return decide_printed_destination(
+            is_chicago_issuer=True,
+            state=STATE_SHOWN,
+            text=text,
+            confidence=confidence,
+            images_sha256=current.images_digest,
+            confirmation_id=latest.command_id,
         )
 
     # Status restore -----------------------------------------------------------------

@@ -959,6 +959,9 @@ class TicketReadingField(Model):
     confidence: Annotated[float, Field(ge=0, le=1, allow_inf_nan=False)] | None = None
 
 
+PrintedDirectionConfidence = Annotated[float, Field(ge=0, le=1, allow_inf_nan=False)] | None
+
+
 class TicketReadingSnapshot(Model):
     """The current durable extraction for this workspace, replayable after a restart."""
 
@@ -968,6 +971,9 @@ class TicketReadingSnapshot(Model):
     synthetic: bool = False
     fields: list[TicketReadingField] = Field(default_factory=list)
     printed_direction_suggestion: Annotated[str, Field(max_length=4000)] | None = None
+    # None when the stored reading predates per-direction confidence or the provider did
+    # not report one. It never promotes a destination, but the copied text still shows.
+    printed_direction_confidence: PrintedDirectionConfidence = None
     primary_model: str | None = None
     escalation: (
         Literal[

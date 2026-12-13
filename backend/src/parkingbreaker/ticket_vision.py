@@ -149,6 +149,9 @@ class TicketReading:
     primary_model: str | None = None
     escalation: str | None = None
     printed_direction_suggestion: str | None = None
+    # The weakest shown printed-direction page's estimate. None when the provider did
+    # not report one, which fails promotion closed without discarding the copied text.
+    printed_direction_confidence: float | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.usage, Usage):
@@ -157,6 +160,16 @@ class TicketReading:
             raise ValueError("refused must be a bool")
         if not _is_sha256(self.input_hash):
             raise ValueError("input_hash must be a lowercase sha256 digest")
+        if self.printed_direction_confidence is not None and (
+            type(self.printed_direction_confidence) not in (int, float)
+            or not math.isfinite(self.printed_direction_confidence)
+            or not 0 <= self.printed_direction_confidence <= 1
+        ):
+            raise ValueError("printed direction confidence must be from zero to one")
+        if self.printed_direction_confidence is not None and (
+            self.printed_direction_suggestion is None
+        ):
+            raise ValueError("printed direction confidence requires a suggestion")
         if self.refused:
             if self.fields:
                 raise ValueError("a refused reading carries no suggestions")
@@ -332,6 +345,9 @@ def _field_reading_schema(
                 "properties": {
                     "state": {"type": "string", "enum": [s.value for s in ReadingState]},
                     "text": {"type": ["string", "null"]},
+                    # Optional so a provider that omits it still parses; a missing
+                    # confidence can never promote a destination.
+                    "confidence": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
                 },
             },
         }
@@ -487,24 +503,47 @@ def parse_review(data: JsonValue, confirmed: Mapping[str, str]) -> tuple[FieldRe
         return None
 
 
-def printed_suggestion(pages: JsonValue, image_count: int) -> str | None:
-    """Only suggest complete, bounded text. A missing page cannot mean no directions."""
+def printed_suggestion(pages: JsonValue, image_count: int) -> tuple[str | None, float | None]:
+    """Only suggest complete, bounded text. A missing page cannot mean no directions.
+
+    Returns the combined verbatim text and the minimum per-page confidence. The text
+    is preserved whenever it is complete and bounded, exactly as before; confidence is
+    ``None`` when any shown page omits it, so a provider that does not report it can
+    never promote a destination but still shows the customer the copied directions.
+    """
     if not isinstance(pages, list) or len(pages) != image_count:
-        return None
+        return None, None
     parts: list[str] = []
+    confidences: list[float] = []
+    confidence_missing = False
     for page in pages:
-        if not isinstance(page, dict) or set(page) != {"state", "text"}:
-            return None
+        # "confidence" is optional; any other extra key is still a refusal.
+        if not isinstance(page, dict) or not set(page) <= {"state", "text", "confidence"}:
+            return None, None
+        if not {"state", "text"} <= set(page):
+            return None, None
         text = page["text"]
         if page["state"] == "not_shown" and text is None:
             continue
         if page["state"] != "shown" or not isinstance(text, str) or not text.strip():
-            return None
+            return None, None
         if any(ord(c) < 32 and c not in "\r\n\t" for c in text):
-            return None
+            return None, None
+        raw_confidence = page.get("confidence")
+        if (
+            isinstance(raw_confidence, bool)
+            or not isinstance(raw_confidence, (int, float))
+            or not (0 <= float(raw_confidence) <= 1)
+        ):
+            confidence_missing = True
+        else:
+            confidences.append(float(raw_confidence))
         parts.append(text)
     combined = "\n".join(parts)
-    return combined if 0 < len(combined) <= 4000 else None
+    if not 0 < len(combined) <= 4000:
+        return None, None
+    # The weakest shown page governs; a confident page cannot cover an unsure one.
+    return combined, (None if confidence_missing or not confidences else min(confidences))
 
 
 def _parse_reading(data: JsonValue) -> tuple[FieldReading, ...]:
@@ -767,10 +806,13 @@ class TicketVisionReader:
             raise
         ended = self._monotonic()
         data = _coerce_reading_payload(data)
-        suggestion = None
+        suggestion: str | None = None
+        suggestion_confidence: float | None = None
         if self._directions and isinstance(data, dict):
             fields = dict(data)
-            suggestion = printed_suggestion(fields.pop("printed_directions", None), len(validated))
+            suggestion, suggestion_confidence = printed_suggestion(
+                fields.pop("printed_directions", None), len(validated)
+            )
             data = fields
         parsed = parse_reading(data)
         if parsed is None:
@@ -782,7 +824,13 @@ class TicketVisionReader:
                 reading=result,
             )
             return result
-        result = TicketReading(parsed, usage, binding, printed_direction_suggestion=suggestion)
+        result = TicketReading(
+            parsed,
+            usage,
+            binding,
+            printed_direction_suggestion=suggestion,
+            printed_direction_confidence=suggestion_confidence,
+        )
         self._last_extract_trace = ExtractTrace(
             started_monotonic=started,
             ended_monotonic=ended,

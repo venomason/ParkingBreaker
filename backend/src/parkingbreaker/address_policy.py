@@ -45,11 +45,19 @@ class AddressProvenance(StrEnum):
 class EvidenceKind(StrEnum):
     OFFICIAL_SOURCE_QUOTE = "OFFICIAL_SOURCE_QUOTE"
     RESOLUTION_CHECK = "RESOLUTION_CHECK"
+    # A contest-by-mail destination read verbatim from the customer's own uploaded
+    # ticket back, Notice of Violation or contest envelope, bound to those exact image
+    # bytes and explicitly confirmed by the customer. See printed_destination.
+    TICKET_PRINTED_ADDRESS = "TICKET_PRINTED_ADDRESS"
     LLM_SUMMARY = "LLM_SUMMARY"
 
 
 DETERMINISTIC_EVIDENCE_KINDS: frozenset[EvidenceKind] = frozenset(
-    {EvidenceKind.OFFICIAL_SOURCE_QUOTE, EvidenceKind.RESOLUTION_CHECK}
+    {
+        EvidenceKind.OFFICIAL_SOURCE_QUOTE,
+        EvidenceKind.RESOLUTION_CHECK,
+        EvidenceKind.TICKET_PRINTED_ADDRESS,
+    }
 )
 
 

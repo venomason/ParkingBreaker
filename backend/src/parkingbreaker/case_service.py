@@ -165,6 +165,7 @@ from parkingbreaker.intake_store import (
 from parkingbreaker.launch_cities import (
     chicago_blocks_system_destination,
     chicago_payment_lockbox_address,
+    is_chicago_launch_agency,
     ticket_mentions_tow_or_impound,
 )
 from parkingbreaker.llm import LlmBudgetExceeded, LlmProviderError, Usage
@@ -213,6 +214,7 @@ from parkingbreaker.prehold import (
     run_prehold,
 )
 from parkingbreaker.prices import CERTIFIED_CENTS, STANDARD_CENTS
+from parkingbreaker.printed_destination import PrintedDestinationEvidence
 from parkingbreaker.research.extractor import Extractor
 from parkingbreaker.research.findings import FindingStatus, verify_quote
 from parkingbreaker.research.fulfilment import (
@@ -2961,6 +2963,24 @@ class CaseService:
         except IntakeConflict as exc:
             raise ServiceConflict(str(exc)) from None
 
+    def _printed_destination_evidence(
+        self, record: IntakeRecord
+    ) -> PrintedDestinationEvidence | None:
+        """Image-bound contest destination read from the customer's own uploaded ticket.
+
+        None when there is no such evidence or it fails any deterministic guard, which
+        leaves the existing refusal in place. A customer-typed address can never appear
+        here: only text transcribed from the bound images reaches this path.
+        """
+        coordinator = self._deps.ticket_intake
+        if coordinator is None or record.agency_json is None:
+            return None
+        agency = decode_agency(record.agency_json)
+        if not is_chicago_launch_agency(agency):
+            return None
+        outcome = coordinator.printed_destination_outcome(record.workspace_token, record.intake_id)
+        return None if outcome is None else outcome.evidence
+
     def _destination_address(
         self, record: IntakeRecord, research: ResearchResult
     ) -> MailingAddress:
@@ -2971,16 +2991,46 @@ class CaseService:
         ):
             raise ServiceConflict("destination_verification_required")
         if saved is None:
+            agency = decode_agency(record.agency_json) if record.agency_json is not None else None
+            printed = self._printed_destination_evidence(record)
+            if printed is not None:
+                # The customer's own document establishes the destination. Every
+                # deterministic guard passed in printed_destination; the evidence is
+                # bound to the exact uploaded bytes and the exact transcribed text.
+                self._refuse_payment_address(record, printed.address)
+                decision = DestinationDecision(
+                    record.intake_id,
+                    record.owner,
+                    printed.address,
+                    printed.fingerprint,
+                    AddressProvenance.SYSTEM_VERIFIED,
+                    ADDRESS_REFUND_POLICY_VERSION,
+                    self._deps.clock(),
+                    verification_evidence=(
+                        EvidenceRef(
+                            printed.printed_text_sha256,
+                            printed.printed_text_sha256,
+                            EvidenceKind.TICKET_PRINTED_ADDRESS,
+                        ),
+                    ),
+                )
+                try:
+                    saved = self._store.save_destination_decision(
+                        record.intake_id, record.owner, decision, None
+                    )
+                except IntakeConflict as exc:
+                    raise ServiceConflict(str(exc)) from None
+                return saved.decision.address
             address = self._mailing_address(research)
             self._refuse_payment_address(record, address)
-            if record.agency_json is not None:
-                agency = decode_agency(record.agency_json)
-                if chicago_blocks_system_destination(
-                    agency,
-                    ocr_confidence=None,
-                    provenance=AddressProvenance.SYSTEM_VERIFIED,
-                ):
-                    raise ServiceConflict("destination_verification_required")
+            if agency is not None and chicago_blocks_system_destination(
+                agency,
+                ocr_confidence=None,
+                provenance=AddressProvenance.SYSTEM_VERIFIED,
+            ):
+                # A web/seed-derived Chicago address stays refused: only the customer's
+                # own image-bound document may establish a Chicago destination.
+                raise ServiceConflict("destination_verification_required")
             official = {
                 source.sha256
                 for source in research.sources
