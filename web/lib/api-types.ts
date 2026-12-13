@@ -2165,6 +2165,8 @@ export interface components {
             fields?: components["schemas"]["TicketReadingField"][];
             /** Printed Direction Suggestion */
             printed_direction_suggestion?: string | null;
+            /** Printed Direction Confidence */
+            printed_direction_confidence?: number | null;
             /** Primary Model */
             primary_model?: string | null;
             /** Escalation */
