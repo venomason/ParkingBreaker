@@ -801,6 +801,7 @@
         "synthetic": false,
         "fields": [],
         "printed_direction_suggestion": null,
+        "printed_direction_confidence": null,
         "primary_model": null,
         "escalation": null,
         "confidence_basis": "uncalibrated model estimate"
