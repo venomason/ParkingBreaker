@@ -428,7 +428,7 @@ for (const selectedOwner of [true, false]) {
     if (selectedOwner) {
       await expect(page.locator("#issuerCard")).toContainText("Town of Saugus");
       await page.locator('input[value="certified"]').check();
-      await expect(page.locator("#actAuthBtn")).toHaveText(/Authorize \$24\.99 \(test card\)/);
+      await expect(page.locator("#actAuthBtn")).toHaveText(/Authorize \$25 \(test card\)/);
       await expect(page.locator("#actAuthBtn")).toBeDisabled();
       await page.locator("#termsAccepted").check();
       await expect(page.locator("#actAuthBtn")).toBeEnabled();

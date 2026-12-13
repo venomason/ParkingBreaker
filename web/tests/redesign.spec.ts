@@ -74,7 +74,7 @@ test("appeal rules link the official wording to its source and hide retired code
       {fact: "MANDATORY_FORMS", status: "UNKNOWN"}
     ]
   }}, "LiveResearch"));
-  await expect(page.locator(".research-detail")).toContainText("City Parking Office · first-level review");
+  await expect(page.locator(".research-detail")).toContainText("City Parking Office · Appeal step: first-level review");
   await expect(page.getByRole("link", {name: "Read the official source"})).toHaveAttribute("href", url);
   await expect(page.locator(".finding")).toHaveCount(2);
   await expect(page.locator(".findings")).toContainText("Enter the provision printed on your ticket in box four.");
@@ -93,7 +93,7 @@ for(const phase of ["paid","controlled_free_beta"] as const){
       await page.goto("/");
       await expect(page.locator("#actSnap")).toBeVisible();
       await expect(page.getByRole("heading",{level:1})).toHaveText("Appeal your parking ticket in your own words.");
-      await expect(page.locator("#intake-title")).toHaveText("As soon as you spot a ticket, start taking photos.");
+      await expect(page.locator("#intake-title")).toHaveText("Photograph the ticket and the area right away.");
       expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
       await page.locator("#actSnap").focus();
       expect(await page.locator("#actSnap").evaluate(e=>getComputedStyle(e).outlineStyle)).not.toBe("none");

@@ -31,10 +31,10 @@ for (const phase of ["paid", "controlled_free_beta"] as const) {
       await page.goto("/");
       await expect(page.locator("#actSnap")).toBeVisible();
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("Appeal your parking ticket in your own words.");
-      await expect(page.locator("#intake-title")).toHaveText("As soon as you spot a ticket, start taking photos.");
+      await expect(page.locator("#intake-title")).toHaveText("Photograph the ticket and the area right away.");
       await expect(page.locator(".workflow-list > li")).toHaveCount(6);
       await expect(page.locator(".intake-trust")).toContainText("delivery guarantee");
-      await expect(page.locator(".intake-trust")).toContainText("without evaluating the merits");
+      await expect(page.locator(".intake-trust")).toContainText("evaluate the merits of your appeal");
       await expect(page.locator(".desk-aside")).toHaveCount(0);
       if (phase === "paid") await expect(page.getByLabel("Assigned certified mailing price")).toContainText("$25.00");
       else {
@@ -100,8 +100,8 @@ test("the five photo illustrations use the owner's exact statement and keep tick
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const intro = page.locator(".intake-introduction");
-  await expect(intro.locator("#intake-title")).toHaveText("As soon as you spot a ticket, start taking photos.");
-  await expect(intro.locator(".curbside-intro")).toHaveText("Get both sides of the ticket and photos of the area around your car. You can review them later and choose which ones accurately support what you’re saying.");
+  await expect(intro.locator("#intake-title")).toHaveText("Photograph the ticket and the area right away.");
+  await expect(intro.locator(".curbside-intro")).toHaveText("Get both sides of the ticket and clear photos of the area around your car. You can review them later and keep only the ones that accurately support your statement.");
   const pictures = intro.getByRole("img");
   await expect(pictures).toHaveCount(5);
   await expect(intro.locator("figcaption")).toHaveCount(0);
