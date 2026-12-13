@@ -74,7 +74,12 @@ async function ticketReadingStatusFor(view: WorkspaceView): Promise<TicketReadin
   };
 }
 
-export function plainError(error: unknown): string {
+// Exported at the foot of this file so the focused route can reuse this error
+// table instead of duplicating it. The export is a separate statement on
+// purpose: destination-choice.spec.ts reads this function declaration's own
+// source text and evaluates it in isolation, so the declaration itself must
+// stay free of an `export` keyword.
+function plainError(error: unknown): string {
   const detail = error instanceof ApiError ? error.detail : "request_failed";
   const known: Record<string, string> = {
     network_unavailable: "We couldn’t reach the service. Check your connection and try again.",
@@ -146,6 +151,10 @@ export function plainError(error: unknown): string {
   };
   return known[detail] ?? "We couldn’t confirm that action. Keep this page open and retry; check the saved status before repeating payment or mailing.";
 }
+
+// Named export kept separate from the declaration above so the declaration's
+// own source text stays free of an `export` keyword.
+export { plainError };
 
 // ─── Canvas PDF ──────────────────────────────────────────────────────────────
 

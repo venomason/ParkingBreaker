@@ -1,9 +1,39 @@
 import { expect, test } from "@playwright/test";
 
 // The focused shell is only reachable when the proxy rewrites `/` to `/start`,
-// which needs PB_FOCUSED_UI=1 at request time. Without it these tests would
-// exercise the legacy journey, so they skip rather than pass vacuously.
+// which needs PB_FOCUSED_UI=1 at request time.
+//
+// Two groups of tests:
+//   - the flag-off group always runs, and proves the focused shell is NOT
+//     reachable and the legacy journey still is;
+//   - the flag-on group needs PB_FOCUSED_UI=1 and a running server, and proves
+//     the zero-scroll contract.
+// Neither group may pass vacuously, so the flag-on group skips rather than
+// silently asserting against the legacy journey.
 const FOCUSED = process.env.PB_FOCUSED_UI === "1";
+
+test.describe("focused shell is not reachable when the flag is off", () => {
+  test("/start is refused", async ({ page }) => {
+    test.skip(FOCUSED, "with the flag on, /start is the live focused route");
+    const response = await page.goto("/start");
+    expect(response?.status()).toBe(404);
+    // The focused shell must not render even if the status were ever wrong.
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(0);
+  });
+
+  test("/ serves the legacy journey with no focused CSS", async ({ page }) => {
+    test.skip(FOCUSED, "with the flag on, / serves the focused shell");
+    await page.goto("/");
+    await expect(page.locator("body")).not.toContainText("Add a photo of your ticket");
+    // The focused shell's scoped class must never appear on the legacy route.
+    const focusedClasses = await page.evaluate(() =>
+      Array.from(document.querySelectorAll("[class]"))
+        .flatMap((el) => Array.from(el.classList))
+        .filter((name) => name.startsWith("focused_")),
+    );
+    expect(focusedClasses).toEqual([]);
+  });
+});
 
 test.describe("focused shell", () => {
   test.skip(!FOCUSED, "needs PB_FOCUSED_UI=1 and a running server on the base URL");

@@ -88,6 +88,16 @@
 /*
  * The only scrollable region is the task card itself, never the document. If a
  * task overflows, this scrolls internally while the action zone stays pinned.
+ *
+ * `min-height: 0` is what lets this flex child shrink below its content height
+ * instead of forcing the shell to grow. `overscroll-behavior: contain` stops a
+ * scroll that runs out of content from chaining to the document, so the page
+ * itself never starts scrolling behind the pinned action.
+ *
+ * Sprint 1 will put form inputs and validation banners in here. A virtual
+ * keyboard cuts the visible viewport, and 200% text zoom makes the content
+ * taller than the shell, so this region must scroll rather than clip. Anything
+ * focused inside must be able to scroll into view above the action zone.
  */
 .task {
   flex: 1 1 auto;
@@ -97,7 +107,9 @@
   align-items: center;
   overflow-y: auto;
   overflow-x: hidden;
+  overscroll-behavior: contain;
   padding: var(--fs-pad);
+  scroll-padding-bottom: 12px;
 }
 
 .taskCard {
