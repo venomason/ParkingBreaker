@@ -74,7 +74,7 @@ async function ticketReadingStatusFor(view: WorkspaceView): Promise<TicketReadin
   };
 }
 
-function plainError(error: unknown): string {
+export function plainError(error: unknown): string {
   const detail = error instanceof ApiError ? error.detail : "request_failed";
   const known: Record<string, string> = {
     network_unavailable: "We couldn’t reach the service. Check your connection and try again.",
