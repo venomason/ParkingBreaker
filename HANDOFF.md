@@ -1,5 +1,17 @@
 # ParkingBreaker launch handoff
 
+## Focused UI front end (2026-12-13)
+
+**A second front end is in flight on `focused-ui`. It changes presentation only — business, legal and copy content are reused, never re-authored.**
+
+- **Sprint 0 shipped.** A zero-scroll (`100dvh`) shell behind `PB_FOCUSED_UI=1`, reached through a request-time rewrite in `web/proxy.ts`. With the flag unset or `0`, every request passes through untouched and the legacy journey keeps serving `/`.
+- **Two gates, both required.** `web/proxy.ts` returns 404 for a direct `/start` request when the flag is off, and `web/app/(focused)/layout.tsx` calls `notFound()`. The focused route is an internal target of the rewrite, never a public URL.
+- **Sprint 0 is hardened.** Carbon's adversarial audit found a direct-`/start` 404 gap, query-string loss on the rewrite and CSS that was unsafe under keyboard navigation and 200% zoom. All three are fixed.
+- **Sprint 1 (Milestone 1 — Your ticket) is the next task and is not started.** Photo slots, the vision reading, fact comparison and confirmation, driven through the existing `lib/api.ts` calls and `lib/intake.ts` validation.
+- **Full plan, architecture and invariants:** [docs/plans/focused-ui.md](docs/plans/focused-ui.md).
+
+Do not enable `PB_FOCUSED_UI` outside the isolated rehearsal. The legacy journey is the shipping surface until the owner says otherwise.
+
 ## Pre-launch closed state (2026-12-12)
 
 **We are not ready to launch. The public site is deliberately closed and must stay unusable by random visitors.**
