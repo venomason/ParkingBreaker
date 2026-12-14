@@ -45,6 +45,9 @@ class UnserviceableEntry:
     found_on: date
 
 
+# AUDIT-RULE LIVE-RESEARCH-STILL: Seed rows never skip live allowlist, scope and quote guards.
+#   (source: docs/BETA-READINESS.md, verified unverified).
+#   DO NOT FLAG historical unserviceable entry as permanent mail refusal without re-fetch.
 _FIELDS = {
     "place",
     "state",

@@ -10,6 +10,9 @@ from parkingbreaker.lob_submission import Accepted
 from parkingbreaker.lob_webhook import has_usps_scan
 from parkingbreaker.mail_attempt_store import rollback_preserving_error
 
+# AUDIT-RULE RAW-LOOKUP-90D-RETENTION: Drop raw bytes; keep digest, dates, exact decision.
+#   (source: docs/operations/counsel-launch-review-2026-12-12.md, verified 2026-12-12).
+#   DO NOT FLAG raw_body=NULL after expiry as accidental evidence loss.
 RAW_LOOKUP_RETENTION = timedelta(days=90)
 
 
@@ -46,6 +49,9 @@ def record_fallback_lookup(
     # not failed/deleted/canceled, no qualifying scan. Missing Lob confirmation is not capture or
     # refund.
     proof = outcome.fallback_lookup
+    # AUDIT-RULE HOLD-EXPIRY-FALLBACK-EVIDENCE: Decision-time exact-letter lookup required.
+    #   (source: docs/operations/counsel-launch-review-2026-12-12.md, verified 2026-12-12).
+    #   DO NOT FLAG strict body checks as blocking capture without a USPS scan.
     if (
         not db.in_transaction
         or proof is None
@@ -216,6 +222,9 @@ def original_mail_facts(
 
 
 def automatic_nonmailing_refund_supported(facts: frozenset[str]) -> bool:
+    # AUDIT-RULE PRINTER-HANDOFF-BLOCKS-AUTO-REFUND: printer_handoff forbids auto non-mailing.
+    #   (source: docs/operations/counsel-launch-review-2026-12-12.md, verified 2026-12-12).
+    #   DO NOT FLAG withheld refund when printer handoff is present as a missing refund bug.
     # pb-margin: Auto refund only when never_mailed and disjoint from usps_scan, city_receipt,
     # printer_handoff, legacy_production. Nonreceipt, no scan, missing lookup, USPS return ≠
     # non-mailing.

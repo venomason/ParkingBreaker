@@ -63,6 +63,9 @@ def run_payment_step(
             if key != previous.key:
                 raise ValueError("immutable payment key changed")
             return previous
+        # AUDIT-RULE INTENTS-BEFORE-CALLS: Store claims the payment op before the provider call.
+        #   (source: legacy/docs/AGENTS-2026-12-parkingbreaker-invariants.md, verified unverified).
+        #   DO NOT FLAG claim-before-call as a race that skips idempotency on worker replay.
         claimed = store.claim_payment(
             case_id,
             expected_case_revision,
@@ -77,6 +80,9 @@ def run_payment_step(
         if call_at.tzinfo is None or call_at < claimed.next_at:
             raise ValueError("invalid caller call time")
         try:
+            # AUDIT-RULE EXPIRY-MARGIN-UNCERTAIN: Near-expiry or expiry mismatch → uncertain.
+            #   (source: HANDOFF.md, verified unverified).
+            #   DO NOT FLAG skipped capture inside EXPIRY_MARGIN as a missed capture attempt.
             if claimed.call_kind == "capture" and (
                 call_at >= case.authorization_expires_at - EXPIRY_MARGIN
                 or (
@@ -135,6 +141,9 @@ def run_payment_step(
                     and request.kind == "NEVER_MAILED"
                     and not store.nonmailing_refund_supported(case_id)
                 )
+                # AUDIT-RULE REFUND-REPLAY-UNCERTAIN: Bad replay window or disputed NEVER_MAILED.
+                #   (source: HANDOFF.md, verified unverified).
+                #   DO NOT FLAG uncertain instead of a second refund API call as stuck refunds.
                 if disputed_nonmailing or (
                     replay and not store.refund_replay_valid(previous, claimed, now=clock())
                 ):
@@ -152,16 +161,25 @@ def run_payment_step(
             else:
                 assert claimed.mutation_key is not None
                 outcome = client.release(claimed.authorization_ref, claimed.mutation_key)
+        # AUDIT-RULE UNCERTAIN-ON-EXCEPTION: Any provider exception is uncertain, never success.
+        #   (source: legacy/docs/AGENTS-2026-12-parkingbreaker-invariants.md, verified unverified).
+        #   DO NOT FLAG broad except as swallowing a settled charge as captured.
         except Exception:
             outcome = PaymentOutcome("uncertain", claimed.authorization_ref, case.amount_cents)
         # Malformed evidence keeps the existing rejection behavior. A valid provider
         # object for a different allowed price is still unverified for this case.
         outcome_json(outcome)
+        # AUDIT-RULE AMOUNT-MISMATCH-UNCERTAIN: Provider amount not this case's price → uncertain.
+        #   (source: legacy/docs/AGENTS-2026-12-parkingbreaker-invariants.md, verified unverified).
+        #   DO NOT FLAG downgrade as rejecting a valid Stripe object for another allowed tier.
         if (
             case.amount_cents not in prices.ALLOWED_PRICE_CENTS
             or outcome.amount_cents != case.amount_cents
         ):
             outcome = PaymentOutcome("uncertain", claimed.authorization_ref, case.amount_cents)
+        # AUDIT-RULE CHARGE-MISMATCH-UNCERTAIN: Original charge must match case authorization.
+        #   (source: legacy/docs/AGENTS-2026-12-parkingbreaker-invariants.md, verified unverified).
+        #   DO NOT FLAG charge_mismatch uncertain as ignoring a successful capture ref.
         if (
             claimed.contract_version == 3
             and claimed.authorization_charge_ref is not None

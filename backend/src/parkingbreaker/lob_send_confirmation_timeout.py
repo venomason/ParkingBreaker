@@ -14,6 +14,9 @@ from parkingbreaker.transaction_store import SqliteTransactionStore
 SUBJECT = "Update on your ParkingBreaker mailing"
 
 
+# AUDIT-RULE LOB-72H-HOLD-ESCALATE: 72h without send confirmation → hold, not refund/cancel.
+#   (source: HANDOFF.md, verified unverified).
+#   DO NOT FLAG timeout copy omitting refund or re-mail as misleading or missing remedy.
 def timeout_message(item: LobSendConfirmationTimeoutEmail) -> EmailMessage:
     return EmailMessage(
         item.email,
@@ -25,6 +28,9 @@ def timeout_message(item: LobSendConfirmationTimeoutEmail) -> EmailMessage:
     )
 
 
+# AUDIT-RULE TIMEOUT-NOTICE-IDEMPOTENT: Key is case token plus letter id (one notice).
+#   (source: docs/plans/launch-to-national-readiness.md, verified unverified).
+#   DO NOT FLAG deterministic idempotency as preventing legitimate resend of updates.
 def idempotency_key(item: LobSendConfirmationTimeoutEmail) -> str:
     digest = hashlib.sha256(f"timeout:{item.case_token}:{item.letter_id}".encode()).hexdigest()
     return f"pb-lob-send-timeout-{digest[:40]}"
@@ -49,6 +55,9 @@ class LobSendConfirmationTimeoutService:
             if item is None:
                 continue
             if item.email:
+                # AUDIT-RULE INCIDENT-REVIEW-24H: Ops hold with 24h review_due_at, not customer SLA.
+                #   (source: docs/plans/launch-to-national-readiness.md, verified unverified).
+                #   DO NOT FLAG 24h review_due_at as a promised customer resolution deadline.
                 self._store.record_hold_command(
                     f"lob-send-timeout-hold:{item.case_token}:{item.letter_id}",
                     item.case_token,

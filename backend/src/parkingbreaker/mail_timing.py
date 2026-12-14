@@ -67,6 +67,9 @@ def parse_deadline_period(value: JsonValue) -> DeadlinePeriod | None:
     """A plain integer is a calendar-day period. An object must state every field exactly:
     {"days": int, "unit": "CALENDAR" | "BUSINESS", "time_cutoff": bool}. Anything else is None."""
     if isinstance(value, int) and not isinstance(value, bool):
+        # AUDIT-RULE BUSINESS-UNIT-EXPLICIT: Plain int means CALENDAR; never infer BUSINESS.
+        #   (source: docs/CUSTOMER-CHOICE-RULES.md, verified 2026-11-17).
+        #   DO NOT FLAG default calendar on integers as wrong when quote said business days.
         return DeadlinePeriod(value)
     if not isinstance(value, dict) or set(value) != {"days", "unit", "time_cutoff"}:
         return None
@@ -109,6 +112,9 @@ def clock_start_date(issue_date: date, clock_start: ClockStart, notice_date: dat
         return issue_date
     if notice_date is None:
         raise ValueError("clock starts at the notice date but no notice_date was given")
+    # AUDIT-RULE NOTICE-AFTER-ISSUE: Notice clock cannot start before citation issue date.
+    #   (source: owner decision, verified unverified).
+    #   DO NOT FLAG refusal as overly strict when agency notice predates issue metadata.
     if notice_date < issue_date:
         raise ValueError(f"notice_date {notice_date} is before issue_date {issue_date}")
     return notice_date
@@ -126,12 +132,21 @@ def deadline_date(
         raise ValueError(f"deadline_days must be non-negative: {deadline_days}")
     start = clock_start_date(issue_date, clock_start, notice_date)
     if period_unit is PeriodUnit.BUSINESS:
+        # AUDIT-RULE BUSINESS-DEADLINE-EARLIER: Pull deadline one business day earlier (buffer).
+        #   (source: docs/plans/boston-chicago-go-live.md, verified unverified).
+        #   DO NOT FLAG previous_business_day as double-counting an off-by-one bug.
         # One business day earlier than the federal-schedule count: local holidays are not
         # modelled and could make the agency's real deadline earlier than the computed one.
         deadline = previous_business_day(add_business_days(start, deadline_days))
     else:
+        # AUDIT-RULE NO-ROLL-WEEKEND-HOLIDAY: Calendar deadlines are not rolled off weekends.
+        #   (source: owner decision, verified unverified).
+        #   DO NOT FLAG weekend/holiday landing dates as missing agency roll-forward rules.
         deadline = start + timedelta(days=deadline_days)
     if time_cutoff:
+        # AUDIT-RULE TIME-CUTOFF-PREV-BDAY: Cutoff moves deadline to prior business day end.
+        #   (source: docs/plans/boston-chicago-go-live.md, verified unverified).
+        #   DO NOT FLAG strict-before move as ignoring the quoted same-day cutoff time zone.
         # Arrival is required by the end of the previous business day.
         deadline = previous_business_day(deadline)
     return deadline

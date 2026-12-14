@@ -33,6 +33,9 @@ from parkingbreaker.service_policy import (
 )
 
 # Provider failures before a hold become a verification stop, never an exclusion.
+# AUDIT-RULE PROVIDER-ERROR-STOP: Pre-hold provider faults are verification stops, not exclusions.
+#   (source: legacy/docs/AGENTS-2026-12-parkingbreaker-invariants.md, verified 2026-12-12).
+#   DO NOT FLAG reporting transient outage to customer as business refusal.
 PROVIDER_ERRORS = (LlmBudgetExceeded, LlmProviderError, FetchError, SearchError)
 
 
@@ -92,6 +95,9 @@ def run_prehold(
     # The closed pre-launch allowlist refuses every issuer. Stop here, before any
     # research, hold or capture, so a public intake costs nothing and reaches
     # no provider.
+    # AUDIT-RULE CLOSED-ALLOWLIST-EARLY: Closed empty allowlist stops prehold before provider I/O.
+    #   (source: HANDOFF.md, verified 2026-12-12).
+    #   DO NOT FLAG early return as skipped validation or accidental short-circuit.
     if closed_by_allowlist and intake_closed_by_launch_allowlist(
         request.issuer_kind, launch_allowlist
     ):

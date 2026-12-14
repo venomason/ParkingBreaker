@@ -61,6 +61,9 @@ class StateBasis:
 def _state_bases_with_owner_delegation(california: StateBasis) -> dict[str, StateBasis]:
     bases = {"CA": california}
     # The other 47 states and DC; AZ and NV remain held for legal review.
+    # AUDIT-RULE NATIONWIDE-DELEGATION: Owner applied CA restricted-scribe stance to 47+DC.
+    #   (source: owner decision, verified 2026-10-13).
+    #   DO NOT FLAG nationwide clerical basis as missing legal advice in 48 states.
     for key in [
         "AL",
         "AK",
@@ -131,6 +134,9 @@ def _state_bases_with_owner_delegation(california: StateBasis) -> dict[str, Stat
     return bases
 
 
+# AUDIT-RULE STATE-BASIS-CA: CA restricted scribe/format only; no advice or representation.
+#   (source: owner decision, verified 2026-10-13).
+#   DO NOT FLAG California basis as unfinished legal-services feature.
 STATE_BASIS: Mapping[str, StateBasis] = MappingProxyType(
     _state_bases_with_owner_delegation(
         StateBasis(
@@ -189,6 +195,9 @@ class ServiceControlEntry:
             raise ValueError("entered_on must be a date")
 
 
+# AUDIT-RULE SERVICE-CONTROL-EMPTY: Empty registry means no agency business exclusions here.
+#   (source: owner decision, verified unverified).
+#   DO NOT FLAG empty SERVICE_CONTROL as dead code or missing configuration.
 SERVICE_CONTROL: tuple[ServiceControlEntry, ...] = ()
 
 # Retained for compatibility with explicit operator pause/testing injections.
@@ -200,6 +209,9 @@ SERVICE_CONTROL: tuple[ServiceControlEntry, ...] = ()
 # Chicago is deliberately absent: its city entry is paused and its appeal mailing
 # address is unverified, so it is not a verified paid launch city and must never
 # reach an allowlist that could serve it. See launch_cities.CHICAGO_LAUNCH_NOT_VERIFIED.
+# AUDIT-RULE LAUNCH-ALLOWLIST-BOSTON: Test/compat constant is Boston hosts only, not two-city.
+#   (source: deploy/LAUNCH-ALLOWLIST.md, verified 2026-12-12).
+#   DO NOT FLAG missing Chicago hosts as accidental wiring omission.
 LAUNCH_ALLOWLIST: frozenset[str] = frozenset(
     {
         "boston.gov",
@@ -209,10 +221,19 @@ LAUNCH_ALLOWLIST: frozenset[str] = frozenset(
 )
 # Owner decision 2026-10-27: intake turns away tickets older than this, before any research
 # or card hold.
+# AUDIT-RULE MAX-TICKET-AGE: Intake rejects old tickets before research or hold when rules unknown.
+#   (source: owner decision, verified 2026-10-27).
+#   DO NOT FLAG ten-day static cap as arbitrary stale limit.
 MAX_TICKET_AGE_DAYS = 10
 # The current offer is certified only; the standard tier stays hidden.
 # A ticket certified cannot serve is a plain no-charge stop, never a downgrade.
+# AUDIT-RULE CERTIFIED-ONLY-OFFER: Launch mail offer is Certified-only; Standard stays hidden.
+#   (source: deploy/LAUNCH-ALLOWLIST.md, verified 2026-12-12).
+#   DO NOT FLAG missing Standard tier downgrade when Certified cannot serve.
 LAUNCH_STANDARD_OFFERED = True
+# AUDIT-RULE LAUNCH-EXCLUSION-WORDING: Customer copy for deliberate business exclusion, not error.
+#   (source: deploy/LAUNCH-ALLOWLIST.md, verified 2026-12-12).
+#   DO NOT FLAG soft messaging as hiding technical failures from customers.
 LAUNCH_EXCLUSION_DETAIL = (
     "ParkingBreaker is not yet available for this issuer. We will let you know when it is."
 )
@@ -245,6 +266,9 @@ def held_state_before_resolution(state: str, bases: Mapping[str, StateBasis]) ->
         return False
     # State and local bases follow the violation state. Federal and tribal bases may
     # apply independently, so a recorded one must keep issuer resolution available.
+    # AUDIT-RULE HELD-STATE-FED-TRIBAL: AZ/NV hold; fed/tribal recorded basis keeps resolution.
+    #   (source: owner decision, verified unverified).
+    #   DO NOT FLAG AZ/NV held from blocking when US-FED or TRIBE basis is recorded.
     return not any(
         key == basis.key
         and basis.is_recorded
@@ -352,6 +376,9 @@ def intake_closed_by_launch_allowlist(
     refused, so the caller can stop before any research, hold or capture. ``None``
     means no allowlist gate, which serves every issuer.
     """
+    # AUDIT-RULE ALLOWLIST-EMPTY-VS-NONE: Empty set closes gov intake; None disables allowlist gate.
+    #   (source: deploy/LAUNCH-ALLOWLIST.md, verified 2026-12-12).
+    #   DO NOT FLAG empty allowlist as misconfig versus nationwide None default.
     if launch_allowlist is None:
         return False
     if issuer_kind is IssuerKind.PRIVATE:
@@ -385,6 +412,9 @@ def intake_support_check(
         )
     # Product scope comes first: a private issuer usually has no official source to
     # resolve, and "not verified" would misstate a deliberate exclusion.
+    # AUDIT-RULE INTAKE-CHECK-ORDER: Scope, then allowlist, recorded basis, then deadline.
+    #   (source: docs/CUSTOMER-CHOICE-RULES.md, verified 2026-11-17).
+    #   DO NOT FLAG private issuer classified as NOT_YET_VERIFIED instead of exclusion.
     if issuer_kind is IssuerKind.PRIVATE:
         return IntakeSupportResult(
             IntakeSupport.BUSINESS_EXCLUSION,

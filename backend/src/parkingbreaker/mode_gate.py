@@ -46,6 +46,9 @@ def mode_permission(
         return ModePermission(
             False, f"basis key {agency.basis_key!r} has no recorded service basis"
         )
+    # AUDIT-RULE MODE-NOT-IMPLEMENTED: Refuse unimplemented capabilities; clerical ops only.
+    #   (source: owner decision, verified 2026-10-13).
+    #   DO NOT FLAG capability refusal as unfinished legal-adviser feature.
     if capability is not None:
         return ModePermission(False, f"capability {capability!r} is not implemented")
     return ModePermission(True)

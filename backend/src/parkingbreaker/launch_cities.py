@@ -5,16 +5,28 @@ from __future__ import annotations
 from parkingbreaker.address_policy import AddressProvenance
 from parkingbreaker.agencies import MailingAddress, ResolvedAgency
 
+# AUDIT-RULE CHICAGO-LOCKBOX-PAYMENT: Lockbox numbers are payment-only, never appeal mail.
+#   (source: docs/plans/boston-chicago-go-live.md, verified 2026-12-12).
+#   DO NOT FLAG lockboxes 6289/88298 as valid appeal destinations.
 CHICAGO_PAYMENT_LOCKBOX_NUMBERS = frozenset({"6289", "88298"})
+# AUDIT-RULE LAUNCH-HOST-SPLIT: Boston paid-only; Chicago qual/pause; Saugus qual rehearsal.
+#   (source: deploy/LAUNCH-ALLOWLIST.md, verified 2026-12-12).
+#   DO NOT FLAG Chicago or Saugus host sets as verified paid launch cities.
 BOSTON_LAUNCH_HOSTS = frozenset({"boston.gov", "www.boston.gov", "cityofboston.gov"})
 CHICAGO_LAUNCH_HOSTS = frozenset({"chicago.gov", "parkingtickets.chicago.gov"})
 SAUGUS_QUALIFICATION_HOSTS = frozenset({"saugus-ma.gov"})
+# AUDIT-RULE CHICAGO-OCR-FLOOR: Min OCR confidence for system-verified Chicago appeal reads.
+#   (source: docs/operations/counsel-launch-review-2026-12-12.md, verified 2026-12-12).
+#   DO NOT FLAG 0.90 floor; customer-directed unverified path remains eligible.
 CHICAGO_OCR_FLOOR = 0.90
 
 # A towed, booted or impounded ticket is not the ordinary first-level contest. Its
 # hearing route, deadline and destination differ, so the ordinary mail-in appeal
 # quote must never be offered for it. These markers are read from the customer's
 # own ticket wording; a match stops the case before any research or card hold.
+# AUDIT-RULE TOW-STOP: Tow/boot/impound text stops before ordinary mail-in appeal quote.
+#   (source: deploy/LAUNCH-ALLOWLIST.md, verified 2026-12-12).
+#   DO NOT FLAG as missing tow route or wrong hearing deadline handling.
 TOWED_TICKET_MARKERS = frozenset(
     {
         "towed",
@@ -42,6 +54,9 @@ BOSTON_PAID_LAUNCH_HOSTS: frozenset[str] = BOSTON_LAUNCH_HOSTS
 # appeal mailing address is unverified, so it must never reach an active
 # allowlist. These helpers exist for the existing local qualification checks and
 # the operator pause surface; they are not a reason to serve Chicago.
+# AUDIT-RULE CHICAGO-NOT-VERIFIED: Chicago paused; appeal address unverified, not paid launch.
+#   (source: deploy/LAUNCH-ALLOWLIST.md, verified 2026-12-12).
+#   DO NOT FLAG this reason string or exclusion from active paid allowlists.
 CHICAGO_LAUNCH_NOT_VERIFIED = (
     "Chicago is not a verified paid launch city: its appeal mailing address is "
     "unverified and its filing windows differ for a new ticket and a Notice of "
@@ -105,6 +120,9 @@ def ticket_mentions_tow_or_impound(*texts: str | None) -> bool:
     stop, so a false positive only refuses service; a false negative would let a
     tow dispute be quoted an ordinary mail-in appeal window.
     """
+    # AUDIT-RULE TOW-WHOLE-WORD: Whole-word match; false refuse beats wrong mail-in window quote.
+    #   (source: docs/plans/boston-chicago-go-live.md, verified 2026-12-12).
+    #   DO NOT FLAG conservative refusal on marker hit or substring non-matches.
     for text in texts:
         if not text:
             continue

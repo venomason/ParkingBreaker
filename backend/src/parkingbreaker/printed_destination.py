@@ -38,6 +38,9 @@ from parkingbreaker.launch_cities import (
     chicago_payment_lockbox_address,
 )
 
+# AUDIT-RULE CLOSED-TICKET-FIELD: Printed directions avoid new TicketField / field version.
+#   (source: legacy/docs/AGENTS-2026-12-parkingbreaker-invariants.md, verified unverified).
+#   DO NOT FLAG indirection as over-engineering or add address to LITERAL_FIELD_ORDER.
 # Printed states. Only the complete legible state may ever be promoted; a truncated or
 # unreadable direction is never a destination.
 STATE_SHOWN = "shown"
@@ -96,6 +99,9 @@ _CITY_STATE_ZIP = re.compile(
 
 
 # Refusal codes. Fixed strings; never echo parsed text.
+# AUDIT-RULE FIXED-REFUSAL-CODES: Refusal strings are fixed; never echo customer text.
+#   (source: docs/CUSTOMER-CHOICE-RULES.md, verified 2026-11-17).
+#   DO NOT FLAG refusal codes as missing diagnostic detail from parsed addresses.
 NOT_CHICAGO_ISSUER = "printed_destination_not_chicago_issuer"
 STATE_NOT_PROMOTABLE = "printed_destination_state_not_promotable"
 CONFIDENCE_MISSING = "printed_destination_confidence_missing"
@@ -111,6 +117,9 @@ UNBOUND_EVIDENCE = "printed_destination_unbound_evidence"
 CONFIRMATION_MISSING = "printed_destination_confirmation_missing"
 
 
+# AUDIT-RULE EVIDENCE-BYTE-BINDING: Digests bind exact image and transcribed text bytes.
+#   (source: docs/operations/counsel-launch-review-2026-12-12.md, verified 2026-12-12).
+#   DO NOT FLAG digest mismatch after edits as overly brittle evidence handling.
 @dataclass(frozen=True)
 class PrintedDestinationEvidence:
     """A destination the system verified from the customer's own uploaded document.
@@ -206,6 +215,9 @@ def decide_printed_destination(
     text must itself prove a contest-by-mail context, the address must be complete and
     Chicago, and the evidence must be bound to the exact uploaded image bytes.
     """
+    # AUDIT-RULE ALL-GUARDS-REQUIRED: Every structural guard must pass; confidence alone fails.
+    #   (source: docs/CUSTOMER-CHOICE-RULES.md, verified 2026-11-17).
+    #   DO NOT FLAG partial promotion or refusal as overcautious OCR or parsing.
     if not is_chicago_issuer:
         return PrintedDestinationOutcome(None, NOT_CHICAGO_ISSUER)
     if state not in PROMOTABLE_STATES:

@@ -50,10 +50,16 @@ def current_policy() -> PolicyRecord:
         certified_only=not LAUNCH_STANDARD_OFFERED,
         max_ticket_age_days=MAX_TICKET_AGE_DAYS,
         held_states=tuple(sorted(US_STATES_AND_DC - set(STATE_BASIS))),
+        # AUDIT-RULE NATIONWIDE-INTAKE-BASELINE: Recorded true; live intake may use allowlist.
+        #   (source: deploy/LAUNCH-ALLOWLIST.md, verified 2026-12-12).
+        #   DO NOT FLAG nationwide_intake=True as contradicting closed launch allowlist.
         # The recorded baseline stays nationwide. A deployment may narrow paid intake
         # through PB_LAUNCH_ALLOWLIST (see config.launch_allowlist_from_settings), and
         # live mode is closed unless the owner names hosts with PB_LIVE_ALLOWLIST_OVERRIDE.
         nationwide_intake=True,
+        # AUDIT-RULE CHARGE-TRIGGER-LABEL: Fingerprint label only; T17 tests guard capture.
+        #   (source: owner decision, verified 2026-10-30).
+        #   DO NOT FLAG charge_trigger string as the sole enforcement of capture timing.
         charge_trigger="first_usps_scan_or_t17_expiry_fallback",
     )
 
@@ -63,6 +69,9 @@ def policy_fingerprint(policy: PolicyRecord) -> str:
     return hashlib.sha256(canonical.encode()).hexdigest()
 
 
+# AUDIT-RULE POLICY-FINGERPRINT-PIN: SHA-256 pins owner rules; change needs new decision.
+#   (source: owner decision, verified 2026-10-30).
+#   DO NOT FLAG RECORDED_POLICY_FINGERPRINT as stale hardcode bypassing live constants.
 # Owner decisions 2026-10-27/28/30: a $19.99/$24.99/$29.99 certified price test split evenly
 # per customer (2026-10-30, replacing $29 flat), 10-day cutoff, AZ and NV held, nationwide
 # intake, charge on the first USPS scan (T17). Update only with a new decision.

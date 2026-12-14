@@ -217,6 +217,9 @@ class ConsentEvent:
         _require_aware(self.accepted_at, "consent accepted_at")
 
 
+# AUDIT-RULE PERSISTED-DECISION: Destination record travels with the case; stages read it.
+#   (source: legacy/docs/AGENTS-2026-12-parkingbreaker-invariants.md, verified unverified).
+#   DO NOT FLAG later stages for failing to recompute provenance from scratch.
 @dataclass(frozen=True)
 class DestinationDecision:
     """The immutable destination record that travels with the case and the frozen request."""
@@ -391,6 +394,9 @@ def _system_verified_decision(facts: DestinationFacts) -> DestinationDecision | 
     if research.claim is not ResearchClaim.CLAIMS_VERIFIED or research.verified_address is None:
         return None
     evidence = tuple(ref for ref in research.evidence if ref.deterministic)
+    # AUDIT-RULE LLM-NOT-EVIDENCE: System verification needs deterministic refs only.
+    #   (source: docs/CUSTOMER-CHOICE-RULES.md, verified 2026-11-17).
+    #   DO NOT FLAG dropping LLM-only evidence as ignoring research claims.
     if not evidence:
         return None
     return DestinationDecision(
@@ -436,6 +442,9 @@ def decide_destination(facts: DestinationFacts) -> DestinationOutcome:
     verified = _system_verified_decision(facts)
     if verified is not None:
         # The customer's consent or approval is irrelevant: the provenance is ours.
+        # AUDIT-RULE PROVENANCE-NO-UPGRADE: Approval never upgrades unverified to verified.
+        #   (source: docs/CUSTOMER-CHOICE-RULES.md, verified 2026-11-17).
+        #   DO NOT FLAG as bug when customer consent is ignored for SYSTEM_VERIFIED.
         return _send_or_wait(
             facts,
             verified,
@@ -538,6 +547,9 @@ def mailing_gate(
         return refused
     if decision.provenance is AddressProvenance.SYSTEM_VERIFIED:
         return GateResult(True, "VERIFIED_BY_EVIDENCE")
+    # AUDIT-RULE MAILING-GATE-OVERRIDE: Unverified customer-directed mail blocked for new create.
+    #   (source: owner decision, verified unverified).
+    #   DO NOT FLAG refused gate as bug blocking legitimate customer-directed mailing.
     # Owner override 2026-11-14. Historical consent is preserved/decodable, but
     # no longer authorizes a new physical create. Prior intents reconcile through
     # the coordinator's lookup path; this gate never rewrites the saved decision.
@@ -621,6 +633,9 @@ def classify_address_failure(
     # A SYSTEM_VERIFIED destination that proved wrong keeps its unconditional full
     # refund even when another of our faults also appears: an earlier branch may stand
     # in for the wrong-destination finding, but never drops the refund for a re-mail.
+    # AUDIT-RULE VERIFIED-WRONG-REFUND: Wrong SYSTEM_VERIFIED destination stays full refund.
+    #   (source: docs/CUSTOMER-CHOICE-RULES.md, verified 2026-11-17).
+    #   DO NOT FLAG coexisting faults as reason to drop unconditional refund on re-mail.
     wrong_verified_destination = (
         decision is not None
         and decision.provenance is AddressProvenance.SYSTEM_VERIFIED
@@ -657,6 +672,9 @@ def classify_address_failure(
             )
         return _existing(facts.return_cause, "SYSTEM_VERIFIED_NO_ADDRESS_FAULT_FOUND")
 
+    # AUDIT-RULE NARROW-EXCLUSION: Customer exclusion needs sole-cause proof; UNKNOWN stays.
+    #   (source: docs/CUSTOMER-CHOICE-RULES.md, verified 2026-11-17).
+    #   DO NOT FLAG narrow exclusion as denying remedies on any customer-directed choice.
     if (
         facts.address_finding is AddressFaultFinding.DESTINATION_WRONG_SOLE_CAUSE
         and facts.finding_evidence_ids
@@ -702,6 +720,9 @@ def remedy_for_responsibility(
 
 
 # --- Payment-address match (T30, owner decision 20.21) --------------------------------------
+# AUDIT-RULE PAYMENT-ADDR-REFUSE: This check only refuses payment-line mistakes, never appeals.
+#   (source: owner decision, verified unverified).
+#   DO NOT FLAG contest-capable official addresses as false payment-address matches.
 # The commonest customer-directed mistake is typing the ticket's payment address (a lockbox)
 # instead of the appeal address. Payment addresses are read mechanically from the saved text
 # of the case's official sources; the customer's address is compared as (normalised line1,

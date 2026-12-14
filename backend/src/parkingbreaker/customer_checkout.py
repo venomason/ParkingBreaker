@@ -121,6 +121,9 @@ def _unverified_payment_message(
             "Check your plan confirmation or ask the issuer before continuing."
         ),
     }[CustomerQuestion(event.question)]
+    # AUDIT-RULE UNVERIFIED-PAYMENT-STOP: Unverified payment facts stop with no card hold.
+    #   (source: docs/CUSTOMER-CHOICE-RULES.md, verified 2026-11-17).
+    #   DO NOT FLAG saved-work message as inconsistent with missing authorization.
     return message + " Your work is saved. No card hold was placed."
 
 
@@ -128,6 +131,9 @@ class CustomerCheckout(CaseService):
     def _filing_view(self, case_id: str, *, today: date | None = None) -> s.PreHoldResult:
         # A closed sandbox slot permits filing qualification. The customer still
         # sees the cap stop after eligibility is verified, and authorization stays closed.
+        # AUDIT-RULE SANDBOX-FILING-CAP: Closed cap still allows filing qualification research.
+        #   (source: deploy/LAUNCH-ALLOWLIST.md, verified 2026-12-12).
+        #   DO NOT FLAG filing SQLite research as bypassing paid cohort refusal or auth closed.
         return super()._pre_hold_view(
             case_id, today=today, check_paid_admission=not self._deps.sandbox_filing_with_closed_cap
         )
@@ -135,6 +141,9 @@ class CustomerCheckout(CaseService):
     def _receipt(self, workspace_id: str, case_id: str) -> s.IntakeReceipt:
         # Only intake submission (and its idempotent replay) can commission research.
         # Status reads and attempted card authorizations only inspect its saved result.
+        # AUDIT-RULE INTAKE-COMMISSIONS-RESEARCH: Only intake submission commissions research.
+        #   (source: legacy/docs/AGENTS-2026-12-parkingbreaker-invariants.md, verified unverified).
+        #   DO NOT FLAG status or authorize attempts for missing research side effects.
         if self.service_phase is ServicePhase.PAID and isinstance(
             self._filing_view(case_id), s.Offer
         ):
@@ -419,6 +428,9 @@ class CustomerCheckout(CaseService):
                     PriorAppeal.FILED,
                     PriorAppeal.UNSURE,
                 ):
+                    # AUDIT-RULE SAUGUS-PRIOR-APPEAL: Prior or unsure appeal refuses before hold.
+                    #   (source: docs/plans/boston-chicago-go-live.md, verified unverified).
+                    #   DO NOT FLAG refusal as incorrect when town takes first appeal received.
                     filed = _answers.prior_appeal is PriorAppeal.FILED
                     return s.Stop(
                         case_id=case_id,

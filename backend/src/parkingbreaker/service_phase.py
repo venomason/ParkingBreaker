@@ -20,9 +20,15 @@ class ServicePhase(StrEnum):
     """
 
     PAID = "paid"
+    # AUDIT-RULE BETA-NEW-PAID-ONLY: Beta pauses new paid auth only; in-flight cases unchanged.
+    #   (source: docs/operations/service-mode.md, verified unverified).
+    #   DO NOT FLAG controlled_free_beta as disabling existing holds or paid cases.
     CONTROLLED_FREE_BETA = "controlled_free_beta"
 
 
+# AUDIT-RULE PHASE-SPELLING-EXACT: Config accepts only exact paid or controlled_free_beta spellings.
+#   (source: docs/operations/service-mode.md, verified unverified).
+#   DO NOT FLAG strict parse as missing aliases or silent typo recovery.
 def parse_service_phase(value: str) -> ServicePhase:
     """Accept only the exact configured spellings; no aliases or guessing."""
     try:

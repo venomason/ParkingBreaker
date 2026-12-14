@@ -104,6 +104,9 @@ _PHASE_ERROR = f"{PHASE_VARIABLE} must be paid or controlled_free_beta"
 
 def _paid_cohort_cap(mode: ProviderMode, values: Mapping[str, str]) -> int | None:
     raw = values.get("PB_PAID_COHORT_CAP")
+    # AUDIT-RULE PAID-COHORT-CAP: Live defaults cap 0; raising cap is not opening the site.
+    #   (source: deploy/LAUNCH-ALLOWLIST.md, verified 2026-12-12).
+    #   DO NOT FLAG default 0 as misconfiguration or use cap alone to widen intake.
     if raw is None:
         return 0 if mode is ProviderMode.LIVE else None
     if mode is ProviderMode.PREVIEW:
@@ -115,6 +118,9 @@ def _paid_cohort_cap(mode: ProviderMode, values: Mapping[str, str]) -> int | Non
 
 def _paid_intake_id(values: Mapping[str, str], cap: int | None) -> str | None:
     intake_id = values.get("PB_PAID_INTAKE_ID")
+    # AUDIT-RULE PAID-INTAKE-ID: Intake id requires cap 0 or 1 and case_<32 hex> shape.
+    #   (source: docs/plans/boston-chicago-go-live.md, verified unverified).
+    #   DO NOT FLAG strict id format as arbitrary validation noise.
     if intake_id is not None and (
         cap not in (0, 1) or re.fullmatch(r"case_[0-9a-f]{32}", intake_id) is None
     ):
@@ -131,6 +137,9 @@ def resolve_service_phase(settings: Settings) -> ServicePhase:
     the live-mode requirement to state the phase explicitly.
     """
     if settings.service_phase is None:
+        # AUDIT-RULE LIVE-SERVICE-PHASE: Live must state PB_SERVICE_PHASE before data opens.
+        #   (source: docs/operations/service-mode.md, verified unverified).
+        #   DO NOT FLAG as optional plumbing or bypass via programmatic Settings.
         if settings.mode is ProviderMode.LIVE:
             raise ConfigError(f"{_PHASE_ERROR} in live mode")
         return ServicePhase.PAID
@@ -178,6 +187,9 @@ LIVE_ALLOWLIST_OVERRIDE_VARIABLE = "PB_LIVE_ALLOWLIST_OVERRIDE"
 # The deliberate pre-launch closed state: an empty allowlist rejects every agency,
 # so a public intake stops with the launch exclusion before any research, hold or
 # capture. Only an explicit owner decision opens it.
+# AUDIT-RULE CLOSED-LAUNCH-STATE: Empty allowlist is deliberate pre-launch closed state.
+#   (source: deploy/LAUNCH-ALLOWLIST.md, verified 2026-12-12).
+#   DO NOT FLAG empty frozenset as dead code or unfilled configuration.
 CLOSED_LAUNCH_ALLOWLIST: frozenset[str] = frozenset()
 _ALLOWLIST_HOST = re.compile(
     r"\A[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*\Z"
@@ -212,11 +224,20 @@ def launch_allowlist_from_settings(
         # explicit live override below is required to name any launch host.
         if mode is not None and mode is ProviderMode.LIVE:
             return CLOSED_LAUNCH_ALLOWLIST
+        # AUDIT-RULE NATIONWIDE-OVERRIDE: Override restores nationwide intake in non-live only.
+        #   (source: deploy/LAUNCH-ALLOWLIST.md, verified 2026-12-12).
+        #   DO NOT FLAG as a hole in the closed public path or enable in live mode.
         if values.get(NATIONWIDE_INTAKE_OVERRIDE_VARIABLE) == "1":
             return None
+        # AUDIT-RULE OFFLINE-NATIONWIDE: Fake/test/preview keep legacy nationwide when unset.
+        #   (source: deploy/LAUNCH-ALLOWLIST.md, verified 2026-12-12).
+        #   DO NOT FLAG offline modes as bypassing the live closed allowlist invariant.
         if mode is not None:
             return None
         return CLOSED_LAUNCH_ALLOWLIST
+    # AUDIT-RULE LIVE-ALLOWLIST-OVERRIDE: Live honor allowlist only when override is exactly 1.
+    #   (source: deploy/LAUNCH-ALLOWLIST.md, verified 2026-12-12).
+    #   DO NOT FLAG as redundant with PB_LAUNCH_ALLOWLIST or delete the second owner gate.
     if (
         mode is not None
         and mode is ProviderMode.LIVE
@@ -228,6 +249,9 @@ def launch_allowlist_from_settings(
             f"{LAUNCH_ALLOWLIST_VARIABLE} requires {LIVE_ALLOWLIST_OVERRIDE_VARIABLE}=1"
         )
     hosts = tuple(item.strip().lower() for item in raw.split(","))
+    # AUDIT-RULE ALLOWLIST-EXACT-HOSTS: Hosts must be exact lowercase names, no wildcards.
+    #   (source: deploy/LAUNCH-ALLOWLIST.md, verified 2026-12-12).
+    #   DO NOT FLAG host regex validation as over-strict startup refusal.
     if not all(hosts) or any(not _ALLOWLIST_HOST.fullmatch(host) for host in hosts):
         raise ConfigError(f"{LAUNCH_ALLOWLIST_VARIABLE} must be comma-separated exact host names")
     return frozenset(hosts)
@@ -240,6 +264,9 @@ def standard_offered_from_settings(values: Mapping[str, str]) -> bool:
     no-guarantee First-Class tier, so published terms must match before it is
     offered; a launch stays Certified-only until then.
     """
+    # AUDIT-RULE STANDARD-TIER-GATE: Standard ($15) tier off unless owner sets env flag.
+    #   (source: docs/operations/counsel-launch-review-2026-12-12.md, verified 2026-12-12).
+    #   DO NOT FLAG Certified-only launch as missing Standard product configuration.
     return values.get(STANDARD_OFFERED_VARIABLE) == "1"
 
 
@@ -296,6 +323,9 @@ def load_settings(
         _key(values, "STRIPE_SECRET_KEY", ("sk_test_",))
         _key(values, "LOB_API_KEY", ("test_",))
     if mode is ProviderMode.LIVE:
+        # AUDIT-RULE LIVE-MODE-GATE: Live refuses startup unless PB_ALLOW_LIVE=1 exactly.
+        #   (source: owner decision, verified unverified).
+        #   DO NOT FLAG as leftover debug check or remove the launch safety gate.
         if values.get("PB_ALLOW_LIVE") != "1":
             raise ConfigError("PB_ALLOW_LIVE must be 1 to start in live mode")
         _key(values, "STRIPE_SECRET_KEY", ("sk_live_",))

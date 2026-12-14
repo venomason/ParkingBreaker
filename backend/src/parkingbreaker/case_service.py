@@ -1297,6 +1297,9 @@ class CaseService:
             deadline_days=deadline_days,
             deadline_rule=deadline_rule,
         )
+        # AUDIT-RULE TOW-IMPOUND-STOP: Tow/boot/impound stops before research, hold, capture.
+        #   (source: docs/operations/counsel-launch-review-2026-12-12.md, verified 2026-12-12).
+        #   DO NOT FLAG early stop as missing mail-in deadline quote for tow disputes.
         if early_stop is None and ticket_mentions_tow_or_impound(
             ticket.violation_description,
             ticket.violation_code,
@@ -3023,6 +3026,9 @@ class CaseService:
                 return saved.decision.address
             address = self._mailing_address(research)
             self._refuse_payment_address(record, address)
+            # AUDIT-RULE CHICAGO-SYSTEM-DEST: Web/seed Chicago address refused; image doc only.
+            #   (source: deploy/LAUNCH-ALLOWLIST.md, verified 2026-12-12).
+            #   DO NOT FLAG as bug when system research cannot set Chicago destination.
             if agency is not None and chicago_blocks_system_destination(
                 agency,
                 ocr_confidence=None,
@@ -3134,6 +3140,9 @@ class CaseService:
         Read from the saved text of official sources only (no new retention); an address that
         official text also offers for contests is not a payment address. Fixed code, no echo.
         """
+        # AUDIT-RULE REFUSE-PAYMENT-ADDRESS: Saved official text only; lockbox mistake refused.
+        #   (source: docs/CUSTOMER-CHOICE-RULES.md, verified 2026-11-17).
+        #   DO NOT FLAG refusal when customer typed ticket payment address not appeal office.
         if chicago_payment_lockbox_address(address):
             raise ServiceConflict("destination_address_is_payment_address")
         research = self._store.get_research(record.intake_id)

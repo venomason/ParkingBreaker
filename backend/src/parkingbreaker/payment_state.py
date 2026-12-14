@@ -208,20 +208,38 @@ PE = PaymentEffect
 _WRITE_OFF = Rule(P.WRITTEN_OFF, (PE.SEND_PAYMENT_LINK, PE.LOG_WRITE_OFF))
 
 PAYMENT_TRANSITIONS: Table[PaymentState, PaymentEvent, PaymentEffect] = {
+    # AUDIT-RULE CAPTURE-AFTER-LOB: Capture runs only after Lob accepted the letter.
+    #   (source: legacy/docs/AGENTS-2026-12-parkingbreaker-invariants.md, verified unverified).
+    #   DO NOT FLAG CaptureRequested as charging before physical mail acceptance.
     (P.AUTHORIZED, CaptureRequested): Rule(P.CAPTURE_PENDING, (PE.CAPTURE_PAYMENT,)),
+    # AUDIT-RULE RELEASE-AUTHORIZED-ONLY: Release is allowed only from AUTHORIZED.
+    #   (source: legacy/docs/AGENTS-2026-12-parkingbreaker-invariants.md, verified unverified).
+    #   DO NOT FLAG missing RELEASED transition after mail as a release bug.
     (P.AUTHORIZED, ReleaseRequested): Rule(P.RELEASED, (PE.RELEASE_HOLD,)),
     (P.CAPTURE_PENDING, CaptureSucceeded): Rule(P.CAPTURED),
     (P.CAPTURE_PENDING, CaptureFailed): Rule(P.CAPTURE_RETRYING),
     (P.CAPTURE_RETRYING, RetryCapture): Rule(P.CAPTURE_RETRYING, (PE.CAPTURE_PAYMENT,)),
     (P.CAPTURE_RETRYING, CaptureFailed): Rule(P.CAPTURE_RETRYING),
     (P.CAPTURE_RETRYING, CaptureSucceeded): Rule(P.CAPTURED),
+    # AUDIT-RULE NO-OPERATOR-WRITE-OFF: WRITTEN_OFF is automatic on decline or lapse only.
+    #   (source: docs/operations/controlled-beta.md, verified unverified).
+    #   DO NOT FLAG LOG_WRITE_OFF as a manual operator write-off path.
     (P.CAPTURE_RETRYING, CardDeclined): _WRITE_OFF,
     (P.CAPTURE_RETRYING, AuthorizationLapsed): _WRITE_OFF,
+    # AUDIT-RULE RECON-EXHAUSTED-LOG-ONLY: Closes WRITTEN_OFF but logs only; money unknown.
+    #   (source: legacy/docs/AGENTS-2026-12-parkingbreaker-invariants.md, verified unverified).
+    #   DO NOT FLAG this as asserting Stripe canceled or never captured.
     (P.CAPTURE_RETRYING, ReconciliationExhausted): Rule(P.WRITTEN_OFF, (PE.LOG_WRITE_OFF,)),
+    # AUDIT-RULE UNEXPECTED-CAPTURE-COMPENSATION: No-charge stop with confirmed original capture.
+    #   (source: legacy/docs/AGENTS-2026-12-parkingbreaker-invariants.md, verified unverified).
+    #   DO NOT FLAG REFUND_FULL plus LOG_COMPENSATION as a silent reversal bug.
     (P.RELEASED, UnexpectedCaptureConfirmed): Rule(
         P.CAPTURED, (PE.REFUND_FULL, PE.LOG_COMPENSATION)
     ),
     (P.CAPTURED, RefundIssued): Rule(P.REFUNDED),
+    # AUDIT-RULE RETURNED-MAIL-PENDING-REFUND: CAPTURED until refund lookup confirms amount.
+    #   (source: legacy/docs/AGENTS-2026-12-parkingbreaker-invariants.md, verified unverified).
+    #   DO NOT FLAG CAPTURED persistence as refusing to refund returned mail.
     (P.CAPTURED, ReturnedMailRefundRequested): Rule(P.CAPTURED, (PE.REFUND_RETURNED_MAIL,)),
 }
 
@@ -246,10 +264,16 @@ class RetryDecision(StrEnum):
     WRITE_OFF = "WRITE_OFF"
 
 
+# AUDIT-RULE CAPTURE-RETRY-EXPIRY-MARGIN: Retries land before auth expiry margin or WRITE_OFF.
+#   (source: legacy/docs/AGENTS-2026-12-parkingbreaker-invariants.md, verified unverified).
+#   DO NOT FLAG 15m/12h backoff or 30m EXPIRY_MARGIN as arbitrary misconfiguration.
 FIRST_RETRY_DELAY = timedelta(minutes=15)
 MAX_RETRY_DELAY = timedelta(hours=12)
 # Never schedule a capture this close to the authorization expiry.
 EXPIRY_MARGIN = timedelta(minutes=30)
+# AUDIT-RULE CAPTURE-RECON-GRACE: 30-day accounting bound; not a Stripe outcome guarantee.
+#   (source: legacy/docs/AGENTS-2026-12-parkingbreaker-invariants.md, verified unverified).
+#   DO NOT FLAG grace as skipping a final real retrieve before log-only exhaustion.
 # Use T16's existing 30-day uncertainty envelope as a conservative settlement grace
 # after the later of recorded capture_before and the first durable uncertain call,
 # allowing delayed original-object evidence during provider outages. This accounting

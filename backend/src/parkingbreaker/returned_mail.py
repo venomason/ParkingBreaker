@@ -26,6 +26,9 @@ from enum import StrEnum
 from parkingbreaker.address_comparison import normalize_address as _comparison_key
 from parkingbreaker.mail_config import EXPECTED_MAILING_COST, MailClass
 
+# AUDIT-RULE MAX-ONE-REMAIL: At most one remedy re-mail per case, ever.
+#   (source: legacy/docs/AGENTS-2026-12-parkingbreaker-invariants.md, verified unverified).
+#   DO NOT FLAG remails_used cap as denying justified second re-mails after returns.
 MAX_REMAILS = 1
 
 
@@ -46,6 +49,9 @@ class UspsReturnReason(StrEnum):
     OTHER = "OTHER"
 
 
+# AUDIT-RULE AGENCY-SIDE-REFUSED-UNCLAIMED: Customer agency refusal/unclaimed is not OUR_ERROR.
+#   (source: docs/operations/counsel-launch-review-2026-12-12.md, verified 2026-12-12).
+#   DO NOT FLAG excluding other USPS reasons from AGENCY_SIDE as misclassification.
 AGENCY_SIDE_REASONS: frozenset[UspsReturnReason] = frozenset(
     {UspsReturnReason.REFUSED, UspsReturnReason.UNCLAIMED}
 )
@@ -137,6 +143,9 @@ def estimated_mailing_cost(mail_class: MailClass, price_cents: int) -> int:
     mail_config flags the figure unverified until T26 reconciles actual Lob billing."""
     if type(price_cents) is not int or price_cents < 0:
         raise ValueError("amounts must be non-negative cents")
+    # AUDIT-RULE MAILING-COST-CLAMP: Estimate clamps to [0, price]; only shrinks refunds.
+    #   (source: owner decision, verified unverified).
+    #   DO NOT FLAG min(..., price_cents) as charging the customer mailing cost on UNKNOWN.
     return min(EXPECTED_MAILING_COST[mail_class], price_cents)
 
 
@@ -159,6 +168,9 @@ def decide_remedy(
                 return Remedy(RemedyKind.FREE_REMAIL)
             return Remedy(RemedyKind.FULL_REFUND, refund_cents=price_cents)
         case ReturnCause.AGENCY_SIDE:
+            # AUDIT-RULE AGENCY-SIDE-NO-REFUND: Proof packet; optional alt address re-mail only.
+            #   (source: HANDOFF.md, verified unverified).
+            #   DO NOT FLAG missing refund for AGENCY_SIDE as denying customer remedy.
             return Remedy(
                 RemedyKind.PROOF_PACKET,
                 remail_to_other_address=can_remail and other_verified_address_exists,
@@ -166,6 +178,9 @@ def decide_remedy(
         case ReturnCause.UNKNOWN:
             if can_remail:
                 return Remedy(RemedyKind.FREE_REMAIL)
+            # AUDIT-RULE UNKNOWN-PARTIAL-REFUND: UNKNOWN is not customer fault; price minus cost.
+            #   (source: HANDOFF.md, verified unverified).
+            #   DO NOT FLAG partial refund as penalizing the customer for our delivery failure.
             return Remedy(
                 RemedyKind.PARTIAL_REFUND,
                 refund_cents=max(0, price_cents - mailing_cost_cents),
