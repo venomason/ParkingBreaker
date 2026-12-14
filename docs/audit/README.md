@@ -1,9 +1,8 @@
 # ParkingBreaker audit artifacts — how to read this folder
 
-**Also mirrored** (for Desktop reviewers) at  
-`~/Desktop/ParkingBreaker-Codebase-review/` — **beside** `consolidated-parts/`, not inside it. Prefer that folder when working with the 10-part dump; this `docs/audit/` copy stays in the live git tree.
+**Canonical location:** this `docs/audit/` folder in git, including [`consolidated-parts/`](consolidated-parts/), [`consolidated.monolith.json`](consolidated.monolith.json), and the maps below. Regenerate with `regenerate_consolidated_parts.py` (defaults write here).
 
-This folder exists so expensive reviewers (Launch Lead, Grok, humans) do **not** have to load the whole repo or the 10-part dump. Use this README as the map of maps.
+This folder exists so expensive reviewers (Launch Lead, Grok, humans) do **not** have to load the whole live tree at once. Use this README as the map of maps.
 
 ---
 
@@ -12,7 +11,7 @@ This folder exists so expensive reviewers (Launch Lead, Grok, humans) do **not**
 | View | What it is | File count | When generated | Use for |
 | --- | --- | ---: | --- | --- |
 | **Live git repo** | What you develop in: `~/Desktop/ParkingBreaker-Codebase` | **1,202** tracked files (`git ls-files`) | Continuous | Building, testing, HANDOFF, Launch Lead brief pack |
-| **Consolidated dump** | Monolith JSON → **10** byte-balanced parts on Desktop | **1144** text files (typical) | `regenerate_consolidated_parts.py` | Pasting one file’s content into review AIs |
+| **Consolidated dump** | Monolith JSON → sized parts under `consolidated-parts/` | **~1160** text files (typical) | `regenerate_consolidated_parts.py` | Pasting one file’s content into review AIs |
 
 They are **related but not identical**. The live repo moves continuously. The 10 parts are a **snapshot**. Prefer the **live repo** for truth; use the parts only when someone needs file contents without opening the tree.
 
@@ -42,24 +41,28 @@ ParkingBreaker-Codebase/
 └── …
 ```
 
-### B. Consolidated dump (Desktop sibling folder — not inside git as source of truth)
+### B. Consolidated dump (in this folder)
 
 ```
-~/Desktop/ParkingBreaker-Codebase-review/
+docs/audit/
+├── consolidated.monolith.json
+├── consolidated-parts-index.md
+├── consolidated-parts-file-map.tsv
 └── consolidated-parts/
-    ├── part-0001-of-0010.md   … through …
-    └── part-0010-of-0010.md
+    ├── part-0001-of-MMMM.md   … through …
+    └── part-MMMM-of-MMMM.md
 ```
 
 Each `part-NNNN-of-MMMM.md` is **JSON** (despite `.md`): schema `parkingbreaker-review-consolidation/v1`, with a `files[]` array of `{ id, path, content, … }`.  
 
-**Regenerate (monolith → 10 parts):**
+**Regenerate:**
 
 ```bash
 python3 docs/audit/regenerate_consolidated_parts.py --repo .
+python3 docs/audit/regenerate_consolidated_parts.py --max-part-bytes 1048576
 ```
 
-Writes `~/Desktop/ParkingBreaker-Codebase-review.consolidated.json`, then splits into `~/Desktop/ParkingBreaker-Codebase-review/consolidated-parts/` as **10 byte-balanced parts** (`--part-count 10`, default). Use `--split-only` to re-chunk an existing monolith. Legacy **≤ 1 MiB** chunking: `--part-count 0`.
+Writes `consolidated.monolith.json`, then splits into `consolidated-parts/`. Default `--part-count 0` uses `--max-part-tokens` (~1M tokens/part). Use `--split-only` to re-chunk an existing monolith.
 **Do not paste a whole part into an expensive model.** Extract one `path` at a time (or use the maps below).
 
 ---

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Rebuild the Desktop review pack from a live git checkout.
+"""Rebuild the in-repo review pack from a live git checkout.
 
 Pipeline (consolidate → split):
 
   1. **Consolidate** — one monolithic JSON on disk:
-     `~/Desktop/ParkingBreaker-Codebase-review.consolidated.json`
+     `docs/audit/consolidated.monolith.json`
      (`files[]` holds every tracked text file + full content).
 
-  2. **Split** — load that JSON and write part files under `consolidated-parts/`:
+  2. **Split** — load that JSON and write part files under `docs/audit/consolidated-parts/`:
      - **Default (`--part-count 0`)**: as many parts as needed so each chapter is
        just under **1M tokens** (approx ``len(serialized_json) / 4`` characters).
      - **`--part-count N`**: exactly N parts, file order preserved, balanced by
@@ -37,6 +37,9 @@ DEFAULT_MAX_PART_TOKENS = 990_000
 DEFAULT_MAX_PART_BYTES = DEFAULT_MAX_PART_TOKENS * CHARS_PER_TOKEN  # legacy alias units
 DEFAULT_PART_COUNT = 0  # 0 → token-budget split; N → equal_parts
 PART_NAME = "part-{index:04d}-of-{total:04d}.md"
+
+_AUDIT_DIR = Path(__file__).resolve().parent
+_DEFAULT_REPO = _AUDIT_DIR.parents[1]
 
 CODE_EXT = {".py", ".ts", ".tsx", ".js", ".cjs", ".mjs", ".gs", ".css", ".html", ".sh", ".typed", ".jsx"}
 DOC_EXT = {".md", ".mdc", ".txt", ".rst"}
@@ -486,19 +489,19 @@ def main() -> None:
     parser.add_argument(
         "--repo",
         type=Path,
-        default=Path("/home/ghostmonday/Desktop/ParkingBreaker-Codebase"),
+        default=_DEFAULT_REPO,
         help="Git checkout to snapshot (uses git ls-files)",
     )
     parser.add_argument(
         "--review-dir",
         type=Path,
-        default=Path("/home/ghostmonday/Desktop/ParkingBreaker-Codebase-review"),
-        help="Desktop review pack (index + maps; consolidated-parts/ subdirectory)",
+        default=_AUDIT_DIR,
+        help="Review pack directory (consolidated-parts/ + index + maps)",
     )
     parser.add_argument(
         "--consolidated-json",
         type=Path,
-        default=Path("/home/ghostmonday/Desktop/ParkingBreaker-Codebase-review.consolidated.json"),
+        default=_AUDIT_DIR / "consolidated.monolith.json",
         help="Monolithic consolidation output (step 1) and split input (step 2)",
     )
     parser.add_argument(
