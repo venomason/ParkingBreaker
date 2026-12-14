@@ -356,7 +356,7 @@ CERTIFIED_OFFER = s.TierOffer(
 STANDARD_OFFER = s.TierOffer(
     tier=s.MailTier.STANDARD,
     amount_cents=STANDARD_CENTS,
-    description="First-class mail; no arrival guarantee.",
+    description="Ordinary First-Class: no tracking, no automated resend, no delivery guarantee.",
 )
 
 

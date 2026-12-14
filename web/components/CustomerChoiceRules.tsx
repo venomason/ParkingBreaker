@@ -9,6 +9,11 @@ export function CustomerChoiceRules() {
         mailing. Where we offer a customer-directed option, you may supply or choose the entry
         point or details yourself, review the exact choice and explicitly confirm it. Required
         information must still be complete, and an option may remain unavailable.</p>
+      <p>Certified Mail is the tracked path with available USPS updates and automated resend where
+        that path provides them. Standard Mail (Ordinary First-Class) at the lower price is a
+        deliberate no-guarantee option: no customer tracking, no proof of delivery, no delivery
+        guarantee, and no automated resend. Choosing Standard means you accept that risk; charging
+        your card for the fee does not create a Standard delivery guarantee.</p>
       <p>Customer-chosen details include an address or submission entry point, citation number,
         vehicle details, dates, appeal-step wording, or another fact you supply or deliberately replace.
         Your choice does not become verified just because you confirm it. An OCR confidence

@@ -12,10 +12,14 @@ export const LEGAL_EFFECTIVE_DATE = "2026-11-25";
 export const PRIVACY_REVISION_DATE = "2026-11-27";
 
 export const PAID_CAPTURE_TERMS = "We usually charge the agreed fee after the first USPS scan showing your letter is in the mail. If the card hold is close to expiring and we have no such scan, we charge the same fee only if a fresh check with our mailing provider shows that the PDF for your exact approved letter was prepared, its scheduled processing time has passed, and the letter shows no failure, deletion or cancellation. The provider’s scheduled time does not confirm printing or handoff to USPS.";
+/** Standard ($15) Ordinary First-Class: deliberate no-guarantee tier. Not Certified. */
+export const STANDARD_MAIL_TERMS =
+  "If you choose Standard Mail (Ordinary First-Class) at the lower price, that choice is not Certified Mail. Standard has no customer tracking number, no proof of delivery, no delivery guarantee, and no automated resend. We prepare and submit your approved appeal promptly; whether it arrives is not confirmed by ParkingBreaker tracking. You may learn that only from later agency mail, such as a second notice. Charging your card for the agreed fee follows the same hold and capture rules as other paid appeals and does not create a Standard delivery guarantee.";
 export const NONMAILING_REFUND = "If we later confirm that the charged letter was never mailed, we automatically refund the full original charge.";
 
 export const HOLD_REFUND_RULES: readonly string[] = [
   PAID_CAPTURE_TERMS,
+  STANDARD_MAIL_TERMS,
   NONMAILING_REFUND,
   "If we confirm mailing stopped before a charge, we release any remaining hold.",
   "A duplicate charge is refunded.",
@@ -36,8 +40,10 @@ export const TERMS_SECTIONS: readonly LegalSection[] = [
   {
     title: "What you pay for",
     paragraphs: [
-      "For paid appeals, a one-time fee covers preparation and Certified Mail for one packet. The price is shown before you authorize payment. There is no subscription and no recurring charge.",
-      "A selected free beta includes one mailing attempt for $0 and requires no card hold or payment. Your offer states the mailing class before you accept. Ordinary First-Class Mail has no customer tracking number or proof of delivery. The arrival date is uncertain.",
+      "For paid appeals, a one-time fee covers preparation and mailing for one packet at the class you select. The price is shown before you authorize payment. There is no subscription and no recurring charge.",
+      "Certified Mail is the tracked path with available USPS updates and automated resend where that path provides them.",
+      STANDARD_MAIL_TERMS,
+      "A selected free beta includes one mailing attempt for $0 and requires no card hold or payment. Your offer states the mailing class before you accept.",
     ],
   },
   {
@@ -45,6 +51,7 @@ export const TERMS_SECTIONS: readonly LegalSection[] = [
     paragraphs: [
       "For paid appeals, we place a card hold when you authorize payment. If we confirm mailing stopped before a charge, we release any remaining hold.",
       PAID_CAPTURE_TERMS,
+      "Those capture rules say when we charge the agreed fee. They do not turn Standard Mail into Certified Mail or create a delivery guarantee for Ordinary First-Class.",
       NONMAILING_REFUND,
       "A duplicate charge is refunded.",
     ],
@@ -52,9 +59,13 @@ export const TERMS_SECTIONS: readonly LegalSection[] = [
   {
     title: "Mailing and refunds",
     paragraphs: [
-      "We mail to the destination we verified for your ticket. If a destination we verified proves wrong, you receive a full refund. For other mailing errors of ours: a free re-mail where feasible, otherwise a full refund. Agency-side returns do not receive a refund. When the cause is unknown, a re-mail or refund minus mailing cost may apply.",
+      "We mail to the destination we verified for your ticket, or to a destination you explicitly supply when we offer a customer-directed option. If a destination we verified proves wrong, you receive a full refund. For other mailing errors of ours on the Certified path: a free re-mail where feasible, otherwise a full refund. Standard Mail has no automated resend; choosing Standard means you accept that limit. Agency-side returns do not receive a refund. When the cause is unknown, a re-mail or refund minus mailing cost may apply where that remedy fits the mailing class you chose.",
       "After mailing, a change of mind or the agency's decision is not a refund reason.",
     ],
+  },
+  {
+    title: "Standard Mail limitations",
+    paragraphs: [STANDARD_MAIL_TERMS],
   },
   {
     title: "Customer-chosen details",
@@ -83,6 +94,7 @@ export const PRIVACY_SECTIONS: readonly LegalSection[] = [
     title: "How we use it",
     paragraphs: [
       "To prepare and mail your appeal, to show you the exact packet you approve, to take payment, to support you, and to meet legal and accounting obligations. When you choose to share beta feedback, we record your answers about routing, agency response and the outcome.",
+      "If you choose Standard Mail (Ordinary First-Class), we still use your information to prepare and submit the packet, but that class has no customer tracking and no automated resend. We do not use privacy practices to imply delivery confirmation for Standard Mail.",
       "We do not sell your data and we do not use it for advertising.",
     ],
   },

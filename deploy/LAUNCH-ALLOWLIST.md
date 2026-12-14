@@ -50,13 +50,16 @@ Chicago hosts only: `CHICAGO_LAUNCH_HOSTS` in `backend/src/parkingbreaker/launch
 
 ## Standard tier ($15)
 
-The Standard (Ordinary First-Class) tier is **off by default**. It is offered only when the
-owner sets `PB_OFFER_STANDARD_MAIL=1`. Standard's capture trigger differs from Certified
-mail, so the published terms in `web/lib/legal.ts` must match before it is offered; until
-counsel approves that copy, a launch stays **Certified-only (`P2500`)**.
+The Standard (Ordinary First-Class) tier is **off by default**. It is a deliberate
+**no-guarantee** option: no customer tracking, no automated resend, no delivery guarantee.
+Customers who want the tracked path with resend choose Certified ($25). Standard is offered
+only when the owner sets `PB_OFFER_STANDARD_MAIL=1` **and** published terms match that model
+(`web/lib/legal.ts` `STANDARD_MAIL_TERMS`, `FIRST_CLASS_LIMITS`, offer UI). Until then, a
+launch stays **Certified-only (`P2500`)**. Card-hold capture rules are billing only — they
+do not create a Standard delivery guarantee.
 
 ```text
-PB_OFFER_STANDARD_MAIL=1   # only after counsel signs off on the Standard capture terms
+PB_OFFER_STANDARD_MAIL=1   # only after counsel signs off on Standard no-guarantee terms
 ```
 
 ## Towed, booted or impounded tickets

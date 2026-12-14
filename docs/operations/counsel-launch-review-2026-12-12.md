@@ -39,26 +39,36 @@ Version `v1`, SHA256 `DISCLOSURE_SHA256` in `backend/src/parkingbreaker/address_
 
 ## 2. Standard tier — $15 (`P1500`) / Ordinary First-Class Mail
 
-**Product intent (Sprint 3):** Offer **$25 Certified** (`P2500`) and **$15 Standard** (`P1500`). Standard described as First-Class without delivery guarantee (`STANDARD_OFFER` in `case_service.py`; UI copy in `web/lib/fulfillment.ts`).
+**Authoritative product model (Amir, 2026-12-13):**
 
-**Capture timing — current published terms**
+| | **Certified — $25 (`P2500`)** | **Standard — $15 (`P1500`)** |
+| --- | --- | --- |
+| What it is | Guaranteed path: USPS tracking + automated resend where the Certified path provides it | Deliberate **cheaper, no-guarantee** tier |
+| Tracking | Available USPS tracking updates | **No** customer tracking |
+| Resend / remail | Automated resend on the Certified path | **No** automated resend |
+| Delivery guarantee | Tracking + resend make the guarantee **real** | **None** — best-effort First-Class only |
+| How the customer learns arrival | Tracking / postal updates | Only if/when a **second agency notice** arrives (or does not) |
+| Why offer it | Customers who want proof and recovery | Customers who prioritize **speed and price** and accept the risk |
 
-`web/lib/legal.ts` — `PAID_CAPTURE_TERMS` (also terms page):
+Standard is **not** a “weaker Certified.” It is Ordinary First-Class: pay $15, get the appeal submitted quickly, and accept that ParkingBreaker does **not** promise delivery, tracking, or a free resend. Capture timing for charging the card (USPS scan / near-expiry hold rules in `PAID_CAPTURE_TERMS`) is a **billing** rule, not a delivery guarantee. Do **not** treat Standard as “capture on Lob submit confirmed” as a substitute for clear no-guarantee terms.
 
-> We usually charge the agreed fee after the first USPS scan showing your letter is in the mail. If the card hold is close to expiring and we have no such scan, we charge the same fee only if a fresh check with our mailing provider shows that the PDF for your exact approved letter was prepared, its scheduled processing time has passed, and the letter shows no failure, deletion or cancellation.
+**Published terms (must stay aligned)**
 
-**Sprint plan note:** Standard may use capture on Lob **submit confirmed** (no scan-based delivery guarantee). **Counsel should confirm** whether live Standard must follow scan/near-expiry rules like Certified, or a distinct capture trigger — and whether public terms must be updated **before** any Boston live traffic on `P1500`.
+- `web/lib/legal.ts` — `PAID_CAPTURE_TERMS` (when the fee is charged) + `STANDARD_MAIL_TERMS` (no tracking / no resend / no delivery guarantee).
+- `web/lib/fulfillment.ts` — `FIRST_CLASS_LIMITS` (checkout / fulfillment surfaces).
+- Offer UI (`Step4Offer.tsx`) must state the tradeoff at selection time.
 
-**Boston-only mitigation (engineering)**
+**Owner gate (engineering unchanged)**
 
-- `PB_OFFER_STANDARD_MAIL` is **off by default**. Boston launches **Certified-only (`P2500`)** until counsel approves the Standard capture copy and timing.
-- Flip it with `PB_OFFER_STANDARD_MAIL=1` once counsel signs off.
+- `PB_OFFER_STANDARD_MAIL` remains **off by default**. Flip to `1` only after counsel/owner accept the Standard no-guarantee copy above.
+- Until then, launch stays **Certified-only (`P2500`)**.
 
 **Questions for counsel**
 
-1. Approve offering **$15 Standard** on Boston at launch, or defer Certified-only?
-2. If Standard is offered, approve capture trigger and required checkout/terms wording (including `FIRST_CLASS_LIMITS` string).
-3. Align `CUSTOMER-CHOICE-RULES.md` / terms with any Standard-specific capture rule.
+1. Approve offering **$15 Standard** as a deliberate no-guarantee tier (tracking, resend, and delivery all disclaimed)?
+2. Approve `STANDARD_MAIL_TERMS` / `FIRST_CLASS_LIMITS` / checkout wording as sufficient disclosure?
+3. Confirm privacy + terms pages state the same Standard limitations?
+4. Approve enabling `PB_OFFER_STANDARD_MAIL=1` on Boston (or defer Certified-only until that sign-off)?
 
 ---
 
@@ -66,7 +76,7 @@ Version `v1`, SHA256 `DISCLOSURE_SHA256` in `backend/src/parkingbreaker/address_
 
 **Verified destination:** City of Boston, P.O. Box **55800**, Boston, MA **02205** — matches live [boston.gov appeal page](https://www.boston.gov/departments/parking-clerk/how-appeal-parking-ticket) ([receipt](../verification/boston-gov-appeal-refresh-2026-12-12.json)).
 
-**Pricing:** Default offer includes Certified **$25** with hold + capture per `PAID_CAPTURE_TERMS`.
+**Pricing:** Default offer includes Certified **$25** with hold + capture per `PAID_CAPTURE_TERMS`. Standard remains off until §2 sign-off.
 
 **Open ops evidence:** Boston **towed / impound** window — fresh `.gov` capture still required per post–Sprint 5 plan (see engineering §4).
 
@@ -74,11 +84,11 @@ Version `v1`, SHA256 `DISCLOSURE_SHA256` in `backend/src/parkingbreaker/address_
 
 ## 4. Engineering notes for counsel (non-legal)
 
-| Topic | Behavior on `main` (uncommitted allowlist work) |
+| Topic | Behavior on `main` |
 | --- | --- |
 | Chicago `paused` JSON | Does **not** block intake after host allowlist; `paused` ∈ `USABLE_STATUSES` for research **seed URLs** only. `appeal_mail_address.unverified` is **not** read as a runtime gate. Gating is **allowlist** + **no SYSTEM_VERIFIED** + customer-directed flow. |
 | Flip Chicago | Add hosts to `PB_LAUNCH_ALLOWLIST`; optional JSON `status: active` for operator clarity — **not** required by code. |
-| Boston towed | **Fixed on `main` (uncommitted):** a ticket whose own wording names a tow, boot or impound stops **before** research, hold and capture (`IntakeStop.TOWED_OR_IMPOUNDED`; `launch_cities.ticket_mentions_tow_or_impound`). Proof: `backend/tests/test_boston_launch_guards.py`. The `.gov` tow evidence refresh is still open as an ops row, but a towed ticket can no longer be quoted the ordinary mail-in window. |
+| Boston towed | A ticket whose own wording names a tow, boot or impound stops **before** research, hold and capture (`IntakeStop.TOWED_OR_IMPOUNDED`; `launch_cities.ticket_mentions_tow_or_impound`). Proof: `backend/tests/test_boston_launch_guards.py`. The `.gov` tow evidence refresh is still open as an ops row, but a towed ticket can no longer be quoted the ordinary mail-in window. |
 
 ---
 
@@ -88,8 +98,8 @@ Version `v1`, SHA256 `DISCLOSURE_SHA256` in `backend/src/parkingbreaker/address_
 | --- | --- | --- | --- |
 | Chicago disclosure `v1` | | | |
 | Chicago customer-directed refund boundary | | | |
-| Standard `P1500` offered at Boston launch | | | |
-| Standard capture timing + public terms | | | |
+| Standard `P1500` offered as no-guarantee tier | | | |
+| Standard public terms (no tracking / resend / delivery) | | | |
 | Boston Certified-only acceptable interim | | | |
 | Boston towed/impound guard acceptable risk / defer | | | |
 

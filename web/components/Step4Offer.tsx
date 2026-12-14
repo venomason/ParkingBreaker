@@ -218,7 +218,7 @@ export function Step4Offer({
                 checked={selectedTier === "standard"}
                 onChange={() => setSelectedTier("standard")}
               />
-              <span className="tag">No USPS tracking guarantee</span>
+              <span className="tag">Faster · no tracking or resend</span>
               <span className="top2">
                 <span className="name">Standard First-Class, everything included</span>
                 <span className="rad" aria-hidden="true" />
@@ -226,7 +226,7 @@ export function Step4Offer({
               <span className="price">
                 ${standardPrice ?? "unavailable"}{" "}
                 <small style={{ display: "block", marginTop: "4px" }}>
-                  Not recommended: no USPS tracking scans or delivery guarantee.
+                  Cheaper option: no USPS tracking, no automated resend, no delivery guarantee. You may learn arrival only from a later agency notice.
                 </small>
               </span>
               <ul>
@@ -237,6 +237,10 @@ export function Step4Offer({
                 <li>
                   <Icon id="check" size={14} style={{ color: "var(--sage)" }} />
                   PDF copy of your exact approved packet
+                </li>
+                <li>
+                  <Icon id="check" size={14} style={{ color: "var(--muted)" }} />
+                  No tracking · no automated resend
                 </li>
               </ul>
             </label>

@@ -2,7 +2,7 @@
 
 **Scope:** Paid intake for **Boston, MA** and **Chicago, IL** only. **Saugus** remains Gate-1 qualification, not a launch city. **National** intake stays closed.
 
-**Pricing:** **$25** Certified (`P2500`) / **$15** Standard (`P1500`), `LAUNCH_STANDARD_OFFERED=true`.
+**Pricing:** **$25** Certified (`P2500`) — tracked path with automated resend. **$15** Standard (`P1500`) — deliberate **no-guarantee** Ordinary First-Class (no tracking, no resend, no delivery guarantee); offered only when `PB_OFFER_STANDARD_MAIL=1` after terms match [counsel-launch-review §2](../operations/counsel-launch-review-2026-12-12.md). Runtime default keeps Standard **off**.
 
 **Today:** The live API defaults to a **closed** allowlist (no issuer is served). Opening either city is an **owner decision** with explicit env vars — see [deploy/LAUNCH-ALLOWLIST.md](../../deploy/LAUNCH-ALLOWLIST.md).
 
@@ -19,7 +19,7 @@
 | Chicago lockbox refusal | Wired (`6289`, `88298`) | `case_service._refuse_payment_address` |
 | Chicago OCR ≥ 0.90 vs customer-directed | `chicago_blocks_system_destination` on SYSTEM_VERIFIED save in `case_service._destination_address` | `test_sprint5_launch_readiness` |
 | Boston tow/boot/impound | Pre-hold fail-closed stop before research, hold, capture | `test_boston_launch_guards.py` |
-| Standard ($15) tier | Off by default; `PB_OFFER_STANDARD_MAIL=1` enables | `config.standard_offered_from_settings` |
+| Standard ($15) tier | Off by default; no-guarantee First-Class; `PB_OFFER_STANDARD_MAIL=1` enables after terms aligned | `config.standard_offered_from_settings`; counsel §2 |
 | Closed pre-launch default | Empty `PB_LAUNCH_ALLOWLIST` → exclusion before research | `config.launch_allowlist_from_settings`, `prehold.run_prehold` |
 | Hosted Gate-1 (Saugus) | Not run | **[EXTERNAL: Amir]** |
 
@@ -38,7 +38,7 @@
 - **Official eHearing FAQ** describes correspondence / in-person / virtual contests and **7-day** (ticket) vs **21-day** (NOV) windows. It does **not** publish a mailing address for correspondence appeals ([FAQ](https://parkingtickets.chicago.gov/EHearingWeb/FrequentlyAskedQuestions)).
 - **Launch mode:** Expect **customer-directed** destination (`CUSTOMER_DIRECTED_UNVERIFIED`) with disclosure/consent — not system-verified city JSON address (still `unverified`).
 - **Engineering:** OCR floor **0.90** for any **system** destination from ticket/research; lockboxes refused; 10-digit ticket on PDF pages per sprint spec (verify in filing/packet tests).
-- **External before flip:** Counsel/Amir sign-off on Standard capture-on-submit and Chicago consent copy ([post-sprint-5-plan.md](post-sprint-5-plan.md) §5).
+- **External before flip:** Counsel/Amir sign-off on Chicago consent copy and on Standard as a deliberate no-guarantee tier (not “capture-on-submit” ambiguity) — [counsel-launch-review](../operations/counsel-launch-review-2026-12-12.md) §1–§2; [post-sprint-5-plan.md](post-sprint-5-plan.md) §5.
 
 **Policy tension (resolved for operators):**
 
@@ -86,7 +86,7 @@ Document in runbooks:
 ```bash
 PB_LIVE_ALLOWLIST_OVERRIDE=1
 PB_LAUNCH_ALLOWLIST=boston.gov,www.boston.gov,cityofboston.gov,chicago.gov,parkingtickets.chicago.gov
-# Standard ($15) stays OFF until counsel approves its capture copy:
+# Standard ($15) stays OFF until counsel approves no-guarantee terms (tracking/resend/delivery disclaimed):
 # PB_OFFER_STANDARD_MAIL=1
 # Optional first cohort: PB_PAID_COHORT_CAP=1 and PB_PAID_INTAKE_ID=case_<32hex>
 ```

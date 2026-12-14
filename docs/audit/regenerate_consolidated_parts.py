@@ -8,10 +8,10 @@ Pipeline (consolidate → split):
      (`files[]` holds every tracked text file + full content).
 
   2. **Split** — load that JSON and write part files under `consolidated-parts/`:
-     - **`--part-count 10`** (review default): **10 parts**, file order preserved,
-       bytes balanced across parts (`split_policy.mode=equal_parts`).
-     - **`--max-part-bytes`** (legacy): as many parts as needed so each chapter is
-       **≤ 1 MiB** when `--part-count` is unset.
+     - **Default (`--part-count 0`)**: as many parts as needed so each chapter is
+       just under **1M tokens** (approx ``len(serialized_json) / 4`` characters).
+     - **`--part-count N`**: exactly N parts, file order preserved, balanced by
+       source ``size_bytes`` (`split_policy.mode=equal_parts`).
      Names: `part-NNNN-of-MMMM.md` (JSON inside; global `id` values match the monolith).
 
   3. **Map** — `consolidated-parts-index.md` + `consolidated-parts-file-map.tsv`.
@@ -30,8 +30,12 @@ from collections import defaultdict
 from pathlib import Path
 
 SCHEMA = "parkingbreaker-review-consolidation/v1"
-DEFAULT_MAX_PART_BYTES = 1_000_000
-DEFAULT_PART_COUNT = 10
+# Approx tokens = serialized part character length / CHARS_PER_TOKEN (no tiktoken).
+CHARS_PER_TOKEN = 4
+# Just under 1M tokens per part when splitting by size.
+DEFAULT_MAX_PART_TOKENS = 990_000
+DEFAULT_MAX_PART_BYTES = DEFAULT_MAX_PART_TOKENS * CHARS_PER_TOKEN  # legacy alias units
+DEFAULT_PART_COUNT = 0  # 0 → token-budget split; N → equal_parts
 PART_NAME = "part-{index:04d}-of-{total:04d}.md"
 
 CODE_EXT = {".py", ".ts", ".tsx", ".js", ".cjs", ".mjs", ".gs", ".css", ".html", ".sh", ".typed", ".jsx"}
@@ -266,17 +270,18 @@ def split_bounds_equal_parts(files: list[dict], part_count: int) -> list[tuple[i
     return bounds
 
 
-def split_bounds_max_part_bytes(
-    doc: dict, files: list[dict], max_bytes: int, split_policy: dict
+def split_bounds_max_part_tokens(
+    doc: dict, files: list[dict], max_tokens: int, split_policy: dict
 ) -> list[tuple[int, int]]:
-    """Greedily pack files[] so each serialized part is ≤ max_bytes (best effort)."""
+    """Greedily pack files[] so each serialized part is ≤ max_tokens (chars÷4, best effort)."""
     bounds: list[tuple[int, int]] = []
     n = len(files)
     i = 0
+    max_chars = max_tokens * CHARS_PER_TOKEN
     # Placeholder total only affects a few digits in JSON metadata during sizing.
-    estimate_total = max(1, sum(f["size_bytes"] for f in files) // max(1, max_bytes) + 1)
-    # Reserve bytes for split_at timestamps and final part-count metadata in filenames.
-    budget = max(64_000, max_bytes - 16_384)
+    estimate_total = max(1, sum(f["size_bytes"] for f in files) // max(1, max_chars // 2) + 1)
+    # Reserve room for split_at timestamps and final part-count metadata in filenames.
+    budget_chars = max(64_000, max_chars - 20_000)
     while i < n:
         lo, hi = i + 1, n
         best = i + 1
@@ -284,7 +289,9 @@ def split_bounds_max_part_bytes(
         while lo <= hi:
             mid = (lo + hi) // 2
             chunk = files[i:mid]
-            if serialized_part_size(doc, part_index, estimate_total, chunk, split_policy) <= budget:
+            # serialized_part_size returns UTF-8 byte length; for this ASCII-heavy
+            # JSON it matches character length used by the chars÷4 token estimate.
+            if serialized_part_size(doc, part_index, estimate_total, chunk, split_policy) <= budget_chars:
                 best = mid
                 lo = mid + 1
             else:
@@ -294,6 +301,14 @@ def split_bounds_max_part_bytes(
         bounds.append((i, best))
         i = best
     return bounds
+
+
+def split_bounds_max_part_bytes(
+    doc: dict, files: list[dict], max_bytes: int, split_policy: dict
+) -> list[tuple[int, int]]:
+    """Legacy: treat max_bytes as a character budget, convert to token split."""
+    max_tokens = max(1, max_bytes // CHARS_PER_TOKEN)
+    return split_bounds_max_part_tokens(doc, files, max_tokens, split_policy)
 
 
 def build_consolidated_document(repo: Path, consolidated_json: Path) -> dict:
@@ -345,7 +360,7 @@ def split_consolidated_document(
     parts_dir: Path,
     *,
     part_count: int | None,
-    max_part_bytes: int,
+    max_part_tokens: int,
 ) -> list[tuple[int, list[dict], Path, int]]:
     """Step 2: load monolith JSON → part files."""
     files = doc["files"]
@@ -353,9 +368,13 @@ def split_consolidated_document(
         split_policy = {"mode": "equal_parts", "part_count": part_count}
         bounds = split_bounds_equal_parts(files, part_count)
     else:
-        split_policy = {"mode": "max_part_bytes", "max_part_bytes": max_part_bytes}
-        bounds = split_bounds_max_part_bytes(doc, files, max_part_bytes, split_policy)
-    return write_parts(doc, files, parts_dir, bounds, split_policy, max_part_bytes)
+        split_policy = {
+            "mode": "max_part_tokens",
+            "max_tokens": max_part_tokens,
+            "chars_per_token": CHARS_PER_TOKEN,
+        }
+        bounds = split_bounds_max_part_tokens(doc, files, max_part_tokens, split_policy)
+    return write_parts(doc, files, parts_dir, bounds, split_policy, max_part_tokens)
 
 
 def write_parts(
@@ -364,8 +383,9 @@ def write_parts(
     parts_dir: Path,
     bounds: list[tuple[int, int]],
     split_policy: dict,
-    max_part_bytes: int,
+    max_part_tokens: int,
 ) -> list[tuple[int, list[dict], Path, int]]:
+    del max_part_tokens  # bound already applied; kept for call-site symmetry
     parts_dir.mkdir(parents=True, exist_ok=True)
     for old in parts_dir.iterdir():
         if old.name.startswith("part-") and old.suffix == ".md":
@@ -394,10 +414,10 @@ def write_maps(
     head: str,
     total_files: int,
     split_policy: dict,
-    max_part_bytes: int,
+    max_part_tokens: int,
 ) -> None:
     lines_tsv = ["path\tpart\tglobal_id\tsize_bytes\tlines\tcategory\tarea"]
-    part_rows: list[tuple[int, str, str, int, str, int]] = []
+    part_rows: list[tuple[int, str, str, int, str, int, int]] = []
     part_count = len(written)
 
     for part_no, chunk, path, on_disk in written:
@@ -409,14 +429,18 @@ def write_maps(
             )
         top = ", ".join(f"{a}({n})" for a, n in sorted(areas.items(), key=lambda x: (-x[1], x[0]))[:6])
         gid = f"{chunk[0]['id']}–{chunk[-1]['id']}" if chunk else "—"
-        part_rows.append((part_no, gid, top, len(chunk), path.name, on_disk))
+        approx_tokens = on_disk // CHARS_PER_TOKEN
+        part_rows.append((part_no, gid, top, len(chunk), path.name, on_disk, approx_tokens))
 
     (review_dir / "consolidated-parts-file-map.tsv").write_text("\n".join(lines_tsv) + "\n", encoding="utf-8")
 
     if split_policy.get("mode") == "equal_parts":
         policy_line = f"**{split_policy['part_count']} equal parts** (byte-balanced, stable file order)."
     else:
-        policy_line = f"**≤ {max_part_bytes // 1024} KiB** per part file on disk."
+        policy_line = (
+            f"**≤ ~{max_part_tokens:,} tokens** per part "
+            f"(≈ {CHARS_PER_TOKEN} characters per token)."
+        )
 
     md = f"""# Consolidated parts → file map
 
@@ -429,11 +453,14 @@ Machine-readable: [`consolidated-parts-file-map.tsv`](consolidated-parts-file-ma
 
 ## Part summary
 
-| Part | File | On-disk (bytes) | Global IDs | Files | Top areas |
-| ---: | --- | ---: | --- | ---: | --- |
+| Part | File | On-disk (bytes) | ~Tokens (÷{CHARS_PER_TOKEN}) | Global IDs | Files | Top areas |
+| ---: | --- | ---: | ---: | --- | ---: | --- |
 """
-    for part_no, gid, top, count, fname, on_disk in part_rows:
-        md += f"| {part_no} | `{fname}` | {on_disk:,} | {gid} | {count} | {top} |\n"
+    for part_no, gid, top, count, fname, on_disk, approx_tokens in part_rows:
+        md += (
+            f"| {part_no} | `{fname}` | {on_disk:,} | {approx_tokens:,} | "
+            f"{gid} | {count} | {top} |\n"
+        )
 
     md += """
 ## Lookup
@@ -446,9 +473,10 @@ awk -F'\\t' '$1=="HANDOFF.md" {print "part",$2,"id",$3}' consolidated-parts-file
 awk -F'\\t' 'NR>1 && $2==11 {print $1}' consolidated-parts-file-map.tsv
 ```
 
-Regenerate (consolidate + 10 parts): `python3 docs/audit/regenerate_consolidated_parts.py --repo <checkout>`
+Regenerate (token-budget parts): `python3 docs/audit/regenerate_consolidated_parts.py --repo <checkout>`
 Re-split only: `python3 docs/audit/regenerate_consolidated_parts.py --split-only`
-Legacy size cap: `--part-count 0 --max-part-bytes 1000000`
+Equal parts: `--part-count 10`
+Token budget: `--part-count 0 --max-part-tokens 990000`
 """
     (review_dir / "consolidated-parts-index.md").write_text(md, encoding="utf-8")
 
@@ -478,15 +506,28 @@ def main() -> None:
         type=int,
         default=DEFAULT_PART_COUNT,
         help=(
-            f"Split monolith into this many byte-balanced parts (default: {DEFAULT_PART_COUNT}). "
-            "Use 0 to use --max-part-bytes sizing instead."
+            f"Split into this many byte-balanced parts. "
+            f"0 (default) uses --max-part-tokens instead of a fixed count."
+        ),
+    )
+    parser.add_argument(
+        "--max-part-tokens",
+        type=int,
+        default=DEFAULT_MAX_PART_TOKENS,
+        help=(
+            f"Max approx tokens per part when --part-count is 0 "
+            f"(chars÷{CHARS_PER_TOKEN}; default: {DEFAULT_MAX_PART_TOKENS})"
         ),
     )
     parser.add_argument(
         "--max-part-bytes",
         type=int,
-        default=DEFAULT_MAX_PART_BYTES,
-        help=f"Max on-disk bytes per part when --part-count is 0 (default: {DEFAULT_MAX_PART_BYTES})",
+        default=None,
+        help=(
+            "Legacy: character budget when --part-count is 0. "
+            f"Converted as tokens = bytes//{CHARS_PER_TOKEN}. "
+            "Prefer --max-part-tokens."
+        ),
     )
     parser.add_argument(
         "--split-only",
@@ -517,35 +558,46 @@ def main() -> None:
             return
 
     part_count = None if args.part_count == 0 else args.part_count
-    max_part = args.max_part_bytes
+    if args.max_part_bytes is not None:
+        max_tokens = max(1, args.max_part_bytes // CHARS_PER_TOKEN)
+    else:
+        max_tokens = args.max_part_tokens
     split_policy_for_maps = (
         {"mode": "equal_parts", "part_count": part_count}
         if part_count is not None
-        else {"mode": "max_part_bytes", "max_part_bytes": max_part}
+        else {
+            "mode": "max_part_tokens",
+            "max_tokens": max_tokens,
+            "chars_per_token": CHARS_PER_TOKEN,
+        }
     )
     written = split_consolidated_document(
-        doc, parts_dir, part_count=part_count, max_part_bytes=max_part
+        doc, parts_dir, part_count=part_count, max_part_tokens=max_tokens
     )
     head = doc["git"]["head"]
     write_maps(
-        review_dir, parts_dir, written, head, len(doc["files"]), split_policy_for_maps, max_part
+        review_dir, parts_dir, written, head, len(doc["files"]), split_policy_for_maps, max_tokens
     )
 
+    max_chars = max_tokens * CHARS_PER_TOKEN
     over = (
         []
         if part_count is not None
-        else [(p.name, sz) for _, _, p, sz in written if sz > max_part]
+        else [(p.name, sz, sz // CHARS_PER_TOKEN) for _, _, p, sz in written if sz > max_chars]
     )
     if part_count is not None:
         print(f"step 2 split: {parts_dir}/ ({len(written)} parts, --part-count {part_count})")
     else:
-        print(f"step 2 split: {parts_dir}/ ({len(written)} part files, max {max_part} bytes each)")
+        print(
+            f"step 2 split: {parts_dir}/ ({len(written)} part files, "
+            f"max ~{max_tokens:,} tokens each, {CHARS_PER_TOKEN} chars/token)"
+        )
     for _, _, path, on_disk in written:
-        print(f"  {path.name}: {on_disk:,} bytes")
+        print(f"  {path.name}: {on_disk:,} bytes (~{on_disk // CHARS_PER_TOKEN:,} tokens)")
     if over:
-        print(f"  warning: {len(over)} part(s) exceed cap (single source file too large):")
-        for name, sz in over:
-            print(f"    {name}: {sz:,} bytes")
+        print(f"  warning: {len(over)} part(s) exceed token cap (single source file too large):")
+        for name, sz, tok in over:
+            print(f"    {name}: {sz:,} bytes (~{tok:,} tokens)")
     print(f"step 3 maps: {review_dir}/consolidated-parts-index.md")
     print(f"             {review_dir}/consolidated-parts-file-map.tsv")
 

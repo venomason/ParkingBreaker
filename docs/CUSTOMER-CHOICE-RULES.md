@@ -28,6 +28,23 @@ valid at dispatch. Qualification must establish the provider evidence and remedy
 that promise before publication; local tests alone do not establish physical delivery.
 Beta disclosures must state supported limitations without waiving existing commitments.
 
+## Mailing class: Certified vs Standard
+
+**Certified Mail ($25)** is the guaranteed path: available USPS tracking and automated
+resend where that Certified path provides them. That guarantee is real.
+
+**Standard / Ordinary First-Class ($15)** is a deliberate **no-guarantee** tier. It is
+not Certified. It has **no** customer tracking number, **no** proof of delivery, **no**
+delivery guarantee, and **no** automated resend. It exists so a customer who wants a
+faster, cheaper mailing can accept that risk: the appeal is submitted promptly, and
+whether it arrived is learned only from later agency mail (for example a second notice),
+not from ParkingBreaker tracking. Card-hold capture rules (when the fee is charged) are
+billing rules; they do not create a Standard delivery guarantee.
+
+Public terms, privacy, checkout and the offer selector must state these Standard limits
+explicitly before the customer authorizes payment. Enabling Standard on a live host
+(`PB_OFFER_STANDARD_MAIL=1`) requires that published copy to match this rule.
+
 ## Admission and choice
 
 - If the necessary submission details cannot be established, stop without charging

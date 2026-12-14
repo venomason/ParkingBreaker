@@ -166,8 +166,8 @@ def journey_identity_from_settings(settings: Settings) -> JourneyBuildIdentity |
 TICKET_READING_PREVIEW_VARIABLE = "PB_TICKET_READING_PREVIEW"
 
 # The Standard tier ($15 / First-Class) is offered only when the owner enables it.
-# Its capture trigger differs from Certified mail, so the published terms must
-# match before it is offered; until then a launch stays Certified-only.
+# It is a deliberate no-guarantee tier (no tracking, no automated resend); published
+# terms must match that model before it is offered; until then a launch stays Certified-only.
 STANDARD_OFFERED_VARIABLE = "PB_OFFER_STANDARD_MAIL"
 
 LAUNCH_ALLOWLIST_VARIABLE = "PB_LAUNCH_ALLOWLIST"
@@ -236,9 +236,9 @@ def launch_allowlist_from_settings(
 def standard_offered_from_settings(values: Mapping[str, str]) -> bool:
     """Whether the Standard ($15 / First-Class) tier is offered on this service.
 
-    Off unless the owner sets ``PB_OFFER_STANDARD_MAIL=1``. Standard's capture
-    trigger differs from Certified mail, so the published terms must match before
-    it is offered; a launch stays Certified-only until then.
+    Off unless the owner sets ``PB_OFFER_STANDARD_MAIL=1``. Standard is a
+    no-guarantee First-Class tier, so published terms must match before it is
+    offered; a launch stays Certified-only until then.
     """
     return values.get(STANDARD_OFFERED_VARIABLE) == "1"
 

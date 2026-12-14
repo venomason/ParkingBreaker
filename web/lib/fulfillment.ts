@@ -12,7 +12,8 @@ const PAID_ACCEPTED_STATES: readonly SubmissionStatus["state"][] = ["IN_TRANSIT"
  *  still report a mailing state, including a recorded return. */
 const FREE_BETA_RECORD_STATES: readonly SubmissionStatus["state"][] = ["IN_TRANSIT", "DELIVERED", "RETURNED", "CLOSED_RETURNED"];
 
-export const FIRST_CLASS_LIMITS = "Ordinary First-Class Mail comes without a tracking number, proof of delivery or a delivery guarantee.";
+export const FIRST_CLASS_LIMITS =
+  "Standard Mail (Ordinary First-Class) is not Certified: no tracking number, no proof of delivery, no delivery guarantee, and no automated resend. You may learn whether it arrived only from later agency mail, such as a second notice.";
 
 export function mailClassName(tier: MailTier): string {
   return tier === "STANDARD" ? "Ordinary First-Class Mail" : "Certified Mail";

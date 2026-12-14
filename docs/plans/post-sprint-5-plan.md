@@ -153,7 +153,7 @@ These do not replace engineering gates but **block go-live** and consolidation s
 
 | Item | Owner | Status |
 | --- | --- | --- |
-| Counsel / Amir: Standard capture + Chicago consent wording | **Amir** / counsel | [ ] |
+| Counsel / Amir: Standard no-guarantee terms + Chicago consent wording | **Amir** / counsel | [ ] |
 | Boston deadline / towed evidence refresh (.gov capture) | **Amir** / ops | [ ] |
 | Prod `launch_allowlist=None` vs test-injected `LAUNCH_ALLOWLIST` documented for production composition | Engineering + **Amir** | [ ] |
 | Standing host: alert + quarantined restore drills (VF-ops, post-deploy) | **standing host** | [ ] |

@@ -1,5 +1,14 @@
 # ParkingBreaker launch handoff
 
+## Launch readiness audit (2026-12-13)
+
+**Still NO-GO.** Tip `f652faf`. Zero of seven ROADMAP first-order gates are Yes.
+
+- Full gate matrix and closed-invariant re-proof: [docs/verification/launch-readiness-audit-2026-12-13.md](docs/verification/launch-readiness-audit-2026-12-13.md)
+- Next engineering: tip `make check` log `/var/tmp/pb-launch-make-check-tip.log`
+- Next hosted: Gate-1 Saugus pair — **[EXTERNAL: Amir]**; do not resume failed run 11
+- Do not open allowlist / live paid / R07 until Filing + activation receipts exist
+
 ## Focused UI front end (2026-12-13)
 
 **A second front end is in flight on `focused-ui`. It changes presentation only — business, legal and copy content are reused, never re-authored.**
