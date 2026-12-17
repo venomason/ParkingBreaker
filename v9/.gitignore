@@ -1,0 +1,13 @@
+.venv/
+.env*
+!.env.example
+__pycache__/
+*.pyc
+.private/
+node_modules/
+output/
+staticfiles/
+static/build/
+.playwright-cli/
+.ruff_cache/
+.pytest_cache/

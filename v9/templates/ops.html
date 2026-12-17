@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block body %}<section class="wrap work"><h1>Operations · {{ mode }}</h1><form method="post" action="/ops/logout/">{% csrf_token %}<button class="plain">Sign out</button></form>
+<h2>Email exceptions ({{ reviews.paginator.count }})</h2>
+{% for item in reviews %}<article class="panel">
+<h3>{{ item.kind|capfirst }} · {{ item.created|date:"M j, Y · g:i a T" }}</h3>
+<p>Attempts {{ item.attempts }}{% if item.order_id %} · Order <span class="ref">{{ item.order_id }}</span>{% endif %}</p>
+{% if item.remote %}<p>Resend reference <span class="ref">{{ item.remote }}</span></p>{% else %}<p>Provider acceptance unknown. Reconcile the original attempt before any follow-up.</p>{% endif %}
+<p>Check the message in Resend. Verify the sender before sharing status. Handle any deadline risk first.</p>
+{% if request.user.is_superuser %}<form method="post" class="stack" action="{% url 'resolve-message' item.key %}">{% csrf_token %}
+<label>Review result<select name="disposition" required><option value="">Choose a result</option><option value="verified_handled">Resolved and verified</option><option value="duplicate">Confirmed duplicate</option>{% if item.kind == "inbound" %}<option value="spam">Unrelated or spam</option>{% endif %}</select></label>
+<label class="tick"><input type="checkbox" name="confirmed" value="yes" required>I have handled this exception. Closing it sends no reply and leaves the order unchanged.</label>
+<button class="plain">Close email exception</button></form>{% endif %}
+</article>{% empty %}<p>No emails need review.</p>{% endfor %}
+{% if reviews.has_previous %}<a href="?review_page={{ reviews.previous_page_number }}">Previous messages</a>{% endif %}
+{% if reviews.has_next %}<a href="?review_page={{ reviews.next_page_number }}">More messages</a>{% endif %}
+<h2>Orders</h2>
+{% for o in orders %}<article class="panel"><b>{{ o.issuer }} · {{ o.step }}</b> <span class="ref">{{ o.pk }}</span>
+<p>Payment {{ o.payment }} · Mail {{ o.mail }} · {{ o.alert|default:"No alert" }}</p><p>Review window ends {{ o.due|default:"Unverified" }}</p>
+{% if o.alert %}
+<p>Assigned to {{ o.operator.username|default:"nobody yet" }}</p>
+{% if not o.operator or request.user.is_superuser and o.operator != request.user %}<form method="post" action="{% url 'resolve' o.pk %}">{% csrf_token %}<button class="plain" name="decision" value="claim">Take responsibility</button></form>{% endif %}
+{% if o.mail == "pending" or o.mail == "submitted" %}<p>Check the original dispatch with the provider. Keep any payment or replacement on hold until confirmed.</p>
+{% elif o.alert == 'returned' %}<p>Confirm the return, payment and remaining time before agreeing on a remedy.</p>
+{% else %}<p>Reconcile the existing order against the provider record. Preserve all references and avoid duplicate actions.</p>{% endif %}
+{% endif %}
+{% if o.alert == 'returned' and request.user.is_superuser and o.operator == request.user and not o.replacement %}<form method="post" action="{% url 'resolve' o.pk %}">{% csrf_token %}<label class="tick"><input name="corrected" value="yes" type="checkbox">Cause and correction verified</label><button name="decision" value="correct">Allow corrected packet</button></form>
+<form method="post" action="{% url 'resolve' o.pk %}">{% csrf_token %}<label class="tick"><input type="checkbox" name="confirmed" required value="yes">Confirm refund of this returned mailing</label><button name="decision" value="refund">Request refund</button></form>{% endif %}</article>{% empty %}No open orders{% endfor %}
+{% if orders.has_previous %}<a href="?page={{ orders.previous_page_number }}">Previous orders</a>{% endif %} {% if orders.has_next %}<a href="?page={{ orders.next_page_number }}">More orders</a>{% endif %}</section>{% endblock %}

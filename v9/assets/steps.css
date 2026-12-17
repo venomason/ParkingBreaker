@@ -1,0 +1,120 @@
+.details [data-section-title] {
+  margin: 8px 0 12px;
+  font-size: clamp(1.75rem, 3.3vw, 2.85rem);
+  scroll-margin-top: 12px;
+}
+.details [data-section-progress] {
+  display: flex;
+  gap: 14px;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 650;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.details progress {
+  flex: 1;
+  height: 8px;
+  accent-color: var(--blue);
+}
+.details .demo {
+  font-size: 0.875rem;
+  padding: 8px 12px;
+  margin: 0 0 12px;
+}
+.details .stack {
+  gap: 14px;
+}
+.details .panel {
+  padding: 20px;
+}
+.details .stack p {
+  margin: 0;
+}
+.details textarea {
+  min-height: 125px;
+  height: clamp(125px, 19vh, 225px);
+}
+.details .section-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+}
+.details [data-next-section] {
+  margin-left: auto;
+}
+.details [data-section] > .primary {
+  width: 100%;
+}
+.details .pair > label {
+  min-width: 0;
+}
+.details input {
+  max-width: 100%;
+}
+.details .pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 14px;
+}
+.details [data-previous-section] {
+  min-height: 44px;
+}
+@media (max-width: 650px) {
+  .step-details .progress {
+    margin-bottom: 16px;
+  }
+  .step-details .details .panel {
+    padding: 14px;
+  }
+  .step-details .details .stack {
+    gap: 10px;
+  }
+  .step-details .details .pair {
+    gap: 10px;
+    align-items: end;
+  }
+  .details [data-next-section]:only-child,
+  .details [data-previous-section][hidden] + button {
+    width: 100%;
+  }
+  .details [data-section-progress] {
+    margin-bottom: 10px;
+  }
+}
+
+.details .count {
+  margin-top: -4px;
+}
+.details label small {
+  font-weight: 450;
+}
+.details [data-evidence]:empty {
+  display: none;
+}
+@media (max-width: 650px), (max-height: 820px) {
+  .step-details .progress {
+    padding: 10px 0;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .details textarea {
+    height: clamp(125px, 16vh, 155px);
+    margin-top: 0;
+  }
+  .details .stack .filebox {
+    padding: 9px 12px;
+  }
+  .details .stack .filebox input {
+    margin-top: 2px;
+  }
+  .details .demo {
+    margin: 0 0 10px;
+    padding: 6px 10px;
+    font-size: 0.8125rem;
+  }
+  .details [data-section-title] {
+    margin: 4px 0 6px;
+  }
+}

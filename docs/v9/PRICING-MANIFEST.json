@@ -1,0 +1,53 @@
+{
+  "schema": "parkingbreaker-v9-pricing/1",
+  "effective": "2026-12-16",
+  "profile_pin": "3d430c4dd479b5c8fb8e87958c152e01b3b805c2b1da166c9939030af87d7b8f",
+  "terms_version": "2026-12-16.1",
+  "currency": "USD",
+  "tiers": [
+    {
+      "id": "P2300",
+      "label_customer": "$23 STANDARD",
+      "cents": 2300,
+      "certified_promise": false,
+      "delivery_guarantee": false,
+      "issuers": [
+        "santa_monica",
+        "lasd",
+        "beverly_hills",
+        "pasadena"
+      ],
+      "base_cents": 2300
+    },
+    {
+      "id": "P3000",
+      "label_customer": "$30 CERTIFIED",
+      "cents": 3000,
+      "certified_promise": true,
+      "delivery_guarantee": false,
+      "issuers": [
+        "santa_monica",
+        "lasd",
+        "beverly_hills",
+        "pasadena",
+        "ladot"
+      ],
+      "base_cents": 3000
+    }
+  ],
+  "refusal_cents": 0,
+  "hybrid_promise": {
+    "fulfillment_and_refunds": true,
+    "arrival_by_deadline": false,
+    "dismissal_or_outcome": false
+  },
+  "costs_verified": false,
+  "costs": {
+    "card_bps": 290,
+    "card_fixed": 30,
+    "operating": 275,
+    "acquisition": 300,
+    "refund_bps": 500,
+    "reprint_bps": 300
+  }
+}

@@ -1,0 +1,13 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+test "${PB_MODE:-demo}" = demo && test -z "${PB_HOSTED:-}" || { echo 'Local demo only'; exit 1; }
+port=${PB_DEMO_PORT:-8799}
+[[ $port =~ ^[1-9][0-9]{3,4}$ ]] && (( port <= 65535 )) || exit 1
+./ops/postgres
+.venv/bin/python manage.py work &
+worker=$!
+.venv/bin/python manage.py runserver 127.0.0.1:"$port" --noreload &
+web=$!
+trap 'kill "$worker" "$web" 2>/dev/null || true' EXIT INT TERM
+wait -n "$web" "$worker"

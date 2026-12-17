@@ -1,0 +1,10 @@
+<div class="summary">
+<small>Initial review office</small>{% if office %}<strong>{{ office.quote }}</strong><br>
+{% if office.kind == 'official' %}<small>Checked {{ office_date|date:"M j, Y · g:i a T" }}</small>
+{% for item in office.sources %}<a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">Agency {% if forloop.first %}instructions{% else %}form{% endif %} ↗</a> {% endfor %}
+{% else %}<small>Sample address · No live lookup</small>{% endif %}
+{% else %}{% for line in address %}{{ line }}<br>{% endfor %}{% endif %}
+{% if submitted_office %}<small>Submitted to the mailing service</small>{{ submitted_office.name }} · {{ submitted_office.line1 }} {{ submitted_office.line2 }} · {{ submitted_office.city }}, {{ submitted_office.state }} {{ submitted_office.postal_code }}{% endif %}
+<small>Agency replies to</small>{{ driver.name }}<br>{{ driver.street }} {{ driver.unit }}<br>{{ driver.city }}, {{ driver.state }} {{ driver.zip }}
+<small>Service</small>{% if o.tier == "P2300" or o.tier == "P1500" %}Standard{% else %}Certified{% endif %} · {{ method }}
+</div>

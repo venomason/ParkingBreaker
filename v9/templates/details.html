@@ -1,0 +1,41 @@
+<div class="compose"><section class="details">
+<div class="eyebrow">{{ issuer }}</div>
+<h1 tabindex="-1" data-section-title>Tell your side</h1>
+<div hidden data-section-progress><span aria-live="polite"></span><progress value="1" max="4" aria-label="Request details"></progress></div>
+{% if demo %}<p class="demo">Sample only · Use fictional details and files.</p>{% endif %}
+<form data-sections class="stack" action="{% url 'change' o.pk 'details' %}" method="post" enctype="multipart/form-data">{% include 'formkey.html' %}
+<div class="stack panel" data-section="Tell your side">
+<label for="id_statement">What happened? <small>We’ll print your words.</small></label>{{ form.statement }}
+<small class="count"><span>15–3,000 characters</span><span data-count></span></small>
+{% if o.issuer == "ladot" %}<label class="tick">{{ form.hardship }}My request is based on extenuating circumstances. I’ve included supporting documents.</label>{% endif %}
+<label class="filebox"><svg class="ico" aria-hidden="true"><use href="#photo"/></svg> Supporting files <span class="optional">Optional</span><input type="file" name="evidence" multiple accept="image/jpeg,image/png,image/heic,application/pdf"></label>
+<ol data-evidence aria-live="polite" aria-label="Evidence in print order"></ol>
+<small>Up to 4 files, 12 pages total. Printed in the order shown.</small>
+{% if evidence %}<p>{{ evidence|length }} existing file{{ evidence|length|pluralize }} will be kept unless replaced.</p><label class="tick"><input type="checkbox" name="remove_evidence">Remove previous evidence</label>{% endif %}
+</div>
+<fieldset class="stack panel" data-section="Your return address"><legend>Where should the agency reply?</legend>
+<label>Full name{{ form.name }}</label><label>Street address{{ form.street }}</label><div class="pair"><label>Unit, if any{{ form.unit }}</label><label>City{{ form.city }}</label></div><div class="pair"><label>State{{ form.state }}</label><label>ZIP code{{ form.zip }}</label></div>
+</fieldset>
+<fieldset class="stack panel" data-section="Ticket &amp; contact"><legend>Details for your request</legend>
+<div class="pair"><label>Plate{% if o.issuer != 'beverly_hills' %} (optional){% endif %}{{ form.plate }}</label><label>Violation code{% if o.issuer != 'beverly_hills' %} (optional){% endif %}{{ form.violation }}</label></div>
+{% if form.plate.value %}<small>Check the plate against your ticket. A zero can look like the letter O.</small>{% endif %}
+{% if o.issuer == 'beverly_hills' %}<label>Telephone{{ form.telephone }}</label>
+<label class="filebox">Image of your signature<input type="file" name="signature" accept="image/jpeg,image/png,image/heic" {% if not signature %}required{% endif %}></label>
+<small>{% if demo %}Use a separate image marked TEST. Keep your real signature private.{% else %}Attach a separate image showing only your own signature for this request.{% endif %}{% if signature %} Existing signature retained unless replaced.{% endif %}</small>{% endif %}
+<label>Email{% if demo %} (optional){% endif %}{{ form.email }}</label>
+<small>{% if demo %}Use the sample address to try verification or leave it blank to try private key recovery.{% else %}We’ll send a code to verify this address. Use it for support, recovery and Certified tracking updates. No account needed.{% endif %}</small>
+</fieldset>
+<div class="stack" data-section="How should we mail it?">
+<fieldset class="stack panel"><legend>Choose a mailing service</legend>
+{% for t in tiers %}{% if not o.replacement or t.tier == o.tier %}
+<label class="tier" data-name="{{ t.label }}" data-cost="{% if o.replacement %}0{% else %}{{ t.price }}{% endif %}"><input type="radio" name="tier" value="{{ t.tier }}" required {% if form.tier.value == t.tier %}checked{% endif %}>
+<span><b>{{ t.label }}</b><small>{{ t.method }}{% if t.tier == "P3000" %} · Tracking and downloadable mailing record when available{% endif %}</small></span><b>{% if o.replacement %}$0{% else %}${{ t.price }}{% endif %}</b></label>
+{% endif %}{% endfor %}<small>The agency’s review is free. Your service fee covers preparation and mailing. We check the review address before mailing. Delivery dates and the agency’s decision are outside our control.</small></fieldset>
+{% if tiers %}<label class="tick">{{ form.attested }}I confirm this is my own statement and I’m authorized to include the selected documents.</label>
+<button class="primary">{% if o.verified %}Review packet{% else %}Continue to verification{% endif %}<svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></button>
+{% else %}<p role="alert">We can’t confirm a timely mailing. Contact the agency using your ticket instructions as soon as possible.</p>{% endif %}</div>
+<div class="section-actions" data-section-controls hidden>
+<button class="plain" type="button" data-previous-section>Back</button>
+<button class="primary" type="button" data-next-section>Continue <svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></button>
+</div></form>
+{% if not o.replacement %}<form data-back-facts method="post" action="{% url 'change' o.pk 'edit' %}">{% include 'formkey.html' %}<button class="plain">Back to ticket facts</button></form>{% endif %}</section>{% include "packet_overview.html" %}</div>

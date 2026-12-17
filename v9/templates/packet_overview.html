@@ -1,0 +1,9 @@
+{% load static %}<aside class="overview" aria-labelledby="overview-title">
+<div class="letterhead"><h2 id="overview-title">Your request</h2><img width="95" height="80" src="{% static 'art/coast.svg' %}" alt=""></div>
+<div class="info-row"><small>Issuing agency</small><b>{{ issuer }}</b></div>
+<div class="info-row"><small>Ticket number</small><span>{{ facts.number }}</span></div>
+<div class="info-row"><small>Supporting files</small><span data-file-count data-existing="{{ evidence|length }}">{{ evidence|length }}</span></div>
+<div class="info-row"><small>Mailing service</small><span data-mail-choice>Choose a service</span></div>
+<div class="total"><span>Service fee</span><b data-fee>—</b></div>
+<small>Nothing due now. You can check every page and change your selection before approval.</small>
+</aside>

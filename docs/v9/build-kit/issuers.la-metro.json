@@ -1,0 +1,419 @@
+{
+  "schema": "parkingbreaker-v9-issuers/2",
+  "effective": "2026-12-16",
+  "launch_target": "2026-12-15",
+  "brand": "Parking Breaker LA",
+  "jurisdiction": "Los Angeles Metro",
+  "release": {
+    "scope": "product_rules_only",
+    "paid_intake_authorized": false,
+    "live_mail_authorized": false,
+    "active_for_sale": [],
+    "active_services": {},
+    "open_findings": {
+      "all": [
+        "TIME",
+        "DATA"
+      ],
+      "ladot": [
+        "LA"
+      ],
+      "beverly_hills": [
+        "BH"
+      ],
+      "pasadena": [
+        "ROUTE"
+      ]
+    },
+    "acceptance_evidence": "unrun",
+    "policy_floor": "tighten_only_without_owner_approval"
+  },
+  "selector": "printed_agency_name_only",
+  "intake": {
+    "ocr": "Gemini",
+    "research_model": "Gemini",
+    "model_fallback": false,
+    "vendor_names": [
+      "Citation Processing Center",
+      "Conduent",
+      "Data Ticket",
+      "Duncan"
+    ],
+    "citations_per_order": 1,
+    "packet_basics": [
+      "customer_name",
+      "return_address",
+      "customer_statement",
+      "approved_evidence_list"
+    ],
+    "refusal_ledger": [
+      "REFUSED — NOT MAILED",
+      "$0.00 CHARGED"
+    ],
+    "provider_error": "not_yet_verified",
+    "issuer_hints_are_examples_only": true,
+    "no_per_ticket_routing_research": true
+  },
+  "clock": {
+    "timezone": "America/Los_Angeles",
+    "calendar_days_from_issue": 21,
+    "calendar_days_from_first_delinquent_notice": 14,
+    "fourteen_days_runs_from": "mailing_of_first_notice_of_delinquent_parking_violation",
+    "first_notice_evidence": [
+      "same_citation",
+      "first_delinquent_notice",
+      "mailing_date"
+    ],
+    "conflicting_or_exception_dependent_dates": "not_yet_verified",
+    "feasibility_standard": "conservative_arrival_by_window_end",
+    "unknown_fulfillment_time": "not_yet_verified",
+    "check_at": [
+      "before_authorization",
+      "before_dispatch"
+    ],
+    "customer_facing_last_safe_mail_by": false,
+    "customer_messaging_penalties_pause": false,
+    "min_intake_business_days": 12
+  },
+  "pricing": {
+    "tiers": [
+      {
+        "id": "P3000",
+        "label_customer": "$30 CERTIFIED",
+        "cents": 3000,
+        "certified_promise": true,
+        "delivery_guarantee": false
+      },
+      {
+        "id": "P2300",
+        "label_customer": "$23 STANDARD",
+        "cents": 2300,
+        "certified_promise": false,
+        "delivery_guarantee": false
+      }
+    ],
+    "refusal_cents": 0,
+    "usps_retail_notice_123_effective": "2026-10-04",
+    "usps_certified_bundle_cents": 637,
+    "usps_bundle_components_cents": {
+      "first_class_one_ounce": 82,
+      "certified_mail_fee": 555
+    },
+    "currency": "USD",
+    "usps_estimate_basis": "retail_stamped_one_ounce_letter_only"
+  },
+  "commit_gate": {
+    "control": "SLIDE TO APPROVE & MAIL",
+    "mail_before_commit": false,
+    "accounts": false,
+    "identity_prefill": [
+      "apple",
+      "google"
+    ],
+    "equivalent_accessible_confirmation": true,
+    "manual_address_entry": true,
+    "authorization_before_commit": false,
+    "capture_requires": "confirmed_mail_acceptance_for_approved_packet",
+    "capture_expiry_margin_minutes": 30,
+    "missing_send_confirmation_escalate_hours": 2,
+    "max_remails_per_case": 1,
+    "replacement_requires": [
+      "confirmed_return",
+      "settled_original_without_refund_or_dispute",
+      "verified_correction",
+      "fresh_feasibility",
+      "fresh_packet_approval"
+    ],
+    "replacement_payment_actions": [],
+    "manual_capture": true,
+    "approval_binds": [
+      "ticket_hash",
+      "confirmed_fields",
+      "attachment_hashes_in_order",
+      "packet_hash",
+      "recipient",
+      "return_address",
+      "profile_version",
+      "service",
+      "tier",
+      "currency",
+      "total_cents",
+      "terms_version",
+      "approval_time"
+    ]
+  },
+  "active": [
+    {
+      "id": "lasd",
+      "names_hint": [
+        "Los Angeles County Sheriff's Department",
+        "Los Angeles County Sheriff",
+        "LASD",
+        "LA County Sheriff"
+      ],
+      "stage1": "written_initial_administrative_review",
+      "payment_to_start": 0,
+      "appearance_required": false,
+      "mail": {
+        "lines": [
+          "Los Angeles County Sheriff's Department",
+          "P.O. Box 30629",
+          "Los Angeles, CA 90030-0629"
+        ],
+        "service_by_tier": {
+          "P3000": "certified",
+          "P2300": "standard"
+        }
+      },
+      "partner_chp_lasd_row_only_when_ticket_says_sheriff_processes": true,
+      "packet": "written_request",
+      "rule": "V9-LASD-30629",
+      "review_sources": [
+        "https://lasd.org/wp-content/uploads/2025/07/Publications_Parking_Enforcement_PED_HOW_TO_PAY_ENG.pdf#page=2"
+      ],
+      "dual_agency_stop_precedes_partner_rule": true,
+      "deadline": {
+        "authority": "CA VEH 40215(a)",
+        "issue_days": 21,
+        "first_notice_days": 14,
+        "basis": "issuance_and_first_notice_mailing",
+        "assessment": "conservative_receipt",
+        "sources_verified": true
+      }
+    },
+    {
+      "id": "beverly_hills",
+      "names_hint": [
+        "City of Beverly Hills",
+        "Beverly Hills",
+        "City of Beverly Hills Parking"
+      ],
+      "stage1": "administrative_review_request",
+      "payment_to_start": 0,
+      "appearance_required": false,
+      "mail": {
+        "lines": [
+          "City of Beverly Hills",
+          "P.O. Box 515258",
+          "Los Angeles, CA 90051-6558"
+        ],
+        "service_by_tier": {
+          "P3000": "certified",
+          "P2300": "standard"
+        }
+      },
+      "packet": "administrative_review_request_form",
+      "rule": "V9-BH-515258",
+      "review_sources": [
+        "https://prdwmq.etimspayments.com/beverlyhills/docs/initial_review.pdf",
+        "https://www.beverlyhills.org/709/Traffic-Bureau"
+      ],
+      "form_details": [
+        "plate",
+        "violation_number",
+        "telephone",
+        "customer_signature",
+        "date"
+      ],
+      "deadline": {
+        "authority": "CA VEH 40215(a)",
+        "issue_days": 21,
+        "first_notice_days": 14,
+        "basis": "issuance_and_first_notice_mailing",
+        "assessment": "conservative_receipt",
+        "sources_verified": false
+      }
+    },
+    {
+      "id": "santa_monica",
+      "names_hint": [
+        "City of Santa Monica",
+        "Santa Monica Parking"
+      ],
+      "stage1": "letter_or_form",
+      "payment_to_start": 0,
+      "appearance_required": false,
+      "mail": {
+        "lines": [
+          "City of Santa Monica",
+          "P.O. Box 515214",
+          "Los Angeles, CA 90051-6514"
+        ],
+        "service_by_tier": {
+          "P3000": "certified",
+          "P2300": "standard"
+        }
+      },
+      "payment_box_forbidden": {
+        "lines": [
+          "P.O. Box 515213"
+        ],
+        "reason": "payments_only_not_contest"
+      },
+      "packet": "written_letter",
+      "rule": "V9-SM-515214-NOT-515213",
+      "review_sources": [
+        "https://prdwmq.etimspayments.com/santamonica/dev/review.htm",
+        "https://prdwmq.etimspayments.com/santamonica/docs/initial_review.pdf"
+      ],
+      "include_all_applicable_copies": true,
+      "deadline": {
+        "authority": "CA VEH 40215(a)",
+        "issue_days": 21,
+        "first_notice_days": 14,
+        "basis": "issuance_and_first_notice_mailing",
+        "assessment": "conservative_receipt",
+        "sources_verified": true
+      }
+    },
+    {
+      "id": "pasadena",
+      "names_hint": [
+        "City of Pasadena",
+        "Pasadena Parking Office"
+      ],
+      "stage1": "appeal_form_or_written_statement",
+      "payment_to_start": 0,
+      "appearance_required": false,
+      "mail": {
+        "lines": [
+          "City of Pasadena Parking Office",
+          "100 N. Garfield Ave, Room N106",
+          "Pasadena, CA 91101"
+        ],
+        "service_by_tier": {
+          "P3000": "certified",
+          "P2300": "standard"
+        }
+      },
+      "packet": "written_statement",
+      "rule": "V9-PASADENA-N106",
+      "review_sources": [
+        "https://www.cityofpasadena.net/transportation/parking-info/parking-faqs/",
+        "https://www.cityofpasadena.net/transportation/parking-info/pay-contest-citation/"
+      ],
+      "payment_box_forbidden": {
+        "lines": [
+          "P.O. Box 10479"
+        ],
+        "reason": "payments_only_not_contest"
+      },
+      "state": "CA",
+      "deadline": {
+        "authority": "CA VEH 40215(a)",
+        "issue_days": 21,
+        "first_notice_days": 14,
+        "basis": "issuance_and_first_notice_mailing",
+        "assessment": "conservative_receipt",
+        "sources_verified": false
+      }
+    },
+    {
+      "id": "ladot",
+      "names_hint": [
+        "LADOT",
+        "City of Los Angeles",
+        "Los Angeles Department of Transportation"
+      ],
+      "stage1": "written_initial_review",
+      "payment_to_start": 0,
+      "appearance_required": false,
+      "mail": {
+        "lines": [
+          "Parking Violations Bureau",
+          "P.O. Box 30247",
+          "Los Angeles, CA 90030"
+        ],
+        "forbidden_box": "30420",
+        "service_by_tier": {
+          "P3000": "certified"
+        },
+        "sale_hold": "address_and_route_evidence",
+        "extra_service": "certified_return_receipt"
+      },
+      "forbidden_customer_visible": [
+        "P.O. Box 30420",
+        "quarantine",
+        "30247_vs_30420_conflict"
+      ],
+      "packet": "written_letter",
+      "rule": "V9-LADOT-30247-ONLY",
+      "review_sources": [
+        "https://ladotparking.org/adjudication-division/contest-a-parking-citation/",
+        "https://prodpci.etimspayments.com/pbw/include/laopm/adminrevreq.pdf",
+        "https://prodpci.etimspayments.com/pbw/include/laopm/review2.html"
+      ],
+      "extenuating_circumstances_require_evidence": true,
+      "deadline": {
+        "authority": "CA VEH 40215(a)",
+        "issue_days": 21,
+        "first_notice_days": 14,
+        "basis": "issuance_and_first_notice_mailing",
+        "assessment": "conservative_receipt",
+        "sources_verified": false
+      }
+    }
+  ],
+  "hard_exclusions": [
+    {
+      "id": "torrance",
+      "reason": "torrance_outside_written_review_service",
+      "vendor": "Data Ticket",
+      "served": false,
+      "charge_cents": 0,
+      "mail": false
+    },
+    {
+      "id": "default_refusal",
+      "reason": "issuer_not_in_allowlist",
+      "charge_cents": 0,
+      "mail": false,
+      "served": false
+    }
+  ],
+  "stops": {
+    "dual_government_agency_names": {
+      "charge_cents": 0,
+      "mail": false
+    },
+    "unreadable_fields": {
+      "fields": [
+        "agency_name",
+        "citation_number",
+        "issue_date",
+        "amount_due"
+      ],
+      "charge_cents": 0,
+      "mail": false
+    },
+    "vendor_adjacent_to_city_not_second_agency": true,
+    "zip_or_counter_does_not_select_issuer": true,
+    "amount_on_letter_is_ticket_amount": true,
+    "no_fine_payment": true,
+    "no_hearing_deposit": true,
+    "no_mail_or_authorization": [
+      "unsupported_issuer",
+      "dual_government_agency_names",
+      "unreadable_fields",
+      "wrong_stage",
+      "unverified_route",
+      "insufficient_time",
+      "incomplete_packet",
+      "approval_missing_or_stale",
+      "provider_unavailable_before_authorization",
+      "paid_or_already_contested",
+      "wrong_document_type",
+      "conflicting_printed_contest_instructions",
+      "unsupported_service",
+      "invalid_or_missing_consent"
+    ],
+    "no_dispatch": [
+      "eligibility_no_longer_valid",
+      "original_without_valid_hold_or_inside_expiry_margin",
+      "replacement_missing_required_evidence",
+      "provider_outcome_unknown",
+      "duplicate_original",
+      "unapproved_packet_change"
+    ]
+  }
+}

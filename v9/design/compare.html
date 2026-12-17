@@ -1,0 +1,173 @@
+<!-- Parking Breaker LA. Compare guided steps, editable checklist and the combination. All are provisional. App fonts and ticket artwork are embedded for offline use. -->
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:; form-action 'none'"><title>Parking Breaker LA · Compare order flows</title>
+<style>
+/* LOCAL_FONTS */
+*{box-sizing:border-box}html,body{margin:0;color:#132843;background:#e7e9ee;font:16px/1.42 DM,Arial,sans-serif}
+body{height:100dvh;display:flex;flex-direction:column;--ink:#132843;--blue:#114ee0;--soft:#4a5b71;--line:#d4d9de;--cream:#faf9f3}
+button,select,input,textarea{font:inherit;color:inherit}button,select{cursor:pointer}button{border:0;background:none;padding:0;font-weight:650}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #d76517;outline-offset:2px}button:disabled{opacity:.45;cursor:default}button:not(:disabled):hover{color:var(--blue)}
+header,.controls,.switch,.top,.brand,.bottom,.fee,.inline,.crumbs,.tool,.ticketline,.checks button,.price{display:flex;align-items:center}
+header{padding:14px clamp(14px,3vw,55px);gap:24px;background:#fff;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid #cfd5df}
+h1,h2,h3,p{margin:0}
+h1{font:800 clamp(18px,2vw,25px)/1.2 Manrope,Arial;letter-spacing:-.045em}header small{margin-top:3px;display:block;color:var(--soft)}
+.controls,.switch{gap:8px;flex-wrap:wrap}.controls button,.controls select,.switch button{border-radius:8px;padding:9px 13px;background:#eff2f6;font-size:14px;font-weight:650;border:1px solid #d5dce7}
+button[aria-pressed=true],button[aria-pressed=true]:hover{background:#183665;color:white;border-color:transparent}
+main{flex:1;display:flex;justify-content:center;min-height:0;min-width:0;gap:clamp(16px,4vw,72px);padding:16px 22px 21px}article{min-height:0;min-width:0;display:flex;flex-direction:column;width:min(390px,47%)}.frame{container:app /size;flex:1;max-height:844px;background:var(--cream);border-radius:24px;overflow:hidden;box-shadow:0 4px 22px #13284315,0 0 0 1px #13284327;position:relative;display:flex;flex-direction:column}
+.mode{display:flex;gap:10px;align-items:center;margin:0 0 12px}.mode b{border-radius:50%;background:white;display:grid;place-items:center;min-width:31px;height:31px;color:#173568}.mode h2{font:800 17px Manrope,Arial;letter-spacing:-.04em}.mode p{font-size:13px;color:#465870}
+.mode button{margin-left:auto;font-size:13px;color:var(--blue);padding:8px}.switch{display:none}
+.surface{display:flex;flex-direction:column;min-height:0;flex:1;position:relative;container:screen /size}
+.top{height:58px;flex-shrink:0;justify-content:space-between;border-bottom:1px solid var(--line);padding-inline:5.6%}
+.brand{font:800 18px Manrope,Arial;letter-spacing:-1px}.brand span{color:var(--blue);margin-left:4px}
+.brand img{width:30px;margin-right:6px}.chip,.mono{font:500 11px Mono,monospace;text-transform:uppercase;letter-spacing:.085em}.chip{padding:5px 8px;background:#fce9cf;border-radius:6px;color:#743408}
+.crumbs{gap:9px;width:100%;padding:13px 5.6% 0}.crumbs button,.crumbs span{flex:1;min-height:28px;display:grid;gap:5px;font-size:12px;color:var(--soft);font-weight:600;text-align:left}.crumbs i{height:4px;border-radius:5px;background:#d8dde2;width:100%}.crumbs .filled i{background:#194de3}.crumbs .filled{color:var(--blue)}
+.content{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:clamp(16px,4.7cqh,43px) 5.6% 18px;scrollbar-width:thin}
+.mono{color:var(--blue);line-height:1.4;display:block;margin-bottom:9px}
+h3{font:800 clamp(26px,8.65cqw,38px)/1.08 Manrope,Arial;letter-spacing:-.055em;text-wrap:balance}
+.content p{margin:12px 0 18px;color:var(--soft);font-size:16px;line-height:1.46}
+.content .box,.ticket,.checks,.price,.paper{background:white;border-radius:15px;border:1px solid #d3dae3;overflow:hidden}
+.ticket{position:relative;background:#fffef9;padding:18px 20px;margin-top:16px;box-shadow:0 4px 8px #17243e08}
+.ticket:before{content:"";display:block;position:absolute;inset:0 0 auto;height:4px;background:repeating-linear-gradient(-50deg,#224dcc 0 13px,white 13px 23px,#ff8250 23px 36px,white 36px 46px)}
+.ticket strong{font-size:19px}.ticket small,.checks small,.price small{display:block;font-size:13px;color:var(--soft);font-weight:450}.ticketline{margin-top:14px;border-top:1px dashed #bfcbdd;justify-content:space-between;padding-top:13px;gap:14px}
+.ticketline b{font:500 14px Mono,monospace}.ticket .art{width:86px;position:absolute;top:10px;right:10px}
+label.field{display:block;margin-top:12px;font-weight:650;font-size:14px}textarea,input[type=text],input[type=email]{width:100%;min-width:0;padding:12px;border-radius:10px;border:1px solid #acb9c9;background:#fff;margin-top:6px;display:block;color:var(--ink);font-size:16px;line-height:1.5;font-weight:400}
+textarea{min-height:94px;height:min(28cqh,200px);resize:none}
+.inline{align-items:end;gap:10px}.inline label{min-width:0}
+.counter,.info{font-size:13px;line-height:1.45;display:block;margin-top:9px;color:#4a5b71}.counter{text-align:right}
+.file{display:flex;align-items:center;border:1px dashed #88a4d9;padding:14px;border-radius:13px;background:#f0f5ff;margin-top:12px;width:100%;gap:12px}
+.file b,.rowicon{border-radius:10px;background:#dfeaff;color:#1448b9;display:grid;place-items:center;width:34px;height:34px;flex-shrink:0;font-size:17px}
+.file span{margin-left:auto;font-size:13px;color:var(--blue)}.file small{font-size:15px}
+.checks{margin-top:10px}.checks button{padding:12px 14px;text-align:left;width:100%;gap:12px;line-height:1.3;font-size:16px}.checks button+button{border-top:1px solid var(--line)}
+.checks button:hover{background:#f1f5ff}.checks small{margin-top:3px}.checks button>span:nth-child(2){min-width:0}.checks small{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.chev{margin-left:auto;color:#1953cd;font-size:23px}
+.price{margin-top:12px;align-items:flex-start;gap:11px;padding:17px 15px;cursor:pointer}.price input{width:18px;height:18px;accent-color:var(--blue);flex-shrink:0;margin:2px 0}.price small{margin:6px 0 0;line-height:1.48}.price b{margin-left:auto;font-size:21px}.price:has(input:checked){border-color:#154edf;background:#eef4ff;box-shadow:0 0 0 1px #154edf}
+.bottom{flex:none;gap:14px;padding:13px 5.6% max(15px,env(safe-area-inset-bottom));background:#fffef9;border-top:1px solid var(--line);justify-content:space-between}
+.action{color:white;background:var(--blue);border-radius:99px;font-size:16px;padding:14px 18px;line-height:1.35;flex:1;display:flex;justify-content:center;align-items:center;gap:16px}
+.action:not(:disabled):hover{color:white;background:#103bad}.back{padding:12px 4px;font-size:14px}
+.fee{justify-content:space-between;padding:12px 0;font-weight:650}.fee b{font-size:22px}
+.paper{padding:20px;line-height:1.46;max-width:640px;margin:16px auto}.paper p{color:var(--ink);font-size:15px;overflow-wrap:anywhere;margin:15px 0}.paper h4{font-size:18px;margin:0}.paper .mono{font-size:10px;color:#5b6a80}
+.keytest{height:32%;flex:none;background:#d9dfe8;padding:9px;text-align:center;display:flex;gap:5px;flex-direction:column;color:#344b68;font-size:12px}
+.keytest div{flex:1;display:flex;gap:4px}.keytest i{font:500 13px DM;display:grid;place-items:center;background:#fdfdff;flex:1;border-radius:5px;box-shadow:0 1px 0 #94a6bd}
+.success{width:126px;display:block;margin:0 0 16px}.resume{font-size:14px;text-decoration:underline;color:#164aca;text-underline-offset:3px;padding:10px 0}.final{font-size:14px;color:var(--soft)}
+body[data-size=small] article{width:min(320px,46%)}body[data-size=small] .frame{max-height:568px}
+body[data-size=wide] article{width:100%;max-width:1250px}body[data-size=wide] .frame{max-height:none}
+@container screen (min-width:670px){.content{padding:clamp(22px,5cqh,62px) max(10%,(100% - 570px)/2) 22px}
+.crumbs,.bottom{padding-inline:max(10%,(100% - 570px)/2)}.bottom .action{max-width:320px;margin-left:auto}.ticket .art{width:118px}.ticket{padding:25px}.brand{font-size:21px}}
+@container screen (max-height:665px){.content{padding-block:16px 14px}.content p{font-size:14px;margin:8px 0 12px}.mono{font-size:10px;margin-bottom:6px}.top{height:48px}.crumbs{padding-top:9px}.content h3{font-size:26px}.checks button{padding:9px 11px;font-size:14px}.checks small{font-size:12px}.checks button .rowicon{width:28px;height:28px}.bottom{padding-block:10px}.price{padding:11px}.action{padding:12px 11px;font-size:15px}.ticket .art{width:67px}.ticket{padding:15px}.ticket strong{font-size:17px}.ticketline{margin-top:10px;padding-top:9px;gap:7px}.ticketline b{font-size:12px}.ticketline small{font-size:12px}.field{margin-top:8px!important}input[type=text],input[type=email]{padding:9px}.file{padding:9px}.info{font-size:12px}.paper p{font-size:14px}}
+@container screen (max-height:495px){.top,.crumbs,.hint,.counter{display:none}.content{padding-block:12px}.content h3{font-size:22px}.content textarea{height:26cqh}.mono{margin-bottom:5px}.field{margin-top:6px!important}.bottom{padding-block:7px}.content p{font-size:14px}.info{margin-top:4px}}
+@container screen (max-width:350px){.brand{font-size:16px}.crumbs{gap:5px}.crumbs button,.crumbs span{font-size:11px}.ticket .art{width:62px}.action{gap:6px;font-size:14px}.back{font-size:13px}.checked{font-size:13px}}
+@media(max-width:840px){.switch{display:flex}header{gap:8px}header small{display:none}.controls button,.controls select,.switch button{font-size:12px;padding:7px 10px}main{padding:10px 12px 15px}article,body[data-size=small] article{width:100%;max-width:430px}.mode p{display:none}.mode{margin-bottom:8px}h1{font-size:17px}.mode h2{font-size:15px}}
+@media(max-width:510px){header{padding:7px 10px}header>div:first-child{display:none}.controls,.switch{gap:5px}.controls select{max-width:108px}.controls button,.controls select,.switch button{padding:7px}.controls #reset,.mode{display:none}main{padding:0}article{max-width:none}.frame{border-radius:0;box-shadow:none;max-height:none}.controls{flex:1;justify-content:end}}
+@media(max-height:720px) and (min-width:841px){header{padding-block:7px}header small{display:none}main{padding-block:9px}.mode{margin-bottom:7px}.mode p{display:none}}
+body[data-size=wide] .switch{display:flex}
+.list-content{padding-block:clamp(12px,2.5cqh,22px) 12px}
+@container screen (max-height:705px){.list-content .hint{display:none}.list-content .checks button{padding-block:8px}}
+@media(max-width:510px){.controls select{display:none}.controls #reset{display:block}}
+@media(max-width:355px){.controls #reset{display:none}}
+body[data-combined=true] .switch{display:none}
+#combined{color:white;background:#134bc4;border-color:transparent}
+#combined:hover{background:#073491}
+@media(max-width:1160px){header h1{font-size:19px}header small{display:none}header{gap:10px;padding-inline:12px}.controls button,.controls select,.switch button{padding:7px 9px;font-size:13px}}
+@media(max-width:850px){header>div:first-child{display:none}}
+@media(max-width:510px){header{padding:7px 8px;gap:5px}.controls button,.switch button{font-size:12px;padding-inline:6px}.controls #reset{display:none}.long-label{display:none}body[data-combined=true] .controls #reset{display:block}body[data-combined=true] .controls{justify-content:space-between}}
+@container screen (max-height:560px){
+.content{padding-block:12px 10px}.price{margin-top:10px;padding:10px}.price small{margin-top:3px}
+}
+@media(max-height:515px) and (min-width:511px){
+ header{padding:5px 12px}header>div:first-child,.mode{display:none}
+ main{padding:0}.frame{max-height:none;box-shadow:none;border-radius:0}
+ body[data-combined=true] #c,body[data-size=wide] article,article:only-of-type{width:100%;max-width:none}
+ body[data-combined=true] .controls{width:100%}#combined{margin-right:auto}
+}
+@container screen (min-width:530px) and (max-height:455px){
+ .content,.bottom{padding-inline:max(16px,(100% - 700px)/2)}
+ .content{padding-block:9px 6px}.content .mono{margin-bottom:3px}.content h3{font-size:22px}
+ .surface:is([data-screen="3"],[data-screen="5"]) .content{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:4px 14px}
+ .content>:is(h3,.mono,.info){grid-column:1/-1}
+ .inline{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+ .list-content .checks{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);margin-top:6px}
+ .list-content .checks button{min-width:0;border:0;background:white;padding:6px 10px}
+ .content .price{margin-top:6px}
+ .content .field{margin-top:3px!important}
+ .action{max-width:300px;margin-left:auto}
+ .ticket{margin-top:10px}
+}
+[hidden]{display:none!important}
+</style></head>
+<body data-size="phone"><header><div><h1>Compare the order experience</h1><small>Try the same Santa Monica ticket. Fictional details only. Nothing is sent.</small></div>
+<div class="switch" aria-label="Select flow"><button data-open="a" aria-pressed="true">A · Steps</button><button data-open="b" aria-pressed="false">B · List</button></div>
+<div class="controls"><button id="combined" aria-pressed="false"><span class="long-label">Try </span>A + B</button><select aria-label="Preview size" id="size"><option value="phone">Phone</option><option value="small">Short phone</option><option value="wide">Desktop</option></select>
+<button id="keyboard" aria-pressed="false">Keyboard</button><button id="reset">Reset</button></div></header>
+<main><article id="a"><div class="mode"><b>A</b><div><h2>Guided steps</h2><p>One question at a time, with Back and Next.</p></div><button data-wide="a">Expand ↗</button></div><div class="frame"></div></article>
+<article id="b"><div class="mode"><b>B</b><div><h2>Editable checklist</h2><p>See the whole request and change any part.</p></div><button data-wide="b">Expand ↗</button></div><div class="frame"></div></article>
+<article id="c" hidden><div class="mode"><b>+</b><div><h2>Guided steps + editable review</h2><p>Fill in your request, then edit any detail in place.</p></div><button data-wide="c">Expand ↗</button></div><div class="frame"></div></article></main>
+<script>
+const logo="MARK_DATA",art="COAST_DATA";
+const find=s=>document.querySelector(s);
+const escapeText=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll('"',"&quot;");
+const start=()=>({statement:"I paid for parking before leaving the vehicle. My session was still active at the time shown on the ticket.",name:"Alex Rivera",email:"sample@example.invalid",address:"123 Sample Street",city:"Santa Monica",zip:"90401",price:23,receipt:true});
+
+const views={a:{step:0,d:start()},b:{step:-1,d:start()},c:{step:0,d:start(),review:false}};
+let current="a",keyboard=false;
+const cost=d=>d.price===23?"Standard":"Certified";
+const edit=(d,k,title,type="text")=>'<label class="field">'+title+'<input required type="'+type+'" data-field="'+k+'" name="'+k+'" value="'+escapeText(d[k])+'" autocomplete="off"></label>';
+function row(n,text,summary){return '<button type="button" data-go="'+n+'"><span class="rowicon">'+(n+1)+'</span><span>'+text+'<small>'+escapeText(summary)+'</small></span><span class="chev">›</span></button>'}
+function draw(id,focus=false){
+ const view=views[id],d=view.d,n=view.step,isList=id==="b"||view.review,frame=find("#"+id+" .frame");
+ const lead=(title,desc)=>'<h3 tabindex="-1">'+title+'</h3><p class="hint">'+desc+'</p>';
+ const sub=n<0?"Santa Monica · 00123456":n===7?"Preview only":isList?"Edit request · "+(n+1)+" / 7":"Step "+(n+1)+" of 7";
+ let body="",action=isList?"Save changes":"Continue",back=n===0?"": "Back",next=n+1,prev=n-1;
+ if(isList && n!==7){next=-1;prev=-1;back="Cancel"}
+ if(id==="c" && !isList && n===5){next=-1;action="Check details"}
+ if(n===-1){
+ body=lead(id==="c"?"Check your details":"Your request","Open any row to make changes.")+'<div class="checks">'+row(0,"Ticket","Santa Monica · $68 fine")+row(1,"Statement",d.statement)+row(2,"Evidence",d.receipt?"1 parking receipt":"No files added")+row(3,"Reply address",d.address)+row(4,"Order access",d.email)+row(5,"Mailing",cost(d)+" · $"+d.price)+'</div>';action="Review letter";next=6;back="";
+ } else if(n===0){
+ body=lead("Does this match?","Compare these details with your printed ticket. Your fine is separate from our fee.")+'<div class="ticket"><img alt="" class="art" src="'+art+'"><small>Issuing agency</small><strong>Santa Monica</strong><div class="ticketline"><span><small>Ticket no.</small><b>00123456</b></span><span><small>Plate</small><b>TEST001</b></span><span><small>Fine</small><b>$68.00</b></span></div></div><small class="info">Example only · No real payment or mail.</small>';action="Looks right";
+ }else if(n===1){
+ body=lead("Tell your side","Describe what happened in your own words. Your letter will use exactly what you write.")+'<label class="field">Your statement<textarea minlength="15" maxlength="3000" required data-field="statement">'+escapeText(d.statement)+'</textarea></label><span class="counter">'+d.statement.length+' / 3,000</span>';
+ }else if(n===2){
+ body=lead("Add a receipt or photo","Include anything you want the agency to see. Each attachment gets a separate page.")+'<button type="button" class="file" data-file><b>'+(d.receipt?"✓":"+")+'</b><small>Sample receipt</small><span>'+(d.receipt?"Remove":"Add")+'</span></button><small class="info">This example uses a fictional parking receipt.</small>';
+ }else if(n===3){
+ body=lead("Where should they reply?","The agency sends its decision here.")+edit(d,"name","Full name")+edit(d,"address","Street address")+'<div class="inline">'+edit(d,"city","City")+edit(d,"zip","CA · ZIP")+'</div>';
+ }else if(n===4){
+ body=lead("Keep your order private","We’ll use your email for order access and updates.")+edit(d,"email","Email address","email")+'<small class="info">In this preview, email verification is skipped.</small>';
+ }else if(n===5){
+ body=lead("How should we mail it?","Both options include your letter, evidence and postage.")+[[23,"Standard","Regular First-Class Mail. No individual carrier tracking."],[30,"Certified","Certified Mail with tracking and a mailing record when available."]].map(([p,title,line])=>'<label class="price"><input type="radio" name="tier" value="'+p+'" '+(d.price===p?"checked":"")+'><span><strong>'+title+'</strong><small>'+line+'</small></span><b>$'+p+'</b></label>').join("")+'<small class="info">The agency’s initial review is free.</small>';
+ }else if(n===6){
+ body=lead("Read your letter","Your personal statement appears below. Take as long as you need.")+'<div class="paper"><span class="mono">Fictional example</span><h4>Request for initial review</h4><p>City of Santa Monica<br>P.O. Box 515214<br>Los Angeles, CA 90051-6514</p><p>Parking citation 00123456</p><p>'+escapeText(d.statement).replaceAll("\n","<br>")+'</p><p>'+escapeText(d.name)+'<br>'+escapeText(d.address)+'<br>'+escapeText(d.city)+', CA '+escapeText(d.zip)+'</p></div><button type="button" data-go="1" class="resume">Edit statement</button><div class="fee"><span>'+cost(d)+' · '+(d.receipt?"1 attachment":"No files")+'</span><b>$'+d.price+'</b></div><small class="info">Practice only. Nothing will be mailed or charged.</small>';action="Finish preview";next=7;if(isList)back="Edit";
+ }else{
+ body='<img class="success" src="'+art+'" alt="">'+lead("Sample complete","Nothing was charged or mailed.")+'<div class="checks">'+row(0,"Santa Monica","Ticket 00123456")+row(5,cost(d),"Sample fee · $"+d.price)+'</div><p class="final">The agency would reply by mail to '+escapeText(d.address)+'.</p>';action="Try again";next=id==="b"?-1:0;back="";
+ }
+ const stage=n===0?0:n<=4?1:n===5?2:3;
+ let bars=(!isList&&n!==7)?'<div class="crumbs">'+["Ticket","Details","Mail","Review"].map((s,i)=>'<span class="'+(stage>=i?"filled":"")+'"><i></i>'+s+'</span>').join("")+'</div>':"";
+ frame.innerHTML='<form class="surface" data-screen="'+n+'" autocomplete="off"><div class="top"><div class="brand"><img src="'+logo+'" alt="">Parking Breaker <span>LA</span></div><b class="chip">Sample</b></div>'+bars+'<div class="content '+(n===-1?'list-content':'')+'"><span class="mono">'+sub+'</span>'+body+'</div><div class="bottom">'+(back?'<button class="back" type="button" data-back>← '+back+'</button>':"")+'<button class="action" type="submit">'+action+' <span aria-hidden="true">→</span></button></div></form>'+(keyboard?'<div class="keytest" aria-hidden="true">Keyboard space · simulation'+["QWERTYUIOP","ASDFGHJKL","ZXCVBNM",["123","space","return"]].map(s=>'<div>'+Array.from(s).map(k=>'<i>'+k+'</i>').join("")+'</div>').join("")+'</div>':"");
+ const form=frame.querySelector("form");
+ const save=()=>{form.querySelectorAll("[data-field]").forEach(f=>d[f.dataset.field]=f.value);const radio=form.querySelector("input:checked");if(radio)d.price=Number(radio.value)};
+ const go=step=>{if(id==="c"&&step===-1)view.review=true;view.step=step;draw(id,true)};
+ form.onsubmit=e=>{e.preventDefault();save();if(n===7){view.d=start();view.review=false;}go(next)};
+ form.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(Number(b.dataset.go)));
+ const backBtn=form.querySelector("[data-back]");if(backBtn)backBtn.onclick=()=>{if(!isList){save();if(n===2)d.receipt=view.pending}go(prev)};
+ const file=form.querySelector("[data-file]");if(file)file.onclick=()=>{view.pending=!(view.pending??d.receipt);file.querySelector("b").textContent=view.pending?"✓":"+";file.querySelector("span").textContent=view.pending?"Remove":"Add"};
+ if(n===2){view.pending=d.receipt;form.addEventListener("submit",()=>d.receipt=view.pending,{capture:true})}
+ const text=form.querySelector("textarea");if(text)text.oninput=()=>form.querySelector(".counter").textContent=text.value.length+" / 3,000";
+ if(focus)form.querySelector("h3").focus({preventScroll:true});
+}
+function layout(){
+ const combined=current==="c";
+ document.body.dataset.combined=String(combined);
+ const toggle=find("#combined");
+ toggle.setAttribute("aria-pressed",String(combined));
+ toggle.innerHTML=combined?"Compare":'<span class="long-label">Try </span>A + B';
+ const single=combined||matchMedia("(max-width:840px)").matches||document.body.dataset.size==="wide";
+ for(const key in views)find("#"+key).hidden=single?current!==key:key==="c";
+ document.querySelectorAll("[data-open]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.open===current)));
+ document.querySelectorAll("[data-wide]").forEach(b=>b.textContent=document.body.dataset.size==="wide"?"Compare":"Expand ↗")
+}
+function chooseFlow(){current=location.hash==="#together"?"c":"a";layout()}
+find("#combined").onclick=()=>{location.hash=current==="c"?"compare":"together"};
+window.addEventListener("hashchange",chooseFlow);
+find("#size").onchange=e=>{document.body.dataset.size=e.target.value;layout()};
+document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{current=b.dataset.open;layout()});
+document.querySelectorAll("[data-wide]").forEach(b=>b.onclick=()=>{current=b.dataset.wide;find("#size").value=document.body.dataset.size=document.body.dataset.size==="wide"?"phone":"wide";layout()});
+find("#keyboard").onclick=e=>{keyboard=!keyboard;e.target.setAttribute("aria-pressed",String(keyboard));for(const id in views){const frame=find("#"+id+" .frame");if(keyboard){const keys=document.createElement("div");keys.className="keytest";keys.setAttribute("aria-hidden","true");keys.innerHTML="Keyboard space · simulation"+["QWERTYUIOP","ASDFGHJKL","ZXCVBNM",["123","space","return"]].map(s=>'<div>'+Array.from(s).map(k=>'<i>'+k+'</i>').join("")+'</div>').join("");frame.append(keys)}else frame.querySelector(".keytest")?.remove()}};
+find("#reset").onclick=()=>{views.a={step:0,d:start()};views.b={step:-1,d:start()};views.c={step:0,d:start(),review:false};for(const id in views)draw(id)};
+window.onresize=layout;
+for(const id in views)draw(id);chooseFlow();
+</script></body></html>

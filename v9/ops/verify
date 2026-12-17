@@ -1,0 +1,45 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+test "${PB_MODE:-demo}" = demo && test -z "${PB_HOSTED:-}" || { echo 'Local demo only'; exit 1; }
+mkdir -p output/evidence
+rm -f output/evidence/verification.json
+export PATH="$PWD/.venv/bin:$PATH"
+npm run build
+ruff format --check orders pb qa ops manage.py --exclude orders/migrations
+ruff check orders pb qa ops manage.py --exclude orders/migrations
+python manage.py makemigrations --check --dry-run
+python qa/release.py >output/evidence/candidate.txt
+PB_EVIDENCE=yes python manage.py test orders qa -v 1 2>&1 | tee output/evidence/tests.log
+python -m qa.print_check
+./ops/check-hosted 2>&1 | tee output/evidence/hosted.log
+python ops/tls_drill.py
+python manage.py readiness > output/evidence/readiness.json
+python manage.py queue_report --fail-on-alert >output/evidence/queue.json
+python - <<'PY'
+import json, hashlib
+from pathlib import Path
+from qa.release import candidate_id, PROFILE
+folder=Path("output/evidence")
+matrix=json.loads((folder/"matrix.json").read_bytes())
+if not (matrix["candidate"] == candidate_id() == (folder/"candidate.txt").read_text().strip()
+        and matrix["profile"]==hashlib.sha256(PROFILE.read_bytes()).hexdigest()
+        and matrix["report"]["ok"] and len(matrix["observations"])==18):
+    raise SystemExit("Inconsistent release evidence")
+for row in matrix["observations"]:
+    h=row["packet_sha256"]
+    if hashlib.sha256((folder/"packets"/(h+".pdf")).read_bytes()).hexdigest()!=h:
+        raise SystemExit("Evidence PDF mismatch")
+tls=json.loads((folder/"tls.json").read_bytes())
+status=json.loads((folder/"readiness.json").read_bytes())
+if not (tls["candidate"]==status["candidate"]==candidate_id() and tls["result"]=="pass"):
+    raise SystemExit("Rehearsal evidence mismatch")
+printing=json.loads((folder/"print.json").read_bytes())
+if printing["candidate"]!=candidate_id() or printing["matrix_run"]!=matrix["run_id"] or printing["result"]!="pass":
+    raise SystemExit("Print evidence mismatch")
+files=["matrix.json","tests.log","tls.json","hosted.log","candidate.txt","print.json","queue.json","readiness.json"]
+receipt={"candidate":candidate_id(),"matrix_run":matrix["run_id"],
+         "sha256":{name:hashlib.sha256((folder/name).read_bytes()).hexdigest() for name in files}}
+(folder/"verification.json").write_text(json.dumps(receipt,indent=2)+"\n")
+print("18 unique matrix cases and packet hashes verified for",candidate_id())
+PY

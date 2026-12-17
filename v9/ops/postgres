@@ -1,0 +1,26 @@
+#!/bin/bash
+# Development only. Private Unix socket, no TCP listener.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+umask 077
+mkdir -p .private/socket
+export PGDATA="$PWD/.private/data"
+pg="$PWD/node_modules/@embedded-postgres/linux-x64/native/bin"
+node "$pg/../../scripts/hydrate-symlinks.js"
+if [[ ${1:-start} = stop ]]; then exec "$pg/pg_ctl" stop -m fast; fi
+if [[ ! -e "$PGDATA/PG_VERSION" ]]; then
+ "$pg/initdb" --locale=C --encoding=UTF8 -U pb_local --auth-local=trust --auth-host=reject >.private/init.log
+ printf "listen_addresses = ''\nunix_socket_directories = '%s'\nunix_socket_permissions = 0700\n" "$PWD/.private/socket" >> "$PGDATA/postgresql.conf"
+fi
+if ! "$pg/pg_ctl" status >/dev/null; then "$pg/pg_ctl" -l "$PWD/.private/pg.log" -w start; fi
+.venv/bin/python - <<'PY'
+import os,psycopg,re
+from psycopg import sql
+name=os.environ.get("PB_DEMO_DATABASE","pb_dev")
+if not re.fullmatch("pb_dev|pb_qa_[a-z0-9]{6,32}",name):
+    raise SystemExit("Invalid local demo database")
+with psycopg.connect(dbname='postgres',host=os.path.abspath('.private/socket'),user='pb_local',autocommit=True) as db:
+    if not db.execute("select 1 from pg_database where datname=%s",(name,)).fetchone():
+        db.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
+    print('PostgreSQL',db.info.server_version,'ready')
+PY

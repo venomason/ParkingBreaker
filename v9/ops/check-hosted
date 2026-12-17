@@ -1,0 +1,24 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p -m 700 .private
+# Configuration-only checks using ephemeral dummy values. No network or database action.
+export PB_MODE=test PB_HOSTED=yes PB_HOST=preview.invalid
+export PB_SECRET="$(.venv/bin/python -c 'import secrets;print(secrets.token_urlsafe(60))')"
+export PB_DATA_KEY="$(.venv/bin/python -c 'import secrets;print(secrets.token_urlsafe(60))')"
+export DATABASE_URL=postgresql://dummy@localhost/unused
+if DATABASE_URL="$DATABASE_URL?sslmode=disable" .venv/bin/python manage.py check >.private/db-check.log 2>&1; then exit 1; fi
+grep -q 'Hosted PostgreSQL requires certificate and hostname verification' .private/db-check.log
+echo 'Database certificate downgrade refused.'
+# HSTS preload and subdomain coverage require a domain policy decision.
+.venv/bin/python manage.py check --deploy >.private/hosted-check.log 2>&1
+cat .private/hosted-check.log
+if grep -E '\([a-z_]+\.W[0-9]+\)' .private/hosted-check.log | grep -Ev 'security.W00[5]|security.W021'; then exit 1; fi
+if PB_MODE=live .venv/bin/python manage.py check >.private/live-check.log 2>&1; then
+  echo 'Unsafe: unapproved startup succeeded'
+  exit 1
+fi
+grep -q 'Live owner approval missing, expired or inconsistent' .private/live-check.log
+if PB_MODE=live .venv/bin/python -c 'import pb.wsgi' >.private/live-wsgi.log 2>&1; then exit 1; fi
+grep -q 'Live owner approval missing, expired or inconsistent' .private/live-wsgi.log
+echo 'Unapproved live startup refused.'

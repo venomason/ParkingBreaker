@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block body %}<section class="narrow section-start"><h1>Staff login</h1><form method="post" class="stack">{% csrf_token %}{{ form.as_p }}<button class="primary">Sign in</button></form></section>{% endblock %}

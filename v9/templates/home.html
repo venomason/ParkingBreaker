@@ -1,0 +1,49 @@
+{% extends 'base.html' %}{% load static %}
+{% block body %}
+<div class="wrap hero">
+<div class="hero-copy">
+<div class="eyebrow"><svg viewBox="0 0 36 22" width="32" height="20" aria-hidden="true"><path d="M8 17a10 10 0 1 1 20 0" fill="#ff913c"/><path d="M3 18h30M1 12l3 1m28 0 3-1M7 4l2 3m9-6v3m10 0-2 3" stroke="#ef701c" stroke-width="2.2" stroke-linecap="round"/></svg> Los Angeles area</div>
+<h1>Contest your <br>parking ticket <br><em>by mail.<svg viewBox="0 0 235 16" aria-hidden="true"><path d="M4 13Q82-4 231 8Q142 4 20 15" fill="#ff914e"/></svg></em></h1>
+<p class="lead">Tell us what happened. We’ll turn your words and photos into a letter, print it, and mail it to the right office.</p>
+<div class="heroaction"><a class="primary" href="/start/">Check my ticket <svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></a><button class="text-link preview-link" data-example hidden>See a sample letter</button></div>
+<p class="note">Free preview &nbsp;·&nbsp; {% if mode != "live" or "P2300" in products %}${{ standard_price }} Standard{% endif %}{% if mode != "live" or "P2300" in products and "P3000" in products %} or {% endif %}{% if mode != "live" or "P3000" in products %}${{ certified_price }} Certified{% endif %}{% if demo %}<span class="preview-note">Try a sample. No real charges or mail.</span>{% endif %}</p>
+</div>
+<div class="illustration"><img src="{% static 'art/coast.svg' %}" alt="A Los Angeles postage stamp with Santa Monica Pier at sunset." fetchpriority="high" width="680" height="570"></div>
+</div>
+{% include "letter_example.html" %}
+<section id="how" class="wrap section">
+<div class="sectiontop"><h2>How it works</h2><span class="kicker">From ticket to mailbox</span></div>
+<div class="triptych">
+<article><div class="vignette"><svg viewBox="0 0 200 146" aria-hidden="true"><use href="#v-camera"/></svg><span>01</span></div><h3>Snap your ticket</h3><p>We check the issuing agency and deadline. You need at least 12 business days left to use our mail service.</p></article>
+<article><div class="vignette"><svg viewBox="0 0 200 146" aria-hidden="true"><use href="#v-letter"/></svg><span>02</span></div><h3>Tell your side</h3><p>Explain what happened in your own words. Add photos or receipts and review every page.</p></article>
+<article><div class="vignette"><svg viewBox="0 0 200 146" aria-hidden="true"><use href="#v-post"/></svg><span>03</span></div><h3>Approve and mail</h3><p>Approve the exact pages and price. We print and mail them. The agency sends its decision directly to you.</p></article>
+</div></section>
+<section id="coverage" class="coverage"><div class="wrap split"><div><div class="eyebrow">Los Angeles area</div><h2>Who issued<br>your ticket?</h2><p>Look at the agency printed on the ticket. Choose the name below to see what to look for. A street or ZIP code alone can’t identify the issuer.</p></div>
+<div class="issuer-list">{% for id,branch in branches.items %}
+<details name="issuers"><summary>{{ branch }}{% if id == 'ladot' %} (LADOT){% elif id == 'lasd' %} (LASD){% endif %}</summary>
+<p>{% if id == "ladot" %}Look for the City of Los Angeles. We’re verifying its mailing instructions. This route is available as a sample only.
+{% elif id == "lasd" %}Look for the Los Angeles County Sheriff’s Department. A county address or processing center alone won’t confirm the issuer.
+{% elif id == "beverly_hills" %}Look for the City of Beverly Hills. The sample includes a signature. We’re verifying the current form before launch.
+{% elif id == "pasadena" %}Look for the City of Pasadena, California. Include documents that support your written statement.
+{% else %}Look for the City of Santa Monica. Include a clear photo of your ticket and any receipts or photos that support your statement.{% endif %}</p>
+{% if demo %}<a href="/start/?issuer={{ id }}">Try this sample ↗</a>{% endif %}</details>
+{% endfor %}</div></div></section>
+<section id="pricing" class="wrap section prices">
+<div class="sectiontop"><h2>Choose how it travels.</h2><span class="kicker">One flat fee</span></div>
+<p class="sub">Available services depend on the issuer. Prices include your letter, evidence printing and postage. The agency’s initial review is free. You can also file directly.</p>
+<div class="pricegrid">
+{% if mode != "live" or "P2300" in products %}<article><span class="kicker">01 &nbsp; / &nbsp; First-Class Mail</span><h3>Standard <b>${{ standard_price }}</b></h3><p>A printed letter with your supporting documents, sent by regular mail. No individual carrier tracking.</p></article>{% endif %}
+{% if mode != "live" or "P3000" in products %}<article><span class="kicker">02 &nbsp; / &nbsp; Certified Mail</span><h3>Certified <b>${{ certified_price }}</b></h3><p>Follow your letter with a tracking number and download a mailing record when carrier updates are available.</p></article>{% endif %}
+</div>
+<p class="note">Your fine is separate. We prepare and mail what you approve; we do not guarantee dismissal, delivery or agency receipt by a particular date. See <a href="/terms/">terms</a>.</p>
+<a class="primary" href="/start/">Check my ticket <svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></a>
+</section>
+<section class="wrap section questions"><h2>Before you start</h2>
+<div class="issuer-list">
+<details><summary>What do I need?</summary><p>Start with one unpaid parking ticket you haven’t contested. Have the first delinquent notice ready if you received one. You can add photos and receipts.</p></details>
+<details><summary>Does this pay my fine?</summary><p>No. The service fee covers preparation and mailing. You’re responsible for the fine and for following the deadlines on your notice.</p></details>
+<details><summary>Can I check the letter first?</summary><p>Yes. Review the address, every page and your total before you approve. You can go back to make changes.</p></details>
+<details><summary>What if my deadline is close?</summary><p>Contact the issuing agency directly. Preparing a letter here won’t extend your deadline. If we can’t confirm enough time for mailing, we’ll stop before you pay.</p></details>
+<details><summary>Where will I see updates?</summary><p>Use <a href="/recover/">Find my order</a> to check payment and mailing. The agency sends its decision to the address you provide.</p></details>
+</div></section>
+{% endblock %}

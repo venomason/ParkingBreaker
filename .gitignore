@@ -1,0 +1,19 @@
+# This repository contains v9 only. Never index other checkouts or desktop data.
+/*
+!/.gitignore
+!/docs/
+/docs/*
+!/docs/v9/
+/docs/v9/x-specimens/
+!/v9/
+.env*
+*.pem
+*.key
+*.p12
+*.log
+*.dump
+*.sql
+*.sqlite*
+**/credentials/
+**/.private/
+**/.cursor/

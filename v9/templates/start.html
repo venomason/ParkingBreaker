@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% load static %}{% block title %}Check my ticket · Parking Breaker LA{% endblock %}
+{% block body %}
+<section class="wrap entrance">
+<div class="entrycopy">
+<a class="back" href="/">← Home</a>
+{% if not intake %}<h1>Intake is closed</h1><p>Existing orders are still available. Contact your agency directly if time is short.</p>
+{% elif demo %}
+<div class="eyebrow">Interactive preview</div>
+<h1>Try a sample ticket</h1>
+<p class="sub">Pick an agency to walk through a fictional order. You won’t need a real ticket, a payment card or an email address.</p>
+<form class="stack" action="/orders/" method="post">{% csrf_token %}
+<label>Issuing agency<select name="sample">{% for id,label in branches.items %}<option value="{{ id }}" {% if request.GET.issuer == id %}selected{% endif %}>{{ label }}</option>{% endfor %}<option value="torrance">Torrance · outside coverage</option></select></label>
+<label>Document<select name="window"><option value="21">Original ticket</option><option value="14">Ticket with first delinquent notice</option></select></label>
+<button class="primary wide">Open sample ticket <svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></button>
+</form>
+{% else %}<div class="eyebrow">Start with one ticket</div><h1>Let’s check your ticket</h1>
+<p class="sub">Have a photo of your unpaid parking ticket handy. If you received a first delinquent notice, keep that nearby too.</p>
+<p class="note">We need at least 12 business days before your deadline and an email you can verify. Checking is free. You’ll see your letter and price before you decide.</p>
+<form method="post" action="/orders/">{% csrf_token %}<button class="primary">Add my ticket <svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></button></form>{% endif %}
+<p class="note">Already started? <a href="/recover/">Find my order</a></p>
+</div>
+{% if demo and intake %}
+<div class="entryart" aria-hidden="true">
+<div class="envelope">
+<div class="demo-ticket">
+<div class="tickethead"><span>Parking citation</span><b>LA</b></div>
+<strong data-sample-title>Santa Monica</strong>
+<p>Issuing agency</p>
+<div class="fakefields"><span>Plate<br><b>TEST001</b></span><span>Amount<br><b>$68.00</b></span></div>
+<div class="stub"><span data-sample-document>Original ticket</span><span>Sample</span></div>
+</div>
+<div class="pocket"><img src="{% static 'art/coast.svg' %}" width="160" height="134" alt=""><span>LOS ANGELES<br>CALIFORNIA</span></div>
+</div></div>
+{% else %}<svg class="entry-icon" viewBox="0 0 200 146" aria-hidden="true"><use href="#v-camera"/></svg>{% endif %}
+</section>{% endblock %}

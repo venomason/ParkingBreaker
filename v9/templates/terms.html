@@ -1,0 +1,89 @@
+{% extends "base.html" %}{% block body %}<article class="narrow section-start terms"><a href="/" class="back">← Home</a><h1>Terms of service &amp; privacy</h1>
+<p class="eyebrow">Effective 16 December 2026 · Version {{ terms_version|default:"2026-12-16.1" }}</p>
+<p class="note">These terms are a business draft prepared for Parking Breaker LA. They are not legal advice. California legal review is required before relying on them for paid services.</p>
+
+<h2>1. Agreement</h2>
+<p>By using this website or placing an order, you agree to these Terms of Service and this Privacy Policy (together, the “Agreement”). If you do not agree, do not use the service. We may refuse or cancel service when eligibility checks fail.</p>
+<p>You must be at least <b>18</b> and have authority to submit the documents you upload. The service is offered for parking citations in the Los Angeles metro area we support, as shown at checkout.</p>
+
+<h2>2. What Parking Breaker LA is</h2>
+<p>Parking Breaker LA is a <b>private, paid document preparation and mailing service</b>. You provide facts, a statement and evidence. We format, print and mail the packet you approve to the destination we display.</p>
+<p>We are <b>not</b> a government agency, law firm, insurer or collection agent. We do <b>not</b> provide legal advice, represent you, appear at hearings, negotiate with prosecutors or pay fines, penalties, deposits or fees owed to an agency.</p>
+<p>You may request an initial administrative review from the issuing agency <b>yourself at no charge</b> under applicable law. Using this service is optional.</p>
+
+<h2>3. What we promise</h2>
+<p>When you purchase a tier we offer, we will:</p>
+<ul>
+<li>Prepare the packet you reviewed and approved, using the information you supplied;</li>
+<li>Submit it to our mailing provider for printing and dispatch using the mailing class you selected (for example First-Class or Certified Mail);</li>
+<li>Meet our published <b>fulfillment timing</b> when we accept your order: we target submission to the mailing provider within four operating hours after your approval and valid payment authorization when received before the published cutoff on a business day, and no later than 5:00 p.m. Pacific on the next business day, unless we stop the order because feasibility or safety checks fail; and</li>
+<li>Provide the <b>refund and replacement remedies</b> in section 8 when a failure is attributable to us under that section.</li>
+</ul>
+
+<p>Our operating hours are 9 a.m. to 5 p.m. Pacific, Monday through Friday, excluding California state holidays and relevant agency or mailing closures. The same-day cutoff is 1 p.m. Pacific. For later approvals or days when we’re closed, our submission deadline is 5 p.m. Pacific on the next business day.</p>
+<h2>4. What we do not promise</h2>
+<p><b>Agency outcomes.</b> We do not guarantee dismissal, fine reduction, penalty relief, reinstatement of registration or any other decision by an agency or court.</p>
+<p><b>Postal and legal timeliness.</b> We do not guarantee that mail will be postmarked, delivered, or received by an agency by any particular date or before any contest deadline. Carrier scans, tracking events and provider acceptance are <b>not</b> proof that an agency received or accepted your request in time under that agency’s rules. Mailing does not by itself pause penalties, towing, registration holds or other enforcement.</p>
+<p><b>Eligibility buffer.</b> We require at least 12 business days remaining through the applicable contest deadline. We exclude the day you start and recheck when you approve. Your agency may still accept a direct request if our mailing window has closed.</p>
+<p><b>Agency instructions.</b> Agencies change addresses, forms and rules. We rely on published sources and your ticket; we cannot guarantee that every instruction remains current.</p>
+
+<h2>5. Your responsibilities</h2>
+<p>You are responsible for the accuracy and legality of what you submit, for meeting agency deadlines, and for reading the instructions on your citation and notices. You must not upload false, forged or misleading documents. You must promptly tell us if you learn an address was wrong, a letter was returned or you filed separately with the agency.</p>
+<p>You agree not to misuse the service, interfere with security, scrape the site, reverse engineer provider integrations, or submit malware or unlawful content.</p>
+
+<h2>6. Eligibility and refusal</h2>
+<p>We may refuse or stop an order before charging you when we cannot verify the issuer, stage, ticket fields, timing, destination, service tier, or configuration. A refusal is not a mailing and should not result in a service charge. When we cannot verify a technical dependency, we explain what failed and allow a safe retry where appropriate.</p>
+
+<h2>7. Fees and payment</h2>
+<p>Service fees are shown before you approve. <b>Standard</b> is ${{ standard_price }} and <b>Certified</b> is ${{ certified_price }} unless a different price is displayed for your issuer and tier at checkout. Fines and agency fees are separate and remain your obligation.</p>
+<p>After approval, we may place a <b>temporary card authorization</b>. We capture the service fee only after our mailing provider confirms acceptance of the mail job for the approved packet. Card processing is provided by Stripe; we do not store full card numbers.</p>
+
+<h2>8. Refunds, replacements and chargebacks</h2>
+<p><b>Service failures attributable to us.</b> If we cannot perform the purchased mailing service, fail to dispatch within our committed fulfillment window (section 3), mail to a wrong destination due to our error, or cause another covered failure described in our current operations policy, we will refund the service fee or provide a remedy stated at checkout, typically after we confirm the failure. Refunds are issued to the original payment method when possible.</p>
+<p><b>Replacements.</b> When mail is returned for a reason attributable to us and timely correction is still feasible, we may offer <b>one</b> corrected re-mailing without an additional service fee, after you approve the correction.</p>
+<p><b>Not refunds.</b> An agency’s denial of your request, partial relief or silence is <b>not</b> a mailing failure. Chargebacks filed after we performed the purchased service may be contested with records of your approval and provider acceptance.</p>
+<p><b>Charge disputes.</b> Contact us before disputing a charge so we can investigate. Initiating a chargeback without allowing us to resolve a covered failure may limit future service.</p>
+
+<h2>9. Address, approval and records</h2>
+<p>We show you the review address and official sources to confirm before you approve. We recheck published instructions each Los Angeles calendar day and before submitting your letter. If we detect a change before submission, we stop the mailing. A different destination requires a new approval. We can’t redirect a letter after submission. We retain order records, approvals, provider references and terms version for operations, accounting, disputes and legal compliance.</p>
+
+<h2>10. Email, access and notifications</h2>
+<p>For paid orders we require a <b>working email address</b> you control for confirmations, status and support. Keep your order number and access to this inbox. We send Certified tracking updates when we receive supported postal events. Email and carrier updates may be delayed. Do not send payment card details, recovery keys or verification codes by email.</p>
+
+<h2>11. Privacy policy</h2>
+<p><b>Controller.</b> Parking Breaker LA operates this service and determines how personal information is processed for it.</p>
+<p><b>What we collect.</b> Ticket images and related uploads, your statement, contact and return address, email, order identifiers, payment references (not full card numbers), mailing provider identifiers, tracking events, support messages, device and log data needed for security and operations.</p>
+<p><b>Why we use it.</b> To read ticket fields you consent to send for extraction, prepare your packet, process payment, mail your approved documents, communicate status, prevent fraud, comply with law and improve reliability.</p>
+<p><b>Automated reading.</b> With your consent, ticket reading may use Google’s Gemini API under its terms. Output is checked against business rules; you confirm critical fields before approval. Do not upload more sensitive data than necessary.</p>
+<p><b>Processors.</b> We use service providers including Stripe (payments), Lob (print and mail), Resend (transactional messages and support), Google Gemini (consented ticket reading) and hosting infrastructure. They process data under contracts appropriate to their roles.</p>
+<p><b>Retention.</b> Abandoned uploads may expire after inactivity. Resolved materials may be deleted on a published schedule. Active disputes, chargebacks, tax and accounting records may be kept longer as required.</p>
+<p><b>Security.</b> We use encryption and access controls, but no method is perfectly secure. Keep your recovery key private.</p>
+<p><b>California privacy rights.</b> California residents may request access, correction or deletion of personal information, subject to legal exceptions. Email {% if support %}<a href="mailto:{{ support }}">{{ support }}</a>{% else %}our support address{% endif %} with “Privacy request” and enough information to verify your order. We do not sell personal information for money. We do not share it for cross-context behavioral advertising.</p>
+<p><b>Children.</b> The service is not directed to anyone under 18.</p>
+
+<h2>12. License to handle your content</h2>
+<p>You retain ownership of your uploads. You grant us a limited license to reproduce, format, transmit and mail your approved packet solely to perform the service, and to store copies as needed for operations, evidence and legal compliance.</p>
+
+<h2>13. Disclaimers</h2>
+<p>EXCEPT AS EXPRESSLY STATED IN SECTION 3, THE SERVICE AND SITE ARE PROVIDED “AS IS” AND “AS AVAILABLE.” WE DISCLAIM ALL WARRANTIES, EXPRESS OR IMPLIED, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT.</p>
+
+<h2>14. Limitation of liability</h2>
+<p>TO THE MAXIMUM EXTENT PERMITTED BY LAW, PARKING BREAKER LA AND ITS OWNERS, OFFICERS, EMPLOYEES AND SUPPLIERS WILL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, EXEMPLARY OR PUNITIVE DAMAGES, OR FOR LOST PROFITS, LOST GOODWILL, AGENCY PENALTIES, TOWING, REGISTRATION HOLDS OR OTHER AGENCY ACTIONS, EVEN IF ADVISED OF THE POSSIBILITY.</p>
+<p>OUR TOTAL LIABILITY FOR ANY CLAIM ARISING FROM AN ORDER OR THIS AGREEMENT IS LIMITED TO THE <b>SERVICE FEES YOU PAID US FOR THAT ORDER</b>, OR ONE HUNDRED U.S. DOLLARS ($100) IF NO FEE WAS COLLECTED, WHICHEVER IS GREATER.</p>
+<p>Some jurisdictions do not allow certain limitations; in those cases our liability is limited to the fullest extent permitted by law. Nothing limits liability that cannot be limited under applicable law (including fraud or willful misconduct where not waivable).</p>
+
+<h2>15. Indemnification</h2>
+<p>You agree to indemnify and hold harmless Parking Breaker LA from claims, damages, losses and expenses (including reasonable attorneys’ fees) arising from your uploads, your statement, your breach of this Agreement, your violation of law or agency rules, or disputes between you and an agency, except to the extent caused by our failure to perform the express commitments in section 3 when attributable to us.</p>
+
+<h2>16. Disputes and governing law</h2>
+<p>This Agreement is governed by California law, without regard to conflict-of-law rules. Except where prohibited, you and we agree to the exclusive jurisdiction of the state and federal courts located in <b>Los Angeles County, California</b> for disputes that are not subject to small-claims court. Before filing, contact us to attempt informal resolution.</p>
+<p>You may bring qualifying claims in small claims court in your or our county. <b>Class actions.</b> To the extent allowed by law, disputes are brought only in an individual capacity and not as a plaintiff or class member in any purported class or representative proceeding.</p>
+
+<h2>17. Changes</h2>
+<p>We may update this Agreement by posting a new version with a new effective date. Material changes apply to new orders. We store the terms version you accepted with your approval.</p>
+
+<h2>18. General</h2>
+<p>If a provision is unenforceable, the remainder stays in effect. Our failure to enforce a term is not a waiver. You may not assign this Agreement without consent; we may assign it in connection with a reorganization or sale of the service.</p>
+
+{% if demo %}<p class="demo">This preview environment is a simulation. No real uploads, payments or mail are processed unless you are on an authorized private deployment.</p>{% endif %}
+{% if support %}<p>For order help or privacy requests, email <a href="mailto:{{ support }}">{{ support }}</a>.</p>{% endif %}</article>{% endblock %}

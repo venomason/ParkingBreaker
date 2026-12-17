@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Your request · Parking Breaker LA{% endblock %}
+{% block body %}
+<div class="wrap work step-{{ o.step }}">
+<div class="progress"><ol>{% for s in steps %}<li {% if forloop.counter == stage %}aria-current="step"{% endif %} class="{% if forloop.counter <= stage %}active{% endif %}"><span>{{ forloop.counter }}</span>{{ s }}</li>{% endfor %}</ol>{% if mode != 'live' %}<b>Preview · no real mail or charges</b>{% endif %}</div>
+{% include 'messages.html' %}
+{% if recovery_key %}<aside class="panel narrow"><strong>Save these privately</strong><p>Order number <span class="ref">{{ o.pk }}</span></p><p>One-time recovery key <span class="ref">{{ recovery_key }}</span></p><small>Keep both to reopen this order. Never email your private key.</small></aside>{% endif %}
+{% if o.step == 'upload' %}
+<section class="narrow"><div class="eyebrow">Step 1 · Ticket</div><h1>Photograph your ticket</h1><p>Include the entire ticket, with all corners visible. Use a clear photo or an unlocked PDF. Up to 12 MB each.</p>
+<form method="post" action="{% url 'change' o.pk 'upload' %}" enctype="multipart/form-data" class="stack panel">
+{% include 'formkey.html' %}<label class="filebox ticketfile"><svg class="ico" aria-hidden="true"><use href="#photo"/></svg>Front of ticket<input type="file" name="ticket" required accept="image/jpeg,image/png,image/heic,application/pdf"></label>
+<label class="filebox">Back of ticket, if relevant<input type="file" name="back" accept="image/jpeg,image/png,image/heic,application/pdf"></label>
+<label class="filebox">First delinquent notice, if applicable<input type="file" name="notice" accept="image/jpeg,image/png,image/heic,application/pdf"></label>
+<p class="note">Your uploads are private. You’ll decide when to send them for reading. <a href="/terms/">Data use</a></p><button class="primary">Preview ticket</button></form></section>
+{% elif o.step == 'uploaded' or o.step == 'facts' %}
+<div class="two">
+<div class="ticketpreview panel"><div class="kicker">Your ticket <span>Tap to enlarge ↗</span></div>
+<a href="{% url 'document' o.pk 'ticket' %}" target="_blank" rel="noopener"><img src="{% url 'document' o.pk 'ticket' %}" alt="Your original ticket. Open the full image in a new tab."></a>
+{% for file in o.files.all %}{% if file.role == 'back' or file.role == 'notice' %}<a href="{% url 'document' o.pk file.role %}" target="_blank">View {{ file.role }} ↗</a>{% endif %}{% endfor %}
+{% for role,count in source_pages.items %}{% if count > 1 %}<a href="{% url 'page' o.pk role 2 %}" target="_blank">View {{ role }} page 2 ↗</a>{% endif %}{% endfor %}
+</div>
+<section>
+{% if o.step == 'uploaded' %}<h1>Clear enough to read?</h1>
+<p>Check the agency, number, date and amount. No payment is required.</p>
+<form action="{% url 'change' o.pk 'read' %}" method="post" class="stack">{% include 'formkey.html' %}
+<label class="tick"><input type="checkbox" required name="consent" value="yes">I’m 18 or older and agree to have these images read using Gemini as described in the data notice.</label>
+<button class="primary">Read my ticket</button></form>
+{% else %}
+<div class="eyebrow">Check the details</div>
+<h1>Does this match?</h1><p>Compare these details with the printed ticket. Correct a reading error only if the right value is visible.</p>
+<form class="stack" action="{% url 'change' o.pk 'facts' %}" method="post">
+{% include 'formkey.html' %}
+<div class="agency"><small>Issuing agency</small><strong>{{ issuer }}</strong></div>
+<label>Citation number<input name="number" maxlength="30" required value="{{ facts.number }}"></label>
+<div class="pair"><label>Issue date<input type="date" name="issued" required value="{{ facts.issued }}"></label><label>Printed fine ($)<input name="amount" inputmode="decimal" required value="{{ facts.amount }}"></label></div>
+{% if facts.notice %}<p>First notice mailed {{ facts.notice.mailed }}</p>{% endif %}
+<p class="note">The ticket amount is separate. We never pay or collect your fine.</p>
+<label class="tick"><input type="checkbox" required name="confirm" value="yes">These facts are correct. This is an unpaid parking ticket that I haven’t contested before.</label>
+<button class="primary">Continue <svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></button></form>
+{% endif %}
+<form action="{% url 'change' o.pk 'restart' %}" method="post">{% include 'formkey.html' %}<button class="plain">Start over</button></form>
+</section></div>
+{% elif o.step == 'details' %}
+{% include 'details.html' %}
+{% elif o.step == 'verify' %}
+<section class="narrow"><svg class="small-art" viewBox="0 0 200 146" aria-hidden="true"><use href="#v-letter"/></svg><div class="eyebrow">Order access</div><h1>Verify your email</h1>
+{% if demo %}<p>In the sample, your email stays local. Enter this preview code.</p><p class="code" data-code>{{ sample_code }}</p>
+{% elif email_failed %}<p role="alert">We couldn’t send a code. Check your email address or use Resend code to try again.</p>
+{% else %}<p>We sent a six-digit code to {{ driver.email }}. It expires in ten minutes.</p>{% endif %}
+<form method="post" action="{% url 'change' o.pk 'verify' %}" class="stack panel">{% include 'formkey.html' %}<label>Six-digit code<input inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required name="code" class="otp"></label><button class="primary">Preview request</button></form>
+<div class="inline"><form action="{% url 'change' o.pk 'edit' %}" method="post">{% include 'formkey.html' %}<button class="plain">Edit details</button></form>
+<form action="{% url 'change' o.pk 'resend' %}" method="post">{% include 'formkey.html' %}<button class="plain">Resend code</button></form></div></section>
+{% elif o.step == 'preview' %}
+<div class="two review"><div class="pages">
+{% for i in pages %}<figure><figcaption>Page {{ i }} of {{ pages|length }} <span>Enlarge ↗</span></figcaption><a href="{% url 'page' o.pk 'packet' i %}" target="_blank"><img src="{% url 'page' o.pk 'packet' i %}" width="612" height="792" alt="Printable page {{ i }}. Open a larger copy." ></a></figure>{% endfor %}
+</div><section class="approval">
+<div class="eyebrow">Review every page</div><h1>Ready to mail?</h1>
+{% include 'summary.html' %}
+<details><summary>Read your statement</summary><p>{{ driver.statement|linebreaksbr }}</p></details>
+<div class="inline"><a class="download" download="initial-review.pdf" href="{% url 'document' o.pk 'download' %}">Download PDF</a><form method="post" action="{% url 'change' o.pk 'edit' %}">{% include 'formkey.html' %}<button class="plain">Edit details</button></form></div>
+<div class="total"><span>{% if o.replacement %}Replacement{% else %}Total service fee{% endif %}</span><b>{% if o.replacement %}$0{% else %}${{ price }}{% endif %}</b></div>
+{% if o.replacement %}<p>No new charge or card hold.</p>{% elif demo %}<p>Practice approval only. No card, charge or real mail.</p>{% else %}<p>After approval, we’ll place a temporary hold of ${{ price }}. We collect it once the mailing service accepts your packet.</p>{% endif %}
+<form action="{% url 'change' o.pk 'approve' %}" class="stack" method="post" data-commit>
+{% include 'formkey.html' %}{% if recovery_key %}<label class="tick"><input type="checkbox" name="saved" value="yes" required>I saved my order number and private key. I’ll check status myself without email updates.</label>{% endif %}
+<label class="tick"><input type="checkbox" name="destination" value="yes" required>I confirm the initial review address shown above.</label>
+<input type="hidden" name="proof" value="{{ o.proof }}"><input type="hidden" name="method" value="button">
+<label class="tick"><input type="checkbox" name="agree" value="yes" required><span>I approve this packet, destination, service and price. I agree to the <a href="/terms/" target="_blank">Terms of Service and Privacy Policy</a>. I understand Parking Breaker LA does not guarantee agency decisions, delivery or receipt by any deadline.</span></label>
+<p data-proof-error hidden role="alert">A preview page didn’t load. Refresh to check all pages before approval.</p><div class="slide" hidden aria-hidden="true"><span>{% if demo %}Slide to approve sample{% else %}Slide to approve &amp; mail{% endif %}</span><i><svg class="ico"><use href="#arrow"/></svg></i></div>
+<button class="primary wide">{% if demo %}Approve sample{% elif o.replacement %}Approve replacement{% else %}Approve &amp; mail for ${{ price }}{% endif %}</button></form>
+</section></div>
+{% elif o.step == 'payment' %}
+<section class="narrow pay"><div class="eyebrow"><svg class="ico" aria-hidden="true"><use href="#lock"/></svg> Secure payment</div><h1>Authorize ${{ price }}</h1><p>Your approved packet is ready. This is a temporary card hold. We collect the fee after mailing is confirmed.</p>
+<script src="https://js.stripe.com/v3/" defer></script>
+<div class="payline"><span>{{ issuer }}<small>Ticket {{ facts.number }}</small></span><b>${{ price }}</b></div><form id="payment" data-public="{{ public_key }}" data-secret="{{ client_secret }}" class="stack panel"><div id="payment-field"></div><div role="alert" id="payment-message"></div><button disabled class="primary">Authorize ${{ price }}</button></form>
+<p class="note">Order number {{ o.id }}</p></section>
+{% elif o.step == 'reading' or o.step == 'processing' %}
+<section class="narrow" data-wait><div class="spinner"></div><h1>{% if o.step == 'reading' %}Reading your ticket{% else %}Checking your order{% endif %}</h1><p role="status">We’ll update this page automatically. Please don’t submit again.</p><p class="ref">{{ o.id }}</p><a href="{% url 'order' o.id %}">Refresh status</a></section>
+{% elif o.step == 'receipt' %}
+<section class="narrow receipt"><svg class="small-art" viewBox="0 0 200 146" aria-hidden="true"><use href="#v-post"/></svg><div class="eyebrow">{% if demo %}Sample receipt{% else %}Order status{% endif %}</div>
+<h1>{% if o.payment == 'refunded' %}Service fee refunded{% elif o.payment == 'canceled' %}Hold released{% elif o.mail == 'returned' %}Mail returned{% elif demo %}Sample complete{% elif o.mail == 'delivered' %}Delivery reported{% elif mail_label == 'In transit' %}Your packet is in transit{% else %}Your mailing was accepted{% endif %}</h1>
+{% if demo %}<p>No payment was taken and nothing was mailed. This receipt shows what the process looks like.</p>{% endif %}
+<div class="panel receipt-paper">
+<div class="total"><span>{% if demo %}Simulated payment{% else %}Service fee{% endif %}</span><strong>{% if o.payment == 'captured' %}${{ price }}{% else %}$0{% endif %}</strong></div>
+<dl><dt>Payment</dt><dd>{{ payment_label }}</dd><dt>Mailing</dt><dd>{{ mail_label }}</dd>{% if tracking %}<dt>Tracking number</dt><dd>{{ tracking }}</dd>{% endif %}</dl>
+{% include "history.html" %}
+{% include "summary.html" %}
+<a class="download" download="initial-review.pdf" href="{% url 'document' o.pk 'download' %}">Download approved packet</a>
+{% if o.replacement %}<p><a download="original-review.pdf" href="{% url 'document' o.pk 'original' %}">Download original request</a></p>{% endif %}
+{% if has_posting %}<p><a download="mailing-record.pdf" href="{% url 'document' o.pk 'posting' %}">Download {% if mode != 'live' %}simulated {% endif %}posting record</a></p>{% elif o.tier == 'P3000' and o.mail == 'accepted' %}<p>We’re waiting for a postal update and tracking number. Check back here for your posting record.</p>{% endif %}
+<div class="agency">{% if support and o.verified %}<p>For email help, write from the address you verified. Include your order number in the subject. <a href="mailto:{{ support }}?subject={{ o.id }}">Contact support</a></p>{% endif %}<small>Order number</small><span class="ref">{{ o.id }}</span>{% if recovery %}<small>One-time sample recovery code</small><strong>{{ recovery }}</strong>{% endif %}</div>
+</div><p>{% if o.payment == 'canceled' %}Nothing was sent. Your bank may take time to remove the hold. If time is short, use the agency instructions on your ticket.
+{% elif o.payment == 'refunded' %}Your bank may take time to show the refund. Contact the agency about any remaining deadlines.
+{% elif o.mail == 'returned' %}Please contact support promptly about the returned packet. Do not submit a duplicate.{% elif o.payment == 'captured' %}Acceptance by a mailing service does not prove timely receipt. The agency sends its decision directly to your mailing address.{% endif %}</p>
+<a href="/" class="plain">Return home</a></section>
+{% else %}
+<section class="narrow panel">
+{% if o.alert or o.payment != 'none' or o.mail != 'none' %}<div class="eyebrow">Order on hold</div><h1>We’re checking your order</h1><p>{% if o.mail == 'pending' %}We’re checking whether your packet was sent. Please don’t submit it again.{% elif o.mail == 'accepted' or o.mail == 'delivered' %}Your mailing was accepted. We’re checking the latest update. Please don’t submit a second order.{% else %}Please don’t submit again. Your payment or mailing may still be pending.{% endif %}</p>
+{% if payment_label %}<p><b>Payment</b> · {{ payment_label }}<br><b>Mailing</b> · {{ mail_label }}</p>{% include 'history.html' %}{% endif %}
+<p>Review deadlines still apply. Contact the agency promptly if time is short.</p><p class="ref">{{ o.id }}</p><a href="{% url 'order' o.id %}">Check status</a>
+{% else %}
+<div class="eyebrow">{% if o.step == 'refused' %}Refused — not mailed{% else %}Verification paused{% endif %}</div>
+<h1>{% if o.step == 'refused' %}We can’t mail this ticket{% else %}We couldn’t verify this request{% endif %}</h1>
+<p>{{ why }}</p><p class="code">$0.00 charged</p><p>Nothing was sent. If time is short, contact the issuing agency directly using the instructions on your ticket.</p>
+{% if can_retry %}<form method="post" class="stack" action="{% url 'change' o.pk 'read' %}">{% include 'formkey.html' %}
+<label class="tick"><input type="checkbox" name="consent" value="yes" required>I agree to send the same images to Gemini for one more reading.</label>
+<button class="primary">Retry with my saved ticket</button></form>{% endif %}
+<form action="{% url 'change' o.pk 'restart' %}" method="post">{% include 'formkey.html' %}<button class="primary">Start over</button></form>
+{% endif %}</section>
+{% endif %}</div>
+{% if o.step == 'preview' or o.step == 'uploaded' or o.step == 'facts' %}{% include 'viewer.html' %}{% endif %}
+{% endblock %}

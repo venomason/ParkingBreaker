@@ -1,0 +1,7 @@
+{% if history %}
+<details class="history" {% if o.step == "hold" %}open{% endif %}>
+<summary>{% if mode == 'live' %}Order history{% else %}Simulated order history{% endif %}</summary>
+<ol>{% for item in history %}<li><b>{{ item.title }}</b><time datetime="{{ item.at|date:'c' }}">{{ item.at|date:"M j, Y · g:i a T" }}</time></li>{% endfor %}</ol>
+<p class="note">Times show when we recorded each update. The agency decides the outcome.</p>
+</details>
+{% endif %}

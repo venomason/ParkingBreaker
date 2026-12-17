@@ -1,0 +1,11 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+test "${PB_MODE:-demo}" = demo && test -z "${PB_HOSTED:-}" || { echo 'Local demo only'; exit 1; }
+uv sync --frozen --python 3.12
+npm ci --no-audit --no-fund
+npm run build
+mkdir -p staticfiles
+./ops/postgres
+.venv/bin/python manage.py migrate --noinput
+.venv/bin/python manage.py check

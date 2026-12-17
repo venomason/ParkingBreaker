@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 570" role="img" aria-label="Illustrated postage stamp of the Santa Monica pier and palms at sunset">
+<defs>
+ <filter id="shadow" x="-30%" y="-30%" width="170%" height="180%"><feDropShadow dx="-3" dy="15" stdDeviation="13" flood-color="#0b2741" flood-opacity=".20"/><feDropShadow dx="0" dy="1.5" stdDeviation="1" flood-color="#0b2741" flood-opacity=".22"/></filter>
+ <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence baseFrequency=".56" type="fractalNoise" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+ <pattern id="h" width="20" height="13" patternUnits="userSpaceOnUse"><circle r="5.1" cx="10" fill="black"/></pattern>
+ <pattern id="v" width="13" height="20" patternUnits="userSpaceOnUse"><circle r="5.1" cy="10" fill="black"/></pattern>
+ <mask id="edges"><rect width="520" height="420" fill="white"/><path fill="url(#h)" d="M0 0h520v7H0zM0 416h520v6H0z"/><path fill="url(#v)" d="M0 0h7v420H0zM516 0h6v420h-6z"/></mask>
+ <clipPath id="print"><path d="M23 23h474v374H23z"/></clipPath>
+ <linearGradient id="sky" x1="0" y1="0" x2=".23" y2="1"><stop stop-color="#47a1ee"/><stop offset=".50" stop-color="#98d8fa"/><stop offset=".74" stop-color="#ffe2ad"/><stop offset="1" stop-color="#ff9458"/></linearGradient>
+ <linearGradient id="sea" x1="0" y1="0" x2=".15" y2="1"><stop stop-color="#236fd2"/><stop offset="1" stop-color="#103e9a"/></linearGradient>
+ <path id="leaf" d="M0 0Q34-49 83-11L68-14l7 6-20-9 10 9-25-11 9 9-17-7 5 7-13-4 2 4-10 1z"/>
+ <g id="crown" fill="currentColor">
+ <use href="#leaf" transform="rotate(8)"/><use href="#leaf" transform="rotate(-25) scale(.83 .9)"/><use href="#leaf" transform="rotate(-59) scale(.67 .6)"/><use href="#leaf" transform="scale(-1 1) rotate(4)"/><use href="#leaf" transform="scale(-1 1) rotate(-37) scale(.9)"/><use href="#leaf" transform="rotate(36) scale(1 .86)"/><use href="#leaf" transform="scale(-1 1) rotate(42) scale(.85)"/><use href="#leaf" transform="rotate(69) scale(.66 .74)"/><use href="#leaf" transform="scale(-1 1) rotate(72) scale(.72 .6)"/>
+ </g>
+ <g id="tree" color="#0e3272" fill="currentColor"><path d="M-35 249Q-1 120-3-4L3-4Q7 131-20 249z"/><use href="#crown"/></g>
+ <g id="wheel-spoke" stroke="#112f6c" stroke-width="1.4"><path d="M0 0V-49"/><rect width="8" height="6" rx="1" x="-4" y="-53" fill="#ff6437"/></g>
+ <g id="wheel-pair"><use href="#wheel-spoke"/><use href="#wheel-spoke" transform="rotate(22.5)"/></g>
+ <g id="quad"><use href="#wheel-pair"/><use href="#wheel-pair" transform="rotate(45)"/></g>
+ <path id="bird" d="M-10-3Q-4-4 0 1Q5-5 13-4Q5-2 0 4Q-4 0-10-3" fill="#123771"/>
+ <path id="arc1" d="M-59 0A59 59 0 0 1 59 0"/><path id="arc2" d="M-63 7A63 63 0 0 0 63 7"/>
+ <path id="rip" d="M0 0q25-15 53-4t56-1 58 1 56-2"/>
+</defs>
+<g transform="translate(83 70) rotate(6 260 210)">
+ <g filter="url(#shadow)"><rect width="520" height="420" mask="url(#edges)" fill="#fffef5"/></g>
+ <g clip-path="url(#print)">
+ <rect width="520" height="400" fill="url(#sky)"/>
+ <circle r="75" cx="298" cy="182" fill="#fffaad"/>
+ <path fill="#fff4d6" d="M250 94h214l-4-5-45-1q-9-16-31-9-15-6-25 2l-41 4-10 4zm-213 65h176l-60-5q-17-17-31-9l-6 5h-35zM174 126h91l-46-4zM305 134l45-3 51 3zM339 144l152-4 6 7z"/>
+ <path fill="#ffad74" d="M0 189l59 4 22-12 23 1 8-6 28 10 24-6 40 16 25-3 15 5 59-5 62-24 8 4 39-12 15 3 42-21 48 8v95H0z"/>
+ <path fill="#e48163" d="M0 201l77-11 46 10 20-4 35 8 21-1 19 9 86-7 42 2 52-17 29-3 28-20 68 4v72H0z"/>
+ <path fill="url(#sea)" d="M0 229h525v180H0z"/>
+ <path fill="#67ccda" d="M0 251q151-9 295-3l-87 3 81 1-110 2 12 3 104 3-194 9-101-3zM263 276l115-5-26 4 164-6v10l-83-1-44 4zM52 322l204-18-105 15-38 11z"/>
+ <path fill="#ffeab2" d="M246 230h106l-29 4 16 3-60 1 39 5-72-3 37-4zM265 245l72 1-74 6 35-5zM255 259l50-4-7 4 39 3-74 1zM272 268h40l-20 3z"/>
+ <g fill="#163576" stroke="#163576">
+ <path d="M115 211h285v8H115zM114 219h284" stroke-width="3"/>
+ <path d="M130 217v24m16-24v28m16-28v25m20-26v32m19-32v28m16-28v24m23-23v26m21-26v24m23-23v23m21-23v23m24-23v24m14-24v21m15-21v22m19-22v24m13-24v23" stroke-width="4.2"/>
+ <path d="M135 220l26 18 18-18 20 18 20-18 21 18 19-18 24 17 22-17 24 17 14-16 17 16 16-16 13 16" stroke-width="2" fill="none"/>
+ <path d="M120 210v-17l13-11 12 11v17m13-1v-14h26v14m98 1v-12l18-9 14 9v12m-98-3h48v-6h-48zm140 1v-22l6-9 6 9v22z"/>
+ <path d="M267 207q24-63 50-31t34 19q12-26 39 7" stroke-width="4" fill="none"/>
+ <path d="M284 182v25m17-36v38m15-32v31m11-17v18m11-9v10m46-13v13" stroke-width="2"/>
+ </g>
+ <g transform="translate(222 157)">
+ <g fill="none" stroke="#133674"><circle r="48" stroke-width="3"/><circle r="42" stroke-width="1.5"/><circle r="15" stroke-width="1.5"/></g>
+ <use href="#quad"/><use href="#quad" transform="rotate(90)"/><use href="#quad" transform="rotate(180)"/><use href="#quad" transform="rotate(270)"/>
+ <circle r="6" fill="#ff653f" stroke="#173b71" stroke-width="3"/><path d="M-22 56 0 0 22 56" fill="none" stroke="#133674" stroke-width="5"/>
+ </g>
+ <use href="#bird" transform="translate(310 75)"/><use href="#bird" transform="translate(280 97) scale(.63)"/><use href="#bird" transform="translate(337 105) scale(.74)"/>
+ <path fill="#ffe5ac" d="M0 304q94-40 247-29t274 9v116H0z"/>
+ <path fill="#ffa766" d="M0 279q92-22 201-5t202 20l-176-6 69 8-146-3 44 7-194 6zM0 352l305-34 178-13-234 34 139-8-152 20z"/>
+ <path fill="#fff9cf" d="M0 290q75-31 173-19t189 13l-48 3-129-11-48 2-16-5-121 22zM388 285l138-16v9z"/>
+ <g transform="translate(370 237) rotate(-4)" stroke="#123873" stroke-width="3">
+ <path d="M-24 36l-5 33m43-33 3 32M-28 65 16 36m-38-2 38 32" fill="none" stroke-width="4"/>
+ <path fill="#80d8e6" d="M-30-7h61v43h-61z"/><path fill="#eb6633" d="M-38-7h78l-9-8h-57z"/>
+ <path fill="#13477b" d="M-25-1h20v15h-20zm26 0h24v15H1zM-39 31h78v6h-78z"/>
+ <path d="M30 36l55 31m-58-41 58 32M-21-15v-23" fill="none"/>
+ <path d="M-20-38h20l-6 6 6 5h-20z" fill="#ff5b3b" stroke="none"/>
+ </g>
+ <path fill="#173768" opacity=".6" d="M228 328l131-28 34 4z"/>
+ <use href="#tree" transform="translate(139 182) scale(.58 .62)"/>
+ <use href="#tree" transform="translate(79 108) rotate(5) scale(1.1 1.07)"/>
+ <use href="#tree" transform="translate(490 124) scale(-.86 .85)"/>
+ <path d="M0 298l32-17 6 21 9-28 5 22 24-14-10 24 32-14-10 15 32 6 7-9 5 6 22-4-9 9 68 6-81 13-114 4z" fill="#0e3272"/>
+ <rect x="18" y="336" width="490" height="68" fill="#123c96"/>
+ <g fill="#fffbe5" font-family="DejaVu Sans, sans-serif" font-weight="bold">
+ <text x="43" y="376" font-size="25" letter-spacing="2.4">LOS ANGELES</text>
+ <text x="304" y="374.5" font-size="13.5" letter-spacing="3.7">CALIFORNIA</text>
+ <path d="M464 352l3.5 10.5H479l-9 7 3.5 10.5-9.5-6.6-9 6.6 3.5-10.5-9.5-7h11z"/></g>
+ <rect width="520" height="420" filter="url(#grain)" style="mix-blend-mode:multiply" opacity=".24"/>
+ </g>
+</g>
+<g transform="translate(541 112) rotate(-11)" stroke="#122e59" opacity=".93" fill="none">
+ <g stroke-width="3.2"><circle r="76"/><circle r="50"/></g><circle r="70" stroke-width="1.1"/>
+ <g font-family="DejaVu Sans, sans-serif" font-weight="bold" stroke="none" fill="#122e59" text-anchor="middle">
+ <text font-size="14" letter-spacing="2"><textPath href="#arc1" startOffset="50%">PARKING BREAKER</textPath></text>
+ <text font-size="14" letter-spacing="3"><textPath href="#arc2" startOffset="50%">LOS ANGELES</textPath></text>
+ <text y="10" font-size="27" letter-spacing="-1">L.A.</text><text y="32" font-size="12">✦</text><text y="-18" font-size="12">✦</text>
+ </g>
+ <path d="M-66 0h12m108 0h12" stroke-width="3"/>
+ <g transform="translate(-268 -20) scale(.84 1)" stroke-width="3.5">
+ <use href="#rip"/><use href="#rip" y="12"/><use href="#rip" y="24"/><use href="#rip" y="36"/>
+ </g>
+</g>
+</svg>

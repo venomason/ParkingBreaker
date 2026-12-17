@@ -1,0 +1,47 @@
+{
+  "schema": "parkingbreaker-v9-owner-release/1",
+  "status": "template_unsigned",
+  "instructions": "Unsigned template. Owner approval requires an external production record with detached Ed25519 signature over the exact file bytes.",
+  "owner": {
+    "name": "",
+    "signed_at": "",
+    "signature_method": ""
+  },
+  "authorization": {
+    "paid_intake": false,
+    "live_mail": false,
+    "active_for_sale": [],
+    "active_services": {},
+    "environments": []
+  },
+  "artifacts": {
+    "application_fingerprint": "",
+    "profile_pin": "3d430c4dd479b5c8fb8e87958c152e01b3b805c2b1da166c9939030af87d7b8f",
+    "pricing_manifest_digest": "",
+    "terms_version": "2026-12-16.1",
+    "candidate_id": "",
+    "git_commit": "",
+    "configuration_digest": "",
+    "verification_digest": ""
+  },
+  "evidence": {
+    "orders_tests_passed": false,
+    "ops_verify_passed": false,
+    "counsel_memo": false,
+    "office_parsers_ready": false,
+    "physical_mail_trial": false,
+    "data_clearance": false,
+    "provider_trials": false,
+    "business_bank": false,
+    "support_rehearsal": false,
+    "verified_costs": false
+  },
+  "expires_at": "",
+  "limits": {
+    "orders": 5,
+    "unresolved": 2,
+    "daily_cents": 5000,
+    "aggregate_cents": 10000,
+    "order_cents": 1500
+  }
+}

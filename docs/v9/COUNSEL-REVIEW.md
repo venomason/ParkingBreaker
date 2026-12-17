@@ -1,0 +1,27 @@
+# Parking Breaker LA | California pilot review
+
+**Private review draft • December 16, 2026 • Terms 2026-12-16.1**
+
+Please give a written disposition for a small Santa Monica pilot. Identify which activities can proceed, any required filings or changes before service, and any remaining factual questions. Please quote the proposed edits to customer disclosures. No order or letter is being submitted for review by an agency.
+
+## Proposed transaction
+
+An adult uploads a parking ticket and expressly consents to automated transcription. The driver confirms the printed authority, number, date and amount, supplies a statement in their own words, attaches evidence, and verifies an email address. We check eligibility against published procedures, format the request, display the official source and quoted destination, and require approval of the pages, office, price, and terms. The driver receives the agency response directly. We do not choose arguments, contact the agency on the merits or appear at hearings. A driver can request initial review directly for free.
+
+The proposed fee is $23 for First-Class or $30 for Certified where supported. Actual availability depends on verified service costs and timing. The proposed checkout authorizes the card, then captures after qualifying mailing evidence. A provider proof or queued job alone is insufficient. We target four operating hours to submit the job to the printer and commit to submission by close of the next business day for accepted orders. The terms cover provider delays, returns and remedies. There is no promise of delivery by a legal deadline, dismissal or agency action.
+
+## Requested decisions
+
+1. **Permitted scope.** Evaluate the paid formatting, selection of agency materials, automated eligibility checks, suggested fields, envelope addressing and mailing against [California Business and Professions Code §6400](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=BPC&sectionNum=6400.), the exemptions in §6401, applicable registration, bonding and contract requirements and unauthorized practice restrictions. Specify if the exact business entity, staff or advertisements need additional safeguards. No exemption is assumed.
+2. **Who may request review.** Compare the [Santa Monica written instructions](https://prdwmq.etimspayments.com/santamonica/dev/review.htm) and [form](https://prdwmq.etimspayments.com/santamonica/docs/initial_review.pdf) with the two sample packets. Confirm permitted submission by a print vendor, required identifiers, signature or agency form, evidence copies, driver versus owner rights, and whether to exclude rental, fleet or disputed-authority cases.
+3. **Deadline.** Review [Vehicle Code §40215](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=VEH&sectionNum=40215.) and current processor instructions. Identify the controlling trigger, postmark versus receipt, weekend and closure handling, and permitted first-notice treatment. Our additional eligibility cutoff of 12 complete business days excludes the intake date. It is an internal safety rule. A standalone 14-calendar-day window cannot meet it.
+4. **Failure and recovery.** Review the remedy for a late handoff, changed official address, stale publication, lost or returned letter, unsupported tracking, expired card hold and unreliable carrier proof. We show the published office, recheck before submission and require fresh approval if the destination changes. Please identify nonwaivable responsibilities even when the driver approved that office.
+5. **Data and consent.** Confirm the contracting entity, controller and contact address. Review [Gemini terms](https://ai.google.dev/gemini-api/terms), actual paid processing terms, age screening, treatment of bystander details in uploads, and contracts for hosting, payment, print, email and support. Review consent placement, processor retention, deletion, incident response, access requests, and handling of exceptional correspondence.
+6. **Records.** The application sweep targets inactive unpaid drafts after 24 hours and closed case content after 30 days. Pending work, alerts and unresolved correspondence can delay deletion. Order metadata, events, financial records, provider copies and backups have separate lifecycles. Specify approved retention and exceptions by record type before the public privacy text is finalized.
+7. **Customer wording.** Review the simulated screens, terms and free direct option, including the difference between a provider accepting a job and evidence of mailing. Flag anything that implies government affiliation, representation or automatic legal protection. Provide a recommended escalation process for complaints and urgent deadlines.
+
+## Reading the review copy
+
+The private review archive contains the terms rendered from the application, three fictional screen examples, two synthetic Santa Monica packet examples and a checksum manifest. Screens and documents were generated in separate tests. Their fictional identifiers and dates vary. The examples show formatting and approval language only. They do not establish current eligibility or permission to mail. Keep them out of every real mailing. The support address and business payout destination still require confirmation.
+
+Please return an assessment dated against the referenced build and agreement, listing any required changes by section. Identify a narrower service where appropriate. Other issuers require separate review.

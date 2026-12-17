@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}Find my order · Parking Breaker LA{% endblock %}
+{% block body %}<section class="narrow section-start"><a class="back" href="/">← Home</a><div class="eyebrow">Private access</div><h1>Find my order</h1><p>Check mailing updates or download the pages you approved.</p>
+{% include "messages.html" %}
+<form method="post" class="panel stack">{% csrf_token %}
+{% if check %}<p>If the details matched, we sent a six-digit code. It expires in ten minutes.</p><label>Email code<input name="code" required maxlength="6" inputmode="numeric" autocomplete="one-time-code"></label>
+{% else %}<label>Order number<input name="reference" required autocomplete="off"></label>
+{% if demo %}<label>Sample recovery code<input name="demo_code" required autocomplete="off"></label><p class="note">Both are on your sample receipt. Recovery codes work once.</p>
+{% else %}<label>Email used at checkout<input name="email" required type="email" autocomplete="email"></label>{% endif %}{% endif %}
+<button class="primary">{% if demo or check %}Open order{% else %}Send code{% endif %}</button></form>
+{% if not check %}<details class="panel"><summary>Use a private recovery key instead</summary>
+<form method="post" class="stack">{% csrf_token %}<label>Order number<input name="reference" required autocomplete="off"></label>
+<label>Private recovery key<input name="key" required maxlength="64" type="password" autocomplete="off"></label>
+<small>Each key works once. Never send your key by email.</small>
+<button class="primary">Recover with key</button></form></details>{% endif %}
+{% if request.session.latest %}<p><a href="/orders/{{ request.session.latest }}/">Continue most recent order</a></p>{% endif %}
+{% if support %}<p>Need help? <a href="mailto:{{ support }}">{{ support }}</a></p>{% endif %}
+</section>{% endblock %}
