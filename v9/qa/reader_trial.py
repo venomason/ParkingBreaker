@@ -18,6 +18,8 @@ from qa.release import candidate_id
 
 CASES = ("santa_monica", "lasd", "pasadena", "beverly_hills", "ladot", "torrance", "dual")
 MODEL = "gemini-2.5-flash-lite"
+VERTEX_PROJECT = os.environ.get("PB_VERTEX_PROJECT", "neuraldraft-parkingbreaker")
+VERTEX_LOCATION = os.environ.get("PB_VERTEX_LOCATION", "us-central1")
 NUMBER = "0001987"
 ISSUED = "2026-12-15"
 
@@ -63,10 +65,10 @@ def offline(raw):
     }
 
 
-def run(remote):
+def run(remote, vertex=False):
     from orders import policy, reader
 
-    token = key("gemini") if remote else ""
+    token = key("gemini") if remote and not vertex else ""
     rows = []
     for name in CASES:
         if PAUSE.exists():
@@ -76,10 +78,22 @@ def run(remote):
         rows.append(row)
         try:
             if remote:
+                env = {
+                    "PB_GEMINI_MODEL": MODEL,
+                    "PB_OCR_PERMITTED": "yes",
+                }
+                if vertex:
+                    env.update(
+                        {
+                            "PB_OCR_BACKEND": "vertex",
+                            "PB_VERTEX_PROJECT": VERTEX_PROJECT,
+                            "PB_VERTEX_LOCATION": VERTEX_LOCATION,
+                        }
+                    )
+                else:
+                    env["PB_GEMINI_KEY"] = token
                 with (
-                    patch.dict(
-                        os.environ, PB_GEMINI_MODEL=MODEL, PB_GEMINI_KEY=token, PB_OCR_PERMITTED="yes"
-                    ),
+                    patch.dict(os.environ, **env),
                     override_settings(MODE="live"),
                     patch.object(reader, "contents", return_value=raw),
                 ):
@@ -112,10 +126,15 @@ def run(remote):
             if exc.__cause__ is not None and isinstance(exc.__cause__, reader.httpx.HTTPError):
                 row["network_error"] = True
                 break
+    engine = MODEL
+    if remote and vertex:
+        engine = f"vertex:{VERTEX_LOCATION}/{MODEL}"
+    elif not remote:
+        engine = "tesseract-psm11"
     return {
         "candidate": candidate_id(),
         "time": datetime.now(UTC).isoformat(),
-        "engine": MODEL if remote else "tesseract-psm11",
+        "engine": engine,
         "synthetic_only": True,
         "results": rows,
         "release_authority": False,
@@ -132,7 +151,7 @@ def main():
         raise SystemExit("Local operator only")
     os.environ["DJANGO_SETTINGS_MODULE"] = "pb.settings"
     django.setup()
-    report = run(args.approved_gemini_seven)
+    report = run(args.approved_gemini_seven, vertex=args.approved_gemini_seven)
     print(json.dumps(report, indent=2))
     if args.approved_gemini_seven and (
         len(report["results"]) != len(CASES)

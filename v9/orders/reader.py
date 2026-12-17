@@ -5,6 +5,7 @@ import json
 import os
 import re
 import secrets
+import subprocess
 from datetime import timedelta
 
 import httpx
@@ -120,11 +121,90 @@ def validate_live_excerpts(f):
             raise Stop("reader")
 
 
+def _vertex_enabled():
+    if os.environ.get("PB_OCR_BACKEND", "").strip().lower() == "vertex":
+        return True
+    return bool(os.environ.get("PB_VERTEX_PROJECT", "").strip())
+
+
+def _access_token():
+    token = os.environ.get("PB_GOOGLE_ACCESS_TOKEN", "").strip()
+    if token:
+        return token
+    for cmd in (
+        ["gcloud", "auth", "application-default", "print-access-token"],
+        ["gcloud", "auth", "print-access-token"],
+    ):
+        try:
+            return subprocess.run(
+                cmd,
+                capture_output=True,
+                check=True,
+                timeout=30,
+                stdin=subprocess.DEVNULL,
+            ).stdout.decode().strip()
+        except (subprocess.CalledProcessError, OSError, subprocess.TimeoutExpired):
+            continue
+    raise Stop("reader")
+
+
+def _billing_refusal(response):
+    if response.status_code == 402:
+        return True
+    if response.status_code not in (403, 429):
+        return False
+    try:
+        message = json.dumps(response.json()).lower()
+    except (ValueError, TypeError):
+        message = (response.text or "").lower()
+    return any(
+        word in message
+        for word in (
+            "billing",
+            "credit",
+            "quota",
+            "exhausted",
+            "payment",
+            "prepaid",
+            "spend",
+        )
+    )
+
+
+def _generate_content(parts, model):
+    generation = {
+        "temperature": 0,
+        "responseMimeType": "application/json",
+        "maxOutputTokens": 2048,
+    }
+    if _vertex_enabled():
+        location = os.environ.get("PB_VERTEX_LOCATION", "us-central1").strip()
+        project = os.environ.get("PB_VERTEX_PROJECT", "").strip()
+        if not project or not re.fullmatch(r"[a-z][a-z0-9-]{4,28}[a-z0-9]", project):
+            raise Stop("reader")
+        url = (
+            f"https://{location}-aiplatform.googleapis.com/v1/projects/{project}"
+            f"/locations/{location}/publishers/google/models/{model}:generateContent"
+        )
+        headers = {"Authorization": "Bearer " + _access_token()}
+        body = {"contents": [{"role": "user", "parts": parts}], "generationConfig": generation}
+    else:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        headers = {"x-goog-api-key": os.environ["PB_GEMINI_KEY"]}
+        body = {"contents": [{"parts": parts}], "generationConfig": generation}
+    response = httpx.post(url, headers=headers, json=body, timeout=35, trust_env=False)
+    if _billing_refusal(response):
+        raise Stop("reader_billing")
+    return response
+
+
 def extract(order):
     if settings.MODE == "demo":
         raise Stop("demo")
     model = os.environ.get("PB_GEMINI_MODEL", "")
     if os.environ.get("PB_OCR_PERMITTED") != "yes" or not re.fullmatch("gemini-[a-z0-9.-]+", model):
+        raise Stop("reader")
+    if not _vertex_enabled() and not os.environ.get("PB_GEMINI_KEY"):
         raise Stop("reader")
     parts = [{"text": PROMPT}]
     page_counts = {}
@@ -143,23 +223,7 @@ def extract(order):
                 }
             )
     try:
-        response = httpx.post(
-            f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-            headers={"x-goog-api-key": os.environ["PB_GEMINI_KEY"]},
-            json={
-                "contents": [{"parts": parts}],
-                "generationConfig": {
-                    "temperature": 0,
-                    "responseMimeType": "application/json",
-                    "maxOutputTokens": 2048,
-                },
-            },
-            timeout=35,
-            trust_env=False,
-        )
-        if response.status_code == 402:
-            # A provider billing pause is independent of the image or customer.
-            raise Stop("reader_billing")
+        response = _generate_content(parts, model)
         candidate = response.raise_for_status().json()["candidates"][0]
         if candidate["finishReason"] != "STOP":
             raise Stop("reader")

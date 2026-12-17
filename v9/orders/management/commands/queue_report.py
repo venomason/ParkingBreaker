@@ -8,6 +8,7 @@ from django.core.management.base import BaseCommand
 from django.utils import timezone
 
 from orders.models import Action, Correspondence, Order
+from orders.billing.refill import status_snapshot
 from orders.monitor import alert_owner, reader_paused, stalled_work, worker_state
 from orders.status import dispatch_state
 
@@ -168,6 +169,7 @@ class Command(BaseCommand):
         late = stalled_work()
         pending_unknown = action_status_c["unknown"]
         payload = {
+            "billing_refill": status_snapshot().get("billing_refill", {}),
             "worker": health,
             "reader_billing_paused": paused,
             "stalled_actions": late,
@@ -184,6 +186,12 @@ class Command(BaseCommand):
 
         self.stdout.write(json.dumps(payload, sort_keys=True, separators=(",", ":")))
 
+        billing_alert = any(
+            row.get("security_latched")
+            or row.get("circuit_open")
+            or row.get("queued_shortfall_cents")
+            for row in payload["billing_refill"].values()
+        )
         if (
             unresolved_alerts
             or pending_unknown
@@ -193,6 +201,7 @@ class Command(BaseCommand):
             or stalled
             or dispatch["overdue"]
             or dispatch["past_target"]
+            or billing_alert
             or health in ("missing", "mismatch")
         ):
             if options["notify_owner"]:
