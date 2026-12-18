@@ -109,9 +109,7 @@ class HostedJourney(TestCase):
                 "contest_address": "",
             }
             ocr.return_value.raise_for_status.return_value.json.return_value = {
-                "choices": [
-                    {"finish_reason": "stop", "message": {"content": json.dumps(facts)}}
-                ]
+                "choices": [{"finish_reason": "stop", "message": {"content": json.dumps(facts)}}]
             }
             c.post(url + "upload/", {"revision": "1", "ticket": attachment()})
             self.assertEqual(Order.objects.get().step, "uploaded")

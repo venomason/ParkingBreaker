@@ -143,9 +143,7 @@ class RealSerializers(TestCase):
                 return httpx.Response(
                     200,
                     json={
-                        "choices": [
-                            {"finish_reason": "stop", "message": {"content": json.dumps(facts)}}
-                        ]
+                        "choices": [{"finish_reason": "stop", "message": {"content": json.dumps(facts)}}]
                     },
                 )
             self.assertEqual(req.url.host, "projects.postalform.com")

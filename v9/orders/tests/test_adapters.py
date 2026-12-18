@@ -97,9 +97,7 @@ class Contracts(TestCase):
                 "contest_address": "",
             }
             post.return_value.raise_for_status.return_value.json.return_value = {
-                "choices": [
-                    {"finish_reason": "stop", "message": {"content": json.dumps(result)}}
-                ]
+                "choices": [{"finish_reason": "stop", "message": {"content": json.dumps(result)}}]
             }
             drain()
             self.assertEqual(post.call_count, 1)

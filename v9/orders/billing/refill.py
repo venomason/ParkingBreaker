@@ -82,7 +82,7 @@ def _record_failure(provider: str, now):
         row.expires = now + timedelta(days=30)
         row.save(update_fields=["hits", "expires"])
         failures = row.hits
-        backoff_seconds = min(3600, 60 * (2**min(failures, 6)))
+        backoff_seconds = min(3600, 60 * (2 ** min(failures, 6)))
         Limit.objects.update_or_create(
             key=_limit_key("backoff", provider),
             defaults={"expires": now + timedelta(seconds=backoff_seconds), "hits": failures},
@@ -190,7 +190,12 @@ def status_snapshot() -> dict:
     return {"billing_refill": providers}
 
 
-def run_refill_cycle(*, dry_run: bool = True, wallets: list[ProviderWallet] | None = None, funding: FundingSource | None = None):
+def run_refill_cycle(
+    *,
+    dry_run: bool = True,
+    wallets: list[ProviderWallet] | None = None,
+    funding: FundingSource | None = None,
+):
     if PAUSE_FILE.exists():
         decision = RefillDecision("all", "paused", None, 0, 0, "stop_file", str(PAUSE_FILE), dry_run)
         _log_decision(decision)

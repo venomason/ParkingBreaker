@@ -62,8 +62,7 @@ def run():
             _norm(_agency_label(x)) for x in expected
         )
         row["core_exact"] = all(
-            facts.get(k) == v
-            for k, v in {"number": NUMBER, "issued": ISSUED, "amount": "68.00"}.items()
+            facts.get(k) == v for k, v in {"number": NUMBER, "issued": ISSUED, "amount": "68.00"}.items()
         )
         row["plate_exact"] = facts.get("plate") == "TEST001"
     return {

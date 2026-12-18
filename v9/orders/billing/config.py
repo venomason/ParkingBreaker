@@ -13,8 +13,7 @@ _DEFAULT_DEEPSEEK_MODEL = "deepseek-flash"
 
 def deepseek_model() -> str:
     return (
-        os.environ.get("PB_DEEPSEEK_MODEL", _DEFAULT_DEEPSEEK_MODEL).strip()
-        or _DEFAULT_DEEPSEEK_MODEL
+        os.environ.get("PB_DEEPSEEK_MODEL", _DEFAULT_DEEPSEEK_MODEL).strip() or _DEFAULT_DEEPSEEK_MODEL
     )
 
 

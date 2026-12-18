@@ -7,8 +7,8 @@ from django.conf import settings
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
-from orders.models import Action, Correspondence, Order
 from orders.billing.refill import status_snapshot
+from orders.models import Action, Correspondence, Order
 from orders.monitor import alert_owner, reader_paused, stalled_work, worker_state
 from orders.status import dispatch_state
 
@@ -187,9 +187,7 @@ class Command(BaseCommand):
         self.stdout.write(json.dumps(payload, sort_keys=True, separators=(",", ":")))
 
         billing_alert = any(
-            row.get("security_latched")
-            or row.get("circuit_open")
-            or row.get("queued_shortfall_cents")
+            row.get("security_latched") or row.get("circuit_open") or row.get("queued_shortfall_cents")
             for row in payload["billing_refill"].values()
         )
         if (

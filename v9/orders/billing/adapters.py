@@ -38,9 +38,7 @@ class ProviderWallet(Protocol):
 class FundingSource(Protocol):
     name: str
 
-    def transfer(
-        self, *, provider: str, cents: int, dry_run: bool, reason: str
-    ) -> TransferResult: ...
+    def transfer(self, *, provider: str, cents: int, dry_run: bool, reason: str) -> TransferResult: ...
 
 
 class TicketEvidenceReasoning(Protocol):
@@ -89,7 +87,7 @@ class LobWallet:
         dollars = payload.get("balance") or payload.get("available_balance")
         if dollars is None:
             return BalanceSnapshot(self.name, None, "lob_balance_field_missing")
-        cents = int(round(float(dollars) * 100))
+        cents = round(float(dollars) * 100)
         return BalanceSnapshot(self.name, cents, "lob_api")
 
 
@@ -150,9 +148,7 @@ class DeepSeekReasoningAdapter:
             raise SecurityRefillError(self.name, response.status_code, SECURITY_HINT)
         response.raise_for_status()
         payload = response.json()
-        content = (
-            payload.get("choices", [{}])[0].get("message", {}).get("content", "")
-        )
+        content = payload.get("choices", [{}])[0].get("message", {}).get("content", "")
         try:
             parsed = json.loads(content) if content else {}
         except json.JSONDecodeError:

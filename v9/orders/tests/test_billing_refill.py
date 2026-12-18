@@ -7,7 +7,7 @@ from django.test import TestCase
 from django.utils import timezone
 
 from orders.billing.adapters import BalanceSnapshot, SecurityRefillError, TransferResult
-from orders.billing.refill import RefillDecision, margin_allows, run_refill_cycle
+from orders.billing.refill import RefillDecision, run_refill_cycle
 from orders.models import Limit
 
 
