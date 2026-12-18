@@ -156,6 +156,26 @@ class Boundaries(TestCase):
                     {"ticket": 1, "back": 1, "notice": 1},
                 )
 
+    def test_reader_normalizes_single_nested_source_triple_and_rejects_multiples(self):
+        from orders.reader import validate_sources
+
+        from .test_policy import BASIC
+
+        facts = {
+            **BASIC,
+            "notice": None,
+            "sources": {k: [v] for k, v in BASIC["sources"].items()},
+        }
+        validate_sources(facts, {"ticket": 1, "back": 1, "notice": 1})
+        self.assertEqual(facts["sources"]["number"], BASIC["sources"]["number"])
+        bad = {
+            **BASIC,
+            "notice": None,
+            "sources": {k: [v, v] for k, v in BASIC["sources"].items()},
+        }
+        with self.assertRaises(Stop):
+            validate_sources(bad, {"ticket": 1, "back": 1, "notice": 1})
+
     def test_lease_blocks_other_work_on_same_order(self):
         from orders.service import enqueue
 
