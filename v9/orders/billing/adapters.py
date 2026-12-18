@@ -7,7 +7,11 @@ import subprocess
 from dataclasses import dataclass
 from typing import Protocol
 
+import json
+
 import httpx
+
+from orders.billing.config import deepseek_model, reasoning_backend, vertex_billing_enabled
 
 
 @dataclass(frozen=True)
@@ -39,6 +43,14 @@ class FundingSource(Protocol):
     def transfer(
         self, *, provider: str, cents: int, dry_run: bool, reason: str
     ) -> TransferResult: ...
+
+
+class TicketEvidenceReasoning(Protocol):
+    name: str
+
+    def read_balance(self) -> BalanceSnapshot: ...
+
+    def parse_ticket_evidence(self, text: str) -> dict[str, object]: ...
 
 
 class SecurityRefillError(RuntimeError):
@@ -97,6 +109,73 @@ class GeminiPrepaidWallet:
             if raw.isdigit():
                 return BalanceSnapshot(self.name, int(raw), f"file:{path}")
         return BalanceSnapshot(self.name, None, "no_snapshot_configured")
+
+
+def _deepseek_api_key() -> str:
+    return (
+        os.environ.get("PB_DEEPSEEK_API_KEY", "").strip()
+        or os.environ.get("DEEPSEEK_API_KEY", "").strip()
+    )
+
+
+class DeepSeekReasoningAdapter:
+    """Default reasoning / ticket-evidence parsing for billing refill (replaces Vertex in pipeline)."""
+
+    name = "deepseek"
+
+    def read_balance(self) -> BalanceSnapshot:
+        manual = os.environ.get("PB_DEEPSEEK_PREPAID_BALANCE_CENTS", "").strip()
+        if manual.isdigit():
+            return BalanceSnapshot(self.name, int(manual), "env_snapshot")
+        path = os.environ.get("PB_DEEPSEEK_BALANCE_FILE", "").strip()
+        if path and os.path.isfile(path):
+            raw = open(path, encoding="utf-8").read().strip()  # noqa: SIM115
+            if raw.isdigit():
+                return BalanceSnapshot(self.name, int(raw), f"file:{path}")
+        if _deepseek_api_key():
+            return BalanceSnapshot(self.name, None, "api_key_present_no_balance_meter")
+        return BalanceSnapshot(self.name, None, "no_key_or_snapshot")
+
+    def parse_ticket_evidence(self, text: str) -> dict[str, object]:
+        key = _deepseek_api_key()
+        if not key:
+            return {"backend": self.name, "skipped": True, "reason": "missing_api_key"}
+        snippet = text.strip()
+        if not snippet:
+            return {"backend": self.name, "skipped": True, "reason": "empty_evidence"}
+        model = deepseek_model()
+        response = httpx.post(
+            "https://api.deepseek.com/chat/completions",
+            headers={"Authorization": f"Bearer {key}"},
+            json={
+                "model": model,
+                "messages": [
+                    {
+                        "role": "system",
+                        "content": (
+                            "Extract parking-ticket facts as compact JSON keys only: "
+                            "issuer, amount_cents, violation_date, location."
+                        ),
+                    },
+                    {"role": "user", "content": snippet[:12_000]},
+                ],
+                "response_format": {"type": "json_object"},
+            },
+            timeout=60,
+            trust_env=False,
+        )
+        if response.status_code in (401, 403):
+            raise SecurityRefillError(self.name, response.status_code, SECURITY_HINT)
+        response.raise_for_status()
+        payload = response.json()
+        content = (
+            payload.get("choices", [{}])[0].get("message", {}).get("content", "")
+        )
+        try:
+            parsed = json.loads(content) if content else {}
+        except json.JSONDecodeError:
+            parsed = {"raw": content[:500]}
+        return {"backend": self.name, "model": model, "parsed": parsed}
 
 
 class VertexCreditWallet:
@@ -158,12 +237,33 @@ class StripeFundingSource:
         )
 
 
+def default_reasoning_backend() -> TicketEvidenceReasoning | None:
+    if reasoning_backend() == "deepseek":
+        return DeepSeekReasoningAdapter()
+    if reasoning_backend() == "gemini_dev":
+        return GeminiPrepaidWallet()
+    return None
+
+
 def default_wallets() -> list[ProviderWallet]:
-    wallets: list[ProviderWallet] = [LobWallet(), GeminiPrepaidWallet()]
-    if os.environ.get("PB_OCR_BACKEND", "").strip().lower() == "vertex":
+    wallets: list[ProviderWallet] = [LobWallet()]
+    if reasoning_backend() == "deepseek":
+        wallets.append(DeepSeekReasoningAdapter())
+    else:
+        wallets.append(GeminiPrepaidWallet())
+    if vertex_billing_enabled():
         wallets.append(VertexCreditWallet())
     return wallets
 
 
 def default_funding() -> FundingSource:
     return StripeFundingSource()
+
+
+def pipeline_selection() -> dict[str, str | bool]:
+    reasoning = default_reasoning_backend()
+    return {
+        "reasoning_backend": reasoning.name if reasoning else reasoning_backend(),
+        "funding_source": default_funding().name,
+        "vertex_billing_enabled": vertex_billing_enabled(),
+    }
