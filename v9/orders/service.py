@@ -190,10 +190,15 @@ def live_price(o, d):
 
 
 def make_packet(o, d):
+    from .configuration import return_address
     from .policy import mail_provider
 
     d["mail_provider"] = mail_provider()
     f, driver = d["facts"], d["driver"]
+    try:
+        return_address(driver)
+    except ValueError as exc:
+        raise Stop("service") from exc
     if o.profile != PIN or assess(f, timezone.now())[0] != o.issuer:
         raise Stop("conflict")
     if o.verified != verified_key(driver["email"]) or not driver["attested"]:

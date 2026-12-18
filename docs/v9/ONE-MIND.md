@@ -27,6 +27,7 @@ Use this page when anything disagrees elsewhere: **the grill + this index win**.
 - **Dispatch SLA (encoded constants):** 13:00 cutoff, next-business-day 17:00 max, 4h target — wire schedules via `PB_TIMING` for non-demo.
 - **Escalation:** `missing_send_confirmation_escalate_hours`: **2** in profile.
 - **Paid intake:** Email required when `PB_MODE` is not `demo`.
+- **Mailed piece (`V9-NO-OPERATOR-ADDRESS-ON-MAIL`, `V9-MAIL-NO-REJECTION-GROUNDS`):** the user is sending their own appeal through the service; the mail piece is the customer's submission, not ParkingBreaker's or Neural Draft's. No Neural Draft LLC or other operator/business address, name, letterhead or footer anywhere on the physical mail piece; the envelope sender and letter reply address use the per-order customer address, and no operator `PB_RETURN_ADDRESS` exists (setting it fails readiness). Build for replicability and defensibility with no procedural rejection grounds: plain black-and-white, standard font/normal margins, plain white paper appearance, no bulk-mail indicia, commercial cover/address page, color or corporate template, Lob/ParkingBreaker branding or third-party fulfillment marks. Provider-level marks (Lob address/barcode box, 2D barcode/serial, Certified carrier cover/tracking label, envelope USPS indicia) are flagged, never described as absent.
 
 ## What still requires owner or evidence (not “one mind” blockers for code)
 

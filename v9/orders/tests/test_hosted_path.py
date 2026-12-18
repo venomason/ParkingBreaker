@@ -82,15 +82,6 @@ class HostedJourney(TestCase):
             "PB_STRIPE_PUBLIC": "pk_test_mock",
             "PB_UPLOAD_HOSTS": "example.invalid",
             "PB_MAX_POSTAGE_CENTS": "1200",
-            "PB_RETURN_ADDRESS": json.dumps(
-                {
-                    "name": "Test sender",
-                    "line1": "1 Mock Lane",
-                    "city": "Test",
-                    "state": "CA",
-                    "postal_code": "00000",
-                }
-            ),
         }
         with (
             patch.dict(os.environ, config),
@@ -262,6 +253,12 @@ class HostedJourney(TestCase):
             dispatches = [call for call in api.call_args_list if call.args == ("POST", "letters")]
             self.assertEqual(len(dispatches), 1)
             self.assertEqual(dispatches[0].kwargs["json"]["recipient"]["line1"], "P.O. Box 515214")
+            sender = dispatches[0].kwargs["json"]["sender"]
+            self.assertEqual(sender["name"], DEMO["name"])
+            self.assertEqual(sender["line1"], DEMO["street"])
+            self.assertEqual(sender["city"], DEMO["city"])
+            self.assertEqual(sender["state"], DEMO["state"])
+            self.assertEqual(sender["postal_code"], DEMO["zip"])
             if scenario == "lost":
                 self.assertEqual(o.actions.get(kind="send").status, "reconciled")
                 self.assertFalse(o.alert)

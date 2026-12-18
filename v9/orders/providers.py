@@ -12,7 +12,7 @@ from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
 from . import lob
-from .configuration import sender_address
+from .configuration import return_address
 from .policy import PROFILES, live_guard, mail_provider, service
 from .vault import contents
 
@@ -192,12 +192,16 @@ def destination(issuer):
 
 def mail_options(o):
     method = service(o.issuer, o.tier)
-    # Lob (and PostalForm when selected as the sole env provider) use certified without a physical green card.
+    # V9-MAIL-NO-REJECTION-GROUNDS: same plain-letter treatment on the optional
+    # alternate provider. Black-and-white only, no standalone commercial address
+    # cover page; the customer's letter carries their own address block.
+    # Lob (and PostalForm when selected as the sole env provider) use certified
+    # without a physical green card.
     return {
         "mail_class": "usps_first_class",
-        "color": True,
+        "color": False,
         "double_sided": False,
-        "standalone_address_page": True,
+        "standalone_address_page": False,
         "certified": method != "standard",
     }
 
@@ -290,7 +294,8 @@ def dispatch_request(o, d, a):
         require(parse_datetime(d["quote"]["expires"]) > timezone.now() + timedelta(seconds=30))
         require(0 < d["quote"]["cost"] <= min(int(os.environ["PB_MAX_POSTAGE_CENTS"]), o.cents))
         check_dispatch_payment(o, d)
-        sender = sender_address(os.environ["PB_RETURN_ADDRESS"])
+        # V9-NO-OPERATOR-ADDRESS-ON-MAIL: envelope sender is this order's customer address.
+        sender = return_address(d["driver"])
         return {
             "quote_id": d["quote"]["quote_id"],
             "sender": sender,

@@ -79,19 +79,34 @@ def proof(obj, tier):
     require(r.status_code == 200 and r.content.startswith(b"%PDF-"), "Proof unavailable")
     pdf = PdfReader(BytesIO(r.content))
     certified = tier == "P3000"
-    require(len(pdf.pages) == (4 if certified else 3), "Proof page count mismatch")
+    # top_first_page: the address block is printed on the customer's first page
+    # instead of inserting a Lob address page. Certified adds one carrier cover.
+    require(len(pdf.pages) == (3 if certified else 2), "Proof page count mismatch")
     pages = [" ".join(p.extract_text().split()) for p in pdf.pages]
+    content = pages[1:] if certified else pages
     require(
-        "PO BOX 515214" in pages[0] and "90051-6514" in pages[0] and "CITY OF SANTA MONICA" in pages[0],
+        "City of Santa Monica" in content[0]
+        and "P.O. Box 515214" in content[0]
+        and "90051-6514" in content[0],
         "Wrong destination",
     )
     if certified:
-        require("USPS CERTIFIED MAIL" in pages[0] and not pages[1], "Unexpected Certified cover")
+        require(
+            "USPS CERTIFIED MAIL" in pages[0] and "PO BOX 515214" in pages[0],
+            "Unexpected Certified cover",
+        )
     require(
-        "Request for initial review" in pages[-2] and "Supporting document 1" in pages[-1],
+        "Request for initial review" in content[0] and "Supporting document 1" in content[-1],
         "Missing content",
     )
-    require(all("TEST COPY" in s and "DO NOT MAIL" in s for s in pages[-2:]), "Missing test label")
+    require(all("TEST COPY" in s and "DO NOT MAIL" in s for s in content), "Missing test label")
+    require(
+        not any(
+            bad in " ".join(content).casefold()
+            for bad in ("neural draft", "parking breaker", "parkingbreaker", "reportlab")
+        ),
+        "Operator or vendor mark in mailed content",
+    )
     path = ROOT / ".private" / ("lob-test-" + tier + ".pdf")
     path.write_bytes(r.content)
     path.chmod(0o600)
@@ -222,15 +237,6 @@ def main():
         "PB_LOB_KEY": test_key(),
         "PB_STRIPE_PUBLIC": "pk_test_cli_no_browser",
         "PB_MAX_POSTAGE_CENTS": "1000",
-        "PB_RETURN_ADDRESS": json.dumps(
-            {
-                "name": "TEST ONLY",
-                "line1": "185 Berry St",
-                "city": "San Francisco",
-                "state": "CA",
-                "postal_code": "94107",
-            }
-        ),
         "PB_TIMING": json.dumps({"santa_monica": dict.fromkeys(("standard", "certified"), schedule)}),
     }
     candidate = candidate_id()

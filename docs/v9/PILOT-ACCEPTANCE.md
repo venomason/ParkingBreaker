@@ -12,7 +12,7 @@ Use [STATUS](STATUS.md) for the exact fingerprint and [LAUNCH](LAUNCH.md) for th
 | --- | --- | --- |
 | Cloud identity and public service | Google Cloud CLI reads the existing service. All public traffic goes to the older v9 sample revision ending in 86b51ed49e8203. | No redeployment. The Cloud SQL Admin API check could not enumerate databases. A private database remains unverified. |
 | Stripe | The cloud account reported charges and payouts enabled, with no requirements currently due. No v9 callback was observed in the limited read. Both sandbox paths captured and refunded. | The destination business bank account and settlement are unconfirmed. Keep personal banking unchanged. |
-| Lob | The cloud credential is test mode. A separate local live credential passed a read-only template listing. | Balance, billed rates, timing, approved sender and two physical classes remain unverified. Keep keys separate. |
+| Lob | The cloud credential is test mode. A separate local live credential passed a read-only template listing. | Balance, billed rates, timing, customer-derived return address, mail-piece rejection-ground inspection and two physical classes remain unverified. Keep keys separate. |
 | Resend | One synthetic notice each to delivered@resend.dev and bounced@resend.dev returned HTTP 200 with distinct receipt IDs. Quota headers moved from 0 to 2 daily and monthly. | Both event lookups, domain and webhook listing, and usage administration returned 401. No independent confirmation of the final events, inbound support or SMTP delivery. |
 | Reader | The authorized Gemini 2.5 Flash-Lite requests for fictional Santa Monica and LASD examples received HTTP 402. The latter explicitly reported exhausted prepaid credits. No extraction or token record was returned. | Five of seven allowed attempts were unused. The separate offline reader misread all seven plates and is excluded from the customer path. |
 | Operations | Synthetic TLS, duplicate callback, restart, queue, restore and refusal tests passed. | Live support routing, escalation delivery, external observation and on-call coverage need rehearsal. |
@@ -22,9 +22,9 @@ A recipient-free validation request returned the [Free plan quota headers](https
 ## Decisions that release the next work
 
 1. **Provider follow-up.** The two email sends are complete. Inspect those same receipts in the authenticated dashboard or via authorized read access. Never resend to establish delivery. The earlier $0.10 cap did not authorize a credit purchase. Confirm the OCR project has sufficient prepaid credit and get a fresh scope for any additional paid qualification after the prior run.
-2. **Identity and counsel.** Confirm the operating entity, return address and support owner. Send the [review brief](COUNSEL-REVIEW.md) to selected California counsel only after recipient and any fee are approved. Record a dated disposition. Confirm the business bank in the Stripe dashboard after opening it. Keep bank numbers, keys and signatures out of the repository.
+2. **Identity and counsel.** Confirm the operating entity and support owner. Confirm the mail-piece rule (`V9-NO-OPERATOR-ADDRESS-ON-MAIL`, `V9-MAIL-NO-REJECTION-GROUNDS`): every mailed item is the customer’s own submission, uses the customer’s own per-order address as return/reply address, never includes a Neural Draft LLC or other operator/business address, name, letterhead or footer anywhere, and is constructed for replicability and defensibility with no procedural rejection grounds (no bulk-mail indicia, commercial cover/address page, color, corporate template or third-party fulfillment marks). There is no operator `PB_RETURN_ADDRESS`. Send the [review brief](COUNSEL-REVIEW.md) to selected California counsel only after recipient and any fee are approved. Record a dated disposition. Confirm the business bank in the Stripe dashboard after opening it. Keep bank numbers, keys and signatures out of the repository.
 3. **Private hosting.** Agree on the test host, access group, region, time window and maximum incremental cloud spend. Use fully separate storage, encrypted database, secrets and restricted worker. Authorize any DNS or provider configuration changes separately. Reserve a private staff gateway with MFA, a monitored escalation address and a backup owner.
-4. **Physical qualification.** Approve an exact consenting non-agency address, sender, trial count, class, total spend and date range. Use only the two-page print control document described below. Real ticket packets and government recipients are excluded. Obtain account-specific costs before spending.
+4. **Physical qualification.** Approve an exact consenting non-agency address, per-order customer sender address, trial count, class, total spend and date range. Use only the two-page print control document described below. Real ticket packets and government recipients are excluded. Inspect the provider proof for any operator/business address or rejection-ground element and record provider-level marks that cannot be removed in code. Obtain account-specific costs before spending.
 5. **Final release.** Approve the signed revision and final issuer and tier list only after the remaining checks pass. Controls require a separate owner record and detached signature. Preparation, sandbox testing, a bank connection or receiving a letter cannot authorize paid intake.
 
 ## Operator sequence
@@ -56,11 +56,12 @@ Exercise the hosted test billing path with the approved Stripe test account, inc
 
 ### Physical trial log
 
-Use `v9/output/pdf/print-control.pdf` only. Its SHA-256 is `03e0dfc51ba4e2f20e020851c21e5884e8f65375b97ab9d106c1732fce68119b`. Verify the proof, recipient, return address, cost, service class and actual number of sheets before releasing anything. Record these values privately for each class.
+Use `v9/output/pdf/print-control.pdf` only. Its SHA-256 is `03e0dfc51ba4e2f20e020851c21e5884e8f65375b97ab9d106c1732fce68119b`. Verify the proof, recipient, customer return address, absence of operator/business addresses or commercial/rejection-ground marks (`V9-NO-OPERATOR-ADDRESS-ON-MAIL`, `V9-MAIL-NO-REJECTION-GROUNDS`), cost, service class and actual number of sheets before releasing anything. Record these values privately for each class.
 
 | Evidence to record | Standard | Certified |
 | --- | --- | --- |
-| Authorized spend, sender and recipient references | Pending | Pending |
+| Authorized spend, customer return address and recipient references | Pending | Pending |
+| Mail-piece inspection: no operator address/letterhead/footer, color, commercial cover, bulk indicia or branding; provider-level marks flagged | Pending | Pending |
 | Approved file hash and address proof match | Pending | Pending |
 | Submission, production, first qualifying evidence and arrival times with zone | Pending | Pending |
 | Actual billed cost and any extra sheets or services | Pending | Pending |

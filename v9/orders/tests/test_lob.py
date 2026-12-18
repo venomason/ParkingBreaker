@@ -2,6 +2,7 @@
 
 import hashlib
 import hmac
+import io
 import json
 import os
 import time
@@ -16,7 +17,7 @@ from orders import lob, providers, reader, recovery, service
 from orders.configuration import check_configuration
 from orders.models import Order
 from orders.policy import PRICES, Stop
-from orders.vault import read, store, write
+from orders.vault import contents, read, store, write
 from orders.views import DEMO
 from qa.fixtures import sample_receipt_png
 
@@ -53,11 +54,47 @@ class LobTests(TestCase):
             "carrier": "USPS",
             "status": "rendered",
             "object": "letter",
-            "thumbnails": [{}] * (4 if tier == "P3000" else 3),
+            "thumbnails": [{}] * (3 if tier == "P3000" else 2),
         }
         obj["to"]["address_line1"] = "PO BOX 515214"
         obj["to"]["address_country"] = "UNITED STATES"
         return order, d, action, obj
+
+    def test_sender_is_the_orders_customer_address(self):
+        from pypdf import PdfReader
+
+        o, _d, _a, res = self.packet()
+        expected = {
+            "name": DEMO["name"],
+            "address_line1": DEMO["street"],
+            "address_city": DEMO["city"],
+            "address_state": DEMO["state"],
+            "address_zip": DEMO["zip"],
+            "address_country": "US",
+        }
+        self.assertEqual(res["from"], expected)
+        # No operator/business address, letterhead or footer address on the mailed piece.
+        pdf = PdfReader(io.BytesIO(contents(o.files.get(role="packet"))))
+        texts = [page.extract_text() or "" for page in pdf.pages]
+        whole = "\n".join(texts)
+        for forbidden in (
+            "Neural Draft",
+            "NeuralDraft",
+            "Parking Breaker",
+            "ParkingBreaker",
+            "parkingbreaker.com",
+            "support@parkingbreaker",
+            "San Francisco",
+        ):
+            self.assertNotIn(forbidden.casefold(), whole.casefold())
+        self.assertIn(DEMO["name"], whole)
+        self.assertIn(DEMO["street"], whole)
+        self.assertIn(f"{DEMO['city']}, {DEMO['state']} {DEMO['zip']}", whole)
+        # Document metadata must not carry a vendor library or operator identity.
+        meta = pdf.metadata or {}
+        self.assertIn(str(meta.get("/Producer", "")), ("", "None"))
+        self.assertIn(str(meta.get("/Creator", "")), ("", "None"))
+        self.assertEqual(str(meta.get("/Author", "")), DEMO["name"])
 
     def test_route_and_test_credentials(self):
         self.assertFalse(any(check_configuration("test").values()))
@@ -71,6 +108,11 @@ class LobTests(TestCase):
                     lob.options(o_stub)
                 continue
             self.assertEqual(lob.options(o_stub).get("extra_service"), "certified_return_receipt")
+        o_stub = SimpleNamespace(issuer="santa_monica", tier="P2300")
+        opts = lob.options(o_stub)
+        self.assertIs(opts["color"], False)
+        self.assertEqual(opts["address_placement"], "top_first_page")
+        self.assertNotIn("insert_blank_page", opts.values())
         o = Order.objects.create()
         # Only Certified with an electronic return receipt is modeled for LADOT.
         self.assertEqual(

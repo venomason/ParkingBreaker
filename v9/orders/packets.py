@@ -1,4 +1,11 @@
-"""Non-executable, paginated statement and evidence copies. Originals stay encrypted."""
+"""Non-executable, paginated statement and evidence copies. Originals stay encrypted.
+
+V9-MAIL-NO-REJECTION-GROUNDS: the customer's letter is rendered as a plain
+personal letter (standard sans-serif font, black text only, normal one-inch
+side margins, no corporate header/footer rule, no color, no operator/business
+address or letterhead). The first page reserves the top address/barcode area
+used by the mail provider so the customer's text is never overdrawn.
+"""
 
 import io
 import threading
@@ -125,11 +132,20 @@ def render(order, data):
 def _render(order, data):
     f = data["facts"]
     fields = data["driver"]
+    # V9-NO-OPERATOR-ADDRESS-ON-MAIL: the letter carries only the agency
+    # destination and the customer's own reply address; never an operator or
+    # business name/address/letterhead/footer address.
     address = PROFILES[order.issuer]["mail"]["lines"]
     out = io.BytesIO()
     pdf = canvas.Canvas(out, pagesize=(612, 792), invariant=1, pageCompression=1)
+    # V9-MAIL-NO-REJECTION-GROUNDS: neutral document metadata. No vendor library
+    # or operator identity may ride along in machine-readable PDF fields.
     pdf.setTitle("Initial parking review request")
-    pdf.setAuthor("Requesting driver")
+    pdf.setAuthor(str(fields.get("name", "")))
+    pdf.setSubject("")
+    pdf.setKeywords("")
+    pdf.setCreator("")
+    pdf.setProducer("")
     simulated = settings.MODE != "live"
     number = f["number"]
     title = (
@@ -144,31 +160,33 @@ def _render(order, data):
         if serial:
             pdf.showPage()
         serial += 1
-        pdf.setFillColorRGB(0.12, 0.15, 0.20)
-        pdf.setFont("Bold", 9)
+        # Pure black ink, plain pagination; no colored header rule or template
+        # footer carrying a citation id/brand block.
+        pdf.setFillColorRGB(0, 0, 0)
         if simulated:
-            pdf.drawString(50, 763, "TEST COPY    /    DO NOT MAIL")
+            pdf.setFont("Body", 9)
+            pdf.drawString(72, 28, "TEST COPY    /    DO NOT MAIL")
         pdf.setFont("Body", 9)
-        pdf.drawString(50, 26, f"Parking citation {number}")
-        pdf.drawRightString(562, 26, f"Page {serial}")
-        pdf.line(50, 40, 562, 40)
+        pdf.drawRightString(540, 28, f"Page {serial}")
 
+    # The mail provider prints its window address/barcode block in the top
+    # 0.84-2.84 in of the first page. Start the customer's letter below it.
     next_page()
-    y = 735
+    y = 555
 
     def line(s, size=11, font="Body", gap=16):
         nonlocal y
-        for row in simpleSplit(printable(str(s)), font, size, 505) or [""]:
-            if pdfmetrics.stringWidth(row, font, size) > 510:
+        for row in simpleSplit(printable(str(s)), font, size, 468) or [""]:
+            if pdfmetrics.stringWidth(row, font, size) > 470:
                 raise InvalidFile("A long word runs past the edge of the page. Please add spaces.")
             if y < 75:
                 next_page()
-                y = 735
+                y = 720
             pdf.setFont(font, size)
-            pdf.drawString(50, y, row)
+            pdf.drawString(72, y, row)
             y -= gap
 
-    line(title, 18, "Bold", 28)
+    line(title, 12, "Bold", 20)
     line(data["request_date"])
     y -= 6
     for row in address:
@@ -208,20 +226,21 @@ def _render(order, data):
         signature = order.files.get(role="signature")
         sign = pages(contents(signature), limit=1)[0][0]
         pdf.drawImage(
-            ImageReader(sign), 50, y - 65, width=210, height=66, preserveAspectRatio=True, anchor="w"
+            ImageReader(sign), 72, y - 65, width=210, height=66, preserveAspectRatio=True, anchor="w"
         )
         line_pos = y - 55
-        pdf.drawString(310, line_pos, data["request_date"])
+        pdf.drawString(332, line_pos, data["request_date"])
         y -= 85
     for i, art in enumerate(order.files.filter(role="evidence"), 1):
         imgs, _ = pages(contents(art))
         for j, im in enumerate(imgs, 1):
             next_page()
+            pdf.setFillColorRGB(0, 0, 0)
             pdf.setFont("Bold", 10)
-            pdf.drawString(50, 737, f"Supporting document {i}   /   {j} of {len(imgs)}")
+            pdf.drawString(72, 730, f"Supporting document {i}   /   {j} of {len(imgs)}")
             # Fit the whole image, preserving proportions. No OCR overlay or crop.
             pdf.drawImage(
-                ImageReader(im), 42, 53, width=528, height=665, preserveAspectRatio=True, anchor="c"
+                ImageReader(im), 72, 60, width=468, height=640, preserveAspectRatio=True, anchor="c"
             )
     pdf.save()
     if serial > 16 or len(out.getvalue()) > 23 * 1024**2:

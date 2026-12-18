@@ -14,6 +14,7 @@
 {% if evidence %}<p>{{ evidence|length }} existing file{{ evidence|length|pluralize }} will be kept unless replaced.</p><label class="tick"><input type="checkbox" name="remove_evidence">Remove previous evidence</label>{% endif %}
 </div>
 <fieldset class="stack panel" data-section="Your return address"><legend>Where should the agency reply?</legend>
+<small>Your own address becomes the return address on the envelope and the reply address in your letter. Do not use a business or third-party address.</small>
 <label>Full name{{ form.name }}</label><label>Street address{{ form.street }}</label><div class="pair"><label>Unit, if any{{ form.unit }}</label><label>City{{ form.city }}</label></div><div class="pair"><label>State{{ form.state }}</label><label>ZIP code{{ form.zip }}</label></div>
 </fieldset>
 <fieldset class="stack panel" data-section="Ticket &amp; contact"><legend>Details for your request</legend>

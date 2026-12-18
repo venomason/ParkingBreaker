@@ -1,4 +1,8 @@
-"""Customer status receipts. Provider acceptance alone never creates a posting record."""
+"""Customer status receipts. Provider acceptance alone never creates a posting record.
+
+V9-NO-OPERATOR-ADDRESS-ON-MAIL: this PDF is a customer download, never part of the
+physical mail piece. It intentionally carries no operator/business address.
+"""
 
 import re
 from datetime import datetime

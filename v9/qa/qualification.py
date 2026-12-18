@@ -64,7 +64,7 @@ def collect():
                 and d["reader_calls"] == 2
             ),
         )
-    for tier, price, pages in (("P2300", 2300, 3), ("P3000", 3000, 4)):
+    for tier, price, pages in (("P2300", 2300, 2), ("P3000", 3000, 3)):
         check(
             EVIDENCE / f"provider-{tier}.json",
             lambda d, tier=tier, price=price, pages=pages: (

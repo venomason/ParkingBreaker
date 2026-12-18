@@ -46,15 +46,6 @@ def fixtures():
         "PB_POSTALFORM_KEY": "pf_test_fake",
         "PB_POSTALFORM_WEBHOOK": "two",
         "PB_UPLOAD_HOSTS": "uploads.example.invalid",
-        "PB_RETURN_ADDRESS": json.dumps(
-            {
-                "name": "Test",
-                "line1": "1 Sample Drive",
-                "city": "Santa Monica",
-                "state": "CA",
-                "postal_code": "90401",
-            }
-        ),
         "PB_MAX_POSTAGE_CENTS": "1000",
         "PB_SUPPORT": "help@example.invalid",
         "PB_FROM": "test@example.invalid",
@@ -78,8 +69,6 @@ class ProviderPrerequisites(TestCase):
             ("STRIPE_PUBLIC", "pk_live_dummy"),
             ("POSTALFORM_KEY", "pf_live_dummy"),
             ("MAX_POSTAGE_CENTS", "0"),
-            ("RETURN_ADDRESS", "{}"),
-            ("RETURN_ADDRESS", "[]"),
             ("TIMING", "{}"),
             ("OCR_PERMITTED", "no"),
             ("UPLOAD_HOSTS", "*.example.org"),
@@ -94,6 +83,61 @@ class ProviderPrerequisites(TestCase):
                 self.assertFalse(intake_open())
                 self.assertEqual(self.client.post("/orders/").status_code, 503)
         self.assertFalse(Order.objects.exists())
+
+    def test_operator_return_address_is_forbidden_and_customer_address_is_per_order(self):
+        from orders.configuration import return_address
+
+        config = fixtures()
+        checks = check_configuration("test", config)
+        self.assertNotIn("RETURN_ADDRESS", checks["missing_setting_names"])
+        for value in (
+            "{}",
+            "[]",
+            json.dumps(
+                {
+                    "name": "Neural Draft LLC",
+                    "line1": "1 Business Way",
+                    "city": "San Francisco",
+                    "state": "CA",
+                    "postal_code": "94107",
+                }
+            ),
+        ):
+            with (
+                self.subTest(value=value),
+                patch.dict(os.environ, {**config, "PB_RETURN_ADDRESS": value}),
+            ):
+                checks = check_configuration("test", os.environ)
+                self.assertIn("RETURN_ADDRESS", checks["invalid_setting_names"])
+                self.assertFalse(intake_open())
+
+        driver = {
+            "name": "Alex Rivera",
+            "street": "123 Sample Street",
+            "unit": "4B",
+            "city": "Santa Monica",
+            "state": "CA",
+            "zip": "90401",
+        }
+        self.assertEqual(
+            return_address(driver),
+            {
+                "name": "Alex Rivera",
+                "line1": "123 Sample Street",
+                "line2": "4B",
+                "city": "Santa Monica",
+                "state": "CA",
+                "postal_code": "90401",
+            },
+        )
+        with self.assertRaises(ValueError):
+            return_address({**driver, "name": "Neural Draft LLC"})
+        with self.assertRaises(ValueError):
+            return_address({**driver, "street": "Neural Draft LLC"})
+        with self.assertRaises(ValueError):
+            return_address({**driver, "city": "Parking Breaker LA"})
+        with self.assertRaises(ValueError):
+            return_address({**driver, "zip": ""})
 
     def test_expired_route_does_not_mark_all_valid(self):
         config = fixtures()

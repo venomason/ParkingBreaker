@@ -91,18 +91,32 @@ contest instruction requires checking before mailing. Ignore payment instruction
    clearer upload. A user can correct a transcription against visible evidence.
    Never invent a missing value, replace the printed fine with a later balance or
    charge the customer the ticket amount. Additional form fields depend on the route.
-4. **Complete the request** · `V9-NO-ACCOUNTS`. Capture the customer's name, confirmed
-   mailing address, own statement and relevant supporting copies. Identify the ticket
-   unambiguously. Collect a plate, violation code, telephone or signature when required.
-   Apple or Google may prefill once with consent where available. Always allow manual
-   address entry and correction. No account or retained identity token. Missing
-   required documentation stops checkout. Never fabricate or auto-sign a form.
+4. **Complete the request** · `V9-NO-ACCOUNTS`, `V9-NO-OPERATOR-ADDRESS-ON-MAIL` and
+   `V9-MAIL-NO-REJECTION-GROUNDS`. Capture the customer's name, confirmed mailing
+   address, own statement and relevant supporting copies. The customer's own address
+   supplied for this order is the return address on the envelope and the reply address
+   in the letter; no Neural Draft LLC or other operator/business address, name,
+   letterhead, footer or sender block may appear anywhere on the physical mail piece
+   (envelope, letter body, PDF metadata or inserted cover/address page). There is no
+   operator-level `PB_RETURN_ADDRESS`; setting it fails configuration readiness.
+   Construct the piece for replicability and defensibility so no city or issuer has a
+   procedural ground to reject or flag it: the customer is sending their own appeal
+   through the service, not ParkingBreaker's or Neural Draft's submission. No bulk-mail
+   indicia, commercial address/cover page, color printing, corporate template or
+   colored header/footer rule, Lob/ParkingBreaker/Neural Draft branding or watermark,
+   or standardized machine-readable service mark that flags third-party fulfillment;
+   use standard fonts, normal margins, pure black text and plain white paper
+   appearance. Identify the ticket unambiguously. Collect a plate, violation code,
+   telephone or signature when required. Apple or Google may prefill once with consent
+   where available. Always allow manual address entry and correction. No account or
+   retained identity token. Missing required documentation stops checkout. Never
+   fabricate or auto-sign a form.
 5. **Preview every page** · `V9-EVIDENCE-BYTE-BINDING`. Show the exact packet, page
    order, attachments, readable return and destination addresses, selected service,
    total, terms and timing limitations. Check that the final print output is legible,
    complete and free of clipped photos or overlapping addresses. Bind approval to
    original and attachment hashes, confirmed fields, rendered packet hash, recipient,
-   return address, issuer profile version, tier, price, terms version and time. Edits
+   customer return address, issuer profile version, tier, price, terms version and time. Edits
    invalidate the old approval. Never mutate an already dispatched packet.
 6. **Approve once** · `V9-SLIDE-COMMIT-GATE` and `V9-APPROVAL-NOT-PROVENANCE`.
    Require an explicit **SLIDE TO APPROVE & MAIL** commitment or an equally deliberate

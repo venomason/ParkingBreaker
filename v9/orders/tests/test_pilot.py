@@ -420,15 +420,6 @@ class SyntheticPilot(TestCase):
                 PB_LOB_KEY="live_fixture",
                 PB_MAIL_PROVIDER="lob",
                 PB_MAX_POSTAGE_CENTS="1500",
-                PB_RETURN_ADDRESS=json.dumps(
-                    {
-                        "name": "TEST ONLY",
-                        "line1": "185 Berry St",
-                        "city": "San Francisco",
-                        "state": "CA",
-                        "postal_code": "94107",
-                    }
-                ),
                 PB_TIMING=json.dumps(
                     {
                         CITY: {
@@ -445,7 +436,7 @@ class SyntheticPilot(TestCase):
                     }
                 ),
                 PB_LOB_RATES=json.dumps(
-                    {"certified": {str(k): 900 for k in range(3, 19)}, "valid_until": "2026-07-01"}
+                    {"certified": {str(k): 900 for k in range(2, 18)}, "valid_until": "2026-07-01"}
                 ),
             )
         )

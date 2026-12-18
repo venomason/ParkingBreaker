@@ -12,7 +12,7 @@ from django.utils.dateparse import parse_datetime
 from lob_python.api_client import ApiClient
 from lob_python.configuration import Configuration
 
-from .configuration import sender_address
+from .configuration import return_address
 from .policy import digest, live_guard, lob_rate_key, service
 from .vault import contents
 
@@ -79,10 +79,16 @@ def options(o):
     method = service(o.issuer, o.tier)
     # Use the explicit receipt add-on only for LADOT. Never substitute a physical card.
     check(method in ("standard", "certified"))
+    # V9-MAIL-NO-REJECTION-GROUNDS: the mailed piece is the customer's own
+    # submission. Print plain black-and-white, single-sided, and place the
+    # address block on the first page of the customer's letter instead of
+    # Lob's inserted blank address/cover page (no commercial cover, no color,
+    # no separate Lob-branded address sheet). The letter renderer reserves the
+    # top box so Lob's address/barcode block never covers the customer's text.
     attrs = {
-        "color": True,
+        "color": False,
         "double_sided": False,
-        "address_placement": "insert_blank_page",
+        "address_placement": "top_first_page",
         "mail_type": "usps_first_class",
         "use_type": "operational",
     }
@@ -105,9 +111,13 @@ def rate(issuer, tier, proof_pages):
 def prepare(o, d, recipient):
     credentials()
     opts = options(o)
-    sender = address(sender_address(os.environ["PB_RETURN_ADDRESS"]))
+    # V9-NO-OPERATOR-ADDRESS-ON-MAIL: envelope sender is this order's customer address.
+    sender = address(return_address(d["driver"]))
     check(1 <= d["page_count"] <= 16)
-    proof_pages = d["page_count"] + (2 if opts.get("extra_service") else 1)
+    # top_first_page prints the address/barcode block on the customer's first
+    # page rather than inserting a Lob address page. A Certified job may still
+    # add one carrier cover page; account for it in the proof count.
+    proof_pages = d["page_count"] + (1 if opts.get("extra_service") else 0)
     cost = rate(o.issuer, o.tier, proof_pages)
     check(cost <= min(int(os.environ["PB_MAX_POSTAGE_CENTS"]), o.cents))
     return {

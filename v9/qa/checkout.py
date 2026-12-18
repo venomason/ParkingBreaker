@@ -76,15 +76,6 @@ class Checkout(StaticLiveServerTestCase):
                 PB_MAIL_PROVIDER="lob",
                 PB_LOB_KEY="test_fixture",
                 PB_MAX_POSTAGE_CENTS="1500",
-                PB_RETURN_ADDRESS=json.dumps(
-                    {
-                        "name": "TEST ONLY",
-                        "line1": "185 Berry St",
-                        "city": "San Francisco",
-                        "state": "CA",
-                        "postal_code": "94107",
-                    }
-                ),
                 PB_TIMING=json.dumps({"santa_monica": {"standard": estimate}}),
                 PB_STRIPE_PUBLIC="pk_test_dummy",
             ),

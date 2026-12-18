@@ -1,4 +1,12 @@
-"""Offline provider and timing checks. Reports include setting names only."""
+"""Offline provider and timing checks. Reports include setting names only.
+
+V9-NO-OPERATOR-ADDRESS-ON-MAIL: no operator/business address (including Neural
+Draft LLC) may appear on any part of the physical mailed item. The envelope return
+address and the letter's reply-address block use the customer's own address
+supplied for that order (``driver`` name, street, unit, city, state and zip).
+``PB_RETURN_ADDRESS`` is forbidden because it would default a business address
+onto customer mail.
+"""
 
 import json
 import os
@@ -27,7 +35,6 @@ REQUIRED = (
     "STRIPE_KEY",
     "STRIPE_PUBLIC",
     "STRIPE_WEBHOOK",
-    "RETURN_ADDRESS",
     "MAX_POSTAGE_CENTS",
     "SUPPORT",
     "FROM",
@@ -39,18 +46,47 @@ REQUIRED = (
 )
 
 
-def sender_address(raw):
-    sender = json.loads(raw)
-    if (
-        not isinstance(sender, dict)
-        or not all(
-            isinstance(sender.get(k), str) and sender[k].strip() and sender[k].isprintable()
-            for k in ("name", "line1", "city", "state", "postal_code")
-        )
-        or not re.fullmatch(r"[A-Z]{2}", sender["state"])
-        or not re.fullmatch(r"[0-9]{5}(?:-[0-9]{4})?", sender["postal_code"])
+OPERATOR_IDENTITY_TOKENS = ("neural draft", "neuraldraft", "parking breaker", "parkingbreaker")
+
+
+def _has_operator_identity(value):
+    normalized = " ".join(str(value).casefold().replace(".", "").split())
+    return any(token in normalized for token in OPERATOR_IDENTITY_TOKENS)
+
+
+def return_address(driver):
+    """Build the mailed-item sender/reply address from the customer's per-order details.
+
+    There is no operator JSON/example here: the sender on every mailed item is
+    always the end user's own address supplied on this order, never a Neural
+    Draft LLC or other operator/business address.
+    """
+    if not isinstance(driver, dict):
+        raise ValueError("Invalid customer return address")  # noqa: TRY004
+    sender = {
+        "name": driver.get("name"),
+        "line1": driver.get("street"),
+        "city": driver.get("city"),
+        "state": driver.get("state"),
+        "postal_code": driver.get("zip"),
+    }
+    if not all(
+        isinstance(sender.get(k), str) and sender[k].strip() and sender[k].isprintable()
+        for k in ("name", "line1", "city", "state", "postal_code")
     ):
-        raise ValueError("Invalid sender")
+        raise ValueError("Invalid customer return address")
+    if not re.fullmatch(r"[A-Z]{2}", sender["state"]) or not re.fullmatch(
+        r"[0-9]{5}(?:-[0-9]{4})?", sender["postal_code"]
+    ):
+        raise ValueError("Invalid customer return address")
+    unit = driver.get("unit")
+    sender = {k: v.strip() for k, v in sender.items()}
+    if isinstance(unit, str) and unit.strip():
+        sender["line2"] = unit.strip()
+    if any(_has_operator_identity(value) for value in sender.values()):
+        raise ValueError(
+            "Mailed-item address must be the customer's own address, not an operator business address"
+        )
     return sender
 
 
@@ -105,7 +141,10 @@ def check_configuration(mode, env=None):
             if date.fromisoformat(rates["valid_until"]) < timezone.localdate() or any(
                 type(rates[k].get(str(n))) is not int or rates[k][str(n)] <= 0
                 for k in {lob_rate_key(i, t) for i in scope for t in tiers(i)}
-                for n in (range(2, 18) if k == "standard" else range(3, 19))
+                # top_first_page prints the address block on the customer's first
+                # page (no inserted Lob address page): standard proof pages are
+                # 1-16 and certified proof pages add one carrier cover (2-17).
+                for n in (range(1, 17) if k == "standard" else range(2, 18))
             ):
                 raise ValueError
         except (KeyError, ValueError, TypeError, AttributeError):
@@ -140,9 +179,9 @@ def check_configuration(mode, env=None):
                     validate_email(address.strip())
             except ValidationError:
                 invalid.add(k)
-    try:
-        sender_address(values["RETURN_ADDRESS"])
-    except ValueError:
+    # V9-NO-OPERATOR-ADDRESS-ON-MAIL: a legacy operator/business return address
+    # must never be configured; the sender is derived from each order's customer data.
+    if env.get("PB_RETURN_ADDRESS", "").strip():
         invalid.add("RETURN_ADDRESS")
     schedules = set()
     if values["TIMING"]:
