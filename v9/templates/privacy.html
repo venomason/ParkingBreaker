@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% block body %}<article class="narrow section-start terms"><a href="/" class="back">← Home</a><h1>Privacy policy</h1>
+<p class="eyebrow">Effective 16 December 2026 · Version {{ terms_version|default:"2026-12-16.1" }}</p>
+<p class="note">This policy explains how Neural Draft LLC handles personal information for Parking Breaker LA. It forms part of our <a href="/terms/">Terms of service</a>.</p>
+
+<h2>Controller</h2>
+<p>Parking Breaker LA is operated by <b>Neural Draft LLC</b>. We determine how personal information is processed for this service.</p>
+
+<h2>What we collect</h2>
+<p>Ticket images and related uploads, your statement, contact and return address, email, order identifiers, payment references (not full card numbers), mailing provider identifiers, tracking events, support messages, and device and log data needed for security and operations.</p>
+
+<h2>Why we use it</h2>
+<p>To read ticket fields you consent to send for extraction, prepare your packet, process payment, mail your approved documents, communicate status, prevent fraud, comply with law and improve reliability.</p>
+
+<h2>Automated reading</h2>
+<p>With your consent, ticket reading may use DeepSeek’s API under its terms. Output is checked against business rules; you confirm critical fields before approval. Do not upload more sensitive data than necessary.</p>
+
+<h2>Processors</h2>
+<p>We use service providers including Stripe (payments), Lob (print and mail), Resend (transactional messages and support), DeepSeek (consented ticket reading) and hosting infrastructure. They process data under contracts appropriate to their roles.</p>
+
+<h2>Retention</h2>
+<p>Abandoned uploads may expire after inactivity. Resolved materials may be deleted on a published schedule. Active disputes, chargebacks, tax and accounting records may be kept longer as required.</p>
+
+<h2>Security</h2>
+<p>We use encryption and access controls, but no method is perfectly secure. Keep your recovery key private.</p>
+
+<h2>Your California privacy rights</h2>
+<p>California residents may request access, correction or deletion of personal information, subject to legal exceptions. Email {% if support %}<a href="mailto:{{ support }}">{{ support }}</a>{% else %}<a href="mailto:support@parkingbreaker.com">support@parkingbreaker.com</a>{% endif %} with “Privacy request” and enough information to verify your order. We do not sell personal information for money. We do not share it for cross-context behavioral advertising.</p>
+
+<h2>Global Privacy Control</h2>
+<p>We honor the Global Privacy Control signal (<code>Sec-GPC: 1</code>): because we do not sell or share personal information, no additional opt-out is needed. Our pages load no third-party advertising or analytics trackers.</p>
+
+<h2>Children</h2>
+<p>The service is not directed to anyone under 18.</p>
+
+{% if demo %}<p class="demo">This preview environment is a simulation. No real uploads, payments or mail are processed unless you are on an authorized private deployment.</p>{% endif %}
+{% if support %}<p>For privacy requests, email <a href="mailto:{{ support }}">{{ support }}</a>.</p>{% endif %}</article>{% endblock %}

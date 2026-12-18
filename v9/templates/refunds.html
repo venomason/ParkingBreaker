@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block body %}<article class="narrow section-start terms"><a href="/" class="back">← Home</a><h1>Refund &amp; replacement policy</h1>
+<p class="eyebrow">Effective 16 December 2026 · Version {{ terms_version|default:"2026-12-16.1" }}</p>
+<p class="note">This policy forms part of our <a href="/terms/">Terms of service</a> and applies to paid service fees for Parking Breaker LA, operated by Neural Draft LLC.</p>
+
+<h2>Service failures attributable to us</h2>
+<p>If we cannot perform the purchased mailing service, fail to dispatch within our committed fulfillment window, mail to a wrong destination due to our error, or cause another covered failure described in our current operations policy, we will refund the service fee or provide a remedy stated at checkout, typically after we confirm the failure. Refunds are issued to the original payment method when possible.</p>
+
+<h2>Fulfillment window</h2>
+<p>We target submission to the mailing provider within four operating hours after your approval and valid payment authorization when received before the published cutoff on a business day, and no later than 5:00 p.m. Pacific on the next business day, unless we stop the order because feasibility or safety checks fail. Our operating hours are 9 a.m. to 5 p.m. Pacific, Monday through Friday, excluding California state holidays and relevant agency or mailing closures. The same-day cutoff is 1 p.m. Pacific.</p>
+
+<h2>Replacements</h2>
+<p>When mail is returned for a reason attributable to us and timely correction is still feasible, we may offer one corrected re-mailing without an additional service fee, after you approve the correction.</p>
+
+<h2>What is not refunded</h2>
+<p>An agency’s denial of your request, partial relief or silence is not a mailing failure. Fines and agency fees are separate and remain your obligation. Chargebacks filed after we performed the purchased service may be contested with records of your approval and provider acceptance.</p>
+
+<h2>Charge disputes</h2>
+<p>Contact us before disputing a charge so we can investigate. Initiating a chargeback without allowing us to resolve a covered failure may limit future service.</p>
+
+<h2>How to request a refund</h2>
+<p>Email {% if support %}<a href="mailto:{{ support }}">{{ support }}</a>{% else %}<a href="mailto:support@parkingbreaker.com">support@parkingbreaker.com</a>{% endif %} with your order number and a short description of the problem. We review each request against the order record and provider evidence.</p>
+
+{% if demo %}<p class="demo">This preview environment is a simulation. No real uploads, payments or mail are processed unless you are on an authorized private deployment.</p>{% endif %}</article>{% endblock %}

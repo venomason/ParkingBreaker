@@ -18,6 +18,8 @@ urlpatterns = [
     path("health/", health),
     path("start/", views.start, name="start"),
     path("terms/", TemplateView.as_view(template_name="terms.html"), name="terms"),
+    path("privacy/", TemplateView.as_view(template_name="privacy.html"), name="privacy"),
+    path("refunds/", TemplateView.as_view(template_name="refunds.html"), name="refunds"),
     path("recover/", views.recover, name="recover"),
     path("orders/", views.create, name="create"),
     path("orders/<uuid:pk>/", views.detail, name="order"),

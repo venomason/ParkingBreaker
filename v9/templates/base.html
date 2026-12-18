@@ -31,7 +31,8 @@
 <main id="main">{% block body %}{% endblock %}</main>
 <footer><div class="wrap">
 <div class="footrow"><a class="brand" href="/"><img src="{% static 'art/mark.svg' %}" width="36" height="31" alt="">Parking Breaker<span>LA</span></a>
-<a href="/terms/">Terms &amp; privacy</a><a href="/recover/">Order help</a>{% if support %}<a href="mailto:{{ support }}">Contact</a>{% endif %}</div>
+<a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/refunds/">Refunds</a><a href="/recover/">Order help</a><a href="mailto:{{ support|default:'support@parkingbreaker.com' }}">{{ support|default:'support@parkingbreaker.com' }}</a></div>
+<p class="notice"><b>Clerical Service Notice</b> · Parking Breaker LA is a clerical document preparation and mailing service operated by Neural Draft LLC. We are not a law firm, do not provide legal advice, and cannot guarantee dismissal or any administrative outcome. You author your statement and review the exact packet before approving printing and mailing.</p>
 <p>Private preparation and mailing service. Independent of all government agencies. We don’t provide legal advice or pay fines. You can request an initial review directly for free.</p>
 {% if mode != 'live' %}<p class="env">Preview environment · No real charges or mail</p>{% endif %}
 </div></footer>

@@ -4,7 +4,7 @@ import secrets
 from django.conf import settings
 from django.http import HttpResponse
 from django.shortcuts import render
-from django.utils.cache import patch_cache_control
+from django.utils.cache import patch_cache_control, patch_vary_headers
 
 from orders.configuration import intake_open
 from orders.policy import PRICES, VERSION
@@ -51,6 +51,11 @@ class Privacy:
             return HttpResponse("Choose a smaller file. Maximum 30 MB per request.", status=413)
         res = self.get_response(request)
         patch_cache_control(res, no_store=True, private=True)
+        # Global Privacy Control: this service sells no personal information and loads no
+        # third-party trackers, so GPC is honored by default. Mark responses as varying on
+        # the signal so shared caches never mix signaled and unsignaled requests.
+        if request.headers.get("Sec-GPC") is not None:
+            patch_vary_headers(res, ("Sec-GPC",))
         res["Permissions-Policy"] = "geolocation=(), microphone=(), camera=(self)"
         res["Content-Security-Policy"] = (
             "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'self'; img-src 'self' blob: data: https://*.stripe.com; script-src 'self' https://js.stripe.com; frame-src 'self' https://js.stripe.com https://hooks.stripe.com; connect-src 'self' https://api.stripe.com; style-src 'self' 'unsafe-inline'"
