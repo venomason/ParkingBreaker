@@ -1,7 +1,6 @@
 """One consented reader. No model controls fees, timing, routes or release."""
 
 import base64
-import json
 import os
 import re
 import secrets
@@ -10,9 +9,20 @@ from datetime import timedelta
 import httpx
 from django.conf import settings
 
+from . import llm
 from .packets import image_bytes, pages
 from .policy import LA, NAMES, Stop
 from .vault import contents, store
+
+MAX_INPUT_TOKENS = llm.MAX_INPUT_TOKENS
+
+
+def _text_tokens(text):
+    return llm.estimate_text_tokens(text)
+
+
+def _image_tokens(image):
+    return llm.estimate_image_tokens(image)
 
 
 def sample(order, issuer, clock, now):
@@ -121,56 +131,28 @@ def validate_live_excerpts(f):
 
 
 def _deepseek_key():
-    return os.environ.get("PB_DEEPSEEK_API_KEY", "").strip() or os.environ.get(
-        "DEEPSEEK_API_KEY", ""
-    ).strip()
+    return (
+        os.environ.get("PB_DEEPSEEK_API_KEY", "").strip()
+        or os.environ.get("DEEPSEEK_API_KEY", "").strip()
+    )
 
 
 def _billing_refusal(response):
-    if response.status_code == 402:
-        return True
-    if response.status_code not in (403, 429):
-        return False
-    try:
-        message = json.dumps(response.json()).lower()
-    except (ValueError, TypeError):
-        message = (response.text or "").lower()
-    return any(
-        word in message
-        for word in (
-            "billing",
-            "credit",
-            "quota",
-            "exhausted",
-            "payment",
-            "prepaid",
-            "spend",
-        )
-    )
+    return llm.is_billing_refusal(response)
 
 
 def _generate_content(parts, model):
-    response = httpx.post(
-        "https://api.deepseek.com/chat/completions",
-        headers={
-            "Authorization": "Bearer " + _deepseek_key(),
-            "Content-Type": "application/json",
-        },
-        json={
-            "model": model,
-            "messages": [{"role": "user", "content": parts}],
-            "response_format": {"type": "json_object"},
-            "thinking": {"type": "disabled"},
-            "temperature": 0,
-            "max_tokens": 2048,
-            "stream": False,
-        },
+    def post(url, *, headers, json, timeout, trust_env):
+        return httpx.post(url, headers=headers, json=json, timeout=timeout, trust_env=trust_env)
+
+    client = llm.DeepSeekClient(
+        _deepseek_key(),
+        model=model,
+        transport=post,
         timeout=60,
-        trust_env=False,
+        max_tokens=2048,
     )
-    if _billing_refusal(response):
-        raise Stop("reader_billing")
-    return response
+    return client.send(parts)
 
 
 def extract(order):
@@ -182,13 +164,24 @@ def extract(order):
     if not _deepseek_key():
         raise Stop("reader")
     parts = [{"type": "text", "text": PROMPT}]
+    tokens = _text_tokens(PROMPT)
+    try:
+        llm.ensure_input_budget(tokens, limit=MAX_INPUT_TOKENS)
+    except llm.LlmBudgetExceeded:
+        raise Stop("reader") from None
     page_counts = {}
     for art in order.files.filter(role__in=["ticket", "back", "notice"]):
         decoded = pages(contents(art), limit=2)[0]
         page_counts[art.role] = len(decoded)
         for i, img in enumerate(decoded, 1):
-            parts.append({"type": "text", "text": f"{art.role} page {i}"})
+            label = f"{art.role} page {i}"
             img.thumbnail((2600, 2600))
+            tokens += _text_tokens(label) + _image_tokens(img)
+            try:
+                llm.ensure_input_budget(tokens, limit=MAX_INPUT_TOKENS)
+            except llm.LlmBudgetExceeded:
+                raise Stop("reader") from None
+            parts.append({"type": "text", "text": label})
             parts.append(
                 {
                     "type": "image_url",
@@ -200,10 +193,7 @@ def extract(order):
             )
     try:
         response = _generate_content(parts, model)
-        choice = response.raise_for_status().json()["choices"][0]
-        if choice["finish_reason"] != "stop":
-            raise Stop("reader")
-        f = json.loads(choice["message"]["content"])
+        f, _usage = llm.parse_chat_response(response)
         if not isinstance(f, dict) or not {
             "agencies",
             "number",
@@ -258,5 +248,13 @@ def extract(order):
                 "sources",
             }
         }
+    except Stop:
+        raise
+    except llm.LlmProviderError as exc:
+        if exc.kind == llm.LlmFailureKind.BILLING:
+            raise Stop("reader_billing") from None
+        raise Stop("reader") from None
+    except llm.LlmBudgetExceeded:
+        raise Stop("reader") from None
     except (httpx.HTTPError, KeyError, ValueError, TypeError, IndexError, AttributeError) as exc:
         raise Stop("reader") from exc

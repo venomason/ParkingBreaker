@@ -14,6 +14,7 @@ from django.core.exceptions import ImproperlyConfigured
 from django.db import connections
 from django.test import SimpleTestCase, TestCase, TransactionTestCase, override_settings
 from django.utils import timezone
+from PIL import Image
 
 from orders import offices, pilot, policy, release
 from orders.models import OfficeCheck, Order, PilotReservation
@@ -479,6 +480,35 @@ class SyntheticPilot(TestCase):
             ]
         }
         return reader.extract(self.o)
+
+    def test_reader_rejects_input_over_token_cap_before_provider_call(self):
+        from orders import reader
+
+        with patch.object(reader, "MAX_INPUT_TOKENS", 100), self.assertRaises(Stop):
+            self.extract()
+        self.post.assert_not_called()
+
+    def test_reader_rejects_large_image_over_token_cap_before_provider_call(self):
+        from orders import reader
+
+        with (
+            patch.object(reader, "_image_tokens", return_value=reader.MAX_INPUT_TOKENS),
+            self.assertRaises(Stop),
+        ):
+            self.extract()
+        self.post.assert_not_called()
+
+    def test_reader_accepts_payload_within_token_cap(self):
+        from orders import reader
+
+        self.extract()
+        self.assertEqual(self.post.call_count, 1)
+        self.assertLessEqual(
+            reader._text_tokens(reader.PROMPT)
+            + reader._text_tokens("ticket page 1")
+            + reader._image_tokens(Image.new("RGB", (1200, 1600))),
+            reader.MAX_INPUT_TOKENS,
+        )
 
     def test_reader_rejects_changed_values_and_wrong_page(self):
         for change in (
