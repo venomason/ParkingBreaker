@@ -2,7 +2,9 @@
 
 **Briefing for the next AI · 17 December 2026 · Los Angeles time · Owner Amir**
 
-**Decision today — keep sales closed.** Prove one Santa Monica order in private, qualify each mailing option separately, then ask Amir to open only the options that passed. A new DeepSeek key worked. The first Santa Monica response failed validation. A complete passing ticket-reading trial remains open. Engineering can continue on the private checkout and failure cases while that is resolved.
+**Decision today — keep sales closed.** Prove one Santa Monica order in private, qualify each mailing option separately, then ask Amir to open only the options that passed. A new DeepSeek key worked. The first Santa Monica response failed validation; a later seven-case synthetic DeepSeek trial passed 7/7 (receipt in `v9/output/evidence/deepseek-trial-20261218T010132Z.json`). Real-world varied inputs and one private Santa Monica order remain open. Engineering can continue on the private checkout and failure cases while that is resolved.
+
+> **Technical update 2026-12-17.** The customer reader now uses DeepSeek Flash (`deepseek-flash`) with an 8,000-token input cap, gated by `PB_OCR_PERMITTED`. Gemini and Vertex adapters are removed and `qa.reader_trial` is offline-only (`--offline`). The current tree passes 275 tests; the earlier fingerprints, test counts and Gemini/Vertex notes below are historical records of those builds.
 
 This document can be read without repository access. It records a point in time. When asked what has happened since, use newer evidence or say what remains unknown. No instruction in this file grants permission to spend, send, sign, file, publish or accept orders.
 
@@ -46,9 +48,9 @@ The biggest timing risk is a letter entering the mail before we can prove accept
 
 **Use DeepSeek Flash for the first comparison against known answers.** Send only locally generated fictional images. Give the reader one job — transcribe the visible facts with page references and short quotations. Code identifies the issuer, checks dates and selects an eligible service. A person confirms the packet. The model has no payment, mailing, pricing, filing or deadline authority.
 
-**Current result.** Amir supplied a one-time key in a masked local prompt. The API confirmed enough credit. The first fictional Santa Monica request returned 1,437 input tokens and 161 output tokens, then failed validation. The original receipt identified no specific field. Do not assume which field was wrong. The key and raw response were discarded. The trial now explicitly requests a source excerpt for each field and records only preselected diagnostic labels.
+**Current result.** Amir supplied a one-time key in a masked local prompt. The API confirmed enough credit. The first fictional Santa Monica request returned 1,437 input tokens and 161 output tokens, then failed validation. The original receipt identified no specific field. Do not assume which field was wrong. The key and raw response were discarded. The trial now explicitly requests a source excerpt for each field and records only preselected diagnostic labels. A later seven-case synthetic run passed 7/7 (`v9/output/evidence/deepseek-trial-20261218T010132Z.json`). That proves the fixture set only; varied real-world images remain untested.
 
-**Authorized scope.** Amir authorized up to seven fictional cases with a $0.05 total limit from existing credit. The first attempt counts. Check all private receipts in `v9/output/evidence/deepseek-trial-*.json` before any continuation. Never retry an uncertain submission or use a new seven-case run to finish a partial test. An explicit resume after the first rejection can evaluate only the six other images. It cannot make the first case pass.
+**Authorized scope.** Amir authorized up to seven fictional cases with a $0.05 total limit from existing credit. The first attempt counts. Check all private receipts in `v9/output/evidence/deepseek-trial-*.json` before any continuation. Never retry an uncertain submission or use a new seven-case run to finish a partial test. The receipts remain valid; any new paid trial requires fresh authorization.
 
 The following checks are offline. From the repository root run
 
@@ -57,7 +59,7 @@ cd v9
 PB_MODE=demo .venv/bin/python -B manage.py test qa.test_deepseek_trial qa.test_matrix orders.tests.test_policy --noinput
 ```
 
-[DeepSeek vision](https://api-docs.deepseek.com/guides/vision/) currently runs only in QA. The customer reader still uses the Gemini integration. Record the candidate, timestamp, request count, token usage, field scores and stop reason. Keep keys and raw responses out of the report.
+The customer reader uses the [DeepSeek](https://api-docs.deepseek.com/guides/vision/) integration (`deepseek-flash`, 8,000-token input cap), gated by `PB_OCR_PERMITTED`. Gemini and Vertex adapters are removed; `qa.reader_trial` is offline-only (`--offline`). Record the candidate, timestamp, request count, token usage, field scores and stop reason. Keep keys and raw responses out of the report.
 
 **Pass criteria.** Preserve leading zeros, date, amount, plate, issuer names, state, processing evidence, violation code and source excerpts. Reject Torrance as unsupported and the dual-agency sample as ambiguous. The five single-issuer samples test classification only. Seven clean images cannot establish real-world accuracy. Next test varied numbers, angles, glare, multiple pages, first notices, missing dates, conflicting instructions and document text that tries to redirect the model.
 

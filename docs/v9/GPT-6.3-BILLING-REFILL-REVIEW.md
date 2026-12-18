@@ -1,5 +1,7 @@
 # GPT-6.3 resume · billing auto-refill design review
 
+> **Addendum 2026-12-17.** The Gemini and Vertex adapters were removed when the pipeline swapped to DeepSeek. Current billing code (`v9/orders/billing/`) watches **Lob** and **DeepSeek** (`deepseek-flash`) wallets with a `StripeFundingSource` stub; the $25 increment and provider references to Gemini/Vertex in the original review below are historical and should be read as DeepSeek equivalents. The original review text is preserved unchanged.
+
 **For:** Amir · **When:** Next session with **GPT-6.3** (not a coding task yet)  
 **Context:** Fail-visible billing refill landed in `v9/orders/billing/` + `manage.py billing_refill` (dry-run default). Amir wants **GPT-6.3’s judgment** on whether the failure taxonomy and mitigations are optimal, and whether more advanced approaches exist.
 

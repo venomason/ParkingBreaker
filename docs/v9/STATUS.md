@@ -1,5 +1,7 @@
 # Parking Breaker LA v9 · qualification record
 
+> **Update 2026-12-17.** The current tree uses DeepSeek Flash (`deepseek-flash`, 8,000-token input cap) for the customer reader; Gemini and Vertex adapters are removed. `qa.reader_trial` is offline-only (`--offline`). The seven-case synthetic DeepSeek trial passed 7/7 (`v9/output/evidence/deepseek-trial-*.json`) and the current tree passes 275 tests. The 16 December fingerprint, 162-test build and Gemini HTTP 402 records below are historical snapshots; DATA review now applies to DeepSeek terms, retention and deletion.
+
 ## 16 December 2026 · Private transaction build
 
 **Decision · Keep paid intake and live mailing closed.** No issuer is active for sale. A local release check deliberately exited 1. The public sample has not been republished in this exercise. The first candidate for a controlled rehearsal is Santa Monica.

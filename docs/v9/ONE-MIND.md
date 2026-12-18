@@ -15,7 +15,8 @@ Use this page when anything disagrees elsewhere: **the grill + this index win**.
 | Live authorization | [OWNER-RELEASE.json](OWNER-RELEASE.json) | **Unsigned template only** until Amir signs |
 | Runtime | `v9/orders/policy.py` + `pb.settings` | Encodes intake gate, sale flags, SLA constants |
 | Customer legal | `v9/templates/terms.html` · `policy.VERSION` **2026-12-16.1** | Hybrid fulfillment; no arrival/dismissal guarantee |
-| Operations | [LAUNCH.md](LAUNCH.md), [HANDOFF.md](HANDOFF.md), [STATUS.md](STATUS.md) | Reconcile narrative to grill (no second roadmap) |
+| Operational path | [LAUNCH-PATH.md](LAUNCH-PATH.md) | Current ordered steps to the supervised Santa Monica pilot; single sequencing authority |
+| Operations | [LAUNCH.md](LAUNCH.md), [HANDOFF.md](HANDOFF.md), [STATUS.md](STATUS.md) | Runbook, handoff and evidence detail; reconcile narrative to grill |
 
 ## Grill outcomes the codebase must reflect
 

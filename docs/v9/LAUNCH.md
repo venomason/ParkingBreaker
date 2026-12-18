@@ -2,6 +2,8 @@
 
 **16 December 2026 · Private transaction build verified locally · Paid orders closed**
 
+> **Update 2026-12-17.** The customer reader now uses DeepSeek Flash (`deepseek-flash`, 8,000-token input cap), gated by `PB_OCR_PERMITTED`; Gemini and Vertex adapters are removed. For the data and legal review below, read DeepSeek API/vision terms, pricing, retention and deletion requirements in place of Gemini. The earlier credit refusal and Gemini terms link are historical.
+
 > [Current policy](ONE-MIND.md) and [qualification](STATUS.md) govern this rehearsal. Keep the existing public preview separate from the private checkout.
 
 [Preview](https://parkingbreaker.com/) · [Try a ticket](https://parkingbreaker.com/start/) · [Self-service guide](https://parkingbreaker.com/help/) · [Cost calculator](MARGINS.html) · [Engineering evidence](STATUS.md) · [Decision grill](DECISION-GRILL.md)

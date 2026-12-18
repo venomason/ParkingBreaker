@@ -2,6 +2,8 @@
 
 **Private preparation only • December 16, 2026 • Sales closed**
 
+> **Update 2026-12-17.** The customer reader now uses DeepSeek Flash (`deepseek-flash`) with an 8,000-token input cap; Gemini and Vertex adapters are removed. `qa.reader_trial` is offline-only (`--offline`); the remote `--approved-gemini-seven` flag no longer exists. The seven-case synthetic DeepSeek trial passed 7/7, with receipts in `v9/output/evidence/deepseek-trial-*.json`. The Gemini HTTP 402 entries below are preserved as the historical 16 December record.
+
 Use [STATUS](STATUS.md) for the exact fingerprint and [LAUNCH](LAUNCH.md) for the five route decisions, escalation examples and acquisition plan. This worksheet grants no permission. The target is a private demonstration of one eligible Santa Monica order through the actual provider chain before authorizing customer transactions.
 
 ## What is already established
@@ -48,7 +50,7 @@ Run the following from v9 in local demo mode. The offline diagnostic requires Te
 .venv/bin/python -B ops/provider_status.py --read-only
 ```
 
-The completed attempt used the previous build and inspected the requested model on both Google endpoints. Google describes [prepaid account behavior](https://ai.google.dev/gemini-api/docs/billing#prepay) separately from general Cloud billing. The 30-minute reader pause on HTTP 402 is covered by offline tests on the current build. The remote diagnostic flag `--approved-gemini-seven` would start a new seven-file trial. Do not run it against the spent or partial authorization. For future qualification verify the project, [pricing](https://ai.google.dev/gemini-api/docs/pricing), request bound and budget. Check names, amount, date, leading zeros, plate and classification. Unsupported and dual-authority cases must stop. Camera evidence, first notices, consent and deletion need independent proof.
+The completed attempt used the previous build and inspected the requested model on both Google endpoints. Google describes [prepaid account behavior](https://ai.google.dev/gemini-api/docs/billing#prepay) separately from general Cloud billing. The 30-minute reader pause on a billing refusal is covered by offline tests on the current build. The remote Gemini flag `--approved-gemini-seven` has been removed; `qa.reader_trial` now runs only locally with `--offline`, and the DeepSeek synthetic trial is `qa/deepseek_trial.py`. Do not start a new paid trial without fresh authorization. For qualification verify the provider, request bound and budget. Check names, amount, date, leading zeros, plate and classification. Unsupported and dual-authority cases must stop. Camera evidence, first notices, consent and deletion need independent proof.
 
 Exercise the hosted test billing path with the approved Stripe test account, including authentication challenge, cancellation, retry, signed callbacks and complete refund. Record the payment-specific expiry using [Stripe’s authorization guidance](https://docs.stripe.com/payments/place-a-hold-on-a-payment-method). Compare with the first qualifying postal event under the selected class. When acceptance is unknown, reconcile the existing job. Never duplicate a send or treat rendering as capture evidence.
 

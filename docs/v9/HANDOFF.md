@@ -2,6 +2,8 @@
 
 **16 December 2026 · Private sandbox qualified · Paid intake closed**
 
+> **Update 2026-12-17.** The customer reader now uses DeepSeek Flash (`deepseek-flash`) with an 8,000-token input cap; Gemini and Vertex adapters are removed. `qa.reader_trial` is offline-only (`--offline`) and the remote `--approved-gemini-seven` flag no longer exists. The seven-case synthetic DeepSeek trial passed 7/7; receipts are in `v9/output/evidence/deepseek-trial-*.json`. The current tree passes 275 tests. Historical Gemini/Vertex and 162-test notes below remain as recorded for the 16 December build; no old receipt is invalidated.
+
 ## Next action
 
 **Do not repeat the external checks.** Both authorized Resend test messages were accepted. The account reported two sends used, with final events inaccessible to the send-only key. Two Gemini 2.5 Flash-Lite ticket attempts failed with HTTP 402 and no transcriptions. Google reported depleted prepaid credits. See [the current provider record](PILOT-ACCEPTANCE.md) before any further work. No top-up or billing change was made.
