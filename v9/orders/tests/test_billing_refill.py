@@ -1,4 +1,5 @@
 import json
+import os
 from datetime import timedelta
 from unittest.mock import MagicMock, patch
 
@@ -106,3 +107,28 @@ class BillingRefillTests(TestCase):
         blob = RefillDecision("lob", "noop", 900, 4000, 5000, "above_floor", "", True).to_json()
         self.assertIn('"action": "noop"', blob)
         self.assertEqual(json.loads(blob)["balance_cents"], 900)
+
+    def test_deepseek_is_default_reasoning_and_stripe_funding(self):
+        from orders.billing.adapters import (
+            DeepSeekReasoningAdapter,
+            default_funding,
+            default_reasoning_backend,
+            default_wallets,
+            pipeline_selection,
+        )
+        from orders.billing.config import deepseek_model
+
+        self.assertEqual(deepseek_model(), "deepseek-flash")
+        self.assertIsInstance(default_reasoning_backend(), DeepSeekReasoningAdapter)
+        self.assertEqual(default_funding().name, "stripe")
+        self.assertEqual([wallet.name for wallet in default_wallets()], ["lob", "deepseek"])
+        self.assertEqual(
+            pipeline_selection(),
+            {"reasoning_backend": "deepseek", "funding_source": "stripe"},
+        )
+
+    def test_deepseek_model_is_configurable(self):
+        from orders.billing.config import deepseek_model
+
+        with patch.dict(os.environ, PB_DEEPSEEK_MODEL="deepseek-reasoner"):
+            self.assertEqual(deepseek_model(), "deepseek-reasoner")

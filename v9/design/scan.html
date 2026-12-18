@@ -149,7 +149,7 @@ const tips={
  vendor:["We need the agency name","Citation Processing Center handles paperwork. We still need the government agency printed on your ticket.","Check the heading and the back for the agency name."],
  glare:["The name is hard to read","Glare covers the agency name. Move the ticket out of direct light and keep the top edge in view.","Only this photo needs replacing."],
  sheriff:["Who handles the review?","The ticket names LASD. We need printed confirmation that the Sheriff’s Department handles this review.","Check the instructions on the back or contact the issuing agency."],
- outage:["We couldn’t connect","Your photo is still here. You can ask Gemini to read the same photo one more time.","No need to take another photo."]
+ outage:["We couldn’t connect","Your photo is still here. You can ask DeepSeek to read the same photo one more time.","No need to take another photo."]
 };
 function full(){
  sheet.innerHTML='<h2 id="title">Sample ticket</h2>'+paper()+'<div class="buttons"><button class="primary" data-act="close">Close</button></div>';
@@ -185,7 +185,7 @@ function render(next){
  }else if(stage==="preview"){
  title="Clear enough to read?";desc="Make sure the agency, number, date and fine are visible.";
  cap=photo==="file"?"Sample file":"Sample photo";
- body='<div class="tools"><button data-act="full">Enlarge</button><button data-act="backside" aria-pressed="'+back+'">'+(back?"✓ Back added":"+ Back")+'</button><button data-act="notice" aria-pressed="'+notice+'">'+(notice?"✓ Notice added":"+ First notice")+'</button></div><label class="consent"><input id="consent" type="checkbox">I’m 18 or older and agree to have Gemini read my selected documents.</label><p id="consentError" class="warning" role="alert" hidden>Confirm permission to continue.</p><p class="note">Simulated reading only. No images leave this page.</p>';
+ body='<div class="tools"><button data-act="full">Enlarge</button><button data-act="backside" aria-pressed="'+back+'">'+(back?"✓ Back added":"+ Back")+'</button><button data-act="notice" aria-pressed="'+notice+'">'+(notice?"✓ Notice added":"+ First notice")+'</button></div><label class="consent"><input id="consent" type="checkbox">I’m 18 or older and agree to have DeepSeek read my selected documents.</label><p id="consentError" class="warning" role="alert" hidden>Confirm permission to continue.</p><p class="note">Simulated reading only. No images leave this page.</p>';
  previous="Replace";label="Read my ticket";act="read";
  }else if(stage==="reading"){
  cap="Sample scan";title="Reading your ticket";desc="Looking for the issuing agency, ticket number, issue date and fine.";
@@ -202,7 +202,7 @@ function render(next){
  cap="Nothing charged · No mail";
  const [a,b,c]=tips[picker.value];title=a;desc=b;
  body='<p class="warning">'+c+'</p>';
- if(scene.retry){body+='<label class="consent"><input type="checkbox" id="consent">I agree to one more reading of this photo by Gemini.</label><p id="consentError" class="warning" role="alert" hidden>Confirm permission to retry.</p>';label="Retry saved photo";act="read";previous="Start over"}
+ if(scene.retry){body+='<label class="consent"><input type="checkbox" id="consent">I agree to one more reading of this photo by DeepSeek.</label><p id="consentError" class="warning" role="alert" hidden>Confirm permission to retry.</p>';label="Retry saved photo";act="read";previous="Start over"}
  else if(picker.value==="glare"){label="Try a clearer photo";act="clear"}
  else{label="Try another example";act="restart"}
  }else{

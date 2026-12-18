@@ -209,15 +209,10 @@ def run_refill_cycle(*, dry_run: bool = True, wallets: list[ProviderWallet] | No
     for policy in policies.values():
         wallet = wallet_by_name.get(policy.name)
         if not wallet:
-            if policy.name == "gemini_dev":
-                wallet = wallet_by_name.get("gemini_dev")
-            if not wallet:
-                d = RefillDecision(
-                    policy.name, "skip", None, 0, 0, "no_wallet_adapter", "", dry_run
-                )
-                _log_decision(d)
-                decisions.append(d)
-                continue
+            d = RefillDecision(policy.name, "skip", None, 0, 0, "no_wallet_adapter", "", dry_run)
+            _log_decision(d)
+            decisions.append(d)
+            continue
 
         if _security_latched(policy.name):
             d = RefillDecision(

@@ -165,11 +165,11 @@ scan = rep(
 scan = rep(scan, 'q("#restart").onclick=start;', "")
 scan = rep(
     scan,
-    "I’m 18 or older and agree to have Gemini read my selected documents.",
-    "I understand this is a sample. The real service would ask permission before using Gemini.",
+    "I’m 18 or older and agree to have DeepSeek read my selected documents.",
+    "I understand this is a sample. The real service would ask permission before using DeepSeek.",
 )
 scan = scan.replace(
-    "I agree to one more reading of this photo by Gemini.",
+    "I agree to one more reading of this photo by DeepSeek.",
     "Try the simulated reader once more with this sample.",
 )
 scan = (

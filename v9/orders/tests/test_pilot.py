@@ -413,8 +413,8 @@ class SyntheticPilot(TestCase):
         self.enterContext(
             patch.dict(
                 os.environ,
-                PB_GEMINI_KEY="fixture",
-                PB_GEMINI_MODEL="gemini-test",
+                PB_DEEPSEEK_API_KEY="fixture",
+                PB_DEEPSEEK_MODEL="deepseek-test",
                 PB_OCR_PERMITTED="yes",
                 PB_LOB_KEY="live_fixture",
                 PB_MAIL_PROVIDER="lob",
@@ -471,10 +471,10 @@ class SyntheticPilot(TestCase):
         from orders import reader
 
         self.post.return_value.raise_for_status.return_value.json.return_value = {
-            "candidates": [
+            "choices": [
                 {
-                    "finishReason": "STOP",
-                    "content": {"parts": [{"text": json.dumps({**self.facts, **changes})}]},
+                    "finish_reason": "stop",
+                    "message": {"content": json.dumps({**self.facts, **changes})},
                 }
             ]
         }

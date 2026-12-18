@@ -133,16 +133,18 @@ class RealSerializers(TestCase):
 
         def endpoint(req):
             calls.append(req.url.host)
-            if req.url.host == "generativelanguage.googleapis.com":
-                self.assertEqual(req.headers["x-goog-api-key"], "placeholder")
-                parts = json.loads(req.content)["contents"][0]["parts"]
-                self.assertEqual(sum("inlineData" in v for v in parts), 1)
-                self.assertEqual(parts[1], {"text": "ticket page 1"})
+            if req.url.host == "api.deepseek.com":
+                self.assertEqual(req.headers["Authorization"], "Bearer placeholder")
+                body = json.loads(req.content)
+                self.assertEqual(body["model"], "deepseek-sample")
+                parts = body["messages"][0]["content"]
+                self.assertEqual(sum(part["type"] == "image_url" for part in parts), 1)
+                self.assertEqual(parts[1], {"type": "text", "text": "ticket page 1"})
                 return httpx.Response(
                     200,
                     json={
-                        "candidates": [
-                            {"finishReason": "STOP", "content": {"parts": [{"text": json.dumps(facts)}]}}
+                        "choices": [
+                            {"finish_reason": "stop", "message": {"content": json.dumps(facts)}}
                         ]
                     },
                 )
@@ -163,8 +165,8 @@ class RealSerializers(TestCase):
             patch("orders.providers.httpx.request", side_effect=http.request),
             patch.dict(
                 os.environ,
-                PB_GEMINI_MODEL="gemini-sample",
-                PB_GEMINI_KEY="placeholder",
+                PB_DEEPSEEK_MODEL="deepseek-sample",
+                PB_DEEPSEEK_API_KEY="placeholder",
                 PB_OCR_PERMITTED="yes",
                 PB_POSTALFORM_KEY="pf_test_dummy",
             ),

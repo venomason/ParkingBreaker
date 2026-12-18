@@ -21,8 +21,8 @@ from .policy import (
 )
 
 REQUIRED = (
-    "GEMINI_KEY",
-    "GEMINI_MODEL",
+    "DEEPSEEK_API_KEY",
+    "DEEPSEEK_MODEL",
     "OCR_PERMITTED",
     "STRIPE_KEY",
     "STRIPE_PUBLIC",
@@ -115,8 +115,8 @@ def check_configuration(mode, env=None):
             invalid.add(k)
     if values["OCR_PERMITTED"] != "yes":
         invalid.add("OCR_PERMITTED")
-    if not re.fullmatch("gemini-[a-z0-9.-]+", values["GEMINI_MODEL"]):
-        invalid.add("GEMINI_MODEL")
+    if not re.fullmatch("deepseek-[a-z0-9.-]+", values["DEEPSEEK_MODEL"]):
+        invalid.add("DEEPSEEK_MODEL")
     if len(values["STAFF_GATE"]) < 48:
         invalid.add("STAFF_GATE")
     if values[provider + "_WEBHOOK"] == values["STRIPE_WEBHOOK"]:

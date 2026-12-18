@@ -208,54 +208,6 @@ class OperationsChecks(TestCase):
 
 @override_settings(MODE="test")
 class MailCredentialTests(TestCase):
-    def test_reader_trial_stops_on_billing_refusal(self):
-        import httpx
-
-        from qa import reader_trial
-
-        with (
-            patch("qa.reader_trial.key", return_value="local"),
-            patch("orders.reader.httpx.post", return_value=httpx.Response(402)) as post,
-        ):
-            report = reader_trial.run(True)
-        post.assert_called_once()
-        self.assertEqual(
-            report["results"],
-            [{"sample": "santa_monica", "refused": "reader_billing", "http_status": 402}],
-        )
-
-    def test_reader_harness_exercises_seven_fictional_files_only(self):
-        from qa import reader_trial
-
-        samples = []
-
-        def post(url, **kwargs):
-            from unittest.mock import Mock
-
-            self.assertEqual(
-                url,
-                "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent",
-            )
-            self.assertFalse(kwargs["trust_env"])
-            self.assertEqual(kwargs["json"]["generationConfig"]["maxOutputTokens"], 2048)
-            parts = kwargs["json"]["contents"][0]["parts"]
-            self.assertEqual(len(parts), 3)
-            samples.append(parts[-1]["inlineData"]["data"])
-            response = Mock()
-            response.raise_for_status.return_value.json.return_value = {
-                "candidates": [{"finishReason": "SAFETY"}]
-            }
-            return response
-
-        with (
-            patch("qa.reader_trial.key", return_value="local"),
-            patch("orders.reader.httpx.post", side_effect=post),
-        ):
-            result = reader_trial.run(True)
-            self.assertEqual(len(set(samples)), 7)
-            self.assertEqual([r["refused"] for r in result["results"]], ["reader"] * 7)
-            self.assertFalse(result["release_authority"])
-
     def test_separate_inbound_and_outbound_keys(self):
         route = "/emails/receiving/" + str(uuid.uuid4())
         with (

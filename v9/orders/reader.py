@@ -5,7 +5,6 @@ import json
 import os
 import re
 import secrets
-import subprocess
 from datetime import timedelta
 
 import httpx
@@ -20,7 +19,7 @@ def sample(order, issuer, clock, now):
     from qa.fixtures import ticket_png
 
     today = now.astimezone(LA).date()
-    issued_day = today - timedelta(days=35 if clock == 14 else 12)
+    issued_day = today - timedelta(days=35 if clock == 14 else 7)
     notice = None
     if clock == 14:
         mailed = today
@@ -121,31 +120,10 @@ def validate_live_excerpts(f):
             raise Stop("reader")
 
 
-def _vertex_enabled():
-    if os.environ.get("PB_OCR_BACKEND", "").strip().lower() == "vertex":
-        return True
-    return bool(os.environ.get("PB_VERTEX_PROJECT", "").strip())
-
-
-def _access_token():
-    token = os.environ.get("PB_GOOGLE_ACCESS_TOKEN", "").strip()
-    if token:
-        return token
-    for cmd in (
-        ["gcloud", "auth", "application-default", "print-access-token"],
-        ["gcloud", "auth", "print-access-token"],
-    ):
-        try:
-            return subprocess.run(
-                cmd,
-                capture_output=True,
-                check=True,
-                timeout=30,
-                stdin=subprocess.DEVNULL,
-            ).stdout.decode().strip()
-        except (subprocess.CalledProcessError, OSError, subprocess.TimeoutExpired):
-            continue
-    raise Stop("reader")
+def _deepseek_key():
+    return os.environ.get("PB_DEEPSEEK_API_KEY", "").strip() or os.environ.get(
+        "DEEPSEEK_API_KEY", ""
+    ).strip()
 
 
 def _billing_refusal(response):
@@ -172,27 +150,24 @@ def _billing_refusal(response):
 
 
 def _generate_content(parts, model):
-    generation = {
-        "temperature": 0,
-        "responseMimeType": "application/json",
-        "maxOutputTokens": 2048,
-    }
-    if _vertex_enabled():
-        location = os.environ.get("PB_VERTEX_LOCATION", "us-central1").strip()
-        project = os.environ.get("PB_VERTEX_PROJECT", "").strip()
-        if not project or not re.fullmatch(r"[a-z][a-z0-9-]{4,28}[a-z0-9]", project):
-            raise Stop("reader")
-        url = (
-            f"https://{location}-aiplatform.googleapis.com/v1/projects/{project}"
-            f"/locations/{location}/publishers/google/models/{model}:generateContent"
-        )
-        headers = {"Authorization": "Bearer " + _access_token()}
-        body = {"contents": [{"role": "user", "parts": parts}], "generationConfig": generation}
-    else:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-        headers = {"x-goog-api-key": os.environ["PB_GEMINI_KEY"]}
-        body = {"contents": [{"parts": parts}], "generationConfig": generation}
-    response = httpx.post(url, headers=headers, json=body, timeout=35, trust_env=False)
+    response = httpx.post(
+        "https://api.deepseek.com/chat/completions",
+        headers={
+            "Authorization": "Bearer " + _deepseek_key(),
+            "Content-Type": "application/json",
+        },
+        json={
+            "model": model,
+            "messages": [{"role": "user", "content": parts}],
+            "response_format": {"type": "json_object"},
+            "thinking": {"type": "disabled"},
+            "temperature": 0,
+            "max_tokens": 2048,
+            "stream": False,
+        },
+        timeout=60,
+        trust_env=False,
+    )
     if _billing_refusal(response):
         raise Stop("reader_billing")
     return response
@@ -201,33 +176,34 @@ def _generate_content(parts, model):
 def extract(order):
     if settings.MODE == "demo":
         raise Stop("demo")
-    model = os.environ.get("PB_GEMINI_MODEL", "")
-    if os.environ.get("PB_OCR_PERMITTED") != "yes" or not re.fullmatch("gemini-[a-z0-9.-]+", model):
+    model = os.environ.get("PB_DEEPSEEK_MODEL", "")
+    if os.environ.get("PB_OCR_PERMITTED") != "yes" or not re.fullmatch("deepseek-[a-z0-9.-]+", model):
         raise Stop("reader")
-    if not _vertex_enabled() and not os.environ.get("PB_GEMINI_KEY"):
+    if not _deepseek_key():
         raise Stop("reader")
-    parts = [{"text": PROMPT}]
+    parts = [{"type": "text", "text": PROMPT}]
     page_counts = {}
     for art in order.files.filter(role__in=["ticket", "back", "notice"]):
         decoded = pages(contents(art), limit=2)[0]
         page_counts[art.role] = len(decoded)
         for i, img in enumerate(decoded, 1):
-            parts.append({"text": f"{art.role} page {i}"})
+            parts.append({"type": "text", "text": f"{art.role} page {i}"})
             img.thumbnail((2600, 2600))
             parts.append(
                 {
-                    "inlineData": {
-                        "mimeType": "image/jpeg",
-                        "data": base64.b64encode(image_bytes(img, "JPEG")).decode(),
-                    }
+                    "type": "image_url",
+                    "image_url": {
+                        "url": "data:image/jpeg;base64,"
+                        + base64.b64encode(image_bytes(img, "JPEG")).decode()
+                    },
                 }
             )
     try:
         response = _generate_content(parts, model)
-        candidate = response.raise_for_status().json()["candidates"][0]
-        if candidate["finishReason"] != "STOP":
+        choice = response.raise_for_status().json()["choices"][0]
+        if choice["finish_reason"] != "stop":
             raise Stop("reader")
-        f = json.loads(candidate["content"]["parts"][-1]["text"])
+        f = json.loads(choice["message"]["content"])
         if not isinstance(f, dict) or not {
             "agencies",
             "number",

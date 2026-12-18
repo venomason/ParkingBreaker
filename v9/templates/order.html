@@ -23,7 +23,7 @@
 {% if o.step == 'uploaded' %}<h1>Clear enough to read?</h1>
 <p>Check the agency, number, date and amount. No payment is required.</p>
 <form action="{% url 'change' o.pk 'read' %}" method="post" class="stack">{% include 'formkey.html' %}
-<label class="tick"><input type="checkbox" required name="consent" value="yes">I’m 18 or older and agree to have these images read using Gemini as described in the data notice.</label>
+<label class="tick"><input type="checkbox" required name="consent" value="yes">I’m 18 or older and agree to have these images read using DeepSeek as described in the data notice.</label>
 <button class="primary">Read my ticket</button></form>
 {% else %}
 <div class="eyebrow">Check the details</div>
@@ -102,7 +102,7 @@
 <h1>{% if o.step == 'refused' %}We can’t mail this ticket{% else %}We couldn’t verify this request{% endif %}</h1>
 <p>{{ why }}</p><p class="code">$0.00 charged</p><p>Nothing was sent. If time is short, contact the issuing agency directly using the instructions on your ticket.</p>
 {% if can_retry %}<form method="post" class="stack" action="{% url 'change' o.pk 'read' %}">{% include 'formkey.html' %}
-<label class="tick"><input type="checkbox" name="consent" value="yes" required>I agree to send the same images to Gemini for one more reading.</label>
+<label class="tick"><input type="checkbox" name="consent" value="yes" required>I agree to send the same images to DeepSeek for one more reading.</label>
 <button class="primary">Retry with my saved ticket</button></form>{% endif %}
 <form action="{% url 'change' o.pk 'restart' %}" method="post">{% include 'formkey.html' %}<button class="primary">Start over</button></form>
 {% endif %}</section>

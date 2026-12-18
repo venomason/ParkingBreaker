@@ -37,8 +37,8 @@ def fixtures():
             except Stop:
                 continue
     return {
-        "PB_GEMINI_KEY": "unused",
-        "PB_GEMINI_MODEL": "gemini-synthetic",
+        "PB_DEEPSEEK_API_KEY": "unused",
+        "PB_DEEPSEEK_MODEL": "deepseek-synthetic",
         "PB_OCR_PERMITTED": "yes",
         "PB_STRIPE_KEY": "sk_test_fake",
         "PB_STRIPE_PUBLIC": "pk_test_fake",

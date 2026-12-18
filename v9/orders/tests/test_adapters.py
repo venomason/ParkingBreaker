@@ -79,7 +79,10 @@ class Contracts(TestCase):
         with (
             patch("orders.reader.httpx.post") as post,
             patch.dict(
-                os.environ, PB_GEMINI_KEY="fake", PB_GEMINI_MODEL="gemini-test", PB_OCR_PERMITTED="yes"
+                os.environ,
+                PB_DEEPSEEK_API_KEY="fake",
+                PB_DEEPSEEK_MODEL="deepseek-test",
+                PB_OCR_PERMITTED="yes",
             ),
         ):
             self.client.post(url + "upload/", {"revision": 1, "ticket": payload})
@@ -94,8 +97,8 @@ class Contracts(TestCase):
                 "contest_address": "",
             }
             post.return_value.raise_for_status.return_value.json.return_value = {
-                "candidates": [
-                    {"finishReason": "STOP", "content": {"parts": [{"text": json.dumps(result)}]}}
+                "choices": [
+                    {"finish_reason": "stop", "message": {"content": json.dumps(result)}}
                 ]
             }
             drain()
@@ -120,7 +123,10 @@ class Contracts(TestCase):
         with (
             patch("orders.reader.httpx.post", return_value=httpx.Response(402)) as post,
             patch.dict(
-                os.environ, PB_GEMINI_KEY="fake", PB_GEMINI_MODEL="gemini-test", PB_OCR_PERMITTED="yes"
+                os.environ,
+                PB_DEEPSEEK_API_KEY="fake",
+                PB_DEEPSEEK_MODEL="deepseek-test",
+                PB_OCR_PERMITTED="yes",
             ),
         ):
             drain()

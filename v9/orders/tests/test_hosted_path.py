@@ -73,9 +73,9 @@ class HostedJourney(TestCase):
         config = {
             "PB_MAIL_PROVIDER": "postalform",
             "PB_TIMING": json.dumps(policy),
-            "PB_GEMINI_MODEL": "gemini-mock",
+            "PB_DEEPSEEK_MODEL": "deepseek-mock",
             "PB_OCR_PERMITTED": "yes",
-            "PB_GEMINI_KEY": "mock",
+            "PB_DEEPSEEK_API_KEY": "mock",
             "PB_STRIPE_KEY": "sk_test_mock",
             "PB_STRIPE_WEBHOOK": "synthetic-webhook",
             "PB_POSTALFORM_WEBHOOK": "synthetic-webhook",
@@ -109,8 +109,8 @@ class HostedJourney(TestCase):
                 "contest_address": "",
             }
             ocr.return_value.raise_for_status.return_value.json.return_value = {
-                "candidates": [
-                    {"finishReason": "STOP", "content": {"parts": [{"text": json.dumps(facts)}]}}
+                "choices": [
+                    {"finish_reason": "stop", "message": {"content": json.dumps(facts)}}
                 ]
             }
             c.post(url + "upload/", {"revision": "1", "ticket": attachment()})

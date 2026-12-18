@@ -18,7 +18,6 @@ LABELS = {
     "stripe": "stripe-secret-key",
     "stripe_public": "stripe-publishable-key",
     "lob": "lob-api-key",
-    "gemini": "gemini-api-key",
     "resend": "resend-api-key",
 }
 
@@ -59,8 +58,6 @@ def get(url, token, scheme="bearer"):
     options = {"headers": {"Authorization": "Bearer " + token}}
     if scheme == "lob":
         options = {"auth": (token, "")}
-    if scheme == "google":
-        options = {"headers": {"x-goog-api-key": token}}
     with httpx.Client(timeout=10, follow_redirects=False, trust_env=False) as client:
         result = client.get(url, **options)
         if result.status_code != 200:
@@ -145,16 +142,7 @@ def check(name):
             "v9_hook_observed": hook_present(hooks["data"], name) if "data" in hooks else None,
             "hook_read_http": hooks.get("code", 200),
         }
-    data = get("https://generativelanguage.googleapis.com/v1beta/models?pageSize=100", token, "google")
-    models = [
-        x["name"]
-        for x in data.get("models", [])
-        if "generateContent" in x.get("supportedGenerationMethods", [])
-    ]
-    return {
-        "model_listing_http": data.get("code", 200),
-        "flash_models": [m for m in models if re.fullmatch(r"models/gemini-[0-9.]+-flash(-lite)?", m)],
-    }
+    return {"unknown_provider": True}
 
 
 def main():
@@ -164,7 +152,7 @@ def main():
     if os.getenv("PB_MODE", "demo") != "demo" or os.getenv("PB_HOSTED"):
         raise SystemExit("Run locally")
     results = {}
-    for service in ("resend", "stripe", "lob", "gemini"):
+    for service in ("resend", "stripe", "lob"):
         try:
             results[service] = check(service)
         except Exception as exc:  # noqa: BLE001 - never log API errors or secret contents
