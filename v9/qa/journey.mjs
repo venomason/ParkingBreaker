@@ -197,6 +197,7 @@ async function go(width, issuer, notice, tier) {
       await button("Review packet");
     }
     await page.locator("[name=destination]").check();
+    await page.locator("[name=acknowledge_disclosure]").check();
     await page.locator("[name=agree]").check();
     if (width === 1440) {
       const slider = page.locator(".slide");

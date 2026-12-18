@@ -15,6 +15,7 @@ from .business_calendar import business_days_remaining, is_business_day
 
 LA = ZoneInfo("America/Los_Angeles")
 VERSION = "2026-12-16.1"
+DISCLOSURE_VERSION = "2026-12-18.1"
 # V9-SCOPE: LA metro five issuers in profile; do not shrink to SM-only without owner profile change.
 # V9-DO-NOT: reintroduce physical PS 3811 / PostalForm-only LADOT routing — Lob certified for all five.
 PIN = "3d430c4dd479b5c8fb8e87958c152e01b3b805c2b1da166c9939030af87d7b8f"

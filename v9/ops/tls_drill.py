@@ -245,7 +245,15 @@ def exercise(path, env, db):
         require(digest, "Preview unavailable")
         raw = client.get(url + "file/download/").content
         require(raw.startswith(b"%PDF-"), "Missing approved PDF")
-        submit(client, preview, url + "approve/", agree="yes", destination="yes", proof=digest[1])
+        submit(
+            client,
+            preview,
+            url + "approve/",
+            agree="yes",
+            destination="yes",
+            acknowledge_disclosure="yes",
+            proof=digest[1],
+        )
         cookies = client.cookies
         total = db.execute(
             "select count(*) from orders_action where status='ready' and kind='authorize'"

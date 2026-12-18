@@ -13,7 +13,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from . import packets, posting, reader
 from . import service as workflow
-from .access import allowed, challenge, grant, throttle
+from .access import allowed, challenge, grant, read_allowed, throttle, upload_allowed
 from .configuration import intake_open
 from .forms import DriverForm
 from .models import Challenge, Order
@@ -77,8 +77,8 @@ def create(request):
     return redirect("order", pk=o.pk)
 
 
-def limited():
-    return HttpResponse("Please wait before trying again.", status=429)
+def limited(message="Please wait before trying again."):
+    return HttpResponse(message, status=429)
 
 
 def choices(o, facts):
@@ -345,6 +345,8 @@ def change(request, pk, op):
     try:
         with transaction.atomic():
             if op == "upload" and o.step == "upload":
+                if not upload_allowed(request):
+                    return limited("Too many ticket uploads. Please wait before trying again.")
                 upload_ticket(request, o)
             elif op == "read" and (o.step == "uploaded" or can_retry(o)):
                 if not intake_open():
@@ -357,6 +359,8 @@ def change(request, pk, op):
                     raise ValueError(
                         "The reading limit for this order has been reached. Start a new order with a clearer photo."
                     )
+                if not read_allowed(request):
+                    return limited("Too many ticket reads. Please wait before trying again.")
                 if o.step == "hold":
                     o.revision += 1
                 o.reason = ""
@@ -416,6 +420,10 @@ def change(request, pk, op):
             elif op == "approve" and o.step == "preview":
                 if request.POST.get("destination") != "yes":
                     raise ValueError("Check the initial review address before approving this request.")
+                if request.POST.get("acknowledge_disclosure") != "yes":
+                    raise ValueError(
+                        "Acknowledge the clerical document-preparation and mailing service notice before approving this request."
+                    )
                 if not o.verified and request.POST.get("saved") != "yes":
                     raise ValueError("Save the order number and private recovery key first.")
                 if request.POST.get("agree") != "yes":
@@ -424,6 +432,7 @@ def change(request, pk, op):
                     o,
                     request.POST.get("proof", ""),
                     "slide" if request.POST.get("method") == "slide" else "button",
+                    disclosure_acknowledged=request.POST.get("acknowledge_disclosure") == "yes",
                 )
                 if settings.MODE == "demo" and o.verified:
                     d = read(o)

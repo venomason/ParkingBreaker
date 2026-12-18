@@ -63,6 +63,7 @@
 <form action="{% url 'change' o.pk 'approve' %}" class="stack" method="post" data-commit>
 {% include 'formkey.html' %}{% if recovery_key %}<label class="tick"><input type="checkbox" name="saved" value="yes" required>I saved my order number and private key. I’ll check status myself without email updates.</label>{% endif %}
 <label class="tick"><input type="checkbox" name="destination" value="yes" required>I confirm the initial review address shown above.</label>
+<label class="tick"><input type="checkbox" name="acknowledge_disclosure" value="yes" required><span>I acknowledge Parking Breaker LA is a clerical document-preparation and mailing service, not a law firm, and provides no legal advice or outcome guarantee.</span></label>
 <input type="hidden" name="proof" value="{{ o.proof }}"><input type="hidden" name="method" value="button">
 <label class="tick"><input type="checkbox" name="agree" value="yes" required><span>I approve this packet, destination, service and price. I agree to the <a href="/terms/" target="_blank">Terms of Service and Privacy Policy</a>. I understand Parking Breaker LA does not guarantee agency decisions, delivery or receipt by any deadline.</span></label>
 <p data-proof-error hidden role="alert">A preview page didn’t load. Refresh to check all pages before approval.</p><div class="slide" hidden aria-hidden="true"><span>{% if demo %}Slide to approve sample{% else %}Slide to approve &amp; mail{% endif %}</span><i><svg class="ico"><use href="#arrow"/></svg></i></div>

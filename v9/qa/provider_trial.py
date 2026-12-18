@@ -132,7 +132,7 @@ def exercise(client, tier, transport):
     service.make_packet(o, data)
     o.save()
     with transaction.atomic():
-        service.approve(o, o.proof, "button")
+        service.approve(o, o.proof, "button", disclosure_acknowledged=True)
     require(o.cents == PRICES[tier], "Price mismatch")
 
     def run(kind):
@@ -161,7 +161,7 @@ def exercise(client, tier, transport):
     require(o.payment == "authorized" and o.mail == "none", "Hold not verified")
     run("quote")
     run("send")
-    for _ in range(10):
+    for _ in range(30):
         if o.mail != "submitted":
             break
         time.sleep(3)

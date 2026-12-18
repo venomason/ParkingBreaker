@@ -91,6 +91,7 @@ try {
   await page.locator("[name=code]").fill(await sync("verify"));
   await button("Preview request");
   await page.locator("[name=destination]").check();
+  await page.locator("[name=acknowledge_disclosure]").check();
   await page.locator("[name=agree]").check();
   await page.locator(".pages img").evaluate((el) => el.decode());
   await button("Approve & mail for $23");

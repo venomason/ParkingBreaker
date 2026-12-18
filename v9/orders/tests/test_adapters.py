@@ -152,7 +152,16 @@ class Contracts(TestCase):
         url, o = setup_packet(self.client)
         self.client.post(url + "approve/", {"revision": 1, "proof": o.proof})
         self.assertEqual(Action.objects.count(), 0)
-        self.client.post(url + "approve/", {"revision": 1, "proof": "other", "agree": "yes"})
+        self.client.post(
+            url + "approve/",
+            {
+                "revision": 1,
+                "proof": "other",
+                "agree": "yes",
+                "destination": "yes",
+                "acknowledge_disclosure": "yes",
+            },
+        )
         self.assertEqual(Action.objects.count(), 0)
 
     @override_settings(MODE="test")

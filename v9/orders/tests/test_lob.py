@@ -7,13 +7,14 @@ import json
 import os
 import time
 from copy import deepcopy
+from datetime import timedelta
 from types import SimpleNamespace
 from unittest.mock import patch
 
 from django.test import TestCase, override_settings
 from django.utils import timezone
 
-from orders import lob, providers, reader, recovery, service
+from orders import lob, providers, reader, recovery, service, worker
 from orders.configuration import check_configuration
 from orders.models import Order
 from orders.policy import PRICES, Stop
@@ -43,7 +44,7 @@ class LobTests(TestCase):
         store(order, "evidence", sample_receipt_png(facts["issued"], DEMO["plate"]), "image/png")
         service.make_packet(order, d)
         order.save()
-        service.approve(order, order.proof, "button")
+        service.approve(order, order.proof, "button", disclosure_acknowledged=True)
         d["quote"] = providers.quote(order, d)
         action = service.enqueue(order, "send")
         fields, raw = lob.create_request(order, d, action, providers.destination(order.issuer))
@@ -202,6 +203,73 @@ class LobTests(TestCase):
                 self.assertRaises(ValueError),
             ):
                 recovery.lookup(o, d, attempt)
+
+    def test_slow_render_over_30s_polls_then_single_capture(self):
+        o, d, action, res = self.packet("P3000")
+        o.payment = "authorized"
+        o.expires = timezone.now() + timedelta(days=5)
+        o.mail = "none"
+        o.step = "processing"
+        o.save()
+        o.actions.exclude(pk=action.pk).update(status="done")
+        clock = timezone.now()
+
+        def apply(obj, data, item, result):
+            worker.apply_result(obj, data, item, result)
+            obj.save()
+            item.save()
+
+        with patch("orders.worker.timezone.now", side_effect=lambda: clock):
+            queued = lob.result(o, d, {**res, "status": "queued"}, action.pk)
+            self.assertEqual(queued["status"], "submitted")
+            apply(o, d, action, queued)
+            o.refresh_from_db()
+            self.assertEqual((o.mail, o.payment), ("submitted", "authorized"))
+            self.assertFalse(o.actions.filter(kind="capture").exists())
+            track = o.actions.get(kind="track")
+            for attempt in range(1, 5):
+                clock += timedelta(seconds=15)
+                track.attempts = attempt
+                apply(o, d, track, queued)
+                o.refresh_from_db()
+                track.refresh_from_db()
+                self.assertEqual(track.status, "ready")
+                self.assertFalse(o.actions.filter(kind="capture").exists())
+            # More than 30 seconds have elapsed without acceptance or capture.
+            self.assertGreaterEqual(clock - (o.expires - timedelta(days=5)), timedelta(seconds=60))
+            o.actions.filter(pk=track.pk).update(next_check=clock + timedelta(hours=1))
+            raw = json.dumps(
+                {"body": {**res, "status": "rendered"}, "id": "evt_lob_slow", "mode": "test"}
+            ).encode()
+            stamp = str(int(time.time()))
+            sig = hmac.new(b"fake-lob", stamp.encode() + b"." + raw, hashlib.sha256).hexdigest()
+            notice = self.client.post(
+                "/events/lob/",
+                data=raw,
+                content_type="application/json",
+                HTTP_LOB_SIGNATURE=sig,
+                HTTP_LOB_SIGNATURE_TIMESTAMP=stamp,
+            )
+            self.assertEqual(notice.status_code, 204)
+            track.refresh_from_db()
+            self.assertLessEqual(track.next_check, timezone.now() + timedelta(seconds=1))
+            rendered = lob.result(o, d, {**res, "status": "rendered"}, action.pk)
+            self.assertEqual(rendered["status"], "accepted")
+            apply(o, d, track, rendered)
+            o.refresh_from_db()
+            self.assertEqual(o.mail, "accepted")
+            self.assertEqual(o.actions.filter(kind="capture").count(), 1)
+            capture = o.actions.get(kind="capture")
+            o.actions.filter(pk=capture.pk).update(next_check=timezone.now() - timedelta(seconds=1))
+            with patch(
+                "orders.providers.pay", return_value={"status": "captured", "pi": "pi_slow"}
+            ) as pay:
+                self.assertTrue(worker.run_one())
+            o.refresh_from_db()
+            self.assertEqual(pay.call_count, 1)
+            self.assertEqual((o.payment, o.mail, o.step), ("captured", "accepted", "receipt"))
+            self.assertEqual(o.actions.filter(kind="capture").count(), 1)
+            self.assertEqual(o.actions.filter(kind="send").count(), 1)
 
     def test_signed_hint_replay_and_stale_callback(self):
         o, d, a, res = self.packet()

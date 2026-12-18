@@ -60,6 +60,7 @@ class Order(models.Model):
     mail = models.CharField(max_length=30, default="none")
     replacement = models.BooleanField(default=False)
     alert = models.CharField(max_length=60, blank=True, db_index=True)
+    legal_hold = models.BooleanField(default=False)
     operator = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True)
     due = models.DateTimeField(null=True)
     identity = models.CharField(max_length=64, blank=True)
@@ -93,11 +94,23 @@ class Approval(models.Model):
     revision = models.PositiveIntegerField()
     digest = models.CharField(max_length=64)
     terms = models.CharField(max_length=40)
+    disclosure_acknowledged = models.BooleanField(default=False)
+    disclosure_version = models.CharField(max_length=64, default="")
     created = models.DateTimeField(auto_now_add=True)
     method = models.CharField(max_length=20)
 
     class Meta:
         unique_together = (("order", "revision"),)
+
+
+class PurgeAudit(models.Model):
+    """Non-PII tombstone for a completed single-order CCPA purge."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4)
+    order_id = models.UUIDField(db_index=True)
+    reason = models.CharField(max_length=200)
+    command = models.CharField(max_length=200)
+    created = models.DateTimeField(auto_now_add=True)
 
 
 class Action(models.Model):

@@ -1,3 +1,4 @@
+import ipaddress
 import os
 import secrets
 from datetime import timedelta
@@ -29,9 +30,31 @@ def allowed(request, pk, lock=False):
     return o
 
 
+def client_address(request):
+    """Resolve the real client IP only from an explicitly trusted local TLS proxy."""
+    remote = (request.META.get("REMOTE_ADDR") or "").strip()
+    if os.environ.get("PB_TRUST_TLS_PROXY") == "yes" and remote in ("127.0.0.1", "::1"):
+        forwarded = (request.META.get("HTTP_X_FORWARDED_FOR") or "").strip()
+        if forwarded and "," not in forwarded:
+            try:
+                return str(ipaddress.ip_address(forwarded))
+            except ValueError:
+                pass
+    return remote
+
+
+def _limit(name, default):
+    raw = os.environ.get(name, "").strip()
+    try:
+        value = int(raw)
+    except ValueError:
+        return default
+    return value if 1 <= value <= 1_000_000 else default
+
+
 def throttle(request, bucket, max_count=30, seconds=600, target=""):
     now = timezone.now()
-    key = fingerprint(bucket + "|" + (target or request.META.get("REMOTE_ADDR", "")))
+    key = fingerprint(bucket + "|" + (target or client_address(request)))
     with transaction.atomic():
         lim, _ = Limit.objects.select_for_update().get_or_create(
             key=key, defaults={"expires": now + timedelta(seconds=seconds)}
@@ -44,6 +67,27 @@ def throttle(request, bucket, max_count=30, seconds=600, target=""):
         lim.hits += 1
         lim.save()
     return True
+
+
+def throttle_session(request, bucket, max_count=30, seconds=600):
+    if not request.session.session_key:
+        request.session.save()
+    return throttle(request, bucket, max_count, seconds, "session:" + request.session.session_key)
+
+
+def upload_allowed(request):
+    return throttle(request, "upload-ip", _limit("PB_UPLOAD_IP_MAX", 8), 600) and throttle_session(
+        request, "upload-session", _limit("PB_UPLOAD_SESSION_MAX", 4), 600
+    )
+
+
+def read_allowed(request):
+    return (
+        throttle(request, "read-ip", _limit("PB_READ_IP_MAX", 4), 600)
+        and throttle_session(request, "read-session", _limit("PB_READ_SESSION_MAX", 2), 600)
+        and throttle(request, "ocr-global-hour", _limit("PB_OCR_GLOBAL_HOURLY", 60), 3600, "global")
+        and throttle(request, "ocr-global-day", _limit("PB_OCR_GLOBAL_DAILY", 300), 86400, "global")
+    )
 
 
 def challenge(request, o, email, purpose):

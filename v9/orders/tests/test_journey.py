@@ -18,7 +18,8 @@ from pypdf import PdfReader
 
 from orders import providers
 from orders.models import Action, Approval, Order
-from orders.policy import PIN
+from orders.policy import DISCLOSURE_VERSION, PIN
+from orders.service import approve as approve_order
 from orders.service import prepare_replacement
 from orders.vault import contents, read, write
 from orders.views import DEMO
@@ -87,7 +88,13 @@ def setup_packet(client, city="santa_monica", tier="P2300", window=21, attach=Fa
 def commit(client, url, o):
     response = client.post(
         url + "approve/",
-        {"revision": o.revision, "proof": o.proof, "agree": "yes", "destination": "yes"},
+        {
+            "revision": o.revision,
+            "proof": o.proof,
+            "agree": "yes",
+            "destination": "yes",
+            "acknowledge_disclosure": "yes",
+        },
     )
     assert response.status_code == 302
 
@@ -279,6 +286,40 @@ class Integrity(TestCase):
         self.assertEqual(
             Client(enforce_csrf_checks=True).post(self.url + "approve/", {}).status_code, 403
         )
+
+    def test_approval_requires_explicit_clerical_disclosure_acknowledgment(self):
+        url, o = setup_packet(self.client)
+        base = {
+            "revision": o.revision,
+            "proof": o.proof,
+            "agree": "yes",
+            "destination": "yes",
+        }
+        for missing in ({}, {"acknowledge_disclosure": "no"}):
+            response = self.client.post(url + "approve/", {**base, **missing})
+            self.assertEqual(response.status_code, 302)
+            self.assertFalse(Approval.objects.exists())
+            self.assertFalse(Action.objects.exists())
+            o.refresh_from_db()
+            self.assertEqual((o.step, o.payment), ("preview", "none"))
+        with self.assertRaises(ValueError):
+            approve_order(o, o.proof, "button")
+        self.assertFalse(Approval.objects.exists())
+        self.assertFalse(Action.objects.exists())
+        preview = self.client.get(url)
+        self.assertContains(preview, "acknowledge_disclosure")
+        self.assertContains(preview, "clerical document-preparation and mailing service, not a law firm")
+        self.assertContains(preview, "provides no legal advice or outcome guarantee")
+        response = self.client.post(url + "approve/", {**base, "acknowledge_disclosure": "yes"})
+        self.assertEqual(response.status_code, 302)
+        approval = Approval.objects.get()
+        self.assertTrue(approval.disclosure_acknowledged)
+        self.assertEqual(approval.disclosure_version, DISCLOSURE_VERSION)
+        o.refresh_from_db()
+        self.assertEqual(o.step, "processing")
+        self.assertEqual(o.payment, "authorizing")
+        self.assertTrue(o.actions.filter(kind="authorize").exists())
+        self.assertEqual(Action.objects.filter(kind="authorize").count(), 1)
 
     def test_refusal(self):
         res = self.client.post("/orders/", {"sample": "torrance"}, follow=True)

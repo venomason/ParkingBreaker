@@ -13,6 +13,7 @@ from . import offices, packets
 from .configuration import permits_new_work
 from .models import Action, Approval, Challenge, Event
 from .policy import (
+    DISCLOSURE_VERSION,
     LA,
     PIN,
     PRICES,
@@ -262,7 +263,13 @@ def approved(o, d, *, committing=False):
             raise Stop("service")
     if assess(d["facts"], timezone.now(), intake=committing)[0] != o.issuer or o.proof != binding(o, d):
         raise Stop("conflict")
-    approval = o.approvals.filter(revision=o.revision, terms=VERSION, digest=o.proof).first()
+    approval = o.approvals.filter(
+        revision=o.revision,
+        terms=VERSION,
+        digest=o.proof,
+        disclosure_acknowledged=True,
+        disclosure_version=DISCLOSURE_VERSION,
+    ).first()
     if not approval:
         raise Stop("service")
     return timing(
@@ -270,7 +277,7 @@ def approved(o, d, *, committing=False):
     )
 
 
-def approve(o, proof, method):
+def approve(o, proof, method, *, disclosure_acknowledged=False):
     if not (
         settings.INTAKE
         and settings.DISPATCH
@@ -278,6 +285,11 @@ def approve(o, proof, method):
         and permits_new_work()
     ):
         raise Stop("service")
+    if not disclosure_acknowledged:
+        raise ValueError(
+            "I acknowledge Parking Breaker LA is a clerical document-preparation and mailing service, "
+            "not a law firm, and provides no legal advice or outcome guarantee."
+        )
     if o.step != "preview" or not proof or not secrets.compare_digest(o.proof, proof):
         raise Stop("conflict")
     d = read(o)
@@ -290,7 +302,15 @@ def approve(o, proof, method):
     ):
         raise Stop("service")
     with transaction.atomic():
-        Approval.objects.create(order=o, revision=o.revision, digest=proof, terms=VERSION, method=method)
+        Approval.objects.create(
+            order=o,
+            revision=o.revision,
+            digest=proof,
+            terms=VERSION,
+            disclosure_acknowledged=True,
+            disclosure_version=DISCLOSURE_VERSION,
+            method=method,
+        )
         schedule = approved(o, d, committing=True)
         if settings.MODE == "live":
             # The background refresh must agree before reserving money. Never
