@@ -8,6 +8,36 @@ def current_mode():
     return settings.MODE
 
 
+class ImmutableRecordError(RuntimeError):
+    """Raised when code attempts to mutate or delete an append-only record."""
+
+
+class ImmutableQuerySet(models.QuerySet):
+    def update(self, **kwargs):
+        raise ImmutableRecordError("Immutable records cannot be updated")
+
+    def delete(self):
+        raise ImmutableRecordError("Immutable records cannot be deleted")
+
+
+def _check_non_negative_int(value, name, nullable=False):
+    if value is None and nullable:
+        return
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValueError(f"{name} must be an integer")  # noqa: TRY004 - validated on save
+    if value < 0:
+        raise ValueError(f"{name} must be non-negative")
+
+
+def _check_text(value, name, max_length=None, non_empty=True):
+    if not isinstance(value, str):
+        raise ValueError(f"{name} must be a string")  # noqa: TRY004 - validated on save
+    if non_empty and not value.strip():
+        raise ValueError(f"{name} must not be empty")
+    if max_length is not None and len(value) > max_length:
+        raise ValueError(f"{name} exceeds {max_length} characters")
+
+
 class Order(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     environment = models.CharField(max_length=8, default=current_mode)
@@ -47,7 +77,7 @@ class Order(models.Model):
 class Artifact(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4)
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="files")
-    role = models.CharField(max_length=16)
+    role = models.CharField(max_length=32)
     content = models.BinaryField()
     mime = models.CharField(max_length=36)
     digest = models.CharField(max_length=64)
@@ -162,3 +192,108 @@ class PilotReservation(models.Model):
 
     class Meta:
         unique_together = (("order", "revision"),)
+
+
+class AiCall(models.Model):
+    """Append-only AI usage metadata. Never stores prompts, responses or raw text."""
+
+    ROLE_INTAKE = "intake"
+    ROLE_FORMALIZE = "formalize"
+    ROLE_CHECK = "check"
+    ROLE_OTHER = "other"
+    ROLE_CHOICES = (
+        (ROLE_INTAKE, "Intake"),
+        (ROLE_FORMALIZE, "Formalize"),
+        (ROLE_CHECK, "Check"),
+        (ROLE_OTHER, "Other"),
+    )
+    ROLES = frozenset({ROLE_INTAKE, ROLE_FORMALIZE, ROLE_CHECK, ROLE_OTHER})
+
+    order = models.ForeignKey(
+        Order, null=True, blank=True, on_delete=models.SET_NULL, related_name="ai_calls"
+    )
+    provider = models.CharField(max_length=64)
+    model = models.CharField(max_length=128)
+    role = models.CharField(max_length=16, choices=ROLE_CHOICES, default=ROLE_OTHER)
+    status = models.CharField(max_length=32)
+    input_tokens = models.PositiveIntegerField(default=0)
+    output_tokens = models.PositiveIntegerField(default=0)
+    cached_tokens = models.PositiveIntegerField(null=True, blank=True)
+    cost_cents = models.PositiveIntegerField(null=True, blank=True)
+    created = models.DateTimeField(auto_now_add=True)
+
+    objects = ImmutableQuerySet.as_manager()
+
+    class Meta:
+        indexes = (
+            models.Index(fields=("order", "created"), name="orders_aica_order_created_idx"),
+            models.Index(fields=("provider", "created"), name="orders_aica_provider_idx"),
+            models.Index(fields=("role", "created"), name="orders_aica_role_created_idx"),
+        )
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding or self.pk is not None:
+            raise ImmutableRecordError("AiCall records are append-only")
+        _check_text(self.provider, "provider", max_length=64)
+        _check_text(self.model, "model", max_length=128)
+        if self.role not in self.ROLES:
+            raise ValueError("role must be intake, formalize, check or other")
+        _check_text(self.status, "status", max_length=32)
+        _check_non_negative_int(self.input_tokens, "input_tokens")
+        _check_non_negative_int(self.output_tokens, "output_tokens")
+        _check_non_negative_int(self.cached_tokens, "cached_tokens", nullable=True)
+        _check_non_negative_int(self.cost_cents, "cost_cents", nullable=True)
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise ImmutableRecordError("AiCall records are append-only")
+
+
+class ArticulationRecord(models.Model):
+    """Immutable approval record for the statement articulation pipeline."""
+
+    MODE_FORMALIZE = "formalize"
+    MODE_VERBATIM = "verbatim"
+    MODE_CHOICES = (
+        (MODE_FORMALIZE, "Formalize"),
+        (MODE_VERBATIM, "Verbatim"),
+    )
+    MODES = frozenset({MODE_FORMALIZE, MODE_VERBATIM})
+
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="articulation_records")
+    revision = models.PositiveIntegerField()
+    original_text = models.TextField()
+    formalized_text = models.TextField()
+    approved_text = models.TextField()
+    check_json = models.JSONField(default=dict)
+    approved_sha256 = models.CharField(max_length=64)
+    original_sha256 = models.CharField(max_length=64)
+    formalized_sha256 = models.CharField(max_length=64)
+    language = models.CharField(max_length=16, default="en")
+    mode = models.CharField(max_length=16, choices=MODE_CHOICES, default=MODE_FORMALIZE)
+    created = models.DateTimeField(auto_now_add=True)
+
+    objects = ImmutableQuerySet.as_manager()
+
+    class Meta:
+        ordering = ("-created", "-id")
+        indexes = (models.Index(fields=("order", "created"), name="orders_artic_order_created_idx"),)
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding or self.pk is not None:
+            raise ImmutableRecordError("Articulation records are immutable")
+        _check_non_negative_int(self.revision, "revision")
+        for name in ("original_text", "formalized_text", "approved_text"):
+            if not isinstance(getattr(self, name), str):
+                raise ValueError(f"{name} must be a string")  # noqa: TRY004 - validated on save
+        if self.check_json is None:
+            raise ValueError("check_json must not be None")
+        for name in ("approved_sha256", "original_sha256", "formalized_sha256"):
+            _check_text(getattr(self, name), name, max_length=64)
+        _check_text(self.language, "language", max_length=16)
+        if self.mode not in self.MODES:
+            raise ValueError("mode must be formalize or verbatim")
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise ImmutableRecordError("Articulation records are immutable")

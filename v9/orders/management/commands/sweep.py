@@ -12,6 +12,10 @@ from orders.policy import KIT
 from orders.service import event
 from orders.status import dispatch_state
 
+# Statement articulation evidence survives private-content cleanup.
+# AiCall, ArticulationRecord and Approval rows are never deleted by sweep.
+PRESERVED_ARTIFACT_ROLES = frozenset({"statement_original", "statement_formalized", "statement_check"})
+
 
 class Command(BaseCommand):
     help = "Escalate pending mail and purge expired private content"
@@ -59,7 +63,7 @@ class Command(BaseCommand):
                 ).exists():
                     continue
                 Correspondence.objects.filter(order=o).delete()
-                o.files.all().delete()
+                o.files.exclude(role__in=PRESERVED_ARTIFACT_ROLES).delete()
                 o.challenge_set.all().delete()
                 o.data = b""
                 o.verified = ""
