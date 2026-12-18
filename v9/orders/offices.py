@@ -1,5 +1,6 @@
 """Evidence for review offices, scoped to the reviewed issuing authority and stage."""
 
+import re
 from datetime import UTC, datetime, timedelta
 
 from django.conf import settings
@@ -21,7 +22,12 @@ REVIEWED = {"santa_monica": (SM_WEB, SM_FORM), "lasd": (LASD_FORM,)}
 
 
 def fresh(at, now):
-    if not at or timezone.is_naive(at) or timezone.is_naive(now):
+    if (
+        not isinstance(at, datetime)
+        or not isinstance(now, datetime)
+        or timezone.is_naive(at)
+        or timezone.is_naive(now)
+    ):
         return False
     age = now.astimezone(UTC) - at.astimezone(UTC)
     return (
@@ -30,12 +36,53 @@ def fresh(at, now):
     )
 
 
+def pinned_urls(issuer):
+    profile = PROFILES.get(issuer)
+    urls = profile.get("review_sources") if isinstance(profile, dict) else None
+    if not isinstance(urls, (list, tuple)) or not all(isinstance(url, str) for url in urls):
+        return ()
+    return tuple(urls)
+
+
+def _fold_quote(text):
+    return text.replace("’", "'")
+
+
 def matches(issuer, quote):
+    profile = PROFILES.get(issuer)
+    if not isinstance(profile, dict) or not isinstance(quote, str):
+        return False
+    lines = profile.get("mail", {}).get("lines")
+    if not isinstance(lines, (list, tuple)) or not all(isinstance(line, str) for line in lines):
+        return False
+    expected = " ".join(lines)
     return (
-        issuer in PROFILES
-        and isinstance(quote, str)
-        and quote.replace("’", "'") == " ".join(PROFILES[issuer]["mail"]["lines"]).replace("’", "'")
+        quote == quote.strip()
+        and "\n" not in quote
+        and "\r" not in quote
+        and "\t" not in quote
+        and quote.isprintable()
+        and _fold_quote(quote) == _fold_quote(expected)
     )
+
+
+def valid_sources(issuer, documents):
+    if issuer not in REVIEWED or not isinstance(documents, list):
+        return False
+    if len(documents) != len(REVIEWED[issuer]):
+        return False
+    urls = pinned_urls(issuer)
+    if len(urls) != len(REVIEWED[issuer]) or len(set(urls)) != len(urls):
+        return False
+    for doc, url, section in zip(documents, urls, REVIEWED[issuer], strict=True):
+        if not isinstance(doc, dict):
+            return False
+        if doc.get("url") != url or doc.get("section") != section:
+            return False
+        document = doc.get("document")
+        if not isinstance(document, str) or not re.fullmatch(r"[0-9a-f]{64}", document):
+            return False
+    return True
 
 
 def inspect(issuer):
@@ -44,8 +91,11 @@ def inspect(issuer):
     documents = []
     quote = None
     profile = PROFILES[issuer]
+    expected_urls = pinned_urls(issuer)
+    if len(expected_urls) != len(REVIEWED[issuer]) or len(set(expected_urls)) != len(expected_urls):
+        raise Stop("source")
     for i, (url, raw_hash, text) in enumerate(sources.source_text(issuer)):
-        if i >= len(REVIEWED[issuer]) or url != profile["review_sources"][i]:
+        if i >= len(REVIEWED[issuer]) or url != expected_urls[i]:
             raise Stop("source")
         if issuer == "santa_monica" and i == 0:
             if text.count(SM_START) != 1 or text.count(SM_END) != 1:
@@ -65,7 +115,7 @@ def inspect(issuer):
         if actual != REVIEWED[issuer][i]:
             raise Stop("source")
         documents.append({"url": url, "document": raw_hash, "section": actual})
-    if len(documents) != len(REVIEWED[issuer]) or not matches(issuer, quote):
+    if not valid_sources(issuer, documents) or not matches(issuer, quote):
         raise Stop("source")
     return {"issuer": issuer, "pin": PIN, "quote": quote, "sources": documents}
 
@@ -85,7 +135,9 @@ def check(issuer, *, force=False):
             data = inspect(issuer)
             if not fresh(now, timezone.now()):
                 raise Stop("source")
-            row.evidence = {**data, "checked": now.isoformat(), "kind": "official"}
+            evidence = {**data, "checked": now.isoformat(), "kind": "official"}
+            validate(issuer, evidence, official=True)
+            row.evidence = evidence
             row.checked = now
             row.retry_after = None
         except Exception:  # noqa: BLE001 - source errors always invalidate the cached destination
@@ -124,23 +176,23 @@ def validate(issuer, proof, *, official=False):
         if proof.get("kind") != "sample":
             raise Stop("source")
         return
-    import re
-
+    if issuer not in REVIEWED:
+        raise Stop("source")
     try:
+        kind = proof["kind"]
         documents = proof["sources"]
         recorded = datetime.fromisoformat(proof["checked"])
-        if (
-            proof["kind"] != "official"
-            or issuer not in REVIEWED
-            or [x["url"] for x in documents] != PROFILES[issuer]["review_sources"]
-            or tuple(x["section"] for x in documents) != REVIEWED[issuer]
-            or not all(re.fullmatch(r"[0-9a-f]{64}", x["document"]) for x in documents)
-            or timezone.is_naive(recorded)
-            or recorded > timezone.now()
-        ):
-            raise Stop("source")
     except (KeyError, TypeError, ValueError) as exc:
         raise Stop("source") from exc
+    now = timezone.now()
+    if (
+        kind != "official"
+        or timezone.is_naive(recorded)
+        or recorded > now
+        or not fresh(recorded, now)
+        or not valid_sources(issuer, documents)
+    ):
+        raise Stop("source")
 
 
 def available_now(issuer, row):
@@ -156,7 +208,11 @@ def available_now(issuer, row):
 def confirm_current(issuer, original):
     validate(issuer, original, official=True)
     row = OfficeCheck.objects.filter(issuer=issuer).first()
-    if not available_now(issuer, row) or row.evidence["quote"] != original["quote"]:
+    if (
+        not available_now(issuer, row)
+        or row.evidence["quote"] != original["quote"]
+        or row.evidence["sources"] != original["sources"]
+    ):
         raise Stop("source")
 
 
@@ -167,8 +223,10 @@ def before_effect(issuer, original, kind):
     # Fetch afresh just before each irreversible create, even on the same day.
     current = check(issuer, force=kind == "send")
     validate(issuer, current)
-    if current["quote"] != original["quote"] or not fresh(
-        datetime.fromisoformat(current["checked"]), timezone.now()
+    if (
+        current["quote"] != original["quote"]
+        or current["sources"] != original["sources"]
+        or not fresh(datetime.fromisoformat(current["checked"]), timezone.now())
     ):
         raise Stop("source")
     return current
