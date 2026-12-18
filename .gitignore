@@ -1,6 +1,7 @@
 # This repository contains v9 only. Never index other checkouts or desktop data.
 /*
 !/.gitignore
+!/README.md
 !/docs/
 /docs/*
 !/docs/v9/

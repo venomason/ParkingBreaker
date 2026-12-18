@@ -1,6 +1,6 @@
 # Parking Breaker LA · v9
 
-[Current qualification record](../docs/v9/STATUS.md) · [Approved plan](../docs/v9/IMPLEMENTATION-PLAN.md) · [Policy and sources](../docs/v9/build-kit/AUDIT-RULE-REGISTER.md)
+[Launch path](../docs/v9/LAUNCH-PATH.md) · [Qualification record](../docs/v9/STATUS.md) · [Policy index](../docs/v9/ONE-MIND.md) · [Rule register](../docs/v9/build-kit/AUDIT-RULE-REGISTER.md)
 
 The local preview uses fictional orders. It never calls a reader, sends email, charges a card or mails a letter. Use fictional details and synthetic attachments. Keep the sibling `docs/v9/build-kit/issuers.la-metro.json` with this directory. Startup checks its SHA-256 fingerprint. The production start guard remains closed.
 
@@ -91,9 +91,12 @@ This does not exercise browser card authentication, signed remote callbacks, SMT
 | Files | Responsibility |
 | --- | --- |
 | `orders/policy.py` | Printed issuer, exclusions, notice match, LA dates, service choices and live guard |
+| `orders/sources.py`, `orders/offices.py` | Pinned HTTPS source fetching, SSRF/redirect guards, section digests and LA-day freshness |
 | `orders/configuration.py` | Offline provider, sender, spend limit and service calendar validation |
 | `orders/status.py` | Customer payment and mailing states and a history of recorded events |
-| `orders/reader.py` | Consent-bound extraction, page references, deterministic samples and schema checks |
+| `orders/llm.py`, `orders/reader.py` | Single-attempt DeepSeek gateway, 8k input token cap, strict usage parsing and excerpt checks |
+| `orders/ai_log.py`, `orders/articulation_check.py` | Immutable `AiCall`/`ArticulationRecord` audit helpers and deterministic restatement fidelity checks |
+| `orders/billing/` | Pre-flight balance snapshots, shortfall queueing and refill circuit breakers |
 | `orders/forms.py`, `orders/views.py`, `templates/`, `assets/` | Customer input, navigation, accessible approval, evidence ordering and recovery |
 | `orders/packets.py`, `orders/vault.py` | Original bytes, file checks, encrypted storage, page rendering and printing |
 | `orders/service.py`, `orders/models.py` | Revisions, frozen approval, duplicate prevention and action records |
