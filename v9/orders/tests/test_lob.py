@@ -298,3 +298,92 @@ class LobTests(TestCase):
         self.assertEqual(o.actions.filter(kind="lookup_send").count(), 1)
         self.assertFalse(o.actions.filter(kind="capture").exists())
         self.assertEqual(o.events.filter(code="provider_reference").count(), 1)
+
+    def test_redacted_lob_callback_resolves_by_stored_letter_id(self):
+        o, d, action, res = self.packet()
+        d["mail_id"] = res["id"]
+        write(o, d)
+        o.mail = "submitted"
+        o.payment = "authorized"
+        o.expires = timezone.now() + timedelta(days=5)
+        o.step = "processing"
+        o.save()
+        action.status = "done"
+        action.save()
+        track = service.enqueue(o, "track", 60)
+        payload = {
+            "id": "evt_lob_redacted",
+            "mode": "test",
+            "body": {
+                "id": res["id"],
+                "object": "letter",
+                "status": "rendered",
+                # Lob redacts metadata (and to/from) from signed webhooks by default.
+                "metadata": {},
+            },
+        }
+        raw = json.dumps(payload).encode()
+        stamp = str(int(time.time()))
+        sig = hmac.new(b"fake-lob", stamp.encode() + b"." + raw, hashlib.sha256).hexdigest()
+        notice = self.client.post(
+            "/events/lob/",
+            data=raw,
+            content_type="application/json",
+            HTTP_LOB_SIGNATURE=sig,
+            HTTP_LOB_SIGNATURE_TIMESTAMP=stamp,
+        )
+        self.assertEqual(notice.status_code, 204)
+        track.refresh_from_db()
+        self.assertLessEqual(track.next_check, timezone.now() + timedelta(seconds=1))
+        self.assertTrue(o.events.filter(code="provider_notice").exists())
+        self.assertFalse(o.actions.filter(kind="capture").exists())
+
+    def test_redacted_callback_without_matching_letter_is_rejected(self):
+        o, d, _action, res = self.packet()
+        d["mail_id"] = res["id"]
+        write(o, d)
+        o.mail = "submitted"
+        o.save()
+        payload = {
+            "id": "evt_lob_unknown",
+            "mode": "test",
+            "body": {"id": "ltr_unknown1234", "object": "letter", "status": "rendered", "metadata": {}},
+        }
+        raw = json.dumps(payload).encode()
+        stamp = str(int(time.time()))
+        sig = hmac.new(b"fake-lob", stamp.encode() + b"." + raw, hashlib.sha256).hexdigest()
+        notice = self.client.post(
+            "/events/lob/",
+            data=raw,
+            content_type="application/json",
+            HTTP_LOB_SIGNATURE=sig,
+            HTTP_LOB_SIGNATURE_TIMESTAMP=stamp,
+        )
+        self.assertEqual(notice.status_code, 409)
+        self.assertFalse(o.events.filter(code="provider_notice").exists())
+
+    def test_funding_hold_is_not_mailing_acceptance(self):
+        o, d, a, res = self.packet("P3000")
+        d["quote"]["mode"] = "live"
+        with override_settings(MODE="live"):
+            for status in ("funding_hold", "waiting_for_funds"):
+                held = lob.result(o, d, {**res, "status": status}, a.pk)
+                self.assertEqual(held["status"], "submitted")
+                self.assertEqual(held["mail_id"], res["id"])
+                self.assertNotIn("scans", held)
+            # A non-cleared Lob Credits funding status suppresses acceptance even
+            # when the letter's status/tracking fields look rendered or in transit.
+            held = lob.result(
+                o, d, {**res, "status": "rendered", "lob_credits_funding_status": "held"}, a.pk
+            )
+            self.assertEqual(held["status"], "submitted")
+            self.assertNotIn("scans", held)
+            with self.assertRaises(ValueError):
+                lob.result(o, d, {**res, "status": "some_unknown_status"}, a.pk)
+        # Test-mode rendered proofs are accepted only when not on funding hold.
+        d["quote"]["mode"] = "test"
+        self.assertEqual(lob.result(o, d, res, a.pk)["status"], "accepted")
+        self.assertEqual(
+            lob.result(o, d, {**res, "lob_credits_funding_status": "held"}, a.pk)["status"],
+            "submitted",
+        )

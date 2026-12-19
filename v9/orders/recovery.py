@@ -27,7 +27,7 @@ def notice_reference(o, d, provider, obj):
     action = o.actions.filter(
         kind=source, revision=o.revision, status__in=["running", "unknown"]
     ).first()
-    if not action or obj["metadata"].get("operation") != str(action.pk):
+    if not action or (obj.get("metadata") or {}).get("operation") != str(action.pk):
         return False
     hints = d.setdefault("recovery_refs", {})
     key = str(action.pk)

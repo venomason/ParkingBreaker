@@ -207,8 +207,18 @@ def result(o, d, res, operation, expected=None):
     for who in ("to", "from"):
         match_address(quote[who], res[who])
     status = res["status"]
-    check(status in ("processed", "rendered", "created", "queued") and not res.get("failure_reason"))
-    if status == "rendered":
+    # Lob's Print & Mail API still returns 200 OK and creates the letter when a
+    # Lob Credits threshold refill misses and the piece lands on Funding Hold.
+    # A held letter is never accepted mailing evidence and must never be captured.
+    funding = res.get("lob_credits_funding_status")
+    held = status in ("funding_hold", "waiting_for_funds") or (
+        isinstance(funding, str) and funding not in ("", "cleared")
+    )
+    check(
+        status in ("processed", "rendered", "created", "queued", "funding_hold", "waiting_for_funds")
+        and not res.get("failure_reason")
+    )
+    if status == "rendered" and not held:
         check(
             res["carrier"] == "USPS"
             and isinstance(res["thumbnails"], list)
@@ -216,9 +226,9 @@ def result(o, d, res, operation, expected=None):
         )
     # A rendered test proof has no USPS scan. It must never become real posting evidence.
     outcome = "submitted"
-    if status == "rendered" and settings.MODE == "test":
+    if status == "rendered" and settings.MODE == "test" and not held:
         outcome = "accepted"
-    if status == "rendered" and settings.MODE == "live":
+    if status == "rendered" and settings.MODE == "live" and not held:
         events = res.get("tracking_events") or []
         names = {e["name"] for e in events if e.get("type") in ("normal", "certified")}
         if "Returned to Sender" in names:
@@ -245,7 +255,7 @@ def result(o, d, res, operation, expected=None):
         "postal_code": actual["address_zip"],
         "countryCode": "US",
     }
-    if settings.MODE == "live" and status == "rendered" and o.tier == "P3000":
+    if settings.MODE == "live" and status == "rendered" and not held and o.tier == "P3000":
         from .correspondence import TRACKING
 
         result["scans"] = [

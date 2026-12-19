@@ -5,6 +5,7 @@ import os
 import re
 import time
 
+from cryptography.exceptions import InvalidTag
 from django.conf import settings
 from django.contrib.auth.decorators import user_passes_test
 from django.contrib.auth.forms import AuthenticationForm
@@ -36,6 +37,28 @@ def signature_valid(raw, header, secret, now):
         return False
     expected = hmac.new(secret.encode(), dates[0].encode() + b"." + raw, hashlib.sha256).hexdigest()
     return any(k == "v1" and hmac.compare_digest(v.encode(), expected.encode()) for k, v in parts)
+
+
+def find_lob_order(letter_id):
+    """Resolve a Lob letter webhook that arrived without redacted metadata.
+
+    Lob redacts PII (metadata, to/from) from signed webhook payloads by default.
+    The letter id is verified against the dispatch already stored for the order.
+    """
+    matches = []
+    for order in Order.objects.select_for_update().filter(
+        environment=settings.MODE,
+        mail__in=("pending", "submitted", "accepted", "delivered", "returned"),
+    ):
+        if not order.data:
+            continue
+        try:
+            data = read(order)
+        except (InvalidTag, ValueError, TypeError):
+            continue
+        if data.get("mail_id") == letter_id:
+            matches.append(order)
+    return matches[0] if len(matches) == 1 else None
 
 
 @csrf_exempt
@@ -82,20 +105,30 @@ def callback(request, provider):
                 raise ValueError
         elif obj.get("mode") != settings.MODE:
             raise ValueError
-        metadata = obj["metadata"]
+        metadata = obj.get("metadata") or {}
+        if not isinstance(metadata, dict):
+            raise TypeError
         import uuid
 
-        oid = uuid.UUID(metadata["order"])
+        if metadata.get("order"):
+            oid = uuid.UUID(metadata["order"])
+            o = get_object_or_404(Order.objects.select_for_update(), pk=oid, environment=settings.MODE)
+        elif provider == "lob":
+            # Redacted Lob callbacks carry no order metadata; resolve by stored letter id.
+            o = find_lob_order(obj["id"])
+            if o is None:
+                return HttpResponse(status=409)
+        else:
+            raise KeyError
     except (ValueError, KeyError, TypeError, AttributeError):
         return HttpResponse(status=400)
-    o = get_object_or_404(Order.objects.select_for_update(), pk=oid, environment=settings.MODE)
     ref = f"{provider}:{settings.MODE}:{eid}"
     if Event.objects.filter(ref=ref).exists():
         return HttpResponse(status=204)
     d = read(o)
     if provider != "stripe" and provider != d.get("mail_provider", "postalform"):
         return HttpResponse(status=409)
-    if not o.proof or metadata.get("proof") != o.proof or o.step == "expired":
+    if not o.proof or metadata.get("proof") not in (None, "", o.proof) or o.step == "expired":
         return HttpResponse(status=409)
     known = d.get("pi" if provider == "stripe" else "mail_id")
     if not known:
