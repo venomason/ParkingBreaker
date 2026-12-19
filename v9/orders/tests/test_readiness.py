@@ -187,6 +187,7 @@ class PrivateStatus(TestCase):
             code = self.client.session["sample_code:" + oid]
             self.assertContains(self.client.get(url), code)
             self.client.post(url + "verify/", {"revision": 1, "code": code})
+            self.client.post(url + "statement/", {"revision": 1, "choice": "original"})
             self.assertEqual(Order.objects.get(pk=oid).step, "preview")
             self.assertNotIn("sample_code:" + oid, self.client.session)
 

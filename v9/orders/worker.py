@@ -7,7 +7,7 @@ from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
-from . import offices, posting, providers, reader, recovery
+from . import formalize, offices, posting, providers, reader, recovery, statement
 from .configuration import permits_new_work
 from .models import Action, Order
 from .policy import Stop, assert_issuer_for_sale, assess
@@ -39,6 +39,11 @@ def margin(o, minutes=30):
 def check(o, d, a):
     if o.environment != settings.MODE or o.revision != a.revision:
         raise Stop("service")
+    if a.kind == "articulate":
+        state = statement.ensure(d)
+        if o.step != "statement" or not state.get("original"):
+            raise Stop("service")
+        return
     if a.kind in ("authorize", "quote", "send"):
         approved(o, d)
         if settings.MODE == "live" and not permits_new_work():
@@ -80,6 +85,19 @@ def check(o, d, a):
 
 
 def perform(o, d, a):
+    if a.kind == "articulate":
+        state = statement.ensure(d)
+        outcome = formalize.perform_cleanup(
+            state.get("original", ""),
+            order=o,
+            revision=o.revision,
+            attempts=int(state.get("attempts", 0) or 0),
+        )
+        return {
+            "status": outcome.status,
+            "suggestion": outcome.suggestion,
+            "check": outcome.check,
+        }
     if a.kind.startswith("lookup_"):
         return recovery.lookup(o, d, a)
     if a.kind.startswith("reconcile_"):
@@ -112,6 +130,12 @@ def later(a, sec):
 
 def apply_result(o, d, a, result):
     a.status = "done"
+    if a.kind == "articulate":
+        outcome = type("Outcome", (), result)()
+        statement.apply_outcome(d, outcome)
+        write(o, d)
+        event(o, "statement_cleanup_" + str(result.get("status", "error"))[:24])
+        return
     if a.kind.startswith("reconcile_"):
         return recovery.reconcile(o, a, result)
     kind = a.kind.removeprefix("lookup_")
@@ -299,6 +323,22 @@ def run_one():
             if a.kind == "read":
                 halt(o, Stop("reader"))
                 a.status = "failed"
+            elif a.kind == "articulate":
+                d = read(o)
+                statement.apply_outcome(
+                    d,
+                    type(
+                        "Outcome",
+                        (),
+                        {
+                            "status": "error",
+                            "suggestion": "",
+                            "check": {"ok": False, "problem_counts": {}, "fallback": "interrupted"},
+                        },
+                    )(),
+                )
+                write(o, d)
+                a.status = "failed"
             else:
                 uncertain(o, a)
             a.save()
@@ -357,6 +397,22 @@ def run_one():
             o.refresh_from_db()
             if a.kind == "read":
                 halt(o, exc if isinstance(exc, Stop) else Stop("reader"))
+                a.status = "failed"
+            elif a.kind == "articulate":
+                d = read(o)
+                statement.apply_outcome(
+                    d,
+                    type(
+                        "Outcome",
+                        (),
+                        {
+                            "status": "error",
+                            "suggestion": "",
+                            "check": {"ok": False, "problem_counts": {}, "fallback": "error"},
+                        },
+                    )(),
+                )
+                write(o, d)
                 a.status = "failed"
             elif a.kind in ("authorize", "send") and not started:
                 if a.kind == "authorize":

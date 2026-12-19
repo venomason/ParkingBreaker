@@ -9,10 +9,11 @@ from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
-from . import offices, packets
+from . import offices, packets, statement
 from .configuration import permits_new_work
-from .models import Action, Approval, Challenge, Event
+from .models import Action, Approval, ArticulationRecord, Challenge, Event
 from .policy import (
+    AUTHORSHIP_VERSION,
     DISCLOSURE_VERSION,
     LA,
     PIN,
@@ -153,6 +154,7 @@ def binding(o, d):
         "environment": o.environment,
         "facts": d["facts"],
         "driver": d["driver"],
+        "statement": statement.binding_fields(d),
         "letter_date": d["request_date"],
         "issuer": o.issuer,
         "profile": o.profile,
@@ -263,21 +265,36 @@ def approved(o, d, *, committing=False):
             raise Stop("service")
     if assess(d["facts"], timezone.now(), intake=committing)[0] != o.issuer or o.proof != binding(o, d):
         raise Stop("conflict")
+    state = statement.ensure(d)
+    if not state.get("chosen_text") or not state.get("chosen_sha256"):
+        raise Stop("service")
     approval = o.approvals.filter(
         revision=o.revision,
         terms=VERSION,
         digest=o.proof,
         disclosure_acknowledged=True,
         disclosure_version=DISCLOSURE_VERSION,
+        authorship_acknowledged=True,
+        authorship_version=AUTHORSHIP_VERSION,
+        statement_mode=state.get("chosen_mode", ""),
+        final_approved_sha256=state.get("chosen_sha256", ""),
     ).first()
-    if not approval:
+    if not approval or not approval.typed_signature_hash:
         raise Stop("service")
     return timing(
         d["facts"], o.tier, timezone.now(), approved_at=None if committing else approval.created
     )
 
 
-def approve(o, proof, method, *, disclosure_acknowledged=False):
+def approve(
+    o,
+    proof,
+    method,
+    *,
+    disclosure_acknowledged=False,
+    authorship_acknowledged=False,
+    typed_signature_name="",
+):
     if not (
         settings.INTAKE
         and settings.DISPATCH
@@ -290,6 +307,12 @@ def approve(o, proof, method, *, disclosure_acknowledged=False):
             "I acknowledge Parking Breaker LA is a clerical document-preparation and mailing service, "
             "not a law firm, and provides no legal advice or outcome guarantee."
         )
+    if not authorship_acknowledged:
+        raise ValueError(
+            "Confirm you have reviewed the final statement shown above, that every fact is true and "
+            "complete to the best of your knowledge, and that you adopt these exact words as your own "
+            "personal statement."
+        )
     if o.step != "preview" or not proof or not secrets.compare_digest(o.proof, proof):
         raise Stop("conflict")
     d = read(o)
@@ -301,6 +324,30 @@ def approve(o, proof, method, *, disclosure_acknowledged=False):
         and not d.get("dispute")
     ):
         raise Stop("service")
+    state = statement.ensure(d)
+    if not state.get("chosen_text"):
+        # verbatim is always the default when no cleaned wording was chosen.
+        state = statement.set_choice(d, "original")
+    typed = " ".join(str(typed_signature_name or "").split())
+    driver_name = " ".join(str((d.get("driver") or {}).get("name", "")).split())
+    if not typed or typed.casefold() != driver_name.casefold():
+        raise ValueError(
+            "Type your full name exactly as it appears on the letter to adopt this statement "
+            "as your electronic signature."
+        )
+    chosen = state.get("chosen_text", "")
+    mode = state.get("chosen_mode", "")
+    if not chosen or mode not in ("verbatim", "cleaned_adopted", "cleaned_edited"):
+        raise Stop("service")
+    if mode == "verbatim":
+        if chosen != state.get("original"):
+            raise Stop("conflict")
+    else:
+        if state.get("status") != "ok" or not state.get("suggestion"):
+            raise Stop("conflict")
+        if mode == "cleaned_adopted" and chosen != state.get("suggestion"):
+            raise Stop("conflict")
+    typed_hash = fingerprint("statement-signature:" + str(o.pk) + ":" + norm(typed))
     with transaction.atomic():
         Approval.objects.create(
             order=o,
@@ -309,7 +356,25 @@ def approve(o, proof, method, *, disclosure_acknowledged=False):
             terms=VERSION,
             disclosure_acknowledged=True,
             disclosure_version=DISCLOSURE_VERSION,
+            authorship_acknowledged=True,
+            authorship_version=AUTHORSHIP_VERSION,
+            statement_mode=mode,
+            original_sha256=state.get("original_sha256", ""),
+            suggested_sha256=state.get("suggestion_sha256", ""),
+            final_approved_sha256=state.get("chosen_sha256", ""),
+            typed_signature_hash=typed_hash,
             method=method,
+        )
+        from .ai_log import save_articulation_record
+
+        save_articulation_record(
+            order=o,
+            revision=o.revision,
+            original_text=state.get("original", ""),
+            formalized_text=state.get("suggestion", ""),
+            approved_text=chosen,
+            check_json=statement.check_summary(d),
+            mode=mode,
         )
         schedule = approved(o, d, committing=True)
         if settings.MODE == "live":

@@ -1,0 +1,46 @@
+<section class="stack">
+<div class="eyebrow">Step 2 · Your statement</div>
+<h1>Review your wording</h1>
+<p>Your exact original wording is always the default and will be printed unless you choose the optional cleaned-up wording below.</p>
+{% if cleanup_pending %}
+<p role="status">Preparing optional wording cleanup… This page will refresh.</p>
+{% elif statement_status == 'rejected' or statement_status == 'error' or statement_status == 'paused' or statement_status == 'disabled' or statement_status == 'quota' or statement_status == 'attempt_cap' or statement_status == 'not_configured' or statement_status == 'demo' %}
+<p class="note">Using your original wording.</p>
+{% endif %}
+<div class="two">
+<div class="panel">
+<h2>Your original wording</h2>
+<p>{{ statement_original|linebreaksbr }}</p>
+</div>
+{% if statement_suggestion %}
+<div class="panel">
+<h2>Suggested wording cleanup</h2>
+<form method="post" action="{% url 'change' o.pk 'statement' %}" class="stack">{% include 'formkey.html' %}
+<label class="tick"><input type="radio" name="choice" value="original" {% if statement_choice != 'cleaned' %}checked{% endif %} required><span>Keep my exact original wording</span></label>
+<label class="tick"><input type="radio" name="choice" value="cleaned" {% if statement_choice == 'cleaned' %}checked{% endif %}><span>Use the cleaned-up wording</span></label>
+<label>Cleaned wording (you can edit any word before continuing)
+<textarea name="cleaned_text" rows="7">{{ statement_suggestion }}</textarea></label>
+<small>Optional wording cleanup changes only grammar, spelling, punctuation and clarity. It adds no facts or legal arguments and does not evaluate legal sufficiency.</small>
+<button class="primary">Continue to review packet</button>
+</form>
+</div>
+{% else %}
+<div class="panel">
+<h2>Continue with your original wording</h2>
+<form method="post" action="{% url 'change' o.pk 'statement' %}" class="stack">{% include 'formkey.html' %}
+<input type="hidden" name="choice" value="original">
+<button class="primary" type="submit">Continue to review packet</button>
+</form>
+</div>
+{% endif %}
+</div>
+{% if cleanup_enabled and not statement_suggestion and not cleanup_pending %}
+<form method="post" action="{% url 'change' o.pk 'cleanup' %}" class="stack">{% include 'formkey.html' %}
+<button class="plain" type="submit">Clean up wording (optional — grammar, spelling &amp; clarity only; adds no facts or legal arguments)</button>
+</form>
+<small>Cleanup is optional. It never blocks your order; if it fails, your original wording is used.</small>
+{% endif %}
+<form method="post" action="{% url 'change' o.pk 'edit' %}">{% include 'formkey.html' %}
+<button class="plain">Edit details</button>
+</form>
+</section>

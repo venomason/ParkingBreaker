@@ -219,7 +219,7 @@ class PurgeOrderTests(TestCase):
         self.assertEqual(self.record.original_text, REDACTED_TEXT)
         self.assertEqual(self.record.formalized_text, REDACTED_TEXT)
         self.assertEqual(self.record.approved_text, REDACTED_TEXT)
-        self.assertEqual(self.record.check_json, {"redacted": True})
+        self.assertEqual(self.record.check_json, {"redacted": True, "problem_counts": {}})
         audit = PurgeAudit.objects.get(order_id=self.order.pk)
         self.assertEqual(audit.reason, "CCPA deletion request")
         self.assertIn("purge_order", audit.command)

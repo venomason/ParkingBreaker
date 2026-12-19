@@ -554,12 +554,19 @@ def _extract_tokens(text: str) -> _Tokens:
 
 _HEDGE_RE = re.compile(
     r"\b(?:"
-    r"not\s+sure|not\s+certain|i\s+think|i\s+believe|i\s+guess|i\s+suppose|"
+    r"not\s+sure|not\s+certain|"
+    r"can(?:not|['\u2019]t)\s+be\s+(?:sure|certain)|"
+    r"could\s+not\s+be\s+(?:sure|certain)|couldn['\u2019]t\s+be\s+(?:sure|certain)|"
+    r"i\s+think|i\s+believe|i\s+guess|i\s+suppose|"
     r"as\s+far\s+as\s+i\s+know|if\s+i\s+recall|it\s+seems|it\s+appears|"
     r"maybe|might|may|perhaps|possibly|probably|likely|unlikely|"
+    r"pretty\s+sure|fairly\s+sure|no\s+idea|"
+    r"don['\u2019]t\s+know|do\s+not\s+know|"
     r"think(?:s|ing)?|thought|believe(?:s|d)?|guess(?:es|ed)?|"
     r"seem(?:s|ed|ing)?|appear(?:s|ed|ing)?|"
-    r"unsure|uncertain|supposedly|allegedly|apparently|potentially|arguably|could"
+    r"unsure|uncertain|supposedly|allegedly|apparently|potentially|arguably|"
+    # "could not" is negation, not the modal hedge "could".
+    r"could(?!\s+not\b)"
     r")\b",
     re.IGNORECASE,
 )
@@ -652,6 +659,8 @@ def check_fidelity(original: str, output: str) -> list[Problem]:
         problems.append(Problem(None, "empty", "output has no text"))
     if not original.strip():
         problems.append(Problem(None, "empty", "original has no text"))
+    if original == output and original.strip():
+        return []
 
     original_tokens = _extract_tokens(original)
     output_tokens = _extract_tokens(output)
@@ -683,6 +692,9 @@ def check_fidelity(original: str, output: str) -> list[Problem]:
     reported_missing_names: set[str] = set()
     for occurrence in original_tokens.names:
         name = str(occurrence.key)
+        # An acronym may be expanded in formal prose (for example ER -> emergency room).
+        if occurrence.display.isupper() and len(occurrence.display) >= 2:
+            continue
         if name not in output_words and name not in reported_missing_names:
             reported_missing_names.add(name)
             missing_findings.append((occurrence.start, f"missing name {occurrence.display!r}"))
@@ -713,12 +725,44 @@ def check_fidelity(original: str, output: str) -> list[Problem]:
                 f"{original_profile.certainty} -> {output_profile.certainty}",
             )
         )
+    elif original_profile.hedge_count != output_profile.hedge_count:
+        problems.append(
+            Problem(
+                None,
+                "certainty_shift",
+                f"hedge count {original_profile.hedge_count} -> {output_profile.hedge_count}",
+            )
+        )
     if original_profile.negation_count != output_profile.negation_count:
         problems.append(
             Problem(
                 None,
                 "certainty_shift",
                 f"negation count {original_profile.negation_count} -> {output_profile.negation_count}",
+            )
+        )
+    problems.extend(_tone_problems(original, output))
+    problems.extend(_sarcasm_problems(original, output))
+    problems.extend(_content_problems(original, output))
+    problems.extend(_length_problems(original, output))
+    return problems
+
+
+def _length_problems(original: str, output: str) -> list[Problem]:
+    """Reject massive expansion/invention or severe truncation."""
+    problems: list[Problem] = []
+    source = len(original)
+    rendered = len(output)
+    if rendered > 2 * source + 200:
+        problems.append(
+            Problem(None, "length_ratio", f"output expanded substantially ({source} -> {rendered} chars)")
+        )
+    elif source > 120 and rendered < int(0.45 * source):
+        problems.append(
+            Problem(
+                None,
+                "length_ratio",
+                f"output truncated substantially ({source} -> {rendered} chars)",
             )
         )
     return problems
@@ -952,6 +996,670 @@ def _lemma(word: str) -> str:
     if len(word) > 3 and word.endswith("s") and not word.endswith("ss"):
         return word[:-1]
     return word
+
+
+# --- Tone, rhetoric and point coverage ----------------------------------------------
+# The deterministic token checks catch facts, dates and numbers. These helpers catch
+# meaning loss that has no token footprint: dropped grievances/points, dropped emotion,
+# softened emphasis, added reasons and sarcasm flattened into its literal opposite.
+
+_EMPHASIS_RE = re.compile(
+    r"(?:100\s*%|\b(?:seriously|literally|definitely|absolutely|certainly|truly|"
+    r"really|honestly|actually|genuinely|completely|totally|entirely|exactly|"
+    r"surely|clearly|obviously|undoubtedly|unquestionably|for\s+sure|"
+    r"without\s+a\s+doubt|no\s+doubt|at\s+all|whatsoever)\b)",
+    re.IGNORECASE,
+)
+_EMOTION_RE = re.compile(
+    r"\b(?:about\s+to\s+cry|cry|crying|cried|tears|tearful|upset|angry|anger|"
+    r"furious|pissed|mad|frustrated|frustration|desperate|desperately|scared|"
+    r"afraid|worried|anxious|panic|panicking|humiliated|embarrassed|ashamed|"
+    r"heartbroken|devastated|miserable|sad|depressed|hopeless|stressed|"
+    r"overwhelmed|fed\s+up|sick\s+of)\b",
+    re.IGNORECASE,
+)
+_SARCASM_RE = re.compile(
+    r"(?:\boh\s+yeah\b|\byeah\s*,?\s*sure\b|\byeah\s+right\b|\bas\s+if\b|"
+    r"\bsure\s*,?\s*(?:i|we)\s+(?:totally\s+)?(?:had|have|was|were|did|do|am|can|could)\b|"
+    r"\blike\s*,?\s*yeah\s*,?\s*sure\b|"
+    r"\btotally\b[^.!?\n]{0,80}\b(?:except|but|though)\b|"
+    r"\bsure\b[^.!?\n]{0,80}\bexcept\b|"
+    r"\bwhat\s+a\s+surprise\b|\bhow\s+shocking\b|"
+    r"\bjust\s+(?:great|perfect|fantastic|wonderful)\b)",
+    re.IGNORECASE,
+)
+
+
+def _tone_problems(original: str, output: str) -> list[Problem]:
+    problems: list[Problem] = []
+    for kind, pattern, label in (
+        ("dropped_emphasis", _EMPHASIS_RE, "emphasis"),
+        ("dropped_emotion", _EMOTION_RE, "emotion"),
+    ):
+        before = len(pattern.findall(original))
+        after = len(pattern.findall(output))
+        if after < before:
+            problems.append(Problem(None, kind, f"{label} {before} -> {after}"))
+        elif after > before:
+            problems.append(Problem(None, "added_" + label, f"{label} {before} -> {after}"))
+    return problems
+
+
+def _sarcasm_problems(original: str, output: str) -> list[Problem]:
+    if not _SARCASM_RE.search(original):
+        return []
+    if _fidelity_text(original) == _fidelity_text(output):
+        return []
+    if _SARCASM_RE.search(output):
+        return []
+    return [
+        Problem(
+            None,
+            "rhetorical_shift",
+            "sarcasm/rhetorical marker in the original is not preserved; "
+            "a literal rewrite can invert the implied meaning",
+        )
+    ]
+
+
+# Function words and formal connectives that carry no independent claim. Removing
+# them from point coverage keeps the check focused on the customer's substance.
+_CONTENT_STOPWORDS = frozenset(
+    _CLAIM_STOPWORDS
+    | {
+        "a",
+        "an",
+        "the",
+        "i",
+        "my",
+        "me",
+        "mine",
+        "we",
+        "our",
+        "us",
+        "you",
+        "your",
+        "he",
+        "she",
+        "it",
+        "its",
+        "they",
+        "them",
+        "their",
+        "this",
+        "that",
+        "these",
+        "those",
+        "there",
+        "here",
+        "then",
+        "than",
+        "when",
+        "where",
+        "while",
+        "who",
+        "whom",
+        "whose",
+        "which",
+        "what",
+        "why",
+        "how",
+        "if",
+        "because",
+        "so",
+        "but",
+        "and",
+        "or",
+        "nor",
+        "yet",
+        "also",
+        "too",
+        "only",
+        "even",
+        "still",
+        "again",
+        "ever",
+        "already",
+        "almost",
+        "about",
+        "around",
+        "approximately",
+        "just",
+        "like",
+        "very",
+        "really",
+        "quite",
+        "rather",
+        "some",
+        "any",
+        "all",
+        "each",
+        "every",
+        "both",
+        "few",
+        "more",
+        "most",
+        "other",
+        "another",
+        "such",
+        "own",
+        "same",
+        "as",
+        "by",
+        "with",
+        "without",
+        "of",
+        "in",
+        "on",
+        "at",
+        "to",
+        "for",
+        "from",
+        "into",
+        "onto",
+        "out",
+        "off",
+        "over",
+        "under",
+        "after",
+        "before",
+        "during",
+        "until",
+        "since",
+        "through",
+        "between",
+        "among",
+        "against",
+        "across",
+        "along",
+        "near",
+        "via",
+        "per",
+        "plus",
+        "up",
+        "down",
+        "is",
+        "am",
+        "are",
+        "was",
+        "were",
+        "be",
+        "been",
+        "being",
+        "do",
+        "does",
+        "did",
+        "have",
+        "has",
+        "had",
+        "will",
+        "would",
+        "can",
+        "could",
+        "should",
+        "shall",
+        "may",
+        "might",
+        "must",
+        "not",
+        "no",
+        "never",
+        "none",
+        "nobody",
+        "nothing",
+        "neither",
+        "hardly",
+        "barely",
+        # Interjections, hedges, emphasis and emotion are checked by dedicated rules.
+        "oh",
+        "yeah",
+        "hey",
+        "well",
+        "wtf",
+        "damn",
+        "ugh",
+        "um",
+        "uh",
+        "please",
+        "kindly",
+        "respectfully",
+        "maybe",
+        "perhaps",
+        "possibly",
+        "probably",
+        "likely",
+        "unlikely",
+        "fairly",
+        "pretty",
+        "think",
+        "thought",
+        "believe",
+        "belief",
+        "guess",
+        "suppose",
+        "sure",
+        "certain",
+        "uncertain",
+        "unsure",
+        "seem",
+        "appear",
+        "apparently",
+        "allegedly",
+        "supposedly",
+        "seriously",
+        "literally",
+        "definitely",
+        "absolutely",
+        "certainly",
+        "truly",
+        "honestly",
+        "actually",
+        "genuinely",
+        "completely",
+        "totally",
+        "entirely",
+        "exactly",
+        "surely",
+        "clearly",
+        "obviously",
+        "undoubtedly",
+        "unquestionably",
+        "whatsoever",
+        "cry",
+        "crying",
+        "cried",
+        "tears",
+        "tearful",
+        "upset",
+        "angry",
+        "anger",
+        "furious",
+        "pissed",
+        "mad",
+        "frustrated",
+        "frustration",
+        "desperate",
+        "desperately",
+        "scared",
+        "afraid",
+        "worried",
+        "anxious",
+        "panic",
+        "panicking",
+        "humiliated",
+        "embarrassed",
+        "ashamed",
+        "heartbroken",
+        "devastated",
+        "miserable",
+        "sad",
+        "depressed",
+        "hopeless",
+        "stressed",
+        "overwhelmed",
+        # Framing / formalization filler words that add no factual claim.
+        "present",
+        "following",
+        "additionally",
+        "furthermore",
+        "moreover",
+        "finally",
+        "first",
+        "second",
+        "third",
+        "fourth",
+        "fifth",
+        "sixth",
+        "seventh",
+        "eighth",
+        "ninth",
+        "tenth",
+        "last",
+        "next",
+        "overall",
+        "dollar",
+        "dollars",
+        "cent",
+        "cents",
+        "usd",
+        "operate",
+        "operated",
+        "operating",
+        "operation",
+        "altogether",
+        "process",
+        "issue",
+        "issues",
+        "thing",
+        "things",
+        "problem",
+        "problems",
+        "grievance",
+        "grievances",
+        "matter",
+        "matters",
+        "complaint",
+        "complaints",
+        "point",
+        "points",
+        "schedule",
+        "scheduled",
+        "post",
+        "posted",
+        "shift",
+        "shifts",
+        "th",
+        "st",
+        "nd",
+        "rd",
+        "pm",
+        "come",
+        "came",
+        "coming",
+        "back",
+        "go",
+        "goes",
+        "going",
+        "went",
+        "gone",
+        "get",
+        "gets",
+        "got",
+        "gotten",
+        "grab",
+        "grabbed",
+        "return",
+        "returned",
+        "returning",
+        "find",
+        "found",
+        "finding",
+        "receive",
+        "received",
+        "receiving",
+        "indicate",
+        "indicated",
+        "indicates",
+        "state",
+        "states",
+        "stated",
+        "stating",
+        "say",
+        "says",
+        "said",
+        "saying",
+        "give",
+        "gave",
+        "given",
+        "take",
+        "took",
+        "taken",
+        "make",
+        "made",
+        "puts",
+        "form",
+        "type",
+        "kind",
+    }
+)
+
+_NUMBER_WORDS = {
+    "one": "1",
+    "two": "2",
+    "three": "3",
+    "four": "4",
+    "five": "5",
+    "six": "6",
+    "seven": "7",
+    "eight": "8",
+    "nine": "9",
+    "ten": "10",
+    "eleven": "11",
+    "twelve": "12",
+    "thirteen": "13",
+    "fourteen": "14",
+    "fifteen": "15",
+    "sixteen": "16",
+    "seventeen": "17",
+    "eighteen": "18",
+    "nineteen": "19",
+    "twenty": "20",
+    "thirty": "30",
+    "forty": "40",
+    "fifty": "50",
+    "sixty": "60",
+    "seventy": "70",
+    "eighty": "80",
+    "ninety": "90",
+    "hundred": "100",
+    "thousand": "1000",
+}
+
+# Same-meaning formal/informal vocabulary the formalizer is expected to use.
+_CONTENT_SYNONYMS = {
+    "ticket": "citation",
+    "tickets": "citation",
+    "citation": "citation",
+    "citations": "citation",
+    "car": "vehicle",
+    "cars": "vehicle",
+    "vehicle": "vehicle",
+    "vehicles": "vehicle",
+    "automobile": "vehicle",
+    "truck": "vehicle",
+    "cop": "officer",
+    "cops": "officer",
+    "police": "officer",
+    "officer": "officer",
+    "officers": "officer",
+    "sheriff": "officer",
+    "deputy": "officer",
+    "grandma": "grandmother",
+    "grandmother": "grandmother",
+    "grandmom": "grandmother",
+    "garbage": "faulty",
+    "faulty": "faulty",
+    "broken": "faulty",
+    "broke": "faulty",
+    "defective": "faulty",
+    "malfunctioning": "faulty",
+    "busted": "faulty",
+    "told": "tell",
+    "tell": "tell",
+    "telling": "tell",
+    "informed": "tell",
+    "inform": "tell",
+    "notified": "tell",
+    "notify": "tell",
+    "pay": "pay",
+    "paid": "pay",
+    "paying": "pay",
+    "payment": "pay",
+    "pays": "pay",
+    "park": "park",
+    "parked": "park",
+    "parking": "park",
+    "sign": "sign",
+    "signs": "sign",
+    "signage": "sign",
+    "photo": "photo",
+    "photos": "photo",
+    "picture": "photo",
+    "pictures": "photo",
+    "image": "photo",
+    "images": "photo",
+    "drive": "drive",
+    "drove": "drive",
+    "driven": "drive",
+    "driving": "drive",
+    "fix": "fix",
+    "fixed": "fix",
+    "fixes": "fix",
+    "resolve": "fix",
+    "resolved": "fix",
+    "remedy": "fix",
+    "correct": "fix",
+    "corrected": "fix",
+    "whole": "entire",
+    "entire": "entire",
+    "dump": "insert",
+    "dumped": "insert",
+    "insert": "insert",
+    "inserted": "insert",
+    "happen": "happen",
+    "happened": "happen",
+    "happens": "happen",
+    "occur": "happen",
+    "occurred": "happen",
+    "occurs": "happen",
+    "explain": "explain",
+    "explained": "explain",
+    "explains": "explain",
+    "rude": "rude",
+    "discourteous": "rude",
+    "impolite": "rude",
+    "disrespectful": "rude",
+    "unprofessional": "rude",
+    "unfair": "unfair",
+    "unjust": "unfair",
+    "work": "work",
+    "working": "work",
+    "worked": "work",
+    "works": "work",
+    "people": "people",
+    "person": "people",
+    "persons": "people",
+    "someone": "someone",
+    "anyone": "anyone",
+    "demand": "demand",
+    "demanded": "demand",
+}
+
+_PARKING_ADJECTIVE_RE = re.compile(
+    r"\bparking\s+(?=(?:spot|space|place|lot|meter|ticket|citation|sign|zone|"
+    r"garage|structure|lane|area|restriction|rule)\b)",
+    re.IGNORECASE,
+)
+
+
+def _content_tokens(text: str) -> list[str]:
+    work = text
+    _, work = _find_citation_occurrences(work)
+    _, work = _find_date_occurrences(work)
+    _, work = _find_identifier_occurrences(work)
+    number_occurrences, work = _find_number_occurrences(work)
+    tokens: list[str] = []
+    for occurrence in number_occurrences:
+        key = str(occurrence.key)
+        if re.fullmatch(r"[0-9]+(?:[.:][0-9]+)?", key):
+            tokens.append(key)
+    work = _PARKING_ADJECTIVE_RE.sub(" ", work)
+    expanded = _expand_contractions(work).replace("\u2019", "'")
+    for match in re.finditer(r"[a-z][a-z'-]*", expanded):
+        word = match.group().strip("'-")
+        if not word or len(word) < 2:
+            continue
+        if word in _CONTENT_STOPWORDS:
+            continue
+        base = word.removesuffix("'s")
+        if base in _CONTENT_STOPWORDS:
+            continue
+        if base in _NUMBER_WORDS:
+            tokens.append(_NUMBER_WORDS[base])
+            continue
+        lemma = _lemma(base)
+        if lemma in _CONTENT_STOPWORDS or lemma in _NUMBER_WORDS:
+            if lemma in _NUMBER_WORDS:
+                tokens.append(_NUMBER_WORDS[lemma])
+            continue
+        canonical = _CONTENT_SYNONYMS.get(base) or _CONTENT_SYNONYMS.get(lemma) or lemma
+        if canonical in _CONTENT_STOPWORDS:
+            continue
+        tokens.append(canonical)
+    return tokens
+
+
+def _clause_texts(text: str) -> list[str]:
+    clauses: list[str] = []
+    # Protect decimal points inside money and numbers before sentence splitting.
+    protected = re.sub(r"(?<=\d)\.(?=\d)", "\u00b7", text)
+    for start, end in _sentence_spans(protected):
+        for part in re.split(r"[;]|(?<!\d):(?!\d)|\u2014|--|\r?\n|,\s+(?=[A-Za-z])", text[start:end]):
+            part = part.strip()
+            if part:
+                clauses.append(part)
+    return clauses
+
+
+def _acronym_expansions(original: str, output: str) -> dict[str, set[str]]:
+    acronyms = {m.group() for m in re.finditer(r"\b[A-Z]{2,5}\b", original)}
+    if not acronyms:
+        return {}
+    words = [(m.group().lower(), m.start()) for m in _WORD.finditer(output)]
+    expansions: dict[str, set[str]] = {}
+    for acronym in acronyms:
+        letters = acronym.lower()
+        matched: set[str] = set()
+        for i in range(len(words) - len(letters) + 1):
+            window = words[i : i + len(letters)]
+            if all(w[0] and w[0][0] == ch for w, ch in zip(window, letters, strict=True)) and all(
+                w[0] not in _CONTENT_STOPWORDS for w in window
+            ):
+                matched.update(w[0] for w in window)
+        if matched:
+            expansions[letters] = matched
+    return expansions
+
+
+def _content_problems(original: str, output: str) -> list[Problem]:
+    problems: list[Problem] = []
+    original_set = set(_content_tokens(original))
+    output_set = set(_content_tokens(output))
+    expansions = _acronym_expansions(original, output)
+    expansion_words = {word for words in expansions.values() for word in words}
+
+    for clause in _clause_texts(original):
+        unique = set(_content_tokens(clause))
+        if not unique:
+            continue
+        matched = set()
+        for token in unique:
+            if token in output_set or token in expansions and expansions[token] & output_set:
+                matched.add(token)
+        if len(unique) == 1 and not matched:
+            problems.append(
+                Problem(None, "missing_point", f"original point not preserved: {clause[:80]!r}")
+            )
+        elif len(unique) >= 2 and len(matched) / len(unique) < 0.5:
+            missing = ", ".join(sorted(unique - matched)[:6])
+            problems.append(
+                Problem(
+                    None,
+                    "missing_point",
+                    f"original point not preserved: {clause[:80]!r} (missing {missing})",
+                )
+            )
+
+    for index, (start, end) in enumerate(_sentence_spans(output)):
+        novel = []
+        for token in _content_tokens(output[start:end]):
+            if (
+                token in original_set
+                or token in expansion_words
+                or token.replace(".", "").replace(":", "").isdigit()
+            ):
+                continue
+            if token not in novel:
+                novel.append(token)
+        if novel:
+            problems.append(
+                Problem(
+                    index,
+                    "added_content",
+                    f"output adds content not in original: {', '.join(sorted(novel)[:6])}",
+                )
+            )
+    return problems
 
 
 def _polarity_skeleton(text: str) -> tuple[tuple[str, ...], int]:

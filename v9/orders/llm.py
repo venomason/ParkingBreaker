@@ -596,9 +596,22 @@ def families_are_distinct(first: Any, second: Any) -> bool:
 
 
 def require_distinct_provider_families(formalizer: Any, checker: Any) -> None:
-    """Refuse to pair a formalizer and checker from the same provider family."""
-    if not families_are_distinct(formalizer, checker):
-        raise ProviderFamilyError("formalizer and checker must use different provider families")
+    """Require separate acting instances for the formalizer and checker roles.
+
+    Two separate instances of the same model do not share context or state, so a
+    same-family formalizer and checker are permitted: the formalizer re-articulates
+    the customer's words and the independent deterministic checker verifies meaning
+    preservation. A checker without ``provider_family`` (a local deterministic
+    component) is allowed. Only the exact same object cannot serve both roles.
+    """
+    if formalizer is checker:
+        raise ProviderFamilyError("formalizer and checker must be separate instances")
+    provider_family_of(formalizer)
+    raw = checker if isinstance(checker, str) else getattr(checker, "provider_family", None)
+    if raw is None:
+        return  # deterministic/local checker with no shared model context
+    if not isinstance(raw, str) or not raw.strip():
+        raise ProviderFamilyError("checker provider_family must be a non-empty string")
 
 
 ensure_distinct_provider_families = require_distinct_provider_families

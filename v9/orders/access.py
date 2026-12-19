@@ -90,6 +90,60 @@ def read_allowed(request):
     )
 
 
+def _ocr_global_key(bucket):
+    return fingerprint(bucket + "|global")
+
+
+def cleanup_budget_available():
+    """Ticket OCR priority: optional cleanup is shed once daily usage reaches 80%.
+
+    Optional wording cleanup shares the global DeepSeek hourly/daily buckets with
+    ticket reading. Cleanup only runs while daily usage is below 80% of the daily
+    cap and the hourly/daily buckets still have room, so paid ticket reads keep
+    working when the budget tightens.
+    """
+    if settings.MODE == "demo":
+        return False
+    now = timezone.now()
+    hourly_cap = _limit("PB_OCR_GLOBAL_HOURLY", 60)
+    daily_cap = _limit("PB_OCR_GLOBAL_DAILY", 300)
+    for bucket, cap, ceiling in (
+        ("ocr-global-hour", hourly_cap, hourly_cap),
+        ("ocr-global-day", daily_cap, max(1, int(daily_cap * 0.8))),
+    ):
+        row = Limit.objects.filter(key=_ocr_global_key(bucket)).first()
+        hits = row.hits if row and row.expires > now else 0
+        if hits >= min(cap, ceiling):
+            return False
+    return True
+
+
+def consume_cleanup_quota():
+    """Increment the shared global DeepSeek buckets for one optional cleanup call."""
+    now = timezone.now()
+    for bucket, cap, seconds in (
+        ("ocr-global-hour", _limit("PB_OCR_GLOBAL_HOURLY", 60), 3600),
+        ("ocr-global-day", _limit("PB_OCR_GLOBAL_DAILY", 300), 86400),
+    ):
+        key = _ocr_global_key(bucket)
+        with transaction.atomic():
+            lim, _ = Limit.objects.select_for_update().get_or_create(
+                key=key, defaults={"expires": now + timedelta(seconds=seconds)}
+            )
+            if now >= lim.expires:
+                lim.hits = 0
+                lim.expires = now + timedelta(seconds=seconds)
+            lim.hits += 1
+            lim.save()
+
+
+def cleanup_request_allowed(request):
+    """Per-IP and per-session limits for explicit cleanup requests."""
+    return throttle(request, "cleanup-ip", 6, 3600) and throttle_session(
+        request, "cleanup-session", 4, 3600
+    )
+
+
 def challenge(request, o, email, purpose):
     if (
         settings.MODE == "test"

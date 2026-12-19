@@ -88,16 +88,15 @@ def purge_order(order, *, reason, command):
         Correspondence.objects.filter(order=o).delete()
         Event.objects.filter(order=o).update(ref=None)
         # Controlled bypass of normal append-only guard; only this purge path may redact text.
-        redacted = (
-            models.QuerySet(model=ArticulationRecord)
-            .filter(order_id=o.pk)
-            .update(
+        redacted = 0
+        for rec in ArticulationRecord.objects.filter(order_id=o.pk):
+            counts = (rec.check_json or {}).get("problem_counts", {})
+            redacted += models.QuerySet(model=ArticulationRecord).filter(pk=rec.pk).update(
                 original_text=REDACTED_TEXT,
                 formalized_text=REDACTED_TEXT,
                 approved_text=REDACTED_TEXT,
-                check_json={"redacted": True},
+                check_json={"redacted": True, "problem_counts": counts},
             )
-        )
         o.data = b""
         o.verified = ""
         o.identity = ""

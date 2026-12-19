@@ -32,6 +32,7 @@ def record_ai_call(
     output_tokens=0,
     cached_tokens=None,
     cost_cents=None,
+    duration_ms=None,
 ):
     """Append one AiCall row. Never raises in a request path; returns None on failure."""
     try:
@@ -45,6 +46,7 @@ def record_ai_call(
             output_tokens=output_tokens,
             cached_tokens=cached_tokens,
             cost_cents=cost_cents,
+            duration_ms=duration_ms,
         )
         with transaction.atomic():
             call.save()
@@ -74,9 +76,9 @@ def save_articulation_record(
     if original_sha256 is None:
         original_sha256 = text_sha256(original_text)
     if formalized_sha256 is None:
-        formalized_sha256 = text_sha256(formalized_text)
+        formalized_sha256 = text_sha256(formalized_text) if formalized_text.strip() else ""
     if approved_sha256 is None:
-        approved_sha256 = text_sha256(approved_text)
+        approved_sha256 = text_sha256(approved_text) if approved_text.strip() else ""
     record = ArticulationRecord(
         order=order,
         revision=revision,

@@ -292,7 +292,7 @@ class GatewayTests(SimpleTestCase):
             client.complete_json([{"type": "text", "text": "x"}])
         self.assertEqual(exc.exception.reason, "invalid_response_json")
 
-    def test_provider_family_inequality_rule(self):
+    def test_provider_role_separation_rule(self):
         class OtherFamily:
             provider_family = "other"
 
@@ -304,9 +304,16 @@ class GatewayTests(SimpleTestCase):
         self.assertTrue(llm.families_are_distinct(client, OtherFamily()))
         self.assertFalse(llm.families_are_distinct(client, SameFamily()))
         llm.require_distinct_provider_families(client, OtherFamily())
-        for other in (SameFamily(), llm.DeepSeekClient("other-key")):
-            with self.subTest(other=other), self.assertRaises(llm.ProviderFamilyError):
-                llm.require_distinct_provider_families(client, other)
+        # Separate instances of the same model family are allowed: no shared context,
+        # roles are split (formalizer vs independent checker). A deterministic checker
+        # without provider_family is also allowed.
+        llm.require_distinct_provider_families(client, SameFamily())
+        llm.require_distinct_provider_families(client, llm.DeepSeekClient("other-key"))
+        llm.require_distinct_provider_families(client, lambda original, output: [])
+        with self.assertRaises(llm.ProviderFamilyError):
+            llm.require_distinct_provider_families(client, client)
+        with self.assertRaises(llm.ProviderFamilyError):
+            llm.require_distinct_provider_families(client, "")
         with self.assertRaises(llm.ProviderFamilyError):
             llm.provider_family_of(object())
 

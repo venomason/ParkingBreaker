@@ -132,7 +132,14 @@ def exercise(client, tier, transport):
     service.make_packet(o, data)
     o.save()
     with transaction.atomic():
-        service.approve(o, o.proof, "button", disclosure_acknowledged=True)
+        service.approve(
+            o,
+            o.proof,
+            "button",
+            disclosure_acknowledged=True,
+            authorship_acknowledged=True,
+            typed_signature_name=DEMO["name"],
+        )
     require(o.cents == PRICES[tier], "Price mismatch")
 
     def run(kind):

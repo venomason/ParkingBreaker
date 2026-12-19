@@ -5,7 +5,7 @@
 {% if demo %}<p class="demo">Sample only · Use fictional details and files.</p>{% endif %}
 <form data-sections class="stack" action="{% url 'change' o.pk 'details' %}" method="post" enctype="multipart/form-data">{% include 'formkey.html' %}
 <div class="stack panel" data-section="Tell your side">
-<label for="id_statement">What happened? <small>We’ll print your words.</small></label>{{ form.statement }}
+<label for="id_statement">What happened? <small>We print your own words unless you later choose the optional wording cleanup.</small></label>{{ form.statement }}
 <small class="count"><span>15–3,000 characters</span><span data-count></span></small>
 {% if o.issuer == "ladot" %}<label class="tick">{{ form.hardship }}My request is based on extenuating circumstances. I’ve included supporting documents.</label>{% endif %}
 <label class="filebox"><svg class="ico" aria-hidden="true"><use href="#photo"/></svg> Supporting files <span class="optional">Optional</span><input type="file" name="evidence" multiple accept="image/jpeg,image/png,image/heic,application/pdf"></label>

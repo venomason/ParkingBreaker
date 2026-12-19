@@ -96,6 +96,13 @@ class Approval(models.Model):
     terms = models.CharField(max_length=40)
     disclosure_acknowledged = models.BooleanField(default=False)
     disclosure_version = models.CharField(max_length=64, default="")
+    authorship_acknowledged = models.BooleanField(default=False)
+    authorship_version = models.CharField(max_length=64, default="")
+    statement_mode = models.CharField(max_length=24, default="")
+    original_sha256 = models.CharField(max_length=64, default="")
+    suggested_sha256 = models.CharField(max_length=64, default="")
+    final_approved_sha256 = models.CharField(max_length=64, default="")
+    typed_signature_hash = models.CharField(max_length=64, default="")
     created = models.DateTimeField(auto_now_add=True)
     method = models.CharField(max_length=20)
 
@@ -233,6 +240,7 @@ class AiCall(models.Model):
     output_tokens = models.PositiveIntegerField(default=0)
     cached_tokens = models.PositiveIntegerField(null=True, blank=True)
     cost_cents = models.PositiveIntegerField(null=True, blank=True)
+    duration_ms = models.PositiveIntegerField(null=True, blank=True)
     created = models.DateTimeField(auto_now_add=True)
 
     objects = ImmutableQuerySet.as_manager()
@@ -256,6 +264,7 @@ class AiCall(models.Model):
         _check_non_negative_int(self.output_tokens, "output_tokens")
         _check_non_negative_int(self.cached_tokens, "cached_tokens", nullable=True)
         _check_non_negative_int(self.cost_cents, "cost_cents", nullable=True)
+        _check_non_negative_int(self.duration_ms, "duration_ms", nullable=True)
         super().save(*args, **kwargs)
 
     def delete(self, *args, **kwargs):
@@ -267,11 +276,15 @@ class ArticulationRecord(models.Model):
 
     MODE_FORMALIZE = "formalize"
     MODE_VERBATIM = "verbatim"
+    MODE_CLEANED_ADOPTED = "cleaned_adopted"
+    MODE_CLEANED_EDITED = "cleaned_edited"
     MODE_CHOICES = (
-        (MODE_FORMALIZE, "Formalize"),
+        (MODE_FORMALIZE, "Formalize (suggested only)"),
         (MODE_VERBATIM, "Verbatim"),
+        (MODE_CLEANED_ADOPTED, "Cleaned wording adopted"),
+        (MODE_CLEANED_EDITED, "Cleaned wording edited and adopted"),
     )
-    MODES = frozenset({MODE_FORMALIZE, MODE_VERBATIM})
+    MODES = frozenset({MODE_FORMALIZE, MODE_VERBATIM, MODE_CLEANED_ADOPTED, MODE_CLEANED_EDITED})
 
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="articulation_records")
     revision = models.PositiveIntegerField()
@@ -301,8 +314,17 @@ class ArticulationRecord(models.Model):
                 raise ValueError(f"{name} must be a string")  # noqa: TRY004 - validated on save
         if self.check_json is None:
             raise ValueError("check_json must not be None")
-        for name in ("approved_sha256", "original_sha256", "formalized_sha256"):
-            _check_text(getattr(self, name), name, max_length=64)
+        # Suggested-only rows store original/formalized text with no adoption yet:
+        # approved_text and approved_sha256 are both empty until customer adoption.
+        if bool(self.approved_text.strip()) != bool(self.approved_sha256.strip()):
+            raise ValueError("approved_text and approved_sha256 must both be set or both empty")
+        if self.approved_sha256.strip():
+            _check_text(self.approved_sha256, "approved_sha256", max_length=64)
+        if bool(self.formalized_text.strip()) != bool(self.formalized_sha256.strip()):
+            raise ValueError("formalized_text and formalized_sha256 must both be set or both empty")
+        if self.formalized_sha256.strip():
+            _check_text(self.formalized_sha256, "formalized_sha256", max_length=64)
+        _check_text(self.original_sha256, "original_sha256", max_length=64)
         _check_text(self.language, "language", max_length=16)
         if self.mode not in self.MODES:
             raise ValueError("mode must be formalize or verbatim")

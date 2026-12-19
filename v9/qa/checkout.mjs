@@ -90,9 +90,12 @@ try {
   await page.locator("[name=code]").waitFor();
   await page.locator("[name=code]").fill(await sync("verify"));
   await button("Preview request");
+  await button("Continue to review packet");
   await page.locator("[name=destination]").check();
+  await page.locator("[name=authorship_acknowledged]").check();
   await page.locator("[name=acknowledge_disclosure]").check();
   await page.locator("[name=agree]").check();
+  await page.locator("[name=signature_name]").fill(fields.name);
   await page.locator(".pages img").evaluate((el) => el.decode());
   await button("Approve & mail for $23");
   await page.locator("[data-wait]").waitFor();

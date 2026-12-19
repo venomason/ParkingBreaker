@@ -124,6 +124,31 @@ def printable(s):
     return s
 
 
+def approved_statement(data):
+    """Return the statement that may be printed.
+
+    The customer's explicit choice is authoritative. Cleaned text is only ever
+    printed when the customer selected it and the suggestion is present after a
+    passed fidelity gate; any inconsistent state fails closed to the original.
+    """
+    state = data.get("statement")
+    if isinstance(state, dict):
+        original = state.get("original") or (data.get("driver") or {}).get("statement", "")
+        chosen = state.get("chosen_text") or ""
+        mode = state.get("chosen_mode") or ""
+        if chosen and mode in ("cleaned_adopted", "cleaned_edited"):
+            if state.get("status") == "ok" and state.get("suggestion"):
+                return chosen
+            return original
+        if chosen and mode == "verbatim":
+            return original or chosen
+        return original
+    driver = data.get("driver") or {}
+    if isinstance(driver, dict) and driver.get("statement"):
+        return driver["statement"]
+    return data.get("statement", "")
+
+
 def render(order, data):
     with LOCK:
         return _render(order, data)
@@ -203,7 +228,7 @@ def _render(order, data):
             line(f"{label}: {fields[key]}")
     y -= 12
     line("Please review this parking citation. My statement follows.", 11, "Bold", 22)
-    for para in fields["statement"].splitlines():
+    for para in approved_statement(data).splitlines():
         line(para)
     y -= 16
     if y < 170:

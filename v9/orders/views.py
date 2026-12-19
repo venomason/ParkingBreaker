@@ -11,9 +11,17 @@ from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
-from . import packets, posting, reader
+from . import formalize, packets, posting, reader, statement
 from . import service as workflow
-from .access import allowed, challenge, grant, read_allowed, throttle, upload_allowed
+from .access import (
+    allowed,
+    challenge,
+    cleanup_request_allowed,
+    grant,
+    read_allowed,
+    throttle,
+    upload_allowed,
+)
 from .configuration import intake_open
 from .forms import DriverForm
 from .models import Challenge, Order
@@ -126,6 +134,7 @@ def driver_form(o, d):
 def display(request, o, form=None, status=200):
     d = read(o)
     facts = d.get("facts", {})
+    st = statement.ensure(d) if d.get("driver") else {}
     data = {
         "o": o,
         "issuer": NAMES.get(o.issuer),
@@ -153,10 +162,20 @@ def display(request, o, form=None, status=200):
         "email_failed": request.session.get("email_failed:" + str(o.pk), False),
         "tracking": d.get("tracking", "") if o.tier in ("P3000", "P2500") else "",
         "method": SERVICES[service(o.issuer, o.tier)] if o.tier else "",
+        "statement_original": st.get("original", ""),
+        "statement_suggestion": st.get("suggestion", ""),
+        "statement_status": st.get("status", "none"),
+        "statement_choice": st.get("choice", ""),
+        "statement_chosen_text": statement.final_text(d) if d.get("driver") else "",
+        "cleanup_enabled": formalize.articulation_enabled(),
+        "cleanup_attempts": int(st.get("attempts", 0) or 0),
+        "cleanup_attempt_cap": formalize.MAX_CLEANUP_ATTEMPTS,
+        "cleanup_pending": st.get("status") == "pending",
         "steps": ["Ticket", "Details", "Review", "Status"],
         "stage": {
             "details": 2,
             "verify": 2,
+            "statement": 3,
             "preview": 3,
             "payment": 3,
             "receipt": 4,
@@ -314,6 +333,7 @@ def details(request, o):
     if o.replacement and workflow.verified_key(driver["email"]) != o.verified:
         raise ValueError("Keep the original contact choice for a replacement.")
     d["driver"] = driver
+    statement.sync_original(d, driver["statement"])
     if not driver["email"]:
         o.verified = ""
         o.challenge_set.filter(consumed=False).update(consumed=True)
@@ -323,7 +343,7 @@ def details(request, o):
         d.pop("recovery_key", None)
     write(o, d)
     if o.verified == workflow.verified_key(driver["email"]):
-        workflow.make_packet(o, d)
+        o.step = "statement"
     else:
         if o.replacement:
             raise ValueError("Use the verified email for the original order to approve a replacement.")
@@ -381,7 +401,7 @@ def change(request, pk, op):
                         request, "That code is incorrect or expired. Try again or request another."
                     )
                     return redirect("order", pk=pk)
-                workflow.make_packet(o, read(o))
+                o.step = "statement"
                 grant(request, o)
                 request.session.pop("sample_code:" + str(o.pk), None)
                 request.session.pop("verify:" + str(o.pk), None)
@@ -389,11 +409,47 @@ def change(request, pk, op):
                 if not challenge(request, o, read(o)["driver"]["email"], "verify"):
                     return limited()
                 messages.success(request, "We prepared a new code.")
-            elif op == "edit" and o.step in ("details", "verify", "preview"):
+            elif op == "cleanup" and o.step == "statement":
+                if not formalize.articulation_enabled():
+                    messages.info(request, "Using your original wording.")
+                elif not cleanup_request_allowed(request):
+                    return limited()
+                else:
+                    d = read(o)
+                    st = statement.ensure(d)
+                    ok, _reason = formalize.cleanup_precheck(int(st.get("attempts", 0) or 0))
+                    if not ok:
+                        messages.info(request, "Using your original wording.")
+                    elif (
+                        o.actions.filter(
+                            revision=o.revision,
+                            kind="articulate",
+                            status__in=["ready", "running"],
+                        )
+                        .exclude(next_check__lt=timezone.now() - timedelta(minutes=3))
+                        .exists()
+                    ):
+                        pass
+                    else:
+                        st["attempts"] = int(st.get("attempts", 0) or 0) + 1
+                        st["status"] = "pending"
+                        write(o, d)
+                        workflow.enqueue(o, "articulate")
+            elif op == "statement" and o.step == "statement":
+                d = read(o)
+                choice = "cleaned" if request.POST.get("choice") == "cleaned" else "original"
+                statement.set_choice(d, choice, request.POST.get("cleaned_text", ""))
+                write(o, d)
+                workflow.make_packet(o, d)
+            elif op == "edit" and o.step in ("details", "verify", "statement", "preview"):
                 o.step = "facts" if o.step == "details" and not o.replacement else "details"
                 o.revision += 1
                 o.proof = ""
                 o.files.filter(role="packet").delete()
+                data_now = read(o)
+                if isinstance(data_now.get("statement"), dict):
+                    statement.clear_choice(data_now)
+                    write(o, data_now)
             elif (
                 op == "restart"
                 and o.step in ("upload", "uploaded", "refused", "hold", "facts")
@@ -428,11 +484,19 @@ def change(request, pk, op):
                     raise ValueError("Save the order number and private recovery key first.")
                 if request.POST.get("agree") != "yes":
                     raise ValueError("Please confirm the packet, price and terms.")
+                if request.POST.get("authorship_acknowledged") != "yes":
+                    raise ValueError(
+                        "Confirm you have reviewed the final statement shown above, that every fact "
+                        "is true and complete to the best of your knowledge, and that you adopt these "
+                        "exact words as your own personal statement."
+                    )
                 workflow.approve(
                     o,
                     request.POST.get("proof", ""),
                     "slide" if request.POST.get("method") == "slide" else "button",
                     disclosure_acknowledged=request.POST.get("acknowledge_disclosure") == "yes",
+                    authorship_acknowledged=request.POST.get("authorship_acknowledged") == "yes",
+                    typed_signature_name=request.POST.get("signature_name", ""),
                 )
                 if settings.MODE == "demo" and o.verified:
                     d = read(o)
@@ -445,7 +509,7 @@ def change(request, pk, op):
         o.refresh_from_db()
         if (
             isinstance(exc, Stop)
-            and op in ("facts", "details", "approve", "verify")
+            and op in ("facts", "details", "statement", "approve", "verify")
             and not o.replacement
         ):
             workflow.halt(o, exc)

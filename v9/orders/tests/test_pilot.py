@@ -523,7 +523,14 @@ class SyntheticPilot(TestCase):
         data["driver"] = {**DEMO, "tier": "P3000", "attested": True}
         service.make_packet(self.o, data)
         self.o.save()
-        service.approve(self.o, self.o.proof, "button", disclosure_acknowledged=True)
+        service.approve(
+            self.o,
+            self.o.proof,
+            "button",
+            disclosure_acknowledged=True,
+            authorship_acknowledged=True,
+            typed_signature_name=DEMO["name"],
+        )
 
     def test_verified_order_to_tracking_and_receipt(self):
         from orders import providers, worker

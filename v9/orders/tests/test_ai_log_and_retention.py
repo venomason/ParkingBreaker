@@ -327,7 +327,16 @@ class SweepRetentionTests(TestCase):
             get_articulation_record(order).pk,
             articulation.pk,
         )
-        self.assertEqual(get_articulation_record(order).approved_text, "formalized statement")
+        # Sweep scrubs statement plaintext but preserves non-PII hashes and mode.
+        rec = get_articulation_record(order)
+        self.assertEqual(rec.approved_text, "[redacted by CCPA purge]")
+        self.assertEqual(rec.original_text, "[redacted by CCPA purge]")
+        self.assertEqual(rec.formalized_text, "[redacted by CCPA purge]")
+        self.assertEqual(rec.approved_sha256, articulation.approved_sha256)
+        self.assertEqual(rec.original_sha256, articulation.original_sha256)
+        self.assertEqual(rec.formalized_sha256, articulation.formalized_sha256)
+        self.assertEqual(rec.mode, articulation.mode)
+        self.assertEqual(rec.check_json, {"redacted": True, "problem_counts": {}})
 
     def test_24h_abandoned_draft_preserves_audit_and_approvals(self):
         order = Order.objects.create(step="preview", environment=settings.MODE, data=b"private")

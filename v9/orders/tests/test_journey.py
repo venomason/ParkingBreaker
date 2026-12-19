@@ -80,6 +80,8 @@ def setup_packet(client, city="santa_monica", tier="P2300", window=21, attach=Fa
         url + "verify/", {"revision": 1, "code": client.session["sample_code:" + str(o.pk)]}
     )
     assert resp.status_code == 302
+    resp = client.post(url + "statement/", {"revision": 1, "choice": "original"})
+    assert resp.status_code == 302
     o.refresh_from_db()
     assert o.step == "preview", o.step
     return url, o
@@ -94,6 +96,8 @@ def commit(client, url, o):
             "agree": "yes",
             "destination": "yes",
             "acknowledge_disclosure": "yes",
+            "authorship_acknowledged": "yes",
+            "signature_name": DEMO["name"],
         },
     )
     assert response.status_code == 302
@@ -294,6 +298,8 @@ class Integrity(TestCase):
             "proof": o.proof,
             "agree": "yes",
             "destination": "yes",
+            "authorship_acknowledged": "yes",
+            "signature_name": DEMO["name"],
         }
         for missing in ({}, {"acknowledge_disclosure": "no"}):
             response = self.client.post(url + "approve/", {**base, **missing})
@@ -303,7 +309,20 @@ class Integrity(TestCase):
             o.refresh_from_db()
             self.assertEqual((o.step, o.payment), ("preview", "none"))
         with self.assertRaises(ValueError):
-            approve_order(o, o.proof, "button")
+            approve_order(o, o.proof, "button", authorship_acknowledged=True, typed_signature_name=DEMO["name"])
+        with self.assertRaises(ValueError):
+            approve_order(o, o.proof, "button", disclosure_acknowledged=True)
+        with self.assertRaises(ValueError):
+            approve_order(
+                o,
+                o.proof,
+                "button",
+                disclosure_acknowledged=True,
+                authorship_acknowledged=True,
+                typed_signature_name="Wrong Name",
+            )
+        with self.assertRaises(ValueError):
+            approve_order(o, o.proof, "button", disclosure_acknowledged=True, authorship_acknowledged=True)
         self.assertFalse(Approval.objects.exists())
         self.assertFalse(Action.objects.exists())
         preview = self.client.get(url)
@@ -314,6 +333,8 @@ class Integrity(TestCase):
         self.assertEqual(response.status_code, 302)
         approval = Approval.objects.get()
         self.assertTrue(approval.disclosure_acknowledged)
+        self.assertTrue(approval.authorship_acknowledged)
+        self.assertEqual(approval.statement_mode, "verbatim")
         self.assertEqual(approval.disclosure_version, DISCLOSURE_VERSION)
         o.refresh_from_db()
         self.assertEqual(o.step, "processing")
@@ -396,6 +417,7 @@ class Integrity(TestCase):
         prepare_replacement(o)
         self.assertIsNone(o.closed)
         self.client.post(self.url + "details/", dict(**DEMO, revision=2, attested="on"))
+        self.client.post(self.url + "statement/", {"revision": 2, "choice": "original"})
         o.refresh_from_db()
         self.assertEqual(o.step, "preview")
         commit(self.client, self.url, o)

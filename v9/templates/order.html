@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Your request · Parking Breaker LA{% endblock %}
+{% block head %}{% if cleanup_pending %}<meta http-equiv="refresh" content="3">{% endif %}{% endblock %}
 {% block body %}
 <div class="wrap work step-{{ o.step }}">
 <div class="progress"><ol>{% for s in steps %}<li {% if forloop.counter == stage %}aria-current="step"{% endif %} class="{% if forloop.counter <= stage %}active{% endif %}"><span>{{ forloop.counter }}</span>{{ s }}</li>{% endfor %}</ol>{% if mode != 'live' %}<b>Preview · no real mail or charges</b>{% endif %}</div>
@@ -42,6 +43,8 @@
 </section></div>
 {% elif o.step == 'details' %}
 {% include 'details.html' %}
+{% elif o.step == 'statement' %}
+{% include 'statement.html' %}
 {% elif o.step == 'verify' %}
 <section class="narrow"><svg class="small-art" viewBox="0 0 200 146" aria-hidden="true"><use href="#v-letter"/></svg><div class="eyebrow">Order access</div><h1>Verify your email</h1>
 {% if demo %}<p>In the sample, your email stays local. Enter this preview code.</p><p class="code" data-code>{{ sample_code }}</p>
@@ -56,13 +59,15 @@
 </div><section class="approval">
 <div class="eyebrow">Review every page</div><h1>Ready to mail?</h1>
 {% include 'summary.html' %}
-<details><summary>Read your statement</summary><p>{{ driver.statement|linebreaksbr }}</p></details>
+<details open><summary>Your final statement (what will be printed)</summary><p>{{ statement_chosen_text|linebreaksbr }}</p></details>
 <div class="inline"><a class="download" download="initial-review.pdf" href="{% url 'document' o.pk 'download' %}">Download PDF</a><form method="post" action="{% url 'change' o.pk 'edit' %}">{% include 'formkey.html' %}<button class="plain">Edit details</button></form></div>
 <div class="total"><span>{% if o.replacement %}Replacement{% else %}Total service fee{% endif %}</span><b>{% if o.replacement %}$0{% else %}${{ price }}{% endif %}</b></div>
 {% if o.replacement %}<p>No new charge or card hold.</p>{% elif demo %}<p>Practice approval only. No card, charge or real mail.</p>{% else %}<p>After approval, we’ll place a temporary hold of ${{ price }}. We collect it once the mailing service accepts your packet.</p>{% endif %}
 <form action="{% url 'change' o.pk 'approve' %}" class="stack" method="post" data-commit>
 {% include 'formkey.html' %}{% if recovery_key %}<label class="tick"><input type="checkbox" name="saved" value="yes" required>I saved my order number and private key. I’ll check status myself without email updates.</label>{% endif %}
 <label class="tick"><input type="checkbox" name="destination" value="yes" required>I confirm the initial review address shown above.</label>
+<label class="tick"><input type="checkbox" name="authorship_acknowledged" value="yes" required><span>I have reviewed the final statement shown above, confirm every fact is true and complete to the best of my knowledge, and adopt these exact words as my own personal statement.</span></label>
+<label>Type your full name to adopt this statement as your electronic signature<input name="signature_name" maxlength="70" autocomplete="name" required></label>
 <label class="tick"><input type="checkbox" name="acknowledge_disclosure" value="yes" required><span>I acknowledge Parking Breaker LA is a clerical document-preparation and mailing service, not a law firm, and provides no legal advice or outcome guarantee.</span></label>
 <input type="hidden" name="proof" value="{{ o.proof }}"><input type="hidden" name="method" value="button">
 <label class="tick"><input type="checkbox" name="agree" value="yes" required><span>I approve this packet, destination, service and price. I agree to the <a href="/terms/" target="_blank">Terms of Service and Privacy Policy</a>. I understand Parking Breaker LA does not guarantee agency decisions, delivery or receipt by any deadline.</span></label>

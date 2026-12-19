@@ -172,6 +172,7 @@ async function go(width, issuer, notice, tier) {
     const code = await page.locator("[data-code]").innerText();
     await page.locator("input[name=code]").fill(code);
     await button("Preview request");
+    await button("Continue to review packet");
     await page.locator("[name=agree]").waitFor();
     if (issuer === "pasadena")
       assert.equal(await page.locator(".pages img").count(), 2);
@@ -195,8 +196,11 @@ async function go(width, issuer, notice, tier) {
         .fill("I parked at the meter and paid before the ticket was issued.");
       await advance(false);
       await button("Review packet");
+      await button("Continue to review packet");
     }
     await page.locator("[name=destination]").check();
+    await page.locator("[name=authorship_acknowledged]").check();
+    await page.locator("[name=signature_name]").fill("Alex Rivera");
     await page.locator("[name=acknowledge_disclosure]").check();
     await page.locator("[name=agree]").check();
     if (width === 1440) {

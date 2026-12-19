@@ -311,6 +311,71 @@ class ExtractorTests(SimpleTestCase):
         self.assertNotIn("40215", rest)
 
 
+class FalsePositiveFixTests(SimpleTestCase):
+    def test_contraction_expansion_could_not_is_not_a_hedge(self):
+        original = "The sign was covered so I couldn't see the restrictions."
+        output = "The sign was covered, so I could not see the restrictions."
+        self.assertEqual(check_fidelity(original, output), [])
+        self.assertEqual(hedge_profile(original).certainty, "categorical")
+        self.assertEqual(hedge_profile(original).negation_count, hedge_profile(output).negation_count)
+
+    def test_acronym_expansion_is_not_treated_as_missing_or_added_content(self):
+        original = "I was in the ER with a patient having a heart attack."
+        output = "I was in the emergency room with a patient having a heart attack."
+        self.assertEqual(check_fidelity(original, output), [])
+        # Keeping the acronym alongside its expansion also passes.
+        self.assertEqual(
+            check_fidelity(
+                original,
+                "I was in the emergency room (ER) with a patient having a heart attack.",
+            ),
+            [],
+        )
+
+
+class MeaningLossDetectionTests(SimpleTestCase):
+    def test_dropped_fact_free_grievance_fails(self):
+        original = "The sign was covered. The enforcement officer was rude and never explained anything."
+        problems = check_fidelity(original, "The sign was covered.")
+        self.assertIn("missing_point", kinds(problems))
+
+    def test_dropped_emotion_and_emphasis_fails(self):
+        original = "I am seriously about to cry. I got this $98 ticket on January 22, 2026."
+        output = "I received this $98 ticket on January 22, 2026."
+        problems = check_fidelity(original, output)
+        self.assertIn("dropped_emphasis", kinds(problems))
+        self.assertIn("dropped_emotion", kinds(problems))
+
+    def test_added_reason_fails(self):
+        original = "I paid the meter at 12:10 p.m. on May 4, 2026."
+        output = "I paid the meter at 12:10 p.m. on May 4, 2026. The sign was unclear."
+        problems = check_fidelity(original, output)
+        added = [p for p in problems if p.kind == "added_content"]
+        self.assertTrue(added)
+        self.assertIn("unclear", added[0].detail)
+        self.assertEqual(added[0].sentence, 1)
+
+    def test_softened_emphasis_fails(self):
+        original = "The sign was definitely missing on the north side of the street."
+        output = "The sign was missing on the north side of the street."
+        self.assertIn("dropped_emphasis", kinds(check_fidelity(original, output)))
+
+    def test_sarcasm_literalized_fails(self):
+        original = "Oh yeah, sure I had a choice to park elsewhere."
+        output = "I did have a choice to park elsewhere."
+        self.assertIn("rhetorical_shift", kinds(check_fidelity(original, output)))
+
+    def test_hedge_strength_reduction_fails(self):
+        original = "I think I paid, maybe around 8 p.m., possibly $2."
+        output = "I think I paid around 8 p.m. for $2."
+        self.assertIn("certainty_shift", kinds(check_fidelity(original, output)))
+
+    def test_clean_formalization_still_passes(self):
+        original = "I parked at the meter on 4th and Wilshire at like 6:15pm on March 3rd, 2026."
+        output = "I parked at the meter at 4th and Wilshire at approximately 6:15 p.m. on March 3, 2026."
+        self.assertEqual(check_fidelity(original, output), [])
+
+
 class SerializationTests(SimpleTestCase):
     def test_problem_json_roundtrip(self):
         problem = Problem(1, "added_fact", "added number '3'")

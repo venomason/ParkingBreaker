@@ -7,7 +7,16 @@ from django.db import transaction
 from django.utils import timezone
 
 from orders.correspondence import enqueue_status
-from orders.models import Challenge, Correspondence, Limit, Order
+from orders.models import (
+    ArticulationRecord,
+    Challenge,
+    Correspondence,
+    Limit,
+    Order,
+)
+from django.db import models as django_models
+
+from orders.purge import REDACTED_TEXT
 from orders.policy import KIT
 from orders.service import event
 from orders.status import dispatch_state
@@ -70,4 +79,14 @@ class Command(BaseCommand):
                 o.identity = ""
                 o.step = "expired"
                 o.save()
+                # PII parity with purge_order: redact statement plaintext while
+                # keeping non-PII hashes, mode, timestamps and problem-code counts.
+                for rec in ArticulationRecord.objects.filter(order=o):
+                    counts = (rec.check_json or {}).get("problem_counts", {})
+                    django_models.QuerySet(model=ArticulationRecord).filter(pk=rec.pk).update(
+                        original_text=REDACTED_TEXT,
+                        formalized_text=REDACTED_TEXT,
+                        approved_text=REDACTED_TEXT,
+                        check_json={"redacted": True, "problem_counts": counts},
+                    )
                 event(o, "private_content_removed")

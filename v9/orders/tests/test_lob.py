@@ -44,7 +44,14 @@ class LobTests(TestCase):
         store(order, "evidence", sample_receipt_png(facts["issued"], DEMO["plate"]), "image/png")
         service.make_packet(order, d)
         order.save()
-        service.approve(order, order.proof, "button", disclosure_acknowledged=True)
+        service.approve(
+            order,
+            order.proof,
+            "button",
+            disclosure_acknowledged=True,
+            authorship_acknowledged=True,
+            typed_signature_name=DEMO["name"],
+        )
         d["quote"] = providers.quote(order, d)
         action = service.enqueue(order, "send")
         fields, raw = lob.create_request(order, d, action, providers.destination(order.issuer))
